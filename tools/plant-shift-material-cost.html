@@ -1,0 +1,842 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><script>/*ie-lab prelude*/(function(){try{var P="ie-lab:plant-shift-material-cost:",S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem;function mine(o){return o===window.localStorage}
+S.getItem=function(a){return mine(this)?g.call(this,P+a):g.call(this,a)};
+S.setItem=function(a,b){return mine(this)?s.call(this,P+a,b):s.call(this,a,b)};
+S.removeItem=function(a){return mine(this)?r.call(this,P+a):r.call(this,a)}}catch(e){}
+window.__ieOk=function(v){var h=2166136261,t="ie-lab:"+v;for(var i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619)}return (h>>>0)===3003473204}})();</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Plant Shift: Material Cost Estimating</title>
+<style>
+:root{
+  --floor:#E6EAEC; --floor2:#D7DDE0; --wall:#2F353B; --ink:#1D2227; --muted:#5D6870;
+  --paper:#FFFFFF; --line:#B9C2C8; --yellow:#F2B705; --yellowInk:#3A2E00;
+  --blue:#1F5FA8; --green:#2C7A4B; --greenBg:#E3F1E8; --red:#B8352A; --redBg:#F8E6E4;
+  --amber:#8A5C00; --amberBg:#FFF1CC; --steel:#7D8A93; --locked:#C9D0D4; --shadow:rgba(20,30,40,.18);
+  box-sizing:border-box; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --floor:#22272B; --floor2:#2B3237; --wall:#0F1316; --ink:#E6EAED; --muted:#A3AEB5;
+  --paper:#1A1F23; --line:#3F4A51; --yellow:#E8B10A; --yellowInk:#1E1800;
+  --blue:#6FA6E8; --green:#5CC489; --greenBg:#17301F; --red:#EE6E62; --redBg:#3A1F1C;
+  --amber:#F0C25A; --amberBg:#3A3016; --steel:#8996A0; --locked:#353D43; --shadow:rgba(0,0,0,.45);}}
+:root[data-theme="dark"]{
+  --floor:#22272B; --floor2:#2B3237; --wall:#0F1316; --ink:#E6EAED; --muted:#A3AEB5;
+  --paper:#1A1F23; --line:#3F4A51; --yellow:#E8B10A; --yellowInk:#1E1800;
+  --blue:#6FA6E8; --green:#5CC489; --greenBg:#17301F; --red:#EE6E62; --redBg:#3A1F1C;
+  --amber:#F0C25A; --amberBg:#3A3016; --steel:#8996A0; --locked:#353D43; --shadow:rgba(0,0,0,.45);}
+*{box-sizing:border-box}
+html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;min-height:100%;background:var(--floor);color:var(--ink);font-family:"Segoe UI",Arial,sans-serif;font-size:14px;line-height:1.45}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.sign{font-family:Bahnschrift,"DIN Alternate","Roboto Condensed","Arial Narrow",Arial,sans-serif;letter-spacing:.01em}
+
+header{display:flex;align-items:center;gap:16px;padding:10px 18px;background:var(--wall);color:#F3F5F6;flex-wrap:wrap}
+header h1{margin:0;font-size:20px;font-weight:600}
+header .sub{color:#AEB8BF;font-size:13px}
+.badgeId{margin-left:auto;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.helmet{display:flex;align-items:center;gap:8px;background:#20262B;border:1px solid #47515A;padding:4px 10px 4px 6px;border-radius:20px}
+.helmet svg{width:26px;height:26px}
+.kpi{display:flex;flex-direction:column;align-items:flex-end;line-height:1.1}
+.kpi b{font-size:18px;font-variant-numeric:tabular-nums}
+.kpi span{font-size:11px;color:#AEB8BF}
+.hbtn{background:none;border:1px solid #5A656E;color:#E6EAED;border-radius:4px;padding:5px 10px;cursor:pointer}
+.hbtn:hover{border-color:var(--yellow);color:var(--yellow)}
+
+main{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(320px,1fr);gap:16px;padding:16px 18px;max-width:1500px;margin:0 auto;align-items:start}
+.mapcard{background:var(--floor2);border:2px solid var(--wall);border-radius:6px;padding:8px;position:relative}
+.mapcard svg{display:block;width:100%;height:auto}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--muted);padding:6px 4px 0}
+.legend i{display:inline-block;width:12px;height:12px;margin-right:5px;vertical-align:-1px;border:1px solid var(--line)}
+.room{cursor:pointer}
+.room:focus{outline:none}
+.room:focus-visible .roomrect{stroke:var(--blue);stroke-width:4}
+.roomrect{transition:fill .2s}
+.conv{stroke-dasharray:14 10}
+.conv.run{animation:belt 1.6s linear infinite}
+@keyframes belt{to{stroke-dashoffset:-24}}
+
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:6px;display:flex;flex-direction:column;min-height:0;max-height:calc(100vh - 110px)}
+.tabs{display:flex;border-bottom:1px solid var(--line)}
+.tabs button{flex:1;background:none;border:0;padding:10px 6px;cursor:pointer;color:var(--muted);border-bottom:3px solid transparent}
+.tabs button.on{color:var(--ink);border-bottom-color:var(--yellow);font-weight:600}
+.pbody{padding:14px;overflow:auto;flex:1}
+.sthead{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:4px}
+.sthead h2{margin:0;font-size:20px}
+.stars{color:var(--yellow);font-size:18px;letter-spacing:2px;white-space:nowrap}
+.stars .off{color:var(--locked)}
+.stinfo{color:var(--muted);font-size:13px;margin:0 0 12px;max-width:60ch}
+.bar{height:8px;background:var(--floor2);border-radius:4px;overflow:hidden;margin:6px 0 14px}
+.bar i{display:block;height:100%;background:var(--green)}
+.wo{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;width:100%;text-align:left;background:var(--paper);border:1px solid var(--line);border-radius:4px;padding:9px 10px;margin-bottom:7px;cursor:pointer}
+.wo:hover{border-color:var(--blue)}
+.wo.locked{cursor:not-allowed;opacity:.55}
+.wo.boss{border-width:2px;border-color:var(--wall)}
+.wonum{font-variant-numeric:tabular-nums;font-weight:600;min-width:58px}
+.wot{display:flex;flex-direction:column;min-width:0}
+.wot b{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wot small{color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wostat{text-align:right;font-size:12px;white-space:nowrap}
+.chip{display:inline-block;padding:1px 7px;border-radius:10px;font-size:11.5px;font-weight:600}
+.c-open{background:var(--floor2);color:var(--muted)}
+.c-ok{background:var(--greenBg);color:var(--green)}
+.c-part{background:var(--amberBg);color:var(--amber)}
+.c-bad{background:var(--redBg);color:var(--red)}
+.c-twin{background:var(--amberBg);color:var(--amber)}
+.rowbtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.btn{background:var(--paper);border:1px solid var(--line);border-radius:4px;padding:7px 14px;cursor:pointer}
+.btn:hover{border-color:var(--blue)}
+.btn.pri{background:var(--yellow);border-color:var(--yellow);color:var(--yellowInk);font-weight:600}
+.btn.pri:hover{filter:brightness(1.05)}
+.btn[disabled]{opacity:.5;cursor:default}
+.log{border-left:3px solid var(--line);padding:4px 0 4px 10px;margin:0 0 12px}
+.log.ok{border-color:var(--green)}.log.bad{border-color:var(--red)}.log.part{border-color:var(--amber)}
+.log h4{margin:0 0 2px;font-size:13.5px}
+.log p{margin:0;font-size:13px;color:var(--muted)}
+.calc{font-family:Consolas,"Courier New",monospace;font-size:12.5px;background:var(--floor);border:1px solid var(--line);padding:6px 8px;margin-top:6px;white-space:pre-wrap}
+.bgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+.bdg{border:1px solid var(--line);border-radius:6px;padding:10px;text-align:center;font-size:12.5px}
+.bdg svg{width:46px;height:46px;display:block;margin:0 auto 6px}
+.bdg.off{opacity:.45}
+.bdg b{display:block;font-size:13px}
+.gl{display:grid;grid-template-columns:1fr auto;gap:4px 12px;font-size:13px}
+.gl .ar{direction:rtl;text-align:right;font-size:15px}
+.gl .en{color:var(--muted);font-size:12px;grid-column:1/-1;margin-bottom:8px;border-bottom:1px dashed var(--line);padding-bottom:6px}
+
+/* work order dialog */
+.ov{position:fixed;inset:0;background:rgba(15,20,25,.45);display:none;align-items:center;justify-content:center;padding:12px;z-index:50}
+.ov.show{display:flex}
+.ticket{width:min(860px,100%);max-height:100%;overflow:auto;background:var(--paper);border-radius:6px;box-shadow:0 10px 30px var(--shadow)}
+.thead{display:flex;align-items:center;gap:12px;background:var(--yellow);color:var(--yellowInk);padding:10px 14px;position:sticky;top:0;z-index:2}
+.thead .holes{display:flex;gap:6px}
+.thead .holes i{width:10px;height:10px;border-radius:50%;background:var(--paper);display:block}
+.thead h3{margin:0;font-size:17px}
+.thead .x{margin-left:auto;background:none;border:0;font-size:22px;cursor:pointer;color:var(--yellowInk);width:34px;height:34px}
+.tbody{display:grid;grid-template-columns:240px 1fr;gap:16px;padding:14px}
+.facts{display:flex;flex-direction:column;gap:8px}
+.fac{background:var(--floor);border-radius:4px;padding:8px 10px;font-size:13px}
+.fac small{display:block;color:var(--muted)}
+table.given{border-collapse:collapse;width:100%;font-size:13px}
+.given td{border-bottom:1px solid var(--line);padding:5px 4px;vertical-align:top}
+.given td:last-child{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.qtext{font-size:15px;max-width:66ch;margin:0 0 10px}
+.ans{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.ans input[type=text]{border:2px solid var(--line);border-radius:4px;padding:8px 10px;width:190px;font-size:16px;background:var(--paper);font-variant-numeric:tabular-nums}
+.ans input[type=text]:focus{border-color:var(--blue)}
+.unit{color:var(--muted)}
+.opts{display:flex;flex-direction:column;gap:6px}
+.opts label{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:4px;padding:8px 10px;cursor:pointer}
+.opts label:hover{border-color:var(--blue)}
+.opts input{margin-top:3px}
+.fb{display:none;border-radius:4px;padding:9px 12px;margin-top:10px;max-width:66ch}
+.fb.ok{display:block;background:var(--greenBg)}.fb.bad{display:block;background:var(--redBg)}.fb.hint{display:block;background:var(--amberBg)}
+.sol{display:none;margin-top:10px;border:1px dashed var(--line);border-radius:4px;padding:9px 12px}
+.sol.show{display:block}
+.steps{display:flex;flex-direction:column;gap:8px}
+.step{border:1px solid var(--line);border-radius:4px;padding:9px 11px}
+.step.cur{border:2px solid var(--blue)}
+.step.done{border-color:var(--green);background:var(--greenBg)}
+.step.miss{border-color:var(--red);background:var(--redBg)}
+.step.todo{opacity:.5}
+.step .sq{display:flex;gap:8px}
+.step .sn{font-weight:600;min-width:52px;color:var(--blue)}
+.step.done .sn{color:var(--green)}
+.step .sh{font-size:12.5px;color:var(--amber);margin-top:5px}
+.step .row{margin-top:7px}
+.tfoot{display:flex;gap:8px;justify-content:flex-end;padding:10px 14px;border-top:1px solid var(--line);flex-wrap:wrap;position:sticky;bottom:0;background:var(--paper)}
+.term{background:none;border:0;padding:0;font:inherit;color:inherit;text-decoration:underline dotted var(--blue);text-underline-offset:3px;cursor:help}
+.pop{position:fixed;z-index:90;max-width:280px;background:var(--paper);border:1px solid var(--line);box-shadow:0 6px 18px var(--shadow);border-radius:4px;padding:8px 10px;display:none}
+.pop.show{display:block}
+.pop .ar{font-size:18px;direction:rtl;text-align:right}
+.pop .en{font-size:12px;color:var(--muted)}
+.mbody{padding:16px 18px;max-width:72ch}
+.mbody h4{margin:14px 0 4px}
+.mbody p,.mbody li{margin:0 0 7px}
+.mbody a{color:var(--blue)}
+.field{display:flex;flex-direction:column;gap:4px;margin-bottom:10px}
+.field input{border:2px solid var(--line);border-radius:4px;padding:8px 10px;background:var(--paper);max-width:320px}
+textarea.rep{width:100%;min-height:150px;font-family:Consolas,"Courier New",monospace;font-size:12.5px;background:var(--floor);border:1px solid var(--line);border-radius:4px;padding:8px;color:var(--ink)}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--wall);color:#fff;padding:9px 16px;border-radius:20px;display:none;z-index:95}
+.toast.show{display:block}
+@media (max-width:980px){
+  main{grid-template-columns:1fr}
+  .panel{max-height:none}
+  .tbody{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){.conv.run{animation:none}*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect x="2" y="12" width="30" height="20" fill="#7D8A93"/><path d="M2 12l7-6v6l7-6v6l7-6v6h9" fill="#7D8A93"/><rect x="25" y="2" width="5" height="12" fill="#5D6870"/><rect x="6" y="20" width="6" height="12" fill="#F2B705"/><rect x="16" y="18" width="12" height="5" fill="#2F353B"/></svg>
+  <div><h1 class="sign">Plant Shift: Material Cost Estimating</h1><div class="sub">Cost Estimation, Chapter 3. Walk the plant, close every work order.</div></div>
+  <div class="badgeId">
+    <div class="helmet"><svg viewBox="0 0 26 26" aria-hidden="true"><path d="M3 17a10 10 0 0 1 20 0z" fill="#F2B705"/><rect x="1.5" y="17" width="23" height="3" rx="1.5" fill="#F2B705"/><rect x="12" y="6" width="2" height="9" fill="#C99500"/></svg><span id="who">Not clocked in</span></div>
+    <div class="kpi"><b id="kPts">0</b><span>points of 550</span></div>
+    <div class="kpi"><b id="kStars">0</b><span>stars of 15</span></div>
+    <button class="hbtn" data-act="report">End shift report</button>
+    <button class="hbtn" data-act="menu">Menu</button>
+  </div>
+</header>
+
+<main>
+  <section class="mapcard" aria-label="Plant layout">
+    <svg id="map" viewBox="0 0 1000 590" role="group" aria-label="Plant layout with five stations"></svg>
+    <div class="legend"><span><i style="background:var(--paper)"></i>Open station</span><span><i style="background:var(--greenBg)"></i>Cleared</span><span><i style="background:var(--locked)"></i>Locked</span><span>Squares in each room: work orders closed</span></div>
+  </section>
+  <section class="panel" aria-label="Station panel">
+    <div class="tabs" role="tablist">
+      <button class="on" data-tab="orders">Work orders</button>
+      <button data-tab="log">Shift log</button>
+      <button data-tab="badges">Badges</button>
+      <button data-tab="words">Words</button>
+    </div>
+    <div class="pbody" id="pbody"></div>
+  </section>
+</main>
+
+<div class="ov" id="ov"><div class="ticket" role="dialog" aria-modal="true" aria-labelledby="tTitle">
+  <div class="thead"><div class="holes"><i></i><i></i></div><h3 id="tTitle" class="sign">Work order</h3><button class="x" data-act="close" aria-label="Close">×</button></div>
+  <div id="tInner"></div>
+</div></div>
+<div class="pop" id="pop" role="tooltip"><div class="ar" id="popAr"></div><div class="en" id="popEn"></div></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+"use strict";
+/* ============ Glossary ============ */
+const GL={
+ "direct material":["Ends up inside the product","مواد مباشرة"],
+ "indirect material":["Used in the process, not in the product; charged to overhead","مواد غير مباشرة"],
+ "raw material":["Bought material that receives labor to change its shape","مادة خام"],
+ "component":["Bought ready to assemble, not converted","مكوّن جاهز"],
+ "subcontract":["Made by a supplier to your own design","تعاقد من الباطن"],
+ "interdivisional transfer":["Moved between plants of the same owner, usually at cost","تحويل بين الأقسام"],
+ "bill of materials":["List of parts, quantities and units for a design","قائمة المواد"],
+ "specification":["Exact grade, size and tolerance of an item","مواصفات"],
+ "quotation":["Written price offer from a supplier","عرض سعر"],
+ "waste":["Planned loss from design and process (L1)","هدر"],
+ "scrap":["Bad parts from mistakes or machine faults (L2)","قطع تالفة"],
+ "shrinkage":["Loss from drying, decay, rust or theft (L3)","فاقد التخزين"],
+ "yield":["Share of bought material that ends up in the part","مردود"],
+ "salvage":["Value recovered from waste and scrap","قيمة الخردة المستردة"],
+ "kerf":["Width of material lost in a saw cut","عرض القطع"],
+ "billet":["Solid aluminium log fed to the extrusion press","كتلة ألمنيوم"],
+ "profile":["Long aluminium section made by extrusion","مقطع ألمنيوم"],
+ "cullet":["Broken glass used as raw material","كسر الزجاج"],
+ "gating":["Sprue, runners and risers that feed a mold","نظام الصب"],
+ "sprue":["Channel where molten metal enters the mold","قناة الصب"],
+ "consolidate":["Combine several orders into one","دمج"],
+ "inventory":["Stock of material kept in the store","مخزون"],
+ "lot":["One batch bought at one time and price","دفعة"],
+ "forecast":["Predicted future value","تنبؤ"],
+ "replacement":["Buying new stock to replace used stock","استبدال"],
+ "allocate":["Share a cost among products","توزيع التكلفة"],
+ "joint cost":["Cost shared before products separate","تكلفة مشتركة"],
+ "split point":["Where one material becomes separate products","نقطة الانفصال"],
+ "haul":["Carry away by truck","نقل"],
+ "lye":["Alkaline sodium compound used in soap","الصودا الكاوية"],
+ "gasket":["Rubber seal fitted in a window frame","جوان مطاطي"],
+ "trim":["Cut off extra material at an edge","تشذيب"],
+ "dressing":["Cutting a face flat and square","تسوية"],
+ "slab":["Thick flat sheet of stone","لوح حجر"],
+ "overhead":["Indirect costs shared by all products","تكاليف غير مباشرة"],
+ "punty":["Iron rod that holds hot glass during shaping","قضيب التشكيل"],
+ "density":["Mass per unit volume","الكثافة"],
+ "sludge":["Wet stone powder from cutting","حمأة"],
+ "extrusion":["Pushing hot metal through a shaped die","البثق"]
+};
+function md(s){return String(s).replace(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g,(m,w,k)=>{const key=(k||w).toLowerCase();return GL[key]?`<button type="button" class="term" data-k="${key}">${w}</button>`:w;});}
+const strip=s=>String(s).replace(/\[\[([^\]|]+)(?:\|[^\]]+)?\]\]/g,"$1");
+
+/* ============ Random helpers ============ */
+function fnv(s){let x=2166136261>>>0;for(const c of s){x^=c.charCodeAt(0);x=Math.imul(x,16777619)>>>0;}return x;}
+function rng(seed){let a=fnv(seed);return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+function R(seed){const g=rng(seed);return{
+  int:(a,b)=>a+Math.floor(g()*(b-a+1)),
+  step:(a,b,s)=>{const n=Math.round((b-a)/s);return +(a+s*Math.floor(g()*(n+1))).toFixed(4);},
+  pick:arr=>arr[Math.floor(g()*arr.length)],
+  shuffle:arr=>{const x=arr.slice();for(let i=x.length-1;i>0;i--){const j=Math.floor(g()*(i+1));[x[i],x[j]]=[x[j],x[i]];}return x;}
+};}
+const f=(n,d=2)=>Number(n).toLocaleString("en-US",{maximumFractionDigits:d});
+function mc(r,right,wrongs){const all=r.shuffle([right,...wrongs]);return{o:all,c:all.indexOf(right)};}
+
+/* ============ Stations and work orders ============ */
+const NOTE="Teaching data, not company figures.";
+const ST=[
+{key:"stores",name:"Receiving and stores",topic:"Material types and the BOM",
+ intro:"Material arrives here. Sort what is direct, indirect, a component or a subcontract item, then price the bill of materials.",
+ cases:[
+ {type:"guided",f:"Tuqan Soap Factory, Nablus",t:"Direct material cost of a soap batch",gen(r){
+   const O=r.step(800,1200,50),po=r.int(24,32),L=Math.round(O*0.14),pl=r.pick([5,6,7]),P=r.step(300,500,50),pp=r.pick([1.2,1.5,1.8]),F=r.step(700,1100,100),N=O*6;
+   const dm=O*po+L*pl+P*pp,per=dm/N;
+   const m1=mc(r,"[[Direct material]] (raw)",["[[Indirect material]]","[[Component]]","[[Interdivisional transfer]]"]);
+   const m2=mc(r,"Indirect material, charged to [[overhead]]",["Direct raw material","Component","[[Subcontract]] item"]);
+   return{text:"One soap batch uses the items on this ticket. Work through the four steps.",
+    given:[["Virgin olive oil",`${f(O)} kg at ₪${po}/kg`],["Sodium compound ([[lye]])",`${f(L)} kg at ₪${pl}/kg`],["Wrapping paper (ships with each bar)",`${f(P)} m² at ₪${pp}/m²`],["Furnace fuel",`₪${f(F)} per batch`],["Batch output",`${f(N)} bars`]],
+    steps:[{q:"How do you classify the olive oil?",type:"mcq",...m1,hint:"Does the oil end up inside the soap bar?"},
+           {q:"How do you classify the furnace fuel?",type:"mcq",...m2,hint:"The fuel burns. Is any of it inside the bar?"},
+           {q:"Direct material cost of one batch",type:"num",a:dm,tol:1,u:"₪",hint:`Oil + lye + paper, no fuel: ${f(O*po)} + ${f(L*pl)} + ${f(P*pp)}.`},
+           {q:"Direct material cost per bar",type:"num",a:per,tol:0.01,u:"₪ per bar",hint:`${f(dm)} ÷ ${f(N)} bars.`}],
+    sol:`Oil, lye and paper end up in the delivered bar, so they are direct. Fuel is indirect. Batch = ₪${f(dm)}. Per bar = ₪${f(per)}.`,
+    calc:`DM batch = ${O}×${po} + ${L}×${pl} + ${P}×${pp} = ${f(dm)}\nDM per bar = ${f(dm)} ÷ ${N} = ${f(per,3)}`};}},
+ {type:"mcq",f:"Hebron Glass (Natsheh family)",t:"Classify furnace fuel",gen(r){const m=mc(r,"[[Indirect material]]",["Direct raw material","[[Component]]","Subcontract item"]);
+   return{text:"Hebron Glass melts recycled glass bottles to make vases. The furnace burns repurposed motor oil from local garages. How do you classify the motor oil?",...m,
+   sol:"The oil burns as fuel. It is needed for the process but is not inside the vase, so it is indirect material and goes to overhead. The bottles are the direct raw material."};}},
+ {type:"mcq",f:"NAPCO, Nablus",t:"Product or material?",gen(r){const m=mc(r,"Direct [[raw material]]",["Indirect material","A finished product","An interdivisional transfer"]);
+   return{text:"NAPCO extrudes aluminium [[profiles|profile]]. A window workshop in Ramallah buys these profiles and cuts them into frames. For the workshop, the profiles are:",...m,
+   sol:"For NAPCO the profiles are a product. The workshop applies labor to them, so for the workshop they are direct raw material."};}},
+ {type:"mcq",f:"Al-Tayf Dairy, Tulkarm",t:"Classify custom cups",gen(r){const m=mc(r,"[[Subcontract]] items",["Components","Indirect material","Raw material"]);
+   return{text:"Al-Tayf orders printed yogurt cups made to its own design by an outside printing house. No other company buys these cups. They are:",...m,
+   sol:"Items made by a supplier to the buyer's own design, not sold to others and not in a catalog, are subcontract items."};}},
+ {type:"mcq",f:"Window workshop, Nablus",t:"Classify standard gaskets",gen(r){const m=mc(r,"[[Component]]s",["Raw material","Subcontract items","Indirect material"]);
+   return{text:"A window maker buys standard rubber [[gaskets|gasket]] from a catalog and fits them as received. They are:",...m,
+   sol:"Standard catalog items used as purchased in assembly are components."};}},
+ {type:"num",f:"Window workshop, Nablus",t:"Material share of product cost",gen(r){const M=r.step(120,300,10),s=r.pick([40,50]),a=M/(s/100);
+   return{text:`Plant records show purchased material is ${s}% of product cost. The material in one aluminium window costs ₪${M}. Estimate the total product cost.`,
+   a,tol:1,u:"₪",hint:`Total = material ÷ ${s/100}.`,sol:`Total ≈ ${M} ÷ ${s/100} = ₪${f(a)}.`,calc:`total = ${M} / ${s/100} = ${f(a)}`};}},
+ {type:"mcq",f:"Any plant",t:"Which document?",gen(r){const m=mc(r,"[[Bill of materials]]",["[[Specification]]","[[Quotation]]","Purchase invoice"]);
+   return{text:"Which document lists part numbers, descriptions, quantities and units for a design?",...m,
+   sol:"The bill of materials (BOM) is the parts list. The specification gives exact grade and tolerance; a quotation gives a price."};}},
+ {type:"num",f:"Window workshop, Nablus",t:"Price a window BOM",gen(r){
+   const a=r.step(5.2,6.0,0.2),p1=r.int(22,26),b=r.step(5.6,6.4,0.2),p2=r.int(17,21),g=r.pick([1.2,1.32,1.44,1.56]),p3=r.step(50,60,5),k=r.int(10,13),p4=r.pick([5,6,7]),h=r.pick([2,3,4]);
+   const main=a*p1+b*p2+g*p3+k*2.5+4*p4,tot=main*(1+h/100);
+   return{text:`Price this BOM for one sliding window. Add small hardware (screws, clips) as ${h}% of all other items instead of pricing it piece by piece.`,
+   given:[["Frame profile",`${a} m at ₪${p1}/m`],["Sash profile",`${b} m at ₪${p2}/m`],["Glass pane",`${g} m² at ₪${p3}/m²`],["Rubber gasket",`${k} m at ₪2.5/m`],["Rollers",`4 Ea at ₪${p4}`],["Small hardware",`${h}% of the above`]],
+   a:tot,tol:0.5,u:"₪",hint:`Main items = ${f(a*p1)} + ${f(b*p2)} + ${f(g*p3)} + ${f(k*2.5)} + ${4*p4}. Then × ${1+h/100}.`,
+   sol:`Main items = ₪${f(main)}. With ${h}% hardware: ₪${f(tot)}.`,calc:`main = ${f(main)}\nDM = main × ${1+h/100} = ${f(tot)}`};}},
+ {type:"mcq",f:"Al-Tayf Dairy, Tulkarm",t:"Cream from a sister plant",gen(r){const m=mc(r,"An [[interdivisional transfer]]",["A commodity","A subcontract item","Indirect material"]);
+   return{text:"Al-Tayf ships cream from its Tulkarm plant to a sister plant with the same owner, at cost. For the sister plant this cream is:",...m,
+   sol:"Material moved between plants under common ownership, usually at cost, is an interdivisional transfer."};}},
+ {type:"boss",f:"Hebron Glass (Natsheh family)",t:"Rush order: consolidate the oxide buy",gen(r){
+   const q1=r.int(16,22),q2=r.int(16,22),q3=Math.min(24,Math.max(16,50-q1-q2+r.int(0,6))),T=q1+q2+q3,p1=r.int(90,100),p2=p1-13,p3=p1-21;
+   return{text:`Three glass jobs need ${q1} kg, ${q2} kg and ${q3} kg of colour oxide. Purchasing asks: order separately, or [[consolidate]] into one order?`,
+   given:[["1 to 24 kg",`₪${p1}/kg`],["25 to 49 kg",`₪${p2}/kg`],["50 kg or more",`₪${p3}/kg`]],
+   steps:[{q:"Cost of three separate orders",type:"num",a:T*p1,tol:1,u:"₪"},{q:"Cost of one order for all of it",type:"num",a:T*(T>=50?p3:p2),tol:1,u:"₪"},{q:"Saving from one order",type:"num",a:T*(p1-(T>=50?p3:p2)),tol:1,u:"₪"}],
+   sol:`Each separate order is under 25 kg, so each pays ₪${p1}/kg: ${T} × ${p1} = ₪${f(T*p1)}. One order of ${T} kg pays ₪${T>=50?p3:p2}/kg. Saving = ₪${f(T*(p1-(T>=50?p3:p2)))}.`,
+   calc:`separate = ${T}×${p1}\nsingle = ${T}×${T>=50?p3:p2}`};}}
+]},
+{key:"melt",name:"Melt shop",topic:"Additive processes: shape and losses",
+ intro:"Glass, soap and iron start as liquid. Use Ss = (Sf + L1) × (1 + L2 + L3) to find how much to melt or cook.",
+ cases:[
+ {type:"guided",f:"Hebron Glass (Natsheh family)",t:"Glass for a hand-blown vase",gen(r){
+   const Sf=r.step(400,520,10),L1=r.step(60,100,10),L2=r.int(6,12),L3=r.int(2,5),p=r.pick([1.0,1.2,1.4]);
+   const a1=Sf+L1,fac=1+L2/100+L3/100,Ss=a1*fac,Es=Sf/Ss*100,cost=Ss/1000*p;
+   return{text:"Use Ss = (Sf + L1) × (1 + L2 + L3) for one vase.",
+   given:[["Sf: final vase",`${Sf} g`],["L1: glass on the [[punty]] and trimmed neck",`${L1} g`],["L2: breakage [[scrap]]",`${L2}%`],["L3: loss in the melt",`${L3}%`],["Recycled [[cullet]] price",`₪${p}/kg`]],
+   steps:[{q:"Sf + L1",type:"num",a:a1,tol:0.5,u:"g",hint:`${Sf} + ${L1}.`},{q:"(1 + L2 + L3)",type:"num",a:fac,tol:0.001,u:"factor",hint:`1 + ${L2/100} + ${L3/100}.`},
+          {q:"Starting glass Ss",type:"num",a:Ss,tol:0.5,u:"g",hint:`${a1} × ${f(fac,3)}.`},{q:"Shape yield Es = Sf ÷ Ss × 100",type:"num",a:Es,tol:0.2,u:"%",hint:`${Sf} ÷ ${f(Ss,1)} × 100.`},
+          {q:"Glass cost per vase",type:"num",a:cost,tol:0.01,u:"₪",hint:`Convert to kg: ${f(Ss/1000,4)} kg × ₪${p}.`}],
+   sol:`Ss = ${a1} × ${f(fac,3)} = ${f(Ss,1)} g. Es = ${f(Es,1)}%. Cost = ₪${f(cost)}.`,calc:`Ss = (${Sf}+${L1})×(1+${L2/100}+${L3/100}) = ${f(Ss,1)} g`};}},
+ {type:"mcq",f:"Tuqan Soap Factory, Nablus",t:"Name the loss: drying",gen(r){const m=mc(r,"[[Shrinkage]] (L3)",["[[Waste]] (L1)","[[Scrap]] (L2)","[[Salvage]]"]);
+   return{text:"Nablus soap cubes dry for three months to a year and lose water mass. This loss is:",...m,sol:"Loss from drying, decay or other physical change in storage is shrinkage."};}},
+ {type:"mcq",f:"NAPCO, Nablus",t:"Name the loss: wrong hole",gen(r){const m=mc(r,"Scrap (L2)",["Waste (L1)","Shrinkage (L3)","[[Kerf]]"]);
+   return{text:"A worker drills a hole in the wrong place and the profile is rejected. The loss is:",...m,sol:"Faulty parts from mistakes or machine faults are scrap, estimated as a % from past records."};}},
+ {type:"mcq",f:"Iron foundry (teaching case)",t:"Name the loss: gating metal",gen(r){const m=mc(r,"Waste (L1), added as an amount",["Scrap (L2), added as a %","Shrinkage (L3), added as a %","Not part of Ss"]);
+   return{text:"In a casting, metal that fills the [[sprue]], runners and risers is:",...m,sol:"Gating metal is planned waste, L1: an amount in the same unit as Sf, added before the percentages."};}},
+ {type:"num",f:"Hebron Glass (Natsheh family)",t:"Glass for a plate",gen(r){const Sf=r.step(600,1000,50),L2=r.int(3,7),L3=r.int(2,4),Ss=Sf*(1+L2/100+L3/100);
+   return{text:`A glass plate has Sf = ${Sf} g. There is no trim (L1 = 0). Breakage is ${L2}% and melt loss is ${L3}%. Find Ss.`,a:Ss,tol:1,u:"g",
+   hint:`Ss = ${Sf} × (1 + ${L2/100} + ${L3/100}).`,sol:`Ss = ${Sf} × ${f(1+L2/100+L3/100,3)} = ${f(Ss,1)} g.`,calc:`Ss = ${Sf}×${f(1+L2/100+L3/100,3)}`};}},
+ {type:"num",f:"Iron foundry (teaching case)",t:"Iron for a manhole cover",gen(r){const V=r.step(5000,7000,250),g=r.step(700,1100,100),L2=r.int(4,8),L3=r.int(1,3),Ss=(V+g)*(1+L2/100+L3/100),kg=Ss*7.2/1000;
+   return{text:`A gray iron manhole cover has a CAD volume of ${f(V)} cm³. [[Gating]] needs ${g} cm³. Scrap is ${L2}% and shrinkage ${L3}%. [[Density]] is 7.2 g/cm³. How much iron must you melt?`,
+   a:kg,tol:0.1,u:"kg",hint:`Ss = (${V} + ${g}) × ${f(1+L2/100+L3/100,2)} cm³, then × 7.2 ÷ 1,000.`,sol:`Ss = ${f(Ss)} cm³ = ${f(kg)} kg.`,calc:`Ss = ${V+g}×${f(1+L2/100+L3/100,2)} = ${f(Ss)} cm³\nmass = ${f(Ss)}×7.2/1000 = ${f(kg)} kg`};}},
+ {type:"num",f:"Iron foundry (teaching case)",t:"Cost of a manhole cover",gen(r){const V=r.step(5000,7000,250),g=r.step(700,1100,100),L2=r.int(4,8),L3=r.int(1,3),p=r.pick([4.0,4.5,5.0]),kg=(V+g)*(1+L2/100+L3/100)*7.2/1000,c=kg*p;
+   return{text:`A cover has a CAD volume of ${f(V)} cm³, gating ${g} cm³, scrap ${L2}%, shrinkage ${L3}%, density 7.2 g/cm³. Iron costs ₪${p}/kg. Find the material cost per cover.`,
+   a:c,tol:0.5,u:"₪",hint:"Find the kg to melt first, then × price.",sol:`Mass = ${f(kg)} kg. Cost = ${f(kg)} × ${p} = ₪${f(c)}.`,calc:`cost = ${f(kg)}×${p} = ${f(c)}`};}},
+ {type:"num",f:"Tuqan Soap Factory, Nablus",t:"Fresh soap for a batch",gen(r){const B=r.step(5000,7000,500),w=r.pick([140,150,160,170]),L1=r.step(30,60,10),L2=r.int(2,4),L3=r.int(10,14),Sf=B*w/1000,Ss=(Sf+L1)*(1+L2/100+L3/100);
+   return{text:`A batch must deliver ${f(B)} bars of ${w} g dry soap. Edge [[trim]] (L1) is ${L1} kg. Scrap is ${L2}%. Drying loss (L3) is ${L3}%. How much fresh soap must the batch produce?`,
+   a:Ss,tol:1,u:"kg",hint:`Sf = ${f(B)} × ${w/1000} kg = ${f(Sf)} kg. Then apply the formula.`,sol:`Ss = (${f(Sf)} + ${L1}) × ${f(1+L2/100+L3/100,2)} = ${f(Ss,1)} kg.`,calc:`Ss = (${f(Sf)}+${L1})×${f(1+L2/100+L3/100,2)}`};}},
+ {type:"dec",f:"Hebron Glass (Natsheh family)",t:"Decision: choose a melt plan",gen(r){
+   const Sf=r.step(200,240,10),L1a=r.step(30,50,10),L2a=r.int(6,10),L1b=L1a-r.step(10,20,10);let L2b=L2a+r.int(4,8);
+   const A=(Sf+L1a)*(1+L2a/100+0.02);let B=(Sf+L1b)*(1+L2b/100+0.02);if(Math.abs(A-B)<2){L2b+=3;B=(Sf+L1b)*(1+L2b/100+0.02);}
+   const best=A<B?0:1,diff=Math.abs(A-B);
+   return{text:`A cup has Sf = ${Sf} g and melt loss 2%. Choose the plan that needs less glass per cup.`,
+   given:[["Plan A: trim L1",`${L1a} g`],["Plan A: breakage L2",`${L2a}%`],["Plan B: trim L1",`${L1b} g`],["Plan B: breakage L2",`${L2b}%`],["Cullet price","₪1.20/kg"]],
+   o:[`Plan A`,`Plan B`],c:best,hint:"Compute Ss for both plans with the additive formula, then compare.",
+   cons:i=>i===best?`Good call. Per 1,000 cups the other plan melts ${f(diff,1)} kg more glass (₪${f(diff*1.2)}).`:`This plan melts ${f(diff,1)} kg more glass per 1,000 cups, ₪${f(diff*1.2)} lost.`,
+   sol:`Plan A: Ss = ${f(A,1)} g. Plan B: Ss = ${f(B,1)} g. Plan ${best?"B":"A"} uses less glass.`,calc:`A = (${Sf}+${L1a})×${f(1+L2a/100+0.02,2)} = ${f(A,1)}\nB = (${Sf}+${L1b})×${f(1+L2b/100+0.02,2)} = ${f(B,1)}`};}},
+ {type:"boss",f:"Hebron Glass (Natsheh family)",t:"Rush order: cups from one shift",gen(r){
+   const C=r.step(40,60,5),Sf=r.step(200,240,10),L1=r.step(20,40,10),L2=r.int(6,10),Ss=(Sf+L1)*(1+L2/100+0.02),n=Math.floor(C*1000/Ss),left=C*1000-n*Ss;
+   return{text:`A rush order wants as many cups as possible from one shift's [[cullet]].`,
+   given:[["Cullet available",`${C} kg`],["Sf: one cup",`${Sf} g`],["L1: trim",`${L1} g`],["L2: breakage",`${L2}%`],["L3: melt loss","2%"]],
+   steps:[{q:"Ss per cup",type:"num",a:Ss,tol:0.5,u:"g"},{q:"Cups you can start (whole number)",type:"num",a:n,tol:0,u:"cups"},{q:"Glass left in the furnace",type:"num",a:left,tol:2,u:"g"}],
+   sol:`Ss = ${f(Ss,1)} g. ${C*1000} ÷ ${f(Ss,1)} = ${f(C*1000/Ss,2)}, so ${n} cups. Left over = ${f(left,0)} g.`,calc:`Ss = (${Sf}+${L1})×${f(1+L2/100+0.02,2)}\nn = floor(${C*1000}/Ss)`};}}
+]},
+{key:"cut",name:"Cutting shop",topic:"Subtractive processes, layout and yield",
+ intro:"Parts are cut from bought stock: profiles, stone blocks, soap floors. Count parts per stock unit, round the right way, and choose the best layout.",
+ cases:[
+ {type:"guided",f:"NAPCO, Nablus",t:"Window parts from a 6 m profile",gen(r){
+   const P=r.step(1100,1300,20),k=r.pick([3,4,5]),tr=r.pick([15,20,25,30]),s=r.pick([1,2,3]),m=r.pick([1.1,1.25,1.4]),pr=r.pick([14,16,18]);
+   const use=6000-tr,per=P+k,n=Math.floor(use/per),stock=6000/n*(1+s/100),cost=stock/1000*m*pr,Es=P/stock*100;
+   return{text:"Cut window parts from aluminium [[profiles|profile]]. Follow the subtractive steps.",
+   given:[["Profile length","6,000 mm"],["Part length",`${f(P)} mm`],["Saw [[kerf]]",`${k} mm per cut`],["End [[trim]]",`${tr} mm`],["Scrap",`${s}%`],["Profile mass",`${m} kg/m`],["Price",`₪${pr}/kg`]],
+   steps:[{q:"Usable length",type:"num",a:use,tol:0.5,u:"mm",hint:`6,000 − ${tr}.`},{q:"Length used per part (part + kerf)",type:"num",a:per,tol:0.5,u:"mm",hint:`${P} + ${k}.`},
+          {q:"Parts per profile (whole number)",type:"num",a:n,tol:0,u:"parts",hint:`${f(use)} ÷ ${f(per)} = ${f(use/per,2)}. Round down.`},
+          {q:`Stock per part, with ${s}% scrap`,type:"num",a:stock,tol:0.5,u:"mm",hint:`6,000 ÷ ${n} × ${1+s/100}.`},
+          {q:"Material cost per part",type:"num",a:cost,tol:0.02,u:"₪",hint:`${f(stock/1000,4)} m × ${m} kg/m × ₪${pr}.`},
+          {q:"Shape yield by length",type:"num",a:Es,tol:0.2,u:"%",hint:`${P} ÷ ${f(stock,1)} × 100.`}],
+   sol:`${n} parts per profile. Stock per part = ${f(stock,1)} mm. Cost = ₪${f(cost)}. Yield = ${f(Es,1)}%.`,calc:`n = floor(${use}/${per}) = ${n}\nstock = 6000/${n}×${1+s/100} = ${f(stock,1)}`};}},
+ {type:"mcq",f:"Any cutting shop",t:"Rounding parts per bar",gen(r){const m=mc(r,"Down",["Up","To the nearest whole number","Not at all"]);
+   return{text:"Parts per bar = usable length ÷ length per part. You round this number:",...m,sol:"Round down. A fraction of a part is waste left on the bar."};}},
+ {type:"mcq",f:"Any cutting shop",t:"Rounding bars to buy",gen(r){const m=mc(r,"Up",["Down","To the nearest whole number","Not at all"]);
+   return{text:"Bars to buy = parts needed ÷ parts per bar. You round this number:",...m,sol:"Round up. Suppliers sell whole bars, and every part must be made."};}},
+ {type:"num",f:"Nassar Stone, Al-Khader",t:"Yield of a limestone block",gen(r){const V=r.step(2.6,3.4,0.1),Sf=+(V*r.step(0.6,0.8,0.05)).toFixed(2),Es=Sf/V*100;
+   return{text:`A limestone block of ${V} m³ gives ${Sf} m³ of finished [[slabs|slab]]. Find the shape yield.`,a:Es,tol:0.2,u:"%",hint:"Es = Sf ÷ Ss × 100.",
+   sol:`Es = ${Sf} ÷ ${V} × 100 = ${f(Es,1)}%. An NNU study reports 15% to 85% of extracted stone is lost in Palestinian stone factories.`,calc:`Es = ${Sf}/${V}×100`};}},
+ {type:"num",f:"Nassar Stone, Al-Khader",t:"Slabs per block",gen(r){const H=r.step(1400,1800,50),t=r.pick([20,30]),k=r.pick([4,5,6]),d=r.pick([40,50,60]),n=Math.floor((H-d)/(t+k));
+   return{text:`A gang saw cuts a block ${f(H)} mm high into ${t} mm slabs. Each cut loses a ${k} mm [[kerf]]. Top and bottom [[dressing]] removes ${d} mm in total. How many slabs per block?`,
+   a:n,tol:0,u:"slabs",hint:`Usable height ${H-d} mm. Each slab uses ${t+k} mm. Round down.`,sol:`(${H} − ${d}) ÷ ${t+k} = ${f((H-d)/(t+k),2)}, so ${n} slabs.`,calc:`n = floor(${H-d}/${t+k}) = ${n}`};}},
+ {type:"num",f:"Nassar Stone, Al-Khader",t:"Yield by thickness",gen(r){const H=r.step(1400,1800,50),t=r.pick([20,30]),k=r.pick([4,5,6]),d=r.pick([40,50,60]),n=Math.floor((H-d)/(t+k)),Es=n*t/H*100;
+   return{text:`A block ${f(H)} mm high is cut into ${t} mm slabs with a ${k} mm kerf and ${d} mm total dressing. Find the shape yield by thickness.`,
+   a:Es,tol:0.2,u:"%",hint:`First slabs = floor(${H-d} ÷ ${t+k}). Then slabs × ${t} ÷ ${H} × 100.`,sol:`${n} slabs × ${t} mm = ${n*t} mm of ${H} mm. Es = ${f(Es,1)}%.`,calc:`Es = ${n}×${t}/${H}×100`};}},
+ {type:"dec",f:"Nassar Stone, Al-Khader",t:"Decision: tile layout",gen(r){
+   let W,L,a,b,A,B,tries=0;do{W=r.pick([1600,1800,2000]);L=r.step(2600,3200,100);[a,b]=r.pick([[300,600],[400,600],[400,800],[300,500]]);
+     A=Math.floor(W/b)*Math.floor(L/a);B=Math.floor(W/a)*Math.floor(L/b);tries++;}while(A===B&&tries<30);
+   const best=A>B?0:1;
+   return{text:`Cut ${a} × ${b} mm tiles from a ${f(W)} × ${f(L)} mm [[slab]]. Ignore kerf. Pick the layout that gives more tiles.`,
+   o:[`Layout A: ${b} mm side across the ${f(W)} mm width`,`Layout B: ${a} mm side across the ${f(W)} mm width`],c:best,hint:"Count tiles across and along for each layout, round each down, then multiply.",
+   cons:i=>i===best?`Good call: ${Math.max(A,B)} tiles against ${Math.min(A,B)}.`:`This layout gives ${Math.min(A,B)} tiles; the other gives ${Math.max(A,B)}. You lose ${Math.abs(A-B)} tiles per slab.`,
+   sol:`A: ${Math.floor(W/b)} × ${Math.floor(L/a)} = ${A}. B: ${Math.floor(W/a)} × ${Math.floor(L/b)} = ${B}.`,calc:`A = floor(${W}/${b})×floor(${L}/${a}) = ${A}\nB = floor(${W}/${a})×floor(${L}/${b}) = ${B}`};}},
+ {type:"num",f:"Nassar Stone, Al-Khader",t:"Yield of the best layout",gen(r){
+   let W,L,a,b,A,B,tries=0;do{W=r.pick([1600,1800,2000]);L=r.step(2600,3200,100);[a,b]=r.pick([[300,600],[400,600],[400,800],[300,500]]);
+     A=Math.floor(W/b)*Math.floor(L/a);B=Math.floor(W/a)*Math.floor(L/b);tries++;}while(A===B&&tries<30);
+   const n=Math.max(A,B),Es=n*a*b/(W*L)*100;
+   return{text:`Cut ${a} × ${b} mm tiles from a ${f(W)} × ${f(L)} mm slab, ignoring kerf. Use the better orientation. Find the shape yield by area.`,
+   a:Es,tol:0.2,u:"%",hint:"Find the better layout first, then tiles × tile area ÷ slab area × 100.",sol:`Best layout gives ${n} tiles. Es = ${n} × ${a*b/1e6} m² ÷ ${f(W*L/1e6,3)} m² = ${f(Es,1)}%.`,calc:`Es = ${n}×${a}×${b}/(${W}×${L})×100`};}},
+ {type:"num",f:"Tuqan Soap Factory, Nablus",t:"Cubes from a soap floor",gen(r){const W=r.step(2800,3200,100),L=r.step(3800,4200,100),c=r.pick([50,60,70]),t=r.pick([20,30,40]),n=Math.floor((W-2*t)/c)*Math.floor((L-2*t)/c);
+   return{text:`Fresh soap is spread on a floor frame ${f(W)} × ${f(L)} mm and cut into cubes with a ${c} × ${c} mm top face. [[Trim]] ${t} mm from every edge. How many cubes?`,
+   a:n,tol:0,u:"cubes",hint:`Usable area ${W-2*t} × ${L-2*t} mm. Divide each side by ${c}, round down, multiply.`,sol:`${Math.floor((W-2*t)/c)} × ${Math.floor((L-2*t)/c)} = ${f(n)} cubes.`,calc:`n = floor(${W-2*t}/${c})×floor(${L-2*t}/${c})`};}},
+ {type:"boss",f:"NAPCO, Nablus",t:"Rush order: profiles to buy",gen(r){
+   const P=r.step(1100,1300,20),k=r.pick([3,4,5]),tr=r.pick([15,20,25]),s=r.pick([1,2,3]),m=r.pick([1.1,1.25,1.4]),pr=r.pick([14,16,18]),N=r.step(150,300,10);
+   const n=Math.floor((6000-tr)/(P+k)),starts=Math.ceil(N*(1+s/100)-1e-9),bars=Math.ceil(starts/n),cost=bars*6*m*pr;
+   return{text:`A customer needs ${N} good window parts by tomorrow. Allow ${s}% scrap on starts.`,
+   given:[["Profile length","6,000 mm"],["Part length",`${f(P)} mm`],["Kerf",`${k} mm`],["End trim",`${tr} mm`],["Profile mass",`${m} kg/m`],["Price",`₪${pr}/kg`]],
+   steps:[{q:"Parts per profile",type:"num",a:n,tol:0,u:"parts"},{q:"Profiles to buy",type:"num",a:bars,tol:0,u:"profiles"},{q:"Material purchase cost",type:"num",a:cost,tol:1,u:"₪"}],
+   sol:`n = ${n}. Starts = ${N} × ${1+s/100} = ${f(N*(1+s/100),1)}, round up to ${starts}. Profiles = ${starts} ÷ ${n}, round up to ${bars}. Cost = ${bars} × 6 × ${m} × ${pr} = ₪${f(cost)}.`,calc:`bars = ceil(${starts}/${n}) = ${bars}`};}}
+]},
+{key:"scrap",name:"Scrap yard",topic:"Material cost and salvage",
+ intro:"Offcuts, chips and broken glass have value, or cost money to remove. Use Vs = (Ss − Sf) × Cs and Cdm = Ss × Cms − Vs.",
+ cases:[
+ {type:"guided",f:"NAPCO, Nablus",t:"Door profile set with salvage",gen(r){
+   const Sf=r.step(7.5,9.5,0.1),Ss=+(Sf*(1+r.pick([.1,.125,.15,.2]))).toFixed(1),Cm=r.pick([14,16,18]),Cs=r.pick([5,6,7]);
+   const w=Ss-Sf,Vs=w*Cs,pc=Ss*Cm,Cdm=pc-Vs,Es=Sf/Ss*100;
+   return{text:"Find the direct material cost of a door profile set. Scrap aluminium is sold back.",
+   given:[["Sf: aluminium in the set",`${Sf} kg`],["Ss: aluminium bought",`${Ss} kg`],["Cms: purchase price",`₪${Cm}/kg`],["Cs: [[salvage]] price",`₪${Cs}/kg`]],
+   steps:[{q:"Waste and scrap (Ss − Sf)",type:"num",a:w,tol:0.01,u:"kg",hint:`${Ss} − ${Sf}.`},{q:"Salvage value Vs",type:"num",a:Vs,tol:0.02,u:"₪",hint:`${f(w)} × ${Cs}.`},
+          {q:"Purchase cost Ss × Cms",type:"num",a:pc,tol:0.05,u:"₪",hint:`${Ss} × ${Cm}.`},{q:"Direct material cost Cdm",type:"num",a:Cdm,tol:0.05,u:"₪",hint:`${f(pc)} − ${f(Vs)}.`},
+          {q:"Shape yield",type:"num",a:Es,tol:0.2,u:"%",hint:`${Sf} ÷ ${Ss} × 100.`}],
+   sol:`Vs = ₪${f(Vs)}. Cdm = ₪${f(Cdm)}. Es = ${f(Es,1)}%.`,calc:`Vs = (${Ss}−${Sf})×${Cs}\nCdm = ${Ss}×${Cm} − Vs`};}},
+ {type:"mcq",f:"Any plant",t:"Sign of Cs",gen(r){const m=mc(r,"Negative",["Positive","Zero","Equal to Cms"]);
+   return{text:"A factory pays a truck to [[haul]] its waste away. In Vs = (Ss − Sf) × Cs, the value of Cs is:",...m,sol:"Cs is negative. Vs becomes negative, and subtracting a negative Vs raises Cdm."};}},
+ {type:"num",f:"Nassar Stone, Al-Khader",t:"Block cost with haul-away",gen(r){const M=r.step(2.6,3.2,0.1),p=r.step(500,700,50),w=r.step(0.6,1.0,0.1),h=r.pick([15,20,25]),Sf=+(M-w).toFixed(1),C=M*p+w*h;
+   return{text:`A ${M} t block costs ₪${p}/t. It gives ${Sf} t of finished slabs. Offcuts and [[sludge]] cost ₪${h}/t to haul away. Find Cdm per block.`,
+   a:C,tol:1,u:"₪",hint:`Cs = −${h}. Vs = (${M} − ${Sf}) × (−${h}). Cdm = ${M} × ${p} − Vs.`,sol:`Purchase ₪${f(M*p)}. Vs = −₪${f(w*h)}. Cdm = ₪${f(C)}.`,calc:`Cdm = ${M}×${p} − (${f(w,1)}×−${h}) = ${f(C)}`};}},
+ {type:"mcq",f:"Any plant",t:"What do you pay for?",gen(r){const m=mc(r,"You pay for Ss, then recover salvage",["You pay for Sf only","Salvage always raises material cost","Shape yield can exceed 100%"]);
+   return{text:"Which statement is true?",...m,sol:"You buy and pay for Ss. Salvage, when sold, recovers part of that money."};}},
+ {type:"num",f:"NAPCO, Nablus",t:"Billets for a profile order",gen(r){const Sf=r.step(4000,6000,500),w=r.int(10,14),sc=r.pick([1,1.5,2]),b=r.int(9,11),cs=r.pick([6,7,8]),Ss=Sf*(1+w/100+sc/100+0.005),Vs=(Ss-Sf)*cs,C=Ss*b-Vs;
+   return{text:`An order needs ${f(Sf)} kg of finished profiles. [[Extrusion]] butt and trims are ${w}%, scrap ${sc}% and shrinkage 0.5%, all as % of Sf. [[Billets|billet]] cost ₪${b}/kg and scrap aluminium sells for ₪${cs}/kg. Find Cdm for the order.`,
+   a:C,tol:5,u:"₪",hint:`Ss = ${f(Sf)} × ${f(1+w/100+sc/100+0.005,3)}. Vs = (Ss − Sf) × ${cs}.`,sol:`Ss = ${f(Ss)} kg. Vs = ₪${f(Vs)}. Cdm = ₪${f(C)}.`,calc:`Ss = ${f(Ss)}\nCdm = Ss×${b} − ${f(Vs)} = ${f(C)}`};}},
+ {type:"num",f:"NAPCO, Nablus",t:"Cost per kg of finished profile",gen(r){const Sf=r.step(4000,6000,500),w=r.int(10,14),b=r.int(9,11),cs=r.pick([6,7,8]),Ss=Sf*(1+w/100+0.02),C=Ss*b-(Ss-Sf)*cs,pk=C/Sf;
+   return{text:`For ${f(Sf)} kg of profiles, total losses are ${w+2}% of Sf. Billets cost ₪${b}/kg and scrap sells at ₪${cs}/kg. What is the direct material cost per kg of finished profile?`,
+   a:pk,tol:0.01,u:"₪/kg",hint:"Find Cdm for the whole order, then divide by Sf.",sol:`Cdm = ₪${f(C)}. Per kg = ₪${f(pk)}, above the billet price because of the losses.`,calc:`per kg = ${f(C)}/${Sf}`};}},
+ {type:"num",f:"NAPCO, Nablus",t:"One window part with salvage",gen(r){const st=r.step(1.15,1.35,0.01),P=+(st-r.step(0.03,0.06,0.01)).toFixed(2),m=r.pick([1.1,1.25,1.4]),pr=r.pick([14,16,18]),cs=r.pick([5,6,7]),Vs=(st-P)*m*cs,C=st*m*pr-Vs;
+   return{text:`Stock per part is ${st} m and the part is ${P} m long. Profile mass ${m} kg/m, price ₪${pr}/kg. Offcuts sell for ₪${cs}/kg. Find Cdm per part.`,
+   a:C,tol:0.02,u:"₪",hint:`Ss = ${st} × ${m} kg. Waste = (${st} − ${P}) × ${m} kg.`,sol:`Purchase ₪${f(st*m*pr)}. Vs = ₪${f(Vs)}. Cdm = ₪${f(C)}.`,calc:`Cdm = ${st}×${m}×${pr} − (${f(st-P,2)}×${m}×${cs})`};}},
+ {type:"dec",f:"NAPCO, Nablus",t:"Decision: sell or remelt scrap",gen(r){let s=r.pick([5,6,7]),v=r.pick([8,9,10]),c=r.pick([1,2,3,4]);if(v-c===s)c+=1;const best=Math.max(s,v-c);
+   const opts=[`Sell it: Cs = ₪${s}/kg`,`Remelt it: Cs = ₪${v-c}/kg`];const ci=s>v-c?0:1;
+   return{text:`NAPCO can sell aluminium scrap at ₪${s}/kg, or remelt it in-house into billet worth ₪${v}/kg at a remelting cost of ₪${c}/kg. Which Cs should the estimate use?`,
+   o:opts,c:ci,hint:"Compare the net value the plant recovers per kg.",
+   cons:i=>i===ci?`Good call: ₪${best}/kg recovered.`:`You recover ₪${Math.min(s,v-c)}/kg instead of ₪${best}/kg, ₪${Math.abs(s-(v-c))} lost per kg of scrap.`,
+   sol:`Sell: ₪${s}/kg. Remelt: ${v} − ${c} = ₪${v-c}/kg. Use the higher one, ₪${best}/kg.`,calc:`Cs = max(${s}, ${v}−${c}) = ${best}`};}},
+ {type:"num",f:"Nassar Stone, Al-Khader",t:"Haul or sell the sludge?",gen(r){const w=r.step(0.6,1.0,0.1),h=r.int(15,25),sp=r.int(3,8),d=r.int(6,12),sav=w*((sp-d)+h);
+   return{text:`Each block leaves ${w} t of waste. Option A: [[haul]] it away at ₪${h}/t. Option B: sell it to a brick maker at ₪${sp}/t, after drying that costs ₪${d}/t. How much does option B save per block compared with A?`,
+   a:sav,tol:0.1,u:"₪",hint:`Net Cs for B = ${sp} − ${d}. Cs for A = −${h}. Saving = ${w} × (Cs_B − Cs_A).`,sol:`A: Vs = ${w} × (−${h}) = −₪${f(w*h)}. B: Vs = ${w} × (${sp-d}) = ₪${f(w*(sp-d))}. Saving = ₪${f(sav)}.`,calc:`saving = ${w}×((${sp}−${d})−(−${h}))`};}},
+ {type:"boss",f:"Hebron Glass (Natsheh family)",t:"Rush order: true cost of a cup",gen(r){
+   const C=r.step(40,60,5),pc=r.pick([1.0,1.2,1.4]),g=r.step(200,240,10),n=Math.floor(C*1000/(g*1.25)),Sf=n*g/1000,Vs=(C-Sf)*pc,per=(C*pc-Vs)/n;
+   return{text:`A shift buys ${C} kg of cullet at ₪${pc}/kg and makes ${n} cups of ${g} g. Broken and trimmed glass is remelted next shift, so value it at Cs = ₪${pc}/kg.`,
+   given:[["Cullet bought",`${C} kg`],["Price and Cs",`₪${pc}/kg`],["Cups made",`${n}`],["Glass per cup",`${g} g`]],
+   steps:[{q:"Sf: glass in all cups",type:"num",a:Sf,tol:0.02,u:"kg"},{q:"Salvage value Vs",type:"num",a:Vs,tol:0.05,u:"₪"},{q:"Cdm per cup",type:"num",a:per,tol:0.01,u:"₪"}],
+   sol:`Sf = ${f(Sf)} kg. Vs = (${C} − ${f(Sf)}) × ${pc} = ₪${f(Vs)}. Cdm = ${f(C*pc)} − ${f(Vs)} = ₪${f(C*pc-Vs)}, so ₪${f(per,3)} per cup.`,calc:`per cup = (${C}×${pc} − Vs)/${n}`};}}
+]},
+{key:"buy",name:"Purchasing office",topic:"Pricing policies and joint cost",
+ intro:"The same oil, bought at different times, has different prices. Pick the right policy, and share joint costs across products.",
+ cases:[
+ {type:"guided",f:"Tuqan Soap Factory, Nablus",t:"Price olive oil from inventory",gen(r){
+   const qA=r.step(2500,3500,500),pA=r.int(24,27),qB=r.step(1500,2500,500),pB=pA+r.int(2,4),pC=pB+r.int(1,2),pN=pC+r.int(1,3),pD=pN+r.int(1,3),x=r.step(500,1000,500),J=qA+x,mo=(qA*pA+x*pB)/J;
+   return{text:`Olive oil prices change by season. Price a job of ${f(J)} kg issued at t = 2. Stores issue the oldest oil first: ${f(qA)} kg from lot A and ${f(x)} kg from lot B.`,
+   given:[["Lot A, bought t = −4",`${f(qA)} kg at ₪${pA}/kg`],["Lot B, bought t = −2",`${f(qB)} kg at ₪${pB}/kg`],["Price today (E, t = 0)",`₪${pC}/kg`],["Replacement lot arrives t = 2",`₪${pN}/kg`],["[[Forecast]] at delivery (D, t = 6)",`₪${pD}/kg`]],
+   steps:[{q:"Original cost (FIFO) unit price",type:"num",a:pA,tol:0.01,u:"₪/kg",hint:"Oldest [[lot]] still in stock."},{q:"Last cost (LIFO) unit price",type:"num",a:pB,tol:0.01,u:"₪/kg",hint:"Newest lot in stock."},
+          {q:"Current cost unit price",type:"num",a:pC,tol:0.01,u:"₪/kg",hint:"Price at the estimate, t = 0."},{q:"MOOP unit price (weighted by kg used)",type:"num",a:mo,tol:0.01,u:"₪/kg",hint:`(${qA} × ${pA} + ${x} × ${pB}) ÷ ${J}.`},
+          {q:"MOOP material cost of the job",type:"num",a:mo*J,tol:5,u:"₪",hint:`MOOP price × ${f(J)}.`}],
+   sol:`FIFO ₪${pA}, LIFO ₪${pB}, Current ₪${pC}. MOOP = ₪${f(mo)}/kg, job ₪${f(mo*J)}.`,calc:`MOOP = (${qA}×${pA} + ${x}×${pB})/${J} = ${f(mo,3)}`};}},
+ {type:"mcq",f:"Tuqan Soap Factory, Nablus",t:"Lead-time replacement price",gen(r){const pA=r.int(24,27),pB=pA+r.int(2,4),pC=pB+r.int(1,2),pN=pC+r.int(1,3);const m=mc(r,`₪${pN}/kg`,[`₪${pA}/kg`,`₪${pB}/kg`,`₪${pC}/kg`]);
+   return{text:`Oil lots in stock cost ₪${pA}/kg (oldest) and ₪${pB}/kg (newest). Today's price is ₪${pC}/kg. The [[replacement]] lot ordered after the job is won will cost ₪${pN}/kg. Under the lead-time replacement (NIFO) policy, the unit price is:`,...m,
+   sol:`NIFO uses the price of the replacement lot: ₪${pN}/kg.`};}},
+ {type:"num",f:"Tuqan Soap Factory, Nablus",t:"Delivery policy job cost",gen(r){const J=r.step(3000,4500,500),pD=r.int(32,38);
+   return{text:`A soap job needs ${f(J)} kg of oil. The [[forecast]] price at delivery (D) is ₪${pD}/kg. Find the job material cost under the delivery policy.`,a:J*pD,tol:5,u:"₪",
+   hint:"Use the forecast price at delivery for every kg.",sol:`${f(J)} × ₪${pD} = ₪${f(J*pD)}.`,calc:`job = ${J}×${pD}`};}},
+ {type:"mcq",f:"NAPCO, Nablus",t:"Who carries the price risk?",gen(r){const m=mc(r,"The buyer (NAPCO)",["The seller","Nobody: QPE fixes the price","The bank"]);
+   return{text:"NAPCO signs a quote or price-in-effect (QPE) contract for billets. Aluminium prices rise and the seller proves higher costs at delivery. Who pays the increase?",...m,
+   sol:"Under QPE the buyer pays the difference. A fixed-price quotation would leave that risk with the seller."};}},
+ {type:"mcq",f:"Any warehouse",t:"Lowest estimate under inflation",gen(r){const m=mc(r,"Original (FIFO)",["Current","Lead-time replacement (NIFO)","Delivery"]);
+   return{text:"Prices rise every period. Which policy gives the lowest unit price?",...m,
+   sol:"Under inflation the oldest lot is the cheapest, so FIFO gives the lowest estimate and may understate what replacing the stock will cost."};}},
+ {type:"num",f:"Tuqan Soap Factory, Nablus",t:"MOOP across past and future lots",gen(r){const qA=r.step(2500,3500,500),pA=r.int(24,27),qB=r.step(1500,2500,500),pB=pA+r.int(2,4),y=r.step(500,1500,500),pN=pB+r.int(3,5),J=qA+qB+y,mo=(qA*pA+qB*pB+y*pN)/J;
+   return{text:`A large job uses ${f(qA)} kg from lot A (₪${pA}/kg), ${f(qB)} kg from lot B (₪${pB}/kg) and ${f(y)} kg from a new lot (₪${pN}/kg). Find the MOOP unit price.`,
+   a:mo,tol:0.01,u:"₪/kg",hint:`(${qA} × ${pA} + ${qB} × ${pB} + ${y} × ${pN}) ÷ ${J}.`,sol:`MOOP = ${f(qA*pA+qB*pB+y*pN)} ÷ ${f(J)} = ₪${f(mo)}/kg.`,calc:`MOOP = Σ(q×p)/${J}`};}},
+ {type:"mcq",f:"Al-Tayf Dairy, Tulkarm",t:"Name the point",gen(r){const m=mc(r,"[[Split point]]",["Break-even point","Reorder point","Lead time"]);
+   return{text:"Raw milk goes through one process, then becomes separate products: cream, skim milk and later labneh. The point where one material becomes separate products is the:",...m,
+   sol:"The split point. Costs before it are joint; costs after it belong to each product."};}},
+ {type:"num",f:"Al-Tayf Dairy, Tulkarm",t:"Allocate joint milk cost",gen(r){const L=r.step(60000,80000,5000),p=r.pick([2.2,2.4,2.6]),c=r.int(6,10),a=L*p*c/100;
+   return{text:`The plant processes ${f(L)} L of raw milk per day at ₪${p}/L. At the split point ${c}% of the volume becomes cream and the rest skim milk. [[Allocate]] the [[joint cost]] by volume. What cost goes to cream?`,
+   a,tol:5,u:"₪",hint:`Joint cost = ${f(L)} × ${p}. Cream share = ${c}%.`,sol:`Joint cost ₪${f(L*p)}. Cream = ${c}% = ₪${f(a)}.`,calc:`cream = ${L}×${p}×${c/100}`};}},
+ {type:"num",f:"Nassar Stone, Al-Khader",t:"Do chips recover their cost?",gen(r){const B=r.step(1500,1900,20),c=r.int(12,18),inc=r.step(150,250,10),m=inc-B*c/100;
+   return{text:`A block costs ₪${f(B)}. By mass it splits into premium slabs, tiles and ${c}% chips. Allocate cost by mass. The chips sell for ₪${inc}. Find chip income minus allocated cost (type a loss as a negative number).`,
+   a:m,tol:0.5,u:"₪",hint:`Chip cost = ${c/100} × ${f(B)}.`,sol:`Chip cost = ₪${f(B*c/100)}. Income − cost = ₪${f(m)}.`,calc:`margin = ${inc} − ${B}×${c/100}`};}},
+ {type:"boss",f:"Tuqan Soap Factory, Nablus",t:"Rush order: how big is the policy gap?",gen(r){
+   const qA=r.step(2500,3500,500),pA=r.int(24,27),pB=pA+r.int(2,4),x=r.step(500,1000,500),J=qA+x,pD=pB+r.int(5,8),D=J*pD,M=qA*pA+x*pB,g=(D-M)/M*100;
+   return{text:`The sales team wants one number for a ${f(J)} kg oil job. Compare the delivery policy with MOOP.`,
+   given:[["Used from lot A",`${f(qA)} kg at ₪${pA}/kg`],["Used from lot B",`${f(x)} kg at ₪${pB}/kg`],["Forecast at delivery",`₪${pD}/kg`]],
+   steps:[{q:"Job cost under the delivery policy",type:"num",a:D,tol:5,u:"₪"},{q:"Job cost under MOOP",type:"num",a:M,tol:5,u:"₪"},{q:"Delivery above MOOP",type:"num",a:g,tol:0.2,u:"%"}],
+   sol:`Delivery ₪${f(D)}. MOOP ₪${f(M)}. Gap = ${f(g,1)}%. The policy choice alone moves the estimate this much.`,calc:`gap = (${D}−${M})/${M}×100`};}}
+]}
+];
+
+/* ============ State ============ */
+const KEY="plant-shift-material-v1";
+let S={name:"",crew:"",cur:0,teacher:false,sound:true,p:{},best:{},night:{},nightRuns:{},terms:[],badges:{},log:[],tab:"orders"};
+function load(){try{const x=localStorage.getItem(KEY);if(x)S=Object.assign(S,JSON.parse(x));}catch(e){}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+const id=(s,i)=>`${s+1}.${String(i+1).padStart(2,"0")}`;
+const P=(s,i)=>S.p[id(s,i)]||{st:"open",pts:0,tries:0,hint:0,tw:0,step:0,sp:[]};
+function setP(s,i,o){S.p[id(s,i)]=Object.assign(P(s,i),o);save();}
+const isDone=(s,i)=>P(s,i).st!=="open"&&P(s,i).st!=="twin";
+const maxPts=i=>i===9?20:5+(i+1);
+const stMax=110;
+const stPts=s=>ST[s].cases.reduce((a,c,i)=>a+(P(s,i).pts||0),0);
+const stDoneN=s=>ST[s].cases.filter((c,i)=>isDone(s,i)).length;
+const cleared=s=>isDone(s,9);
+const stOpen=s=>S.teacher||s===0||cleared(s-1)||(S.best[s-1]||0)>0;
+function caseOpen(s,i){if(S.teacher)return true;if(!stOpen(s))return false;if(i===0)return true;if(!isDone(s,0))return false;
+  if(i<9)return true;let n=0;for(let k=1;k<9;k++)if(isDone(s,k))n++;return n>=6;}
+const hintsUsed=s=>ST[s].cases.reduce((a,c,i)=>a+(P(s,i).hint||0),0);
+function stars(s){const best=Math.max(S.best[s]||0,cleared(s)?stPts(s):0);const pc=best/stMax;let n=0;if(pc>=.7)n=1;if(pc>=.85)n=2;if(pc>=.95&&(cleared(s)?hintsUsed(s)===0:true))n=3;return n;}
+const bestPts=s=>Math.max(S.best[s]||0,stPts(s));
+function seedFor(s,i){const p=P(s,i);return `${(S.crew||S.name||"solo").trim().toLowerCase()}|${id(s,i)}|t${p.tw||0}|n${S.nightRuns[s]||0}`;}
+function caseData(s,i){return ST[s].cases[i].gen(R(seedFor(s,i)));}
+
+/* ============ Sound ============ */
+let AC=null;
+function tone(seq){if(!S.sound)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();let t=AC.currentTime;
+  seq.forEach(([fr,d,ty])=>{const o=AC.createOscillator(),g=AC.createGain();o.type=ty||"sine";o.frequency.value=fr;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.16,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d+.02);t+=d*.9;});}catch(e){}}
+const sOK=()=>tone([[660,.12],[990,.18]]),sBad=()=>tone([[180,.25,"square"]]),sHint=()=>tone([[520,.1,"triangle"]]),
+      sWin=()=>tone([[523,.13],[659,.13],[784,.13],[1047,.32]]),sClick=()=>tone([[300,.05,"triangle"]]),sHorn=()=>tone([[392,.25,"sawtooth"],[523,.35,"sawtooth"]]);
+
+/* ============ UI helpers ============ */
+const $=x=>document.getElementById(x);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function toast(t){const e=$("toast");e.textContent=t;e.classList.add("show");clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove("show"),2600);}
+const parseNum=v=>{v=String(v||"").replace(/[,\s₪%]/g,"").replace("−","-");return v===""?NaN:Number(v);};
+const near=(v,a,t)=>Math.abs(v-a)<=t+1e-9;
+
+/* ============ Plant map ============ */
+const ROOMS=[{x:40,y:50},{x:300,y:50},{x:560,y:50},{x:560,y:330},{x:300,y:330}];
+const DOCK={x:40,y:330};
+const ICONS=[
+ (x,y)=>`<rect x="${x}" y="${y}" width="44" height="30" fill="var(--steel)"/><rect x="${x+50}" y="${y+8}" width="20" height="22" fill="var(--steel)"/><circle cx="${x+12}" cy="${y+34}" r="5" fill="var(--wall)"/><circle cx="${x+58}" cy="${y+34}" r="5" fill="var(--wall)"/>`,
+ (x,y)=>`<path d="M${x} ${y+38}h50v-26a25 25 0 0 0-50 0z" fill="var(--steel)"/><path d="M${x+15} ${y+38}v-14a10 10 0 0 1 20 0v14z" fill="#E8762B"/><rect x="${x+20}" y="${y-18}" width="10" height="16" fill="var(--steel)"/>`,
+ (x,y)=>`<circle cx="${x+22}" cy="${y+18}" r="20" fill="none" stroke="var(--steel)" stroke-width="5" stroke-dasharray="6 4"/><circle cx="${x+22}" cy="${y+18}" r="5" fill="var(--steel)"/><rect x="${x+48}" y="${y+10}" width="30" height="16" fill="var(--steel)"/>`,
+ (x,y)=>`<path d="M${x} ${y+10}h28l-4 30h-20z" fill="var(--steel)"/><path d="M${x+36} ${y+10}h28l-4 30h-20z" fill="var(--steel)"/><path d="M${x+4} ${y+10}l6-10 6 6 6-8 6 12" fill="none" stroke="var(--wall)" stroke-width="2"/>`,
+ (x,y)=>`<rect x="${x}" y="${y}" width="70" height="40" fill="none" stroke="var(--steel)" stroke-width="3"/><path d="M${x} ${y+13}h70M${x} ${y+27}h70" stroke="var(--steel)" stroke-width="3"/><rect x="${x+6}" y="${y+3}" width="12" height="9" fill="#C99500"/><rect x="${x+40}" y="${y+16}" width="12" height="9" fill="#C99500"/><rect x="${x+22}" y="${y+30}" width="12" height="8" fill="#C99500"/>`
+];
+function drawMap(){
+  const W=220,H=210;let g="";
+  g+=`<rect x="10" y="10" width="980" height="570" rx="4" fill="var(--floor)" stroke="var(--wall)" stroke-width="6"/>`;
+  g+=`<rect x="20" y="276" width="760" height="42" fill="none"/><path d="M20 282H780M20 312H780" stroke="var(--yellow)" stroke-width="4" stroke-dasharray="22 12"/>`;
+  g+=`<text x="400" y="302" text-anchor="middle" class="sign" font-size="13" fill="var(--muted)">Main aisle</text>`;
+  // conveyor path in material flow order
+  const pts=[[150,155],[410,155],[670,155],[670,435],[410,435],[150,435]];
+  for(let k=0;k<5;k++){const [x1,y1]=pts[k],[x2,y2]=pts[k+1];const run=stOpen(k+1>4?4:k+1)&&(k<4?stOpen(k+1):cleared(4));
+    g+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="var(--wall)" stroke-width="12" stroke-linecap="round" opacity=".25"/>`;
+    g+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${run?"var(--yellow)":"var(--line)"}" stroke-width="4" class="conv ${run?"run":""}"/>`;}
+  ST.forEach((st,s)=>{const {x,y}=ROOMS[s],open=stOpen(s),cl=cleared(s),cur=S.cur===s;
+    const fill=!open?"var(--locked)":cl?"var(--greenBg)":"var(--paper)";
+    g+=`<g class="room" data-s="${s}" tabindex="0" role="button" aria-label="Station ${s+1}, ${st.name}, ${open?(cl?"cleared":"open"):"locked"}">`;
+    g+=`<rect class="roomrect" x="${x}" y="${y}" width="${W}" height="${H}" rx="3" fill="${fill}" stroke="${cur?"var(--blue)":"var(--wall)"}" stroke-width="${cur?5:3}"/>`;
+    g+=`<rect x="${x+10}" y="${y+10}" width="${W-20}" height="34" rx="2" fill="var(--wall)"/>`;
+    g+=`<text x="${x+20}" y="${y+33}" class="sign" font-size="16" fill="#fff">${s+1}  ${st.name}</text>`;
+    g+=ICONS[s](x+20,y+70);
+    const sN=stars(s);for(let k=0;k<3;k++)g+=`<text x="${x+W-70+k*20}" y="${y+80}" font-size="18" fill="${k<sN?"var(--yellow)":"var(--line)"}">★</text>`;
+    g+=`<text x="${x+W-20}" y="${y+110}" text-anchor="end" class="sign" font-size="14" fill="var(--ink)">${open?bestPts(s)+" / "+stMax:"Locked"}</text>`;
+    for(let k=0;k<10;k++){const d=isDone(s,k),pp=P(s,k);const c=!d?"none":pp.pts>=maxPts(k)*0.99?"var(--green)":pp.pts>0?"var(--amber)":"var(--red)";
+      g+=`<rect x="${x+20+k*18}" y="${y+H-34}" width="13" height="13" fill="${c}" stroke="var(--wall)" stroke-width="1.5"/>`;}
+    if(!open)g+=`<g transform="translate(${x+W-48},${y+130})"><rect x="0" y="12" width="26" height="20" rx="2" fill="var(--muted)"/><path d="M5 12v-5a8 8 0 0 1 16 0v5" fill="none" stroke="var(--muted)" stroke-width="4"/></g>`;
+    if(S.night[s])g+=`<text x="${x+20}" y="${y+150}" class="sign" font-size="13" fill="var(--blue)">Night shift running</text>`;
+    g+=`</g>`;});
+  // shipping dock
+  const {x,y}=DOCK,dOpen=ST.every((_,s)=>cleared(s)||S.best[s]);
+  g+=`<g class="room" data-s="dock" tabindex="0" role="button" aria-label="Shipping dock: end of shift report">`;
+  g+=`<rect x="${x}" y="${y}" width="${W}" height="${H}" rx="3" fill="${dOpen?"var(--greenBg)":"var(--paper)"}" stroke="var(--wall)" stroke-width="3" stroke-dasharray="${dOpen?"0":"8 6"}"/>`;
+  g+=`<rect x="${x+10}" y="${y+10}" width="${W-20}" height="34" rx="2" fill="var(--wall)"/><text x="${x+20}" y="${y+33}" class="sign" font-size="16" fill="#fff">Shipping dock</text>`;
+  g+=`<rect x="${x+30}" y="${y+80}" width="90" height="50" fill="var(--steel)"/><rect x="${x+120}" y="${y+95}" width="40" height="35" fill="var(--steel)"/><circle cx="${x+55}" cy="${y+136}" r="9" fill="var(--wall)"/><circle cx="${x+140}" cy="${y+136}" r="9" fill="var(--wall)"/>`;
+  g+=`<text x="${x+20}" y="${y+180}" class="sign" font-size="13" fill="var(--ink)">${dOpen?"Collect your shift report":"Clear all five stations"}</text></g>`;
+  // engineering office
+  g+=`<rect x="820" y="50" width="150" height="490" rx="3" fill="var(--floor2)" stroke="var(--wall)" stroke-width="3"/>`;
+  g+=`<text x="895" y="80" text-anchor="middle" class="sign" font-size="15" fill="var(--ink)">Cost office</text>`;
+  g+=`<text x="895" y="104" text-anchor="middle" font-size="12" fill="var(--muted)">Material flow</text>`;
+  const flow=["Receiving","Melt shop","Cutting","Scrap yard","Purchasing","Shipping"];
+  flow.forEach((t,k)=>{g+=`<text x="895" y="${140+k*58}" text-anchor="middle" class="sign" font-size="13" fill="var(--ink)">${t}</text>`;if(k<5)g+=`<path d="M895 ${150+k*58}v28m-6-8l6 8 6-8" fill="none" stroke="var(--yellow)" stroke-width="3"/>`;});
+  // helmet marker
+  const cx=S.cur==="dock"?DOCK.x:ROOMS[S.cur]?.x||40,cy=S.cur==="dock"?DOCK.y:ROOMS[S.cur]?.y||50;
+  g+=`<g transform="translate(${cx+W-46},${cy+H-70})"><circle cx="16" cy="16" r="18" fill="var(--blue)"/><path d="M5 20a11 11 0 0 1 22 0z" fill="#F2B705"/><rect x="3" y="20" width="26" height="3" rx="1.5" fill="#F2B705"/></g>`;
+  $("map").innerHTML=g;
+  $("map").querySelectorAll(".room").forEach(el=>{const go=()=>{const s=el.dataset.s;if(s==="dock"){report();return;}selectStation(+s);};el.onclick=go;el.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();go();}};});
+}
+
+/* ============ Panel ============ */
+function selectStation(s){if(!stOpen(s)){sBad();toast(`Station ${s+1} opens when station ${s} finishes its rush order.`);return;}sClick();S.cur=s;S.tab="orders";save();render();}
+const STLAB={open:["Open","c-open"],ok:["Closed","c-ok"],second:["2nd try","c-part"],fail:["Missed","c-bad"],twin:["Twin open","c-twin"],twinok:["Twin closed","c-part"],twinfail:["Missed","c-bad"]};
+function panel(){
+  document.querySelectorAll(".tabs button").forEach(b=>b.classList.toggle("on",b.dataset.tab===S.tab));
+  const pb=$("pbody");
+  if(S.tab==="log"){pb.innerHTML=S.log.length?S.log.slice().reverse().map(l=>`<div class="log ${l.c}"><h4>${esc(l.h)}</h4><p>${esc(l.p)}</p>${l.calc?`<div class="calc">${esc(l.calc)}</div>`:""}</div>`).join(""):`<p class="stinfo">Every closed work order is logged here with its calculation.</p>`;return;}
+  if(S.tab==="badges"){pb.innerHTML=badgesHTML();return;}
+  if(S.tab==="words"){pb.innerHTML=`<p class="stinfo">Tap any dotted word in a work order to see its Arabic meaning. Full list:</p><div class="gl">`+Object.keys(GL).map(k=>`<b>${esc(k)}</b><span class="ar">${GL[k][1]}</span><span class="en">${esc(GL[k][0])}</span>`).join("")+`</div>`;return;}
+  const s=S.cur,st=ST[s];if(typeof s!=="number"){S.cur=0;return panel();}
+  const sN=stars(s);
+  let h=`<div class="sthead"><h2 class="sign">${s+1}. ${st.name}</h2><span class="stars" aria-label="${sN} of 3 stars">${[0,1,2].map(k=>`<span class="${k<sN?"":"off"}">★</span>`).join("")}</span></div>
+   <p class="stinfo">${st.topic}. ${st.intro}</p>
+   <div style="display:flex;justify-content:space-between;font-size:13px"><span>${stDoneN(s)} of 10 work orders closed</span><span><b>${stPts(s)}</b> / ${stMax} points${S.best[s]?`, best ${S.best[s]}`:""}</span></div>
+   <div class="bar"><i style="width:${stPts(s)/stMax*100}%"></i></div>`;
+  if(S.night[s])h+=`<p class="stinfo" style="color:var(--blue)">Night shift: new numbers, no hints. Your best score is kept.</p>`;
+  st.cases.forEach((c,i)=>{const p=P(s,i),open=caseOpen(s,i),lab=STLAB[p.st]||STLAB.open;
+    const kind=c.type==="guided"?"Guided":c.type==="mcq"?"Knowledge, one try":c.type==="dec"?"Decision":c.type==="boss"?"Rush order":"Calculation";
+    h+=`<button class="wo ${open?"":"locked"} ${c.type==="boss"?"boss":""}" data-i="${i}" ${open?"":"aria-disabled=\"true\""}>
+      <span class="wonum sign">WO-${id(s,i)}</span><span class="wot"><b>${esc(c.t)}</b><small>${esc(c.f)}. ${kind}, level ${i+1}</small></span>
+      <span class="wostat">${open?`<span class="chip ${lab[1]}">${lab[0]}</span><br>${isDone(s,i)?p.pts:0} / ${maxPts(i)}`:"Locked"}</span></button>`;});
+  const rule=!isDone(s,0)?"Start with WO 01, the guided order. It opens orders 02 to 09 in any order.":"Orders 02 to 09 are open in any order. The rush order opens after 6 of them.";
+  h+=`<p class="stinfo" style="margin-top:10px">${rule}</p>`;
+  if(cleared(s)&&!S.night[s])h+=`<div class="rowbtns"><button class="btn" data-act="night">Run night shift (new numbers, no hints)</button></div>`;
+  pb.innerHTML=h;
+  pb.querySelectorAll(".wo").forEach(b=>b.onclick=()=>{const i=+b.dataset.i;if(!caseOpen(s,i)){sBad();toast(i===9?"Close 6 of orders 02 to 09 first.":"Close WO 01 first.");return;}openWO(s,i);});
+}
+function render(){drawMap();panel();renderHead();}
+function renderHead(){$("who").textContent=S.name?`${S.name}${S.crew?", crew "+S.crew:""}`:"Not clocked in";
+  $("kPts").textContent=ST.reduce((a,_,s)=>a+bestPts(s),0);$("kStars").textContent=ST.reduce((a,_,s)=>a+stars(s),0);}
+
+/* ============ Work order dialog ============ */
+let W=null;
+function openWO(s,i){
+  sClick();const c=ST[s].cases[i],d=caseData(s,i),p=P(s,i);
+  W={s,i,c,d,step:p.step||0,hinted:!!p.hint,locked:isDone(s,i),sp:p.sp||[],stTry:0};
+  $("tTitle").textContent=`WO-${id(s,i)}  ${c.t}${p.st==="twin"?" (twin order)":""}`;
+  const given=d.given||[];
+  let h=`<div class="tbody"><div class="facts"><div class="fac"><small>Factory</small>${esc(c.f)}<small style="margin-top:4px">${NOTE}</small></div>
+    <div class="fac"><small>Station</small>${ST[s].name}<small style="margin-top:4px">Level ${i+1} of 10. Worth ${maxPts(i)} points${p.st==="twin"?", twin pays half":""}.</small></div>
+    ${given.length?`<table class="given"><tbody>${given.map(g=>`<tr><td>${md(g[0])}</td><td>${md(g[1])}</td></tr>`).join("")}</tbody></table>`:""}</div><div>
+    <p class="qtext">${md(d.text)}</p>`;
+  if(c.type==="guided"||c.type==="boss"){h+=`<div class="steps">`+d.steps.map((st,k)=>`<div class="step" id="sp${k}"><div class="sq"><span class="sn">Step ${k+1}</span><span>${md(st.q)}</span></div><div class="row" id="sr${k}"></div>${st.hint&&c.type==="guided"?`<div class="sh" id="sh${k}"></div>`:""}</div>`).join("")+`</div>`;}
+  else if(c.type==="mcq"||c.type==="dec"){h+=`<div class="opts" role="radiogroup">`+d.o.map((o,k)=>`<label><input type="radio" name="op" value="${k}"><span>${md(o)}</span></label>`).join("")+`</div>`;}
+  else h+=`<div class="ans"><input type="text" id="ain" inputmode="decimal" autocomplete="off" aria-label="Your answer"><span class="unit">${esc(d.u)}</span></div>`;
+  h+=`<div class="fb" id="fb" aria-live="polite"></div><div class="sol" id="sol"><b>Worked solution.</b> ${md(d.sol)}${d.calc?`<div class="calc">${esc(d.calc)}</div>`:""}</div></div></div>
+   <div class="tfoot"><span id="extra"></span><button class="btn" id="bHint">Hint (−25%)</button><button class="btn" data-act="close">Close</button><button class="btn pri" id="bGo">Submit</button></div>`;
+  $("tInner").innerHTML=h;$("ov").classList.add("show");
+  const noHint=c.type==="mcq"||c.type==="guided"||c.type==="boss"||S.night[s];
+  $("bHint").style.display=noHint?"none":"";
+  $("bHint").onclick=hint;$("bGo").onclick=submit;
+  if(c.type==="guided"||c.type==="boss")drawSteps();
+  if(W.locked)showClosed();
+  if(S.teacher&&!W.locked){$("extra").innerHTML=`<button class="btn" id="bSol">Show solution</button>`;$("bSol").onclick=()=>$("sol").classList.toggle("show");}
+  const a=$("ain");if(a&&!W.locked){a.focus();a.onkeydown=e=>{if(e.key==="Enter")submit();};}
+}
+function drawSteps(){
+  const {c,d}=W;
+  d.steps.forEach((st,k)=>{const el=$("sp"+k),row=$("sr"+k);const res=W.sp[k];
+    const state=k<W.step?(res===0?"miss":"done"):k===W.step&&!W.locked?"cur":W.locked?"done":"todo";el.className="step "+state;
+    if(k<W.step||W.locked){row.innerHTML=`<b>${st.type==="mcq"?md(st.o[st.c]):f(st.a,3)+" "+esc(st.u)}</b>${res===0?" (answer shown)":""}`;}
+    else if(k===W.step){row.innerHTML=st.type==="mcq"?`<div class="opts">${st.o.map((o,j)=>`<label><input type="radio" name="s${k}" value="${j}"><span>${md(o)}</span></label>`).join("")}</div>`
+      :`<div class="ans"><input type="text" id="si" inputmode="decimal" autocomplete="off" aria-label="${esc(strip(st.q))}"><span class="unit">${esc(st.u)}</span></div>`;
+      const inp=$("si");if(inp){inp.focus();inp.onkeydown=e=>{if(e.key==="Enter")submit();};}}
+    else row.innerHTML="";
+    const sh=$("sh"+k);if(sh)sh.textContent=(k===W.step&&!W.locked)?"Hint: "+strip(st.hint):"";
+  });
+}
+function hint(){const p=P(W.s,W.i);if(W.hinted){fbk("hint","Hint: "+strip(W.d.hint));return;}
+  W.hinted=true;setP(W.s,W.i,{hint:1});sHint();fbk("hint","Hint (−25% of this order's points): "+strip(W.d.hint));}
+function fbk(cls,t){const e=$("fb");e.className="fb "+cls;e.innerHTML=md(t);}
+function showClosed(){const p=P(W.s,W.i);W.locked=true;$("sol").classList.add("show");
+  document.querySelectorAll("#tInner input").forEach(x=>x.disabled=true);
+  $("bGo").style.display="none";$("bHint").style.display="none";
+  const canTwin=["fail","twinfail"].includes(p.st)&&W.c.type!=="mcq"&&p.st!=="twinfail"||(W.c.type==="boss"&&p.st==="second"&&!p.twinUsed&&p.pts<12);
+  let msg=`Work order closed: ${p.pts} of ${maxPts(W.i)} points.`;
+  if(canTwin)msg+=" A twin order with new numbers is ready, worth half points.";
+  fbk(p.pts>=maxPts(W.i)*.99?"ok":p.pts>0?"hint":"bad",msg);
+  if(canTwin){$("extra").innerHTML=`<button class="btn pri" id="bTwin">Start twin order</button>`;$("bTwin").onclick=startTwin;}
+}
+function startTwin(){const {s,i}=W;const p=P(s,i);setP(s,i,{st:"twin",tw:(p.tw||0)+1,tries:0,hint:0,step:0,sp:[],prevPts:p.pts,twinUsed:true});openWO(s,i);}
+function award(base){const p=P(W.s,W.i);let pts=base;if(p.hint)pts*=0.75;if(p.st==="twin")pts=Math.max(p.prevPts||0,pts*0.5);return Math.round(pts);}
+function logIt(ok,txt){const {s,i,c,d}=W;S.log.push({h:`WO-${id(s,i)} ${c.t}`,p:txt,calc:d.calc||"",c:ok===true?"ok":ok===false?"bad":"part"});if(S.log.length>200)S.log.shift();save();}
+function submit(){
+  const {s,i,c,d}=W;const p=P(s,i);const full=maxPts(i);const twin=p.st==="twin";
+  if(c.type==="guided"||c.type==="boss"){
+    const st=d.steps[W.step];let ok;
+    if(st.type==="mcq"){const r=document.querySelector(`input[name="s${W.step}"]:checked`);if(!r)return fbk("bad","Choose one option first.");ok=+r.value===st.c;}
+    else{const v=parseNum($("si").value);if(isNaN(v))return fbk("bad","Type a number first.");ok=near(v,st.a,st.tol);}
+    if(c.type==="guided"){
+      if(ok){W.step++;sOK();setP(s,i,{step:W.step});fbk("ok",`Step ${W.step} correct.`);
+        if(W.step>=d.steps.length){setP(s,i,{st:"ok",pts:full});logIt(true,`Guided order completed. +${full} points.`);finish();return;}}
+      else{sBad();fbk("bad",`Not yet. Read the hint under step ${W.step+1} and try again.`);}
+      drawSteps();return;}
+    // boss: two tries per step, no hints
+    W.stTry++;
+    if(ok||W.stTry>=2){const score=ok?(W.stTry===1?1:0.6):0;W.sp[W.step]=score;W.step++;W.stTry=0;
+      ok?sOK():sBad();fbk(ok?"ok":"bad",ok?`Step ${W.step} correct.`:`Step ${W.step} missed. The correct value is shown; carry it forward.`);
+      setP(s,i,{step:W.step,sp:W.sp});
+      if(W.step>=d.steps.length){const sum=W.sp.reduce((a,b)=>a+b,0),raw=full*sum/d.steps.length;const pts=award(raw);
+        const st2=pts>=full*.99?"ok":pts>0?"second":"fail";setP(s,i,{st:twin?(pts>=(p.prevPts||0)&&raw>0?"twinok":"twinfail"):st2,pts});
+        logIt(pts>=full*.99?true:pts>0?null:false,`Rush order closed with ${pts} of ${full} points.`);if(!twin&&pts>=full*.99)sHorn();finish();return;}
+      drawSteps();}
+    else{sBad();fbk("bad","Not correct. One more try on this step.");}
+    return;}
+  let ok,shown;
+  if(c.type==="mcq"||c.type==="dec"){const r=document.querySelector('input[name="op"]:checked');if(!r)return fbk("bad","Choose one option first.");ok=+r.value===d.c;shown=strip(d.o[+r.value]);
+    const pts=ok?award(full):(twin?p.prevPts||0:0);
+    setP(s,i,{tries:1,st:ok?(twin?"twinok":"ok"):(twin?"twinfail":"fail"),pts});
+    ok?sOK():sBad();
+    const cons=c.type==="dec"?d.cons(+r.value)+" ":"";
+    logIt(ok,`${ok?"Correct":"Wrong"}: ${shown}. ${cons}${pts} points.`);
+    finish(cons);return;}
+  const v=parseNum($("ain").value);if(isNaN(v))return fbk("bad","Type a number first.");
+  ok=near(v,d.a,d.tol);const tries=(p.tries||0)+1;setP(s,i,{tries});
+  if(ok){const pts=award(tries===1?full:full*0.6);setP(s,i,{st:twin?"twinok":tries===1?"ok":"second",pts});sOK();logIt(tries===1?true:null,`Answer ${f(v,3)} ${d.u}. ${pts} points.`);finish();}
+  else if(tries<2){sBad();fbk("bad","Not correct. One more try. Check units and rounding.");}
+  else{sBad();const pts=twin?(p.prevPts||0):0;setP(s,i,{st:twin?"twinfail":"fail",pts});logIt(false,`Answer ${f(v,3)} ${d.u}; correct ${f(d.a,3)}. ${pts} points.`);finish();}
+}
+function finish(extra){
+  const {s,i}=W;showClosed();if(extra)$("fb").innerHTML=md(extra)+" "+$("fb").innerHTML;
+  const p=P(s,i);if(p.st==="twinok"&&p.pts>0)earn("comeback");
+  if(i===9&&isDone(s,9)){stationCleared(s);}
+  render();
+}
+function stationCleared(s){
+  const pts=stPts(s);S.best[s]=Math.max(S.best[s]||0,pts);
+  earn("st"+s);if(hintsUsed(s)===0)earn("clean");
+  if(S.night[s]){if(pts>=stMax*.85)earn("night");S.night[s]=false;}
+  if(ST.every((_,k)=>bestPts(k)>=stMax*.85))earn("cert");
+  save();sWin();toast(`Station ${s+1} cleared: ${pts} points, ${stars(s)} stars.`);
+}
+function closeWO(){$("ov").classList.remove("show");W=null;hidePop();render();}
+
+/* ============ Night shift ============ */
+function nightShift(){const s=S.cur;modal("Night shift",`<p>Replay ${ST[s].name} with new numbers and no hints. Your best score (${bestPts(s)}) stays on record. Score 85% or more to earn the Night shift badge.</p>`,
+ `<button class="btn" data-act="close">Not now</button><button class="btn pri" id="nGo">Clock in for night shift</button>`);
+ $("nGo").onclick=()=>{S.best[s]=bestPts(s);S.nightRuns[s]=(S.nightRuns[s]||0)+1;S.night[s]=true;ST[s].cases.forEach((c,i)=>delete S.p[id(s,i)]);save();closeWO();toast("Night shift started.");};}
+
+/* ============ Badges ============ */
+const BADGES=[
+ ...ST.map((st,s)=>({k:"st"+s,n:`${st.name} cleared`,d:"Close the rush order of this station",kind:"Achievement",hidden:false})),
+ {k:"clean",n:"Clean shift",d:"Clear a station without any hint",kind:"Achievement",hidden:false},
+ {k:"comeback",n:"Comeback",d:"Close a twin order after a miss",kind:"Acknowledgement",hidden:true},
+ {k:"curious",n:"Curious engineer",d:"Look up 10 different words",kind:"Acknowledgement",hidden:true},
+ {k:"night",n:"Night shift",d:"Score 85% or more on a night shift",kind:"Status",hidden:true},
+ {k:"cert",n:"Certified estimator",d:"85% or more in all five stations",kind:"Status",hidden:false}];
+function earn(k){if(S.badges[k])return;S.badges[k]=Date.now();save();const b=BADGES.find(x=>x.k===k);if(b){setTimeout(()=>{toast(`Badge earned: ${b.n}`);sWin();},700);}}
+function badgeSVG(k,on){const c=on?"#F2B705":"var(--line)";return `<svg viewBox="0 0 46 46" aria-hidden="true"><path d="M23 3l17 9v14c0 9-8 15-17 18C14 41 6 35 6 26V12z" fill="${c}" stroke="var(--wall)" stroke-width="2"/><text x="23" y="30" text-anchor="middle" font-size="15" font-weight="700" fill="var(--wall)" class="sign">${k.startsWith("st")?+k.slice(2)+1:k==="clean"?"0H":k==="comeback"?"2x":k==="curious"?"ع":k==="night"?"N":"★"}</text></svg>`;}
+function badgesHTML(){return `<p class="stinfo">Achievement badges come from clearing work. Some acknowledgement badges stay hidden until you earn them.</p><div class="bgrid">`+
+  BADGES.map(b=>{const on=!!S.badges[b.k];if(b.hidden&&!on)return `<div class="bdg off">${badgeSVG("?",false)}<b>Hidden badge</b><span>Keep working</span></div>`;
+   return `<div class="bdg ${on?"":"off"}">${badgeSVG(b.k,on)}<b>${b.n}</b><span>${b.d}</span><br><small>${b.kind}</small></div>`;}).join("")+`</div>`;}
+
+/* ============ Report and codes ============ */
+const SALT="nnu-ie-cost-ch3";
+function codeFor(name,crew,scores){const digits=scores.map(x=>String(Math.max(0,Math.min(110,x))).padStart(3,"0")).join("");
+  const chk=fnv(SALT+name.trim().toLowerCase()+"|"+crew.trim().toLowerCase()+"|"+digits)%46656;
+  const body=Number(digits).toString(36).toUpperCase().padStart(10,"0");const c=chk.toString(36).toUpperCase().padStart(3,"0");
+  return `${body.slice(0,5)}-${body.slice(5)}-${c}`;}
+function decode(name,crew,code){const x=code.replace(/[^0-9A-Za-z]/g,"").toUpperCase();if(x.length!==13)return null;
+  const n=parseInt(x.slice(0,10),36);if(!isFinite(n))return null;const digits=String(n).padStart(15,"0");
+  const sc=[0,1,2,3,4].map(k=>+digits.slice(k*3,k*3+3));return codeFor(name,crew,sc).replace(/-/g,"")===x?sc:null;}
+function report(){
+  if(!S.name){clockIn();return;}
+  const sc=ST.map((_,s)=>bestPts(s)),tot=sc.reduce((a,b)=>a+b,0),code=codeFor(S.name,S.crew||"",sc);
+  const txt=`Plant Shift: Material Cost Estimating (Chapter 3)\nName: ${S.name}\nCrew: ${S.crew||"none"}\n`+ST.map((st,s)=>`Station ${s+1} ${st.name}: ${sc[s]}/110, ${stars(s)} stars`).join("\n")+`\nTotal: ${tot}/550\nBadges: ${Object.keys(S.badges).map(k=>BADGES.find(b=>b.k===k)?.n).filter(Boolean).join(", ")||"none"}\nVerification code: ${code}`;
+  modal("End of shift report",`<p>Copy this report into Moodle. Your instructor checks the verification code against your name and crew.</p><textarea class="rep" id="rep" readonly>${esc(txt)}</textarea>
+   <p style="margin-top:10px">Total <b>${tot}</b> of 550. ${ST.every((_,s)=>cleared(s)||S.best[s])?"All stations cleared.":"Some stations are still open; the report shows your best scores so far."}</p>`,
+   `<button class="btn" data-act="close">Close</button><button class="btn pri" id="cp">Copy report</button>`);
+  $("cp").onclick=()=>{const t=$("rep");t.select();let ok=false;try{ok=document.execCommand("copy");}catch(e){}
+    if(navigator.clipboard)navigator.clipboard.writeText(t.value).then(()=>toast("Report copied.")).catch(()=>toast(ok?"Report copied.":"Select the text and copy it."));else toast(ok?"Report copied.":"Select the text and copy it.");};
+}
+
+/* ============ Modals ============ */
+function modal(title,body,foot){$("tTitle").textContent=title;$("tInner").innerHTML=`<div class="mbody">${body}</div><div class="tfoot">${foot||'<button class="btn pri" data-act="close">OK</button>'}</div>`;$("ov").classList.add("show");}
+function clockIn(){
+  modal("Clock in",`<p>You are a trainee cost estimator. Walk the plant from receiving to shipping and close every work order.</p>
+   <div class="field"><label for="nm">Your name</label><input id="nm" autocomplete="off" value="${esc(S.name)}"></div>
+   <div class="field"><label for="cr">Crew code (optional)</label><input id="cr" autocomplete="off" value="${esc(S.crew)}"><small class="stinfo">Classmates with the same crew code get the same numbers, so you can work together. Other crews get different numbers.</small></div>
+   <h4>How the shift works</h4><ul><li>Each station has 10 work orders, easy to hard. WO 01 is guided.</li><li>After WO 01, orders 02 to 09 open in any order. The rush order (WO 10) opens after 6 of them.</li>
+   <li>Points rise with level: 6 points at level 1 up to 14 at level 9, and 20 for the rush order. Calculations allow two tries (second try 60%). Knowledge questions allow one try.</li>
+   <li>A hint costs 25% of that order. A missed calculation opens a twin order with new numbers for half points.</li><li>Clear a station's rush order to open the next station.</li></ul>`,
+   `<button class="btn pri" id="ci">Clock in</button>`);
+  $("ci").onclick=()=>{const n=$("nm").value.trim();if(!n){$("nm").focus();toast("Type your name to clock in.");return;}
+    const changed=n!==S.name||$("cr").value.trim()!==S.crew;S.name=n;S.crew=$("cr").value.trim();if(changed&&Object.keys(S.p).length){/* keep progress, numbers stay tied to seeds already used */}
+    save();closeWO();sHorn();toast(`Shift started. Welcome, ${n}.`);};
+  $("nm").focus();
+}
+function menu(){
+  modal("Menu",`<div class="rowbtns" style="flex-direction:column;align-items:flex-start">
+   <button class="btn" id="m1">Change name or crew</button><button class="btn" id="m2">Sound: ${S.sound?"on":"off"}</button><button class="btn" id="m3">Switch light or dark</button>
+   <button class="btn" id="m4">About the factories and data</button><button class="btn" id="m5">Instructor tools</button><button class="btn" id="m6">Clear all progress</button></div>`);
+  $("m1").onclick=clockIn;$("m2").onclick=()=>{S.sound=!S.sound;save();menu();};
+  $("m3").onclick=()=>{const r=document.documentElement;const dark=r.dataset.theme?r.dataset.theme==="dark":matchMedia("(prefers-color-scheme: dark)").matches;r.dataset.theme=dark?"light":"dark";};
+  $("m4").onclick=about;$("m5").onclick=teacher;
+  $("m6").onclick=()=>{modal("Clear all progress","<p>Delete every work order, score and badge on this device?</p>",`<button class="btn" data-act="close">Keep progress</button><button class="btn pri" id="wipe">Clear everything</button>`);
+    $("wipe").onclick=()=>{const n=S.name,c=S.crew;S=Object.assign(S,{p:{},best:{},night:{},nightRuns:{},terms:[],badges:{},log:[],cur:0,name:n,crew:c});save();closeWO();toast("Progress cleared.");};};
+}
+function about(){
+  modal("About the factories and data",`<p>The work orders use real Palestinian factories as settings. Every price, loss and batch size is teaching data, not a company figure.</p>
+  <h4>NAPCO, Nablus</h4><p>First aluminium profile maker in Palestine, founded 1991, listed on the Palestine Exchange, capacity above 7,000 tons a year. <a href="https://apic.ps/?p=351" target="_blank" rel="noopener">apic.ps</a></p>
+  <h4>Tuqan Soap Factory, Nablus</h4><p>Open since 1872. Nablus soap uses virgin olive oil, water and an alkaline sodium compound; cooking, spreading, cutting, then drying for three months to a year. <a href="https://www.npr.org/transcripts/nx-s1-5342279" target="_blank" rel="noopener">NPR</a>, <a href="https://encyclocraftsapr.com/olive-oil-soap/" target="_blank" rel="noopener">Encyclopedia of Crafts</a></p>
+  <h4>Hebron Glass (Natsheh family)</h4><p>Melts recycled bottles; furnaces burn repurposed motor oil; about 60 artisans. <a href="https://www.culturalsurvival.org/publications/cultural-survival-quarterly/creating-colorful-waves-phoenician-glass-hebron-glass" target="_blank" rel="noopener">Cultural Survival</a></p>
+  <h4>Nassar Stone, Al-Khader</h4><p>Founded 1984; 12 to 14 limestone blocks of about 2.9 t a day, cut with diamond blades. <a href="https://www.thenationalnews.com/world/the-palestinian-quarries-that-build-jerusalem-1.640799" target="_blank" rel="noopener">The National</a>. An NNU study reports 15% to 85% of extracted stone is lost. <a href="https://repository.najah.edu/server/api/core/bitstreams/a63eaecb-1bce-4e5f-9b20-da4133e19e55/content" target="_blank" rel="noopener">NNU repository</a></p>
+  <h4>Al-Tayf Dairy, Tulkarm</h4><p>UHT and fresh milk, yogurt, labneh, cream and cheese; about 75,000 L of raw milk a day. <a href="https://ewsdata.rightsindevelopment.org/projects/MIGA-15493/pdf/" target="_blank" rel="noopener">MIGA project record</a></p>
+  <h4>Teaching cases</h4><p>The iron foundry and the window workshops are fictional.</p>`);
+}
+function teacher(){
+  if(!S.teacher){modal("Instructor tools",`<div class="field"><label for="tc">Instructor code</label><input id="tc" type="password" inputmode="numeric" autocomplete="off"></div><div class="fb" id="tfb"></div>`,
+    `<button class="btn" data-act="close">Cancel</button><button class="btn pri" id="tg">Unlock</button>`);
+    const go=()=>{if(fnv("mcl:"+$("tc").value.trim())===1130119774){S.teacher=true;save();sWin();teacher();render();}else{const e=$("tfb");e.className="fb bad";e.textContent="Wrong code.";sBad();}};
+    $("tg").onclick=go;$("tc").onkeydown=e=>{if(e.key==="Enter")go();};$("tc").focus();return;}
+  modal("Instructor tools",`<p>Instructor mode is on: every station and order is open, and each work order has a Show solution button.</p>
+   <h4>Verify a student report</h4><div class="field"><label for="vn">Student name</label><input id="vn"></div><div class="field"><label for="vc">Crew code (blank if none)</label><input id="vc"></div>
+   <div class="field"><label for="vk">Verification code</label><input id="vk" placeholder="XXXXX-XXXXX-XXX"></div><div class="fb" id="vfb"></div>`,
+   `<button class="btn" id="toff">Turn instructor mode off</button><button class="btn" data-act="close">Close</button><button class="btn pri" id="vgo">Verify</button>`);
+  $("toff").onclick=()=>{S.teacher=false;save();closeWO();};
+  $("vgo").onclick=()=>{const sc=decode($("vn").value,$("vc").value,$("vk").value);const e=$("vfb");
+    if(!sc){e.className="fb bad";e.textContent="Code does not match this name and crew.";return;}
+    e.className="fb ok";e.innerHTML=`Valid. `+ST.map((st,s)=>`S${s+1} ${sc[s]}`).join(", ")+`. Total ${sc.reduce((a,b)=>a+b,0)} of 550.`;};
+}
+
+/* ============ Glossary popover ============ */
+function showPop(t){const k=t.dataset.k,g=GL[k];if(!g)return;$("popAr").textContent=g[1];$("popEn").textContent=k+": "+g[0];const p=$("pop");p.classList.add("show");
+  const r=t.getBoundingClientRect();let x=Math.min(Math.max(8,r.left),innerWidth-p.offsetWidth-8),y=r.bottom+6;if(y+p.offsetHeight>innerHeight-8)y=r.top-p.offsetHeight-6;p.style.left=x+"px";p.style.top=y+"px";
+  if(!S.terms.includes(k)){S.terms.push(k);save();if(S.terms.length>=10)earn("curious");}sHint();}
+function hidePop(){$("pop").classList.remove("show");}
+
+/* ============ Events ============ */
+const ACT={close:closeWO,report,menu,night:nightShift};
+document.addEventListener("click",e=>{
+  const t=e.target.closest(".term");if(t){e.stopPropagation();showPop(t);return;}
+  if(!e.target.closest(".pop"))hidePop();
+  const a=e.target.closest("[data-act]");if(a&&ACT[a.dataset.act]){ACT[a.dataset.act]();return;}
+  const tb=e.target.closest("[data-tab]");if(tb){S.tab=tb.dataset.tab;save();sClick();panel();}
+});
+$("ov").addEventListener("click",e=>{if(e.target.id==="ov"&&S.name)closeWO();});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){hidePop();if($("ov").classList.contains("show")&&S.name)closeWO();}});
+
+/* ============ Start ============ */
+load();if(typeof S.cur!=="number"||!stOpen(S.cur))S.cur=0;render();
+if(!S.name)setTimeout(clockIn,200);
+</script>
+</body>
+</html>

@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><script>/*ie-lab prelude*/(function(){try{var P="ie-lab:lp-special-cases:",S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem;function mine(o){return o===window.localStorage}
+S.getItem=function(a){return mine(this)?g.call(this,P+a):g.call(this,a)};
+S.setItem=function(a,b){return mine(this)?s.call(this,P+a,b):s.call(this,a,b)};
+S.removeItem=function(a){return mine(this)?r.call(this,P+a):r.call(this,a)}}catch(e){}
+window.__ieOk=function(v){var h=2166136261,t="ie-lab:"+v;for(var i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619)}return (h>>>0)===3003473204}})();</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>LP special cases: practice</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#EEF1F4; --paper:#FFFFFF; --ink:#14213D; --muted:#5C6575; --rule:#D6DCE3; --soft:#F3F5F8;
+  --teal:#0F766E; --teal-soft:#D3EEEA; --amber:#E39B12; --amber-soft:#FCEBC4; --coral:#D2492A; --coral-soft:#FBE0D8; --green:#1E7A4C; --green-soft:#D6F1E1; --violet:#6D4AB8; --violet-soft:#E8E0F7;
+  --region:rgba(15,118,110,.16);
+  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0C1017; --paper:#151B26; --ink:#E7ECF3; --muted:#9AA5B6; --rule:#2B3545; --soft:#1C2431;
+  --teal:#3CC2B2; --teal-soft:#123A37; --amber:#F2B134; --amber-soft:#4A3A12; --coral:#FF7A55; --coral-soft:#4A2219; --green:#5FD39A; --green-soft:#173A27; --violet:#B39BFF; --violet-soft:#2E2550;
+  --region:rgba(60,194,178,.18);}}
+:root[data-theme="dark"]{
+  --bg:#0C1017; --paper:#151B26; --ink:#E7ECF3; --muted:#9AA5B6; --rule:#2B3545; --soft:#1C2431;
+  --teal:#3CC2B2; --teal-soft:#123A37; --amber:#F2B134; --amber-soft:#4A3A12; --coral:#FF7A55; --coral-soft:#4A2219; --green:#5FD39A; --green-soft:#173A27; --violet:#B39BFF; --violet-soft:#2E2550;
+  --region:rgba(60,194,178,.18);}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;line-height:1.45}
+header{background:var(--teal);color:#fff;padding:16px 20px;position:sticky;top:0;z-index:5;padding-top:calc(16px + env(safe-area-inset-top,0px))}
+header .in{max-width:1180px;margin:0 auto;display:flex;flex-wrap:wrap;align-items:center;gap:12px 24px}
+h1{font-family:"Bricolage Grotesque",system-ui,sans-serif;font-size:clamp(22px,3vw,30px);margin:0;font-weight:800;flex:1;min-width:220px}
+.score{display:flex;gap:16px;font-weight:600;font-variant-numeric:tabular-nums}
+.score span b{font-size:20px}
+main{max-width:1180px;margin:0 auto;padding:20px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}
+@media (max-width:860px){main{grid-template-columns:1fr}}
+.card{background:var(--paper);border:1px solid var(--rule);border-radius:10px;padding:20px}
+.qn{font-size:14px;font-weight:700;color:var(--teal);letter-spacing:.06em;text-transform:uppercase;margin-bottom:8px}
+.model{font-family:"Bricolage Grotesque",system-ui,sans-serif;font-size:clamp(20px,2.6vw,26px);font-weight:700;line-height:1.6;background:var(--soft);border-radius:8px;padding:14px 18px;overflow-x:auto}
+.model sub{font-size:.65em}
+.model .st{color:var(--muted);font-weight:600;margin-right:8px}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:18px 0 12px}
+.opt{display:flex;align-items:center;gap:10px;font:inherit;font-size:17px;font-weight:600;color:var(--ink);background:var(--paper);border:2px solid var(--rule);border-radius:8px;padding:12px 14px;cursor:pointer;text-align:left;transition:border-color .15s,background .15s}
+.opt .box{width:20px;height:20px;border-radius:4px;border:2px solid var(--muted);flex:none;display:grid;place-items:center;font-size:14px;color:#fff}
+.opt[aria-pressed="true"]{border-color:var(--teal);background:var(--teal-soft)}
+.opt[aria-pressed="true"] .box{background:var(--teal);border-color:var(--teal)}
+.opt[aria-pressed="true"] .box::after{content:"✓"}
+.opt.right{border-color:var(--green);background:var(--green-soft)}
+.opt.wrong{border-color:var(--coral);background:var(--coral-soft)}
+.opt.missed{border-color:var(--amber);border-style:dashed}
+.opt:disabled{cursor:default}
+.opt small{display:block;font-weight:400;font-size:13px;color:var(--muted)}
+.bar{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}
+.btn{font:inherit;font-weight:700;font-size:16px;border-radius:8px;padding:10px 18px;cursor:pointer;border:1px solid var(--rule);background:var(--soft);color:var(--ink)}
+.btn.primary{background:var(--teal);border-color:var(--teal);color:#fff}
+.btn:disabled{opacity:.45;cursor:default}
+.btn:focus-visible,.opt:focus-visible,select:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.settings{display:flex;flex-wrap:wrap;gap:14px;align-items:center;font-size:15px;color:var(--muted);margin-top:16px;padding-top:14px;border-top:1px solid var(--rule)}
+select{font:inherit;padding:6px 8px;border-radius:6px;border:1px solid var(--rule);background:var(--paper);color:var(--ink)}
+.fb{margin-top:16px;border-radius:8px;padding:14px 16px;display:none}
+.fb.on{display:block;animation:rise .35s ease}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}}
+@media (prefers-reduced-motion:reduce){.fb.on{animation:none}}
+.fb.ok{background:var(--green-soft);border-left:5px solid var(--green)}
+.fb.no{background:var(--coral-soft);border-left:5px solid var(--coral)}
+.fb h3{margin:0 0 6px;font-size:19px}
+.fb ul{margin:6px 0 0;padding-left:20px}
+.fb li{margin-bottom:4px}
+.gwrap{display:flex;flex-direction:column;gap:12px}
+.ghead{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.ghead h2{font-family:"Bricolage Grotesque",system-ui,sans-serif;font-size:20px;margin:0}
+#graph{width:100%;max-width:520px;align-self:center;aspect-ratio:1/1;border-radius:8px;background:var(--soft);display:grid;place-items:center;color:var(--muted);text-align:center;padding:0;overflow:hidden}
+#graph svg{width:100%;height:100%;display:block}
+#graph .ph{padding:24px;font-size:16px}
+.legend{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:14px;color:var(--muted)}
+.legend i{display:inline-block;width:14px;height:10px;border-radius:2px;margin-right:6px;vertical-align:0}
+details{background:var(--soft);border-radius:8px;padding:10px 14px}
+summary{cursor:pointer;font-weight:700}
+details p{margin:8px 0 0;font-size:15px}
+[hidden]{display:none!important}
+.clist{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:15px}
+.clist b{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;border:1.5px solid var(--ink);font-size:13px}
+
+.levels{max-width:1180px;margin:16px auto 0;padding:0 20px;display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+@media (max-width:700px){.levels{grid-template-columns:1fr}}
+.lv{font:inherit;text-align:left;background:var(--paper);border:2px solid var(--rule);border-radius:10px;padding:12px 16px;cursor:pointer;color:var(--ink)}
+.lv b{font-family:"Bricolage Grotesque",system-ui,sans-serif;font-size:20px;display:block}
+.lv span{font-size:14px;color:var(--muted)}
+.lv[aria-pressed="true"]{border-color:var(--teal);background:var(--teal-soft)}
+.lv:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.vt{border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:15px;width:100%}
+.vt th,.vt td{padding:6px 8px;border-bottom:1px solid var(--rule);text-align:right;white-space:nowrap}
+.vt th{border-bottom:2px solid var(--ink)}
+.vt td:first-child,.vt th:first-child{text-align:left}
+.vt tr.o td{background:var(--amber-soft);font-weight:700}
+.vt tr.d td:first-child{color:var(--coral);font-weight:700}
+.vwrap{width:100%;overflow-x:auto}
+#graph.tbl{aspect-ratio:auto;display:block;padding:12px;max-width:none}
+</style>
+</head>
+<body>
+<header><div class="in"><h1>LP special cases: practice</h1>
+<div class="score" aria-live="polite"><span>Correct <b id="sc">0</b></span><span>Attempted <b id="sa">0</b></span><span>Streak <b id="ss">0</b></span></div></div></header>
+<div class="levels" role="group" aria-label="Level">
+  <button class="lv" data-l="1" aria-pressed="true"><b>Level 1</b><span>Exactly one special case. 2 variables.</span></button>
+  <button class="lv" data-l="2" aria-pressed="false"><b>Level 2</b><span>Two special cases at once. 2 variables.</span></button>
+  <button class="lv" data-l="3" aria-pressed="false"><b>Level 3 · Hard</b><span>None, one or several cases. 2 to 4 variables.</span></button>
+</div>
+<main>
+<section class="card" aria-labelledby="qlabel">
+  <div class="qn" id="qlabel">Question 1</div>
+  <div class="model" id="model"></div>
+  <p style="margin:14px 0 0;font-weight:600" id="instr"></p>
+  <div class="opts" id="opts"></div>
+  <div class="bar">
+    <button class="btn primary" id="check">Check answer</button>
+    <button class="btn" id="hint">Show graph</button>
+    <button class="btn" id="next">New question</button>
+  </div>
+  <div class="fb" id="fb" aria-live="polite"></div>
+  <div class="settings">
+    <label id="modeWrap">Practice <select id="mode">
+      <option value="all">All four cases, mixed</option><option value="multiple">Multiple optimal</option>
+      <option value="degenerate">Degenerate</option><option value="unbounded">Unbounded</option><option value="infeasible">Infeasible</option></select></label>
+    <button class="btn" id="reset" style="padding:6px 12px;font-size:14px">Reset score for this level</button>
+  </div>
+</section>
+<section class="card gwrap" aria-label="Solution view">
+  <div class="ghead"><h2 id="gtitle">Graphical solution</h2></div>
+  <div id="graph"></div>
+  <div class="clist" id="clist" hidden></div>
+  <div class="legend" id="legend" hidden><span><i style="background:var(--region)"></i>Feasible region</span><span><i style="background:var(--amber)"></i>Optimal point or edge</span><span><i style="background:var(--violet)"></i>z line through the optimum</span><span><i style="background:var(--coral)"></i>Degenerate corner</span></div>
+  <details><summary>Definitions</summary>
+    <p><b>Infeasible:</b> no point satisfies all constraints. The feasible region is empty. Infeasible excludes every other case.</p>
+    <p><b>Unbounded:</b> z improves without limit inside the feasible region. An open region alone is not enough.</p>
+    <p><b>Multiple optimal:</b> two or more points give the same best z. The z line (or plane) is parallel to a binding constraint.</p>
+    <p><b>Degenerate:</b> at least one corner of the feasible region has more binding constraints than variables (counting x<sub>j</sub> ≥ 0). For 2 variables: 3 or more lines through one corner. In the simplex tableau a basic variable equals 0 at that corner.</p>
+    <p><b>None:</b> one optimal corner and no degenerate corner (Level 3 only).</p>
+    <p>Possible combinations: degenerate with multiple optimal, and degenerate with unbounded. Unbounded and multiple optimal never occur together, and infeasible stands alone, so all four at once never happens.</p>
+  </details>
+</section>
+</main>
+<script>
+/* ===== LP special-case logic, n variables (2 to 4) ===== */
+const EPS=1e-7, BIG=1000;
+const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=ri(0,i);[a[i],a[j]]=[a[j],a[i]]}return a};
+const dot=(a,x)=>a.reduce((s,v,i)=>s+v*x[i],0);
+function sat(c,x){const v=dot(c.a,x);return c.op==='<='?v<=c.b+EPS:(c.op==='>='?v>=c.b-EPS:Math.abs(v-c.b)<EPS)}
+const tight=(c,x)=>Math.abs(dot(c.a,x)-c.b)<EPS;
+function solveSys(rows,n){ // rows: constraints, solve a.x=b
+  const M=rows.map(c=>[...c.a,c.b]);
+  for(let col=0;col<n;col++){let p=-1,bv=EPS;for(let r=col;r<n;r++)if(Math.abs(M[r][col])>bv){bv=Math.abs(M[r][col]);p=r}
+    if(p<0)return null;[M[col],M[p]]=[M[p],M[col]];
+    for(let r=0;r<n;r++)if(r!==col){const f=M[r][col]/M[col][col];if(f!==0)for(let k=col;k<=n;k++)M[r][k]-=f*M[col][k]}}
+  return M.map((r,i)=>r[n]/r[i]).map(v=>Math.abs(v)<1e-10?0:v);
+}
+function* combos(k,arr,start=0,cur=[]){if(cur.length===k){yield cur.slice();return}for(let i=start;i<arr.length;i++){cur.push(arr[i]);yield* combos(k,arr,i+1,cur);cur.pop()}}
+function nnCons(n){return Array.from({length:n},(_,i)=>({a:Array.from({length:n},(_,j)=>i===j?1:0),op:'>=',b:0,nn:i+1}))}
+function classify(P){
+  const n=P.c.length, nn=nnCons(n), box=Array.from({length:n},(_,i)=>({a:Array.from({length:n},(_,j)=>i===j?1:0),op:'<=',b:BIG,box:1}));
+  const all=[...P.cons,...nn,...box], real=[...P.cons,...nn];
+  const V=[];
+  for(const idx of combos(n,all.map((_,i)=>i))){
+    const x=solveSys(idx.map(i=>all[i]),n);if(!x)continue;
+    if(!all.every(c=>sat(c,x)))continue;
+    if(V.some(v=>v.x.every((t,i)=>Math.abs(t-x[i])<1e-6)))continue;
+    const isBox=x.some(t=>t>BIG-1);
+    V.push({x,isBox,bind:isBox?[]:real.map((c,i)=>i).filter(i=>tight(real[i],x))});
+  }
+  if(!V.length)return{type:{infeasible:true},n,V:[]};
+  const s=P.sense==='max'?1:-1, val=x=>dot(P.c,x);
+  V.forEach(v=>v.z=val(v.x));
+  const R=V.filter(v=>!v.isBox), Bx=V.filter(v=>v.isBox);
+  R.forEach(v=>v.deg=v.bind.length>n);
+  const bestR=Math.max(...R.map(v=>s*v.z)), bestB=Bx.length?Math.max(...Bx.map(v=>s*v.z)):-Infinity;
+  const t={}, degV=R.filter(v=>v.deg);
+  if(degV.length)t.degenerate=true;
+  if(bestB>bestR+EPS){t.unbounded=true;return{type:t,n,V,R,degV,ray:Bx.find(v=>Math.abs(s*v.z-bestB)<EPS)}}
+  const opt=R.filter(v=>Math.abs(s*v.z-bestR)<EPS), rayTie=Bx.some(v=>Math.abs(s*v.z-bestR)<EPS);
+  if(opt.length>1||rayTie)t.multiple=true;
+  if(!t.degenerate&&!t.multiple)t.unique=true;
+  return{type:t,n,V,R,degV,opt,z:opt[0].z,rayTie};
+}
+const ORDER=['infeasible','degenerate','unbounded','multiple','unique'];
+const key=t=>ORDER.filter(k=>t[k]).join('+');
+const nice=v=>Math.abs(v*2-Math.round(v*2))<1e-7;
+function noParallel(cons){for(let i=0;i<cons.length;i++)for(let j=i+1;j<cons.length;j++){const a=cons[i].a,b=cons[j].a;
+  let k=null,par=true;for(let t=0;t<a.length;t++){if(a[t]===0&&b[t]===0)continue;if(a[t]===0||b[t]===0){par=false;break}const r=b[t]/a[t];if(k===null)k=r;else if(Math.abs(k-r)>EPS){par=false;break}}if(par)return false}return true}
+function rowPos(n){let a;do{a=Array.from({length:n},()=>ri(0,4))}while(a.filter(v=>v>0).length<Math.min(2,n));return a}
+function base(n){
+  const m=n===2?ri(2,3):ri(Math.max(2,n-1),n+1),cons=[];
+  for(let k=0;k<m;k++)cons.push({a:rowPos(n),op:'<=',b:ri(n===2?6:8,n===2?20:24)});
+  for(let j=0;j<n;j++)if(!cons.some(c=>c.a[j]>0))cons[ri(0,m-1)].a[j]=ri(1,3);
+  if(Math.random()<.3)cons.push({a:Array(n).fill(1),op:'>=',b:ri(1,3)});
+  return{sense:'max',c:Array.from({length:n},()=>ri(1,6)),cons};
+}
+function niceOpt(r){return r.opt&&r.opt.every(v=>v.x.every(nice))&&nice(r.z)}
+function genUnique(n){for(let t=0;t<400;t++){const P=base(n);if(!noParallel(P.cons))continue;const r=classify(P);if(key(r.type)==='unique'&&niceOpt(r))return P}}
+function genMultiple(n){for(let t=0;t<300;t++){const P=genUnique(n);if(!P)continue;const r=classify(P),v=r.opt[0];
+  const b=P.cons.filter(c=>c.op==='<='&&tight(c,v.x));if(!b.length)continue;const c=pick(b),m=ri(1,2);P.c=c.a.map(x=>x*m);
+  if(P.c.every(x=>x===0))continue;const r2=classify(P);if(key(r2.type)==='multiple'&&niceOpt(r2))return P}}
+function addThrough(P,v,op){const n=P.c.length;let a;do{a=Array.from({length:n},()=>ri(0,5))}while(a.filter(x=>x>0).length<Math.min(2,n));
+  return{...P,cons:shuffle([...P.cons,{a,op:op||'<=',b:Math.round(dot(a,v))}])}}
+const intV=v=>v.x.every(t=>Math.abs(t-Math.round(t))<1e-7);
+function genDegenerate(n,target){ // target: 'degenerate' | 'degenerate+multiple' | 'degenerate+unbounded'
+  for(let t=0;t<400;t++){
+    const P=target==='degenerate+multiple'?genMultiple(n):(target==='degenerate+unbounded'?genUnbounded(n,true):genUnique(n));if(!P)continue;
+    const r=classify(P);const cand=(r.R||[]).filter(intV).filter(v=>v.x.some(x=>x>0));if(!cand.length)continue;
+    const v=(r.opt&&Math.random()<.6)?(r.opt.find(intV)||pick(cand)):pick(cand);
+    const Q=addThrough(P,v.x.map(Math.round),target==='degenerate+unbounded'?pick(['<=','>=']):'<=');
+    if(!noParallel(Q.cons))continue;const r2=classify(Q);
+    if(key(r2.type)===target&&(target==='degenerate+unbounded'||niceOpt(r2)))return Q}}
+function genUnbounded(n,raw){
+  for(let t=0;t<3000;t++){const m=n===2?ri(2,3):ri(2,n),cons=[];
+    for(let k=0;k<m;k++){let a=Array.from({length:n},()=>ri(-3,4));while(a.every(x=>x<=0))a[ri(0,n-1)]=ri(1,4);cons.push({a,op:Math.random()<.5?'<=':'>=',b:ri(1,12)})}
+    if(!noParallel(cons))continue;
+    const P=Math.random()<.75?{sense:'max',c:Array.from({length:n},()=>ri(1,5)),cons}:{sense:'min',c:Array.from({length:n},(_,i)=>i===0?ri(-4,-1):ri(1,4)),cons};
+    const k=key(classify(P).type);if(raw?k.includes('unbounded'):k==='unbounded')return P}}
+function genInfeasible(n){
+  for(let t=0;t<300;t++){let cons;const kind=ri(1,2);
+    if(kind===1){const a=rowPos(n),b1=ri(3,8),b2=b1+ri(2,5),m=ri(1,3);cons=[{a,op:'<=',b:b1},{a:a.map(x=>x*m),op:'>=',b:b2*m}]}
+    else{const a=rowPos(n),j=a.findIndex(x=>x>0),b=ri(4,12),c0=Math.floor(b/a[j])+ri(1,3);cons=[{a,op:'<=',b},{a:a.map((_,i)=>i===j?1:0),op:'>=',b:c0}]}
+    const extra=n===2?ri(0,1):ri(1,2);for(let k=0;k<extra;k++)cons.push({a:rowPos(n),op:'<=',b:ri(8,20)});
+    shuffle(cons);const P={sense:Math.random()<.7?'max':'min',c:Array.from({length:n},()=>ri(1,6)),cons};
+    if(classify(P).type.infeasible)return P}}
+function genTarget(n,target){
+  switch(target){case 'unique':return genUnique(n);case 'multiple':return genMultiple(n);case 'unbounded':return genUnbounded(n);case 'infeasible':return genInfeasible(n);
+    default:return genDegenerate(n,target)}}
+const LEVELS={
+  1:{n:()=>2,targets:['infeasible','unbounded','degenerate','multiple']},
+  2:{n:()=>2,targets:['degenerate+multiple','degenerate+unbounded']},
+  3:{n:()=>pick([2,3,3,4,4]),targets:['unique','degenerate','multiple','degenerate+multiple','unbounded','degenerate+unbounded','infeasible']}
+};
+function generate(level,only){
+  const L=LEVELS[level];
+  for(let i=0;i<30;i++){const n=L.n();const tg=only&&only!=='all'?only:pick(L.targets);const P=genTarget(n,tg);
+    if(P&&key(classify(P).type)===tg)return P}
+  return genUnique(2);
+}
+
+
+const SUBD='₀₁₂₃₄₅₆₇₈₉';
+function frac(v){if(Math.abs(v-Math.round(v))<1e-7)return String(Math.round(v)).replace('-','−');
+  for(let d=2;d<=60;d++){const k=v*d;if(Math.abs(k-Math.round(k))<1e-7)return (k<0?'−':'')+Math.abs(Math.round(k))+'/'+d}return v.toFixed(2)}
+const xv=(i,html)=>html?`x<sub>${i+1}</sub>`:`x${SUBD[i+1]}`;
+function lin(a,html=true){let s='';a.forEach((c,i)=>{if(c===0)return;const mag=Math.abs(c)===1?'':Math.abs(c);s+=s===''?(c<0?'−':'')+mag+xv(i,html):(c<0?' − ':' + ')+mag+xv(i,html)});return s||'0'}
+const opS=o=>o==='<='?'≤':'≥';
+const cTxt=(c,html=true)=>`${lin(c.a,html)} ${opS(c.op)} ${c.b}`;
+const pt=x=>`(${x.map(frac).join(', ')})`;
+const $=id=>document.getElementById(id);
+const TYPES=[['infeasible','Infeasible','empty region'],['unbounded','Unbounded','z improves without limit'],['degenerate','Degenerate','too many lines at a corner'],['multiple','Multiple optimal solutions','alternative optima'],['unique','None','one optimal corner, no special case']];
+const INSTR={1:'Exactly one special case applies. Pick it.',2:'Two special cases apply. Select both.',3:'Select every case that applies, or None.'};
+let level=1,P,R,sel=new Set(),done=false,qn=0,score={1:{c:0,a:0,s:0},2:{c:0,a:0,s:0},3:{c:0,a:0,s:0}};
+try{const s=JSON.parse(localStorage.getItem('lpcases:levels'));if(s&&s[1])score=s}catch(e){}
+const save=()=>{try{localStorage.setItem('lpcases:levels',JSON.stringify(score))}catch(e){}};
+const showScore=()=>{const s=score[level];$('sc').textContent=s.c;$('sa').textContent=s.a;$('ss').textContent=s.s};
+function renderOpts(){
+  const list=TYPES.filter(([k])=>level===3||k!=='unique');
+  $('opts').innerHTML=list.map(([k,l,s])=>`<button class="opt" data-k="${k}" aria-pressed="false"><span class="box"></span><span>${l}<small>${s}</small></span></button>`).join('');
+  document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(done)return;const k=b.dataset.k;
+    if(sel.has(k))sel.delete(k);
+    else if(level===1){sel.clear();sel.add(k)}
+    else{if(k==='unique'||k==='infeasible')sel.clear();else{sel.delete('unique');sel.delete('infeasible')}sel.add(k)}
+    document.querySelectorAll('.opt').forEach(o=>o.setAttribute('aria-pressed',sel.has(o.dataset.k)));$('check').disabled=!sel.size});
+}
+const PH='<div class="ph">Work the problem yourself first.<br>The solution view appears after you check your answer, or press the hint button.</div>';
+function newQ(){
+  P=generate(level,level===1?$('mode').value:null);R=classify(P);sel.clear();done=false;qn++;
+  const n=P.c.length;
+  $('qlabel').textContent=`Level ${level} · Question ${qn} · ${n} variables`;
+  $('model').innerHTML=`${P.sense} z = ${lin(P.c)}<br><span class="st">s.t.</span><br>`+P.cons.map(c=>`&nbsp;&nbsp;&nbsp;${cTxt(c)}`).join('<br>')+`<br>&nbsp;&nbsp;&nbsp;${Array.from({length:n},(_,i)=>xv(i,true)).join(', ')} ≥ 0`;
+  $('instr').textContent=INSTR[level];renderOpts();$('check').disabled=true;$('hint').disabled=false;
+  $('hint').textContent=n===2?'Show graph':'Show corners';$('gtitle').textContent=n===2?'Graphical solution':'Corners of the feasible region';
+  $('fb').className='fb';$('fb').innerHTML='';$('graph').className='';$('graph').innerHTML=PH;$('legend').hidden=true;$('clist').hidden=true;
+}
+const bname=i=>i<P.cons.length?`${lin(P.cons[i].a)} = ${P.cons[i].b}`:`${xv(i-P.cons.length,true)} = 0`;
+function explain(){
+  const t=R.type,n=R.n,L=[],nm=c=>`<b>${cTxt(c)}</b>`;
+  if(t.infeasible){let pair=null;
+    for(let i=0;i<P.cons.length&&!pair;i++)for(let j=i+1;j<P.cons.length&&!pair;j++)if(classify({sense:'max',c:Array(n).fill(0),cons:[P.cons[i],P.cons[j]]}).type.infeasible)pair=[P.cons[i],P.cons[j]];
+    L.push(pair?`Constraints ${nm(pair[0])} and ${nm(pair[1])} contradict each other (with all variables ≥ 0). No point satisfies both.`:'No point satisfies all constraints together.');
+    L.push('The feasible region is empty, so the problem has no solution. Infeasible excludes all other cases.');return L}
+  if(t.unbounded){const r=R.ray.x,vars=r.map((v,i)=>v>BIG-1?xv(i,true):null).filter(Boolean);
+    L.push(`<b>Unbounded:</b> you can increase ${vars.join(' and ')} without leaving the feasible region, and z keeps ${P.sense==='max'?'growing':'falling'}. Example: ${pt(r)} is feasible with z = ${frac(R.ray.z)}.`)}
+  else{const v=R.opt[0];
+    if(t.multiple){L.push(R.opt.length>1?`<b>Multiple optimal:</b> corners ${R.opt.slice(0,3).map(o=>pt(o.x)).join(', ')} all give z = ${frac(R.z)}. Every point between them is optimal.`:`<b>Multiple optimal:</b> z = ${frac(R.z)} along an unlimited edge from ${pt(v.x)}.`);
+      const par=P.cons.find(c=>R.opt.every(o=>tight(c,o.x))&&(()=>{let k=null;for(let i=0;i<n;i++){if(c.a[i]===0&&P.c[i]===0)continue;if(c.a[i]===0||P.c[i]===0)return false;const q=P.c[i]/c.a[i];if(k===null)k=q;else if(Math.abs(k-q)>1e-9)return false}return true})());
+      if(par)L.push(`Reason: the objective ${lin(P.c)} is parallel to ${nm(par)}, and this constraint is binding at the optimum.`)}
+    else L.push(`Optimal corner ${pt(v.x)} with z = ${frac(R.z)}. Only this corner is optimal.`)}
+  if(t.degenerate){R.degV.slice(0,2).forEach(d=>L.push(`<b>Degenerate:</b> at ${pt(d.x)}, ${d.bind.length} constraints are binding (${d.bind.map(bname).join('; ')}). With ${n} variables a corner needs only ${n}. A basic variable equals 0 there.${R.opt&&R.opt.includes(d)?' This is the optimal corner.':''}`));
+    if(R.degV.length>2)L.push(`${R.degV.length-2} more degenerate corner(s) in the corner table.`)}
+  else if(!t.infeasible)L.push(`No degenerate corner: every corner has exactly ${n} binding constraints.`);
+  if(t.unique)L.push('So: no special case.');
+  return L;
+}
+function clipPoly(poly,c){const out=[];for(let i=0;i<poly.length;i++){const p=poly[i],q=poly[(i+1)%poly.length];const fp=dot(c.a,p)-c.b,fq=dot(c.a,q)-c.b;
+  const inP=c.op==='<='?fp<=1e-9:fp>=-1e-9,inQ=c.op==='<='?fq<=1e-9:fq>=-1e-9;if(inP)out.push(p);if(inP!==inQ){const s=fp/(fp-fq);out.push([p[0]+s*(q[0]-p[0]),p[1]+s*(q[1]-p[1])])}}return out}
+function lineSeg(c,V){const pts=[],[a,b]=c.a;
+  if(Math.abs(b)>1e-9)[0,V].forEach(x=>{const y=(c.b-a*x)/b;if(y>=-1e-9&&y<=V+1e-9)pts.push([x,y])});
+  if(Math.abs(a)>1e-9)[0,V].forEach(y=>{const x=(c.b-b*y)/a;if(x>=-1e-9&&x<=V+1e-9)pts.push([x,y])});
+  if(pts.length<2)return null;let best=[pts[0],pts[1]],dm=0;for(const p of pts)for(const q of pts){const d=(p[0]-q[0])**2+(p[1]-q[1])**2;if(d>dm){dm=d;best=[p,q]}}return best}
+function drawGraph(){
+  let m=4;
+  if(R.type.infeasible){P.cons.forEach(c=>c.a.forEach(a=>{if(a!==0)m=Math.max(m,Math.abs(c.b/a))}));m*=1.1}
+  else{R.R.forEach(v=>m=Math.max(m,v.x[0],v.x[1]));m=R.type.unbounded?Math.max(m*1.6,8):m*1.3}
+  const V=Math.min(40,Math.ceil(m)),W=500,pad=42,S=(W-pad-16)/V,X=x=>pad+x*S,Y=y=>W-pad-y*S,step=V<=10?1:(V<=20?2:5);
+  let g=`<svg viewBox="0 0 ${W} ${W}" role="img" aria-label="Graph of the constraints">`;
+  for(let i=step;i<=V;i+=step)g+=`<line x1="${X(i)}" y1="${Y(0)}" x2="${X(i)}" y2="${Y(V)}" stroke="var(--rule)"/><line x1="${X(0)}" y1="${Y(i)}" x2="${X(V)}" y2="${Y(i)}" stroke="var(--rule)"/><text x="${X(i)}" y="${Y(0)+18}" font-size="12" text-anchor="middle" fill="var(--muted)">${i}</text><text x="${X(0)-8}" y="${Y(i)+4}" font-size="12" text-anchor="end" fill="var(--muted)">${i}</text>`;
+  let poly=[[0,0],[V,0],[V,V],[0,V]];P.cons.forEach(c=>{poly=clipPoly(poly,c)});
+  if(poly.length>2)g+=`<polygon points="${poly.map(p=>X(p[0])+','+Y(p[1])).join(' ')}" fill="var(--region)" stroke="var(--teal)" stroke-width="2"/>`;
+  g+=`<line x1="${X(0)}" y1="${Y(0)}" x2="${X(V)}" y2="${Y(0)}" stroke="var(--ink)" stroke-width="1.6"/><line x1="${X(0)}" y1="${Y(0)}" x2="${X(0)}" y2="${Y(V)}" stroke="var(--ink)" stroke-width="1.6"/><text x="${X(V)-4}" y="${Y(0)-8}" font-size="14" text-anchor="end" fill="var(--ink)">x₁</text><text x="${X(0)+8}" y="${Y(V)+14}" font-size="14" fill="var(--ink)">x₂</text>`;
+  const lbl=[];P.cons.forEach((c,i)=>{const s=lineSeg(c,V);if(!s)return;g+=`<line x1="${X(s[0][0])}" y1="${Y(s[0][1])}" x2="${X(s[1][0])}" y2="${Y(s[1][1])}" stroke="var(--ink)" stroke-width="2"/>`;
+    const f=0.18+((i*0.27)%0.64),q=[s[0][0]+f*(s[1][0]-s[0][0]),s[0][1]+f*(s[1][1]-s[0][1])];
+    lbl.push(`<circle cx="${X(q[0])}" cy="${Y(q[1])}" r="11" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.5"/><text x="${X(q[0])}" y="${Y(q[1])+4.5}" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ink)">${i+1}</text>`)});
+  if(R.type.unbounded&&poly.length>2)g+=`<text x="${X(V)-6}" y="${Y(0)-24}" text-anchor="end" font-size="14" font-weight="700" fill="var(--teal)" paint-order="stroke" stroke="var(--soft)" stroke-width="4">region continues →</text>`;
+  if(R.opt){const zl=lineSeg({a:P.c,b:R.z},V);if(zl)g+=`<line x1="${X(zl[0][0])}" y1="${Y(zl[0][1])}" x2="${X(zl[1][0])}" y2="${Y(zl[1][1])}" stroke="var(--violet)" stroke-width="2.5" stroke-dasharray="7 5"/>`;
+    if(R.opt.length>1){const[a,b]=R.opt;g+=`<line x1="${X(a.x[0])}" y1="${Y(a.x[1])}" x2="${X(b.x[0])}" y2="${Y(b.x[1])}" stroke="var(--amber)" stroke-width="7" stroke-linecap="round" opacity=".85"/>`}}
+  (R.degV||[]).forEach(d=>{if(d.x[0]<=V&&d.x[1]<=V)g+=`<circle cx="${X(d.x[0])}" cy="${Y(d.x[1])}" r="13" fill="none" stroke="var(--coral)" stroke-width="3"/>`});
+  g+=lbl.join('');
+  if(R.opt){R.opt.forEach(o=>{g+=`<circle cx="${X(o.x[0])}" cy="${Y(o.x[1])}" r="6" fill="var(--amber)" stroke="var(--ink)" stroke-width="1.5"/><text x="${Math.min(X(o.x[0])+10,W-70)}" y="${Math.max(Y(o.x[1])-12,40)}" font-size="13" font-weight="700" fill="var(--ink)" paint-order="stroke" stroke="var(--soft)" stroke-width="3">${pt(o.x)}</text>`});
+    g+=`<text x="${W-12}" y="22" text-anchor="end" font-size="16" font-weight="800" fill="var(--violet)">z* = ${frac(R.z)}</text>`}
+  if(R.type.infeasible)g+=`<text x="${W/2}" y="28" text-anchor="middle" font-size="16" font-weight="800" fill="var(--coral)">No common region</text>`;
+  if(R.type.unbounded)g+=`<text x="${W-12}" y="22" text-anchor="end" font-size="16" font-weight="800" fill="var(--violet)">z → ${P.sense==='max'?'+∞':'−∞'}</text>`;
+  $('graph').className='';$('graph').innerHTML=g+'</svg>';$('legend').hidden=false;
+  $('clist').innerHTML=P.cons.map((c,i)=>`<span><b>${i+1}</b>&nbsp; ${cTxt(c)}</span>`).join('');$('clist').hidden=false;
+}
+function drawTable(){
+  const n=R.n;
+  if(R.type.infeasible){$('graph').className='tbl';$('graph').innerHTML='<p style="margin:8px;font-size:16px"><b>No corners.</b> The constraints have no common point, so the feasible region is empty.</p>';return}
+  const s=P.sense==='max'?-1:1,rows=[...R.R].sort((a,b)=>s*(a.z-b.z)).slice(0,14);
+  let h=`<div class="vwrap"><table class="vt"><thead><tr><th>Corner</th>${Array.from({length:n},(_,i)=>`<th>${xv(i,true)}</th>`).join('')}<th>z</th><th>Binding (need ${n})</th></tr></thead><tbody>`;
+  rows.forEach((v,k)=>{const o=R.opt&&R.opt.includes(v);h+=`<tr class="${o?'o':''} ${v.deg?'d':''}"><td>${k+1}${o?' ★':''}${v.deg?' deg':''}</td>${v.x.map(x=>`<td>${frac(x)}</td>`).join('')}<td>${frac(v.z)}</td><td>${v.bind.length}</td></tr>`});
+  h+='</tbody></table></div>';
+  h+=`<p style="font-size:14px;color:var(--muted);margin:10px 4px 0">Corners sorted by z${R.R.length>14?`, best 14 of ${R.R.length}`:''}. ★ optimal, deg = degenerate (more than ${n} binding constraints).${R.type.unbounded?` <b>z is unbounded:</b> ${pt(R.ray.x)} is also feasible with z = ${frac(R.ray.z)}.`:''}</p>`;
+  $('graph').className='tbl';$('graph').innerHTML=h;
+}
+const reveal=()=>R.n===2?drawGraph():drawTable();
+function check(){
+  if(done||!sel.size)return;done=true;const truth=new Set(Object.keys(R.type));
+  const ok=truth.size===sel.size&&[...truth].every(k=>sel.has(k));
+  document.querySelectorAll('.opt').forEach(b=>{const k=b.dataset.k;b.disabled=true;if(sel.has(k)&&truth.has(k))b.classList.add('right');else if(sel.has(k))b.classList.add('wrong');else if(truth.has(k))b.classList.add('missed')});
+  const s=score[level];s.a++;if(ok){s.c++;s.s++}else s.s=0;save();showScore();
+  const ans=TYPES.filter(([k])=>truth.has(k)).map(([,l])=>l).join(' + ');
+  $('fb').className='fb on '+(ok?'ok':'no');
+  $('fb').innerHTML=`<h3>${ok?'Correct':'Not quite'}: ${ans}</h3>${ok?'':'<p style="margin:0 0 4px;font-size:15px">Green: right choice. Red: wrong choice. Dashed amber: missed.</p>'}<ul>${explain().map(x=>`<li>${x}</li>`).join('')}</ul>`;
+  $('check').disabled=true;$('hint').disabled=true;reveal();
+}
+$('check').onclick=check;$('hint').onclick=()=>{reveal();$('hint').disabled=true};$('next').onclick=newQ;$('mode').onchange=newQ;
+$('reset').onclick=()=>{score[level]={c:0,a:0,s:0};save();showScore()};
+document.querySelectorAll('.lv').forEach(b=>b.onclick=()=>{level=+b.dataset.l;document.querySelectorAll('.lv').forEach(o=>o.setAttribute('aria-pressed',o===b));$('modeWrap').hidden=level!==1;qn=0;showScore();newQ()});
+document.addEventListener('keydown',e=>{if(e.target.tagName==='SELECT')return;if(e.key==='n'||e.key==='N')newQ();if(e.key==='Enter'&&!done&&sel.size&&e.target.tagName!=='BUTTON')check()});
+showScore();newQ();
+</script>
+</body>
+</html>

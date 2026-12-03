@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><script>/*ie-lab prelude*/(function(){try{var P="ie-lab:lp-graphical-solver:",S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem;function mine(o){return o===window.localStorage}
+S.getItem=function(a){return mine(this)?g.call(this,P+a):g.call(this,a)};
+S.setItem=function(a,b){return mine(this)?s.call(this,P+a,b):s.call(this,a,b)};
+S.removeItem=function(a){return mine(this)?r.call(this,P+a):r.call(this,a)}}catch(e){}
+window.__ieOk=function(v){var h=2166136261,t="ie-lab:"+v;for(var i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619)}return (h>>>0)===3003473204}})();</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>LP Graphical Solver</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#EEF2E8; --panel:#FFFFFF; --ink:#1C2B3A; --muted:#5B6860;
+  --grid:#E1E8D8; --gridMajor:#C4D1B6; --line:#C9D3BF; --field:#F7F9F3;
+  --feas:rgba(230,165,30,.30); --feasEdge:#A8740F; --opt:#C62828; --obj:#1C2B3A;
+  --c1:#2456B8; --c2:#B3261E; --c3:#0F7D66; --c4:#7A3FB0; --focus:#2456B8;
+  --rowOpt:#FCEFD2;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#131915; --panel:#1B231E; --ink:#E3EAE1; --muted:#9AA89F;
+    --grid:#212B25; --gridMajor:#324038; --line:#34403A; --field:#151C18;
+    --feas:rgba(240,185,60,.26); --feasEdge:#E0A93A; --opt:#FF6B5E; --obj:#E3EAE1;
+    --c1:#7FA6FF; --c2:#FF8A80; --c3:#4FD1AE; --c4:#C39BFF; --focus:#7FA6FF;
+    --rowOpt:#3A3220;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#131915; --panel:#1B231E; --ink:#E3EAE1; --muted:#9AA89F;
+  --grid:#212B25; --gridMajor:#324038; --line:#34403A; --field:#151C18;
+  --feas:rgba(240,185,60,.26); --feasEdge:#E0A93A; --opt:#FF6B5E; --obj:#E3EAE1;
+  --c1:#7FA6FF; --c2:#FF8A80; --c3:#4FD1AE; --c4:#C39BFF; --focus:#7FA6FF;
+  --rowOpt:#3A3220;
+}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:Barlow,"Segoe UI",system-ui,sans-serif;font-size:16px;line-height:1.45}
+.wrap{max-width:1240px;margin:0 auto;padding:22px 18px 40px}
+header{margin-bottom:18px}
+h1{font-family:"Barlow Condensed",Barlow,system-ui,sans-serif;font-weight:700;font-size:34px;line-height:1.1;margin:0 0 4px}
+header p{margin:0;color:var(--muted);max-width:70ch}
+.layout{display:grid;grid-template-columns:minmax(310px,400px) 1fr;gap:18px;align-items:start}
+@media (max-width:900px){.layout{grid-template-columns:minmax(0,1fr)}.layout>*{min-width:0}}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px}
+.panel + .panel{margin-top:14px}
+h2{font-family:"Barlow Condensed",Barlow,system-ui,sans-serif;font-weight:600;font-size:21px;margin:0 0 10px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:7px;overflow:hidden;margin-bottom:10px}
+.seg button{font:600 15px Barlow,system-ui,sans-serif;padding:6px 16px;border:0;background:var(--field);color:var(--ink);cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--panel)}
+.eq{display:grid;align-items:center;gap:6px;font-size:15px}
+.eq.obj{grid-template-columns:auto minmax(0,1fr) auto minmax(0,1fr) auto}
+.eq.con{grid-template-columns:34px minmax(0,1fr) auto minmax(0,1fr) auto 52px minmax(0,1fr) 30px;margin-bottom:8px}
+.num{width:100%;min-width:0;padding:7px 8px;border:1px solid var(--line);border-radius:6px;background:var(--field);color:var(--ink);font:500 15px Barlow,system-ui,sans-serif;text-align:right;font-variant-numeric:tabular-nums}
+.num.bad{border:2px solid var(--opt)}
+select{width:100%;padding:6px 2px;border:1px solid var(--line);border-radius:6px;background:var(--field);color:var(--ink);font:600 16px Barlow,system-ui,sans-serif;text-align:center}
+.tag{font:700 14px "Barlow Condensed",Barlow,sans-serif;color:var(--k);border-left:4px solid var(--k);padding-left:5px}
+.rm{border:1px solid var(--line);background:transparent;color:var(--muted);border-radius:6px;width:30px;height:32px;font-size:18px;cursor:pointer}
+.rm:hover{color:var(--opt);border-color:var(--opt)}
+.nn{color:var(--muted);font-size:14px;margin:4px 0 12px}
+.btn{font:600 15px Barlow,system-ui,sans-serif;padding:8px 14px;border-radius:7px;border:1px solid var(--ink);background:var(--ink);color:var(--panel);cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+label.small{font-size:14px;color:var(--muted)}
+.limits{display:grid;grid-template-columns:auto minmax(0,1fr) auto minmax(0,1fr);gap:6px 8px;align-items:center}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--focus);outline-offset:1px}
+.status{font-size:20px;font-weight:600;line-height:1.3;margin:0 0 4px}
+.status.ok{color:var(--ink)}
+.status.warn{color:var(--opt)}
+.sub{color:var(--muted);margin:0;font-size:15px}
+.graphbox{position:relative}
+svg#plot{width:100%;height:auto;display:block;touch-action:none;user-select:none}
+.readout{font-variant-numeric:tabular-nums;font-size:14px;color:var(--muted);min-height:21px;margin-top:6px}
+.iso{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;margin-top:10px;font-size:15px}
+.iso input[type=range]{width:100%;accent-color:var(--ink)}
+.iso output{font-variant-numeric:tabular-nums;min-width:70px;text-align:right;font-weight:600}
+.tables{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+@media (max-width:640px){.tables{grid-template-columns:minmax(0,1fr)}}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:tabular-nums}
+th,td{padding:6px 8px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th{font-weight:600;color:var(--muted)}
+tr.best td{background:var(--rowOpt);font-weight:700}
+.empty{color:var(--muted);font-size:14px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>LP graphical solver</h1>
+    <p>Two decision variables, up to four constraints, x<sub>1</sub>, x<sub>2</sub> ≥ 0. Change any number and the graph redraws. Fractions such as 2/3 work in every box.</p>
+  </header>
+
+  <div class="layout">
+    <div>
+      <section class="panel" aria-labelledby="h-obj">
+        <h2 id="h-obj">Objective function</h2>
+        <div class="seg" role="group" aria-label="Optimization direction">
+          <button type="button" data-sense="max" aria-pressed="true">Max</button>
+          <button type="button" data-sense="min" aria-pressed="false">Min</button>
+        </div>
+        <div class="eq obj">
+          <span>Z =</span>
+          <input class="num" id="c1" inputmode="text" aria-label="Objective coefficient of x1">
+          <span>x<sub>1</sub> +</span>
+          <input class="num" id="c2" inputmode="text" aria-label="Objective coefficient of x2">
+          <span>x<sub>2</sub></span>
+        </div>
+      </section>
+
+      <section class="panel" aria-labelledby="h-con">
+        <h2 id="h-con">Constraints</h2>
+        <div id="rows"></div>
+        <p class="nn">x<sub>1</sub> ≥ 0, x<sub>2</sub> ≥ 0 always apply.</p>
+        <div class="actions">
+          <button type="button" class="btn" id="add">Add constraint</button>
+          <select id="example" aria-label="Load an example" style="width:auto;font-size:15px;padding:7px 6px">
+            <option value="">Load example</option>
+            <option value="wyndor">Max, unique optimum</option>
+            <option value="diet">Min, unique optimum</option>
+            <option value="multi">Multiple optima</option>
+            <option value="unb">Unbounded</option>
+            <option value="inf">Infeasible</option>
+            <option value="eq">Equality constraint</option>
+          </select>
+        </div>
+      </section>
+
+      <section class="panel" aria-labelledby="h-ax">
+        <h2 id="h-ax">Axis range</h2>
+        <div class="limits">
+          <label class="small" for="xmax">x<sub>1</sub> max</label>
+          <input class="num" id="xmax" placeholder="auto" inputmode="decimal">
+          <label class="small" for="ymax">x<sub>2</sub> max</label>
+          <input class="num" id="ymax" placeholder="auto" inputmode="decimal">
+        </div>
+      </section>
+    </div>
+
+    <div>
+      <section class="panel" aria-live="polite">
+        <p class="status" id="status"></p>
+        <p class="sub" id="substatus"></p>
+      </section>
+
+      <section class="panel">
+        <div class="graphbox">
+          <svg id="plot" viewBox="0 0 720 540" role="img" aria-label="Graph of constraints, feasible region and objective line"></svg>
+        </div>
+        <div class="readout" id="readout">Move the pointer over the graph to read coordinates.</div>
+        <div class="iso">
+          <label for="isoZ">Objective line Z =</label>
+          <input type="range" id="isoZ" min="0" max="1" step="any">
+          <output id="isoOut" for="isoZ"></output>
+        </div>
+        <div class="actions" style="margin-top:8px">
+          <button type="button" class="btn ghost" id="snap">Move line to optimum</button>
+        </div>
+
+        <div class="tables">
+          <div>
+            <h2>Corner points</h2>
+            <div class="tw"><table id="vt"></table></div>
+          </div>
+          <div>
+            <h2>Constraints at the optimum</h2>
+            <div class="tw"><table id="st"></table></div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+const W=720,H=540,ML=58,MR=26,MT=22,MB=50;
+const PW=W-ML-MR, PH=H-MT-MB;
+const COLORS=['var(--c1)','var(--c2)','var(--c3)','var(--c4)'];
+const OPS={'<=':'≤','>=':'≥','=':'='};
+
+const EXAMPLES={
+  wyndor:{sense:'max',c:['3','5'],cons:[['1','0','<=','4'],['0','2','<=','12'],['3','2','<=','18']]},
+  diet:{sense:'min',c:['2','3'],cons:[['1','1','>=','4'],['1','3','>=','6'],['1','0','<=','8']]},
+  multi:{sense:'max',c:['2','4'],cons:[['1','2','<=','8'],['1','0','<=','6'],['1','1','<=','7']]},
+  unb:{sense:'max',c:['1','1'],cons:[['1','-1','<=','3'],['-1','1','<=','2']]},
+  inf:{sense:'max',c:['1','2'],cons:[['1','1','<=','2'],['1','1','>=','5']]},
+  eq:{sense:'min',c:['4','3'],cons:[['1','1','=','6'],['1','0','>=','1'],['0','1','<=','4']]}
+};
+
+let st={sense:'max',c:['3','5'],cons:[],xmax:'',ymax:'',iso:null,isoTouched:false};
+let view=null;
+
+const $=id=>document.getElementById(id);
+const svg=$('plot');
+
+function parse(s){
+  s=String(s).trim();
+  if(s==='') return NaN;
+  const numRe=/^[-+]?(\d+\.?\d*|\.\d+)$/;
+  if(s.includes('/')){
+    const p=s.split('/').map(t=>t.trim());
+    if(p.length!==2||!numRe.test(p[0])||!numRe.test(p[1])) return NaN;
+    const d=Number(p[1]); if(d===0) return NaN;
+    return Number(p[0])/d;
+  }
+  return /^[-+]?(\d+\.?\d*|\.\d+)(e[-+]?\d+)?$/i.test(s)?Number(s):NaN;
+}
+function dec(v){ if(Math.abs(v)<1e-10) v=0; return String(parseFloat(v.toFixed(4))); }
+function frac(v){
+  if(!isFinite(v)) return '∞';
+  if(Math.abs(v)<1e-10) return '0';
+  const r=Math.round(v); if(Math.abs(r-v)<1e-8) return String(r);
+  for(let d=2;d<=60;d++){const n=Math.round(v*d); if(Math.abs(n/d-v)<1e-8) return n+'/'+d;}
+  return dec(v);
+}
+function both(v){ const f=frac(v); return f.includes('/')?f+' ≈ '+dec(v):f; }
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+
+/* ---------- geometry ---------- */
+function clip(poly,a1,a2,b,eps){
+  const out=[]; const n=poly.length; if(!n) return out;
+  for(let i=0;i<n;i++){
+    const P=poly[i],Q=poly[(i+1)%n];
+    const fp=a1*P[0]+a2*P[1]-b, fq=a1*Q[0]+a2*Q[1]-b;
+    const pin=fp<=eps, qin=fq<=eps;
+    if(pin) out.push(P);
+    if(pin!==qin){ const t=fp/(fp-fq); out.push([P[0]+t*(Q[0]-P[0]),P[1]+t*(Q[1]-P[1])]); }
+  }
+  return dedupe(out,eps);
+}
+function dedupe(p,tol){
+  const t=Math.max(tol,1e-12); const out=[];
+  for(const v of p){ const l=out[out.length-1]; if(!l||Math.hypot(v[0]-l[0],v[1]-l[1])>t) out.push(v); }
+  while(out.length>1){ const a=out[0],b=out[out.length-1]; if(Math.hypot(a[0]-b[0],a[1]-b[1])<=t) out.pop(); else break; }
+  return out;
+}
+function region(cons,X,Y){
+  let p=[[0,0],[X,0],[X,Y],[0,Y]];
+  const sc=Math.max(X,Y);
+  for(const k of cons){
+    const eps=1e-9*(1+Math.abs(k.b)+(Math.abs(k.a[0])+Math.abs(k.a[1]))*sc);
+    if(k.op!=='>=') p=clip(p,k.a[0],k.a[1],k.b,eps);
+    if(!p.length) return p;
+    if(k.op!=='<=') p=clip(p,-k.a[0],-k.a[1],-k.b,eps);
+    if(!p.length) return p;
+  }
+  return p;
+}
+function feasible(cons,x,y){
+  if(x<-1e-9||y<-1e-9) return false;
+  for(const k of cons){
+    const l=k.a[0]*x+k.a[1]*y, tol=1e-7*(1+Math.abs(k.b)+Math.abs(l));
+    if(k.op==='<='&&l>k.b+tol) return false;
+    if(k.op==='>='&&l<k.b-tol) return false;
+    if(k.op==='='&&Math.abs(l-k.b)>tol) return false;
+  }
+  return true;
+}
+function scaleOf(cons){
+  const lines=cons.map(k=>[k.a[0],k.a[1],k.b]).concat([[1,0,0],[0,1,0]]);
+  let S=1;
+  for(let i=0;i<lines.length;i++){
+    const [a,b,c]=lines[i];
+    if(Math.abs(a)>1e-12) S=Math.max(S,Math.abs(c/a));
+    if(Math.abs(b)>1e-12) S=Math.max(S,Math.abs(c/b));
+    for(let j=i+1;j<lines.length;j++){
+      const [d,e,f]=lines[j]; const det=a*e-b*d;
+      if(Math.abs(det)>1e-12){ S=Math.max(S,Math.abs((c*e-b*f)/det),Math.abs((a*f-c*d)/det)); }
+    }
+  }
+  return S;
+}
+function niceStep(r){
+  const p=Math.pow(10,Math.floor(Math.log10(r))); const f=r/p;
+  return (f<1.5?1:f<3?2:f<7?5:10)*p;
+}
+function lineInBox(a1,a2,b,X,Y){
+  const pts=[]; const tol=1e-9*(1+Math.max(X,Y));
+  if(Math.abs(a2)>1e-12){ pts.push([0,b/a2]); pts.push([X,(b-a1*X)/a2]); }
+  if(Math.abs(a1)>1e-12){ pts.push([b/a1,0]); pts.push([(b-a2*Y)/a1,Y]); }
+  const ok=pts.filter(p=>p[0]>=-tol&&p[0]<=X+tol&&p[1]>=-tol&&p[1]<=Y+tol);
+  if(ok.length<2) return null;
+  let best=null,bd=-1;
+  for(let i=0;i<ok.length;i++)for(let j=i+1;j<ok.length;j++){const d=Math.hypot(ok[i][0]-ok[j][0],ok[i][1]-ok[j][1]); if(d>bd){bd=d;best=[ok[i],ok[j]];}}
+  return bd>tol?best:null;
+}
+
+/* ---------- solve ---------- */
+function solve(c,cons){
+  const S=scaleOf(cons); const M=10*S+10;
+  const p=region(cons,M,M);
+  const res={M,poly:p,status:'',finite:[],optVals:null,opt:[],unboundedRegion:false};
+  if(!p.length){res.status='infeasible';return res;}
+  const onBig=v=>v[0]>M*(1-1e-7)||v[1]>M*(1-1e-7);
+  res.unboundedRegion=p.some(onBig);
+  let fin=p.filter(v=>!onBig(v));
+  if(fin.length){let k=0; fin.forEach((v,i)=>{const b=fin[k]; if(v[0]<b[0]-1e-9||(Math.abs(v[0]-b[0])<=1e-9&&v[1]<b[1])) k=i;}); fin=fin.slice(k).concat(fin.slice(0,k));}
+  res.finite=fin;
+  if(Math.abs(c[0])<1e-15&&Math.abs(c[1])<1e-15){res.status='zero';return res;}
+  const Z=v=>c[0]*v[0]+c[1]*v[1];
+  const sgn=st.sense==='max'?1:-1;
+  let best=-Infinity; for(const v of p) best=Math.max(best,sgn*Z(v));
+  const tol=1e-9*(1+Math.abs(best));
+  const optAll=p.filter(v=>Math.abs(sgn*Z(v)-best)<=tol*1e3);
+  const optFin=optAll.filter(v=>!onBig(v));
+  if(!optFin.length){res.status='unbounded';return res;}
+  res.value=sgn*best;
+  res.opt=optFin;
+  res.optRay=optAll.find(onBig)||null;
+  res.status=(optFin.length>1||res.optRay)?'multiple':'optimal';
+  return res;
+}
+
+/* ---------- UI build ---------- */
+function rowHTML(k,i){
+  return `<div class="eq con" data-i="${i}">
+    <span class="tag" style="--k:${COLORS[i]}">C${i+1}</span>
+    <input class="num" data-f="a1" value="${esc(k.a1)}" inputmode="text" aria-label="C${i+1} coefficient of x1">
+    <span>x<sub>1</sub> +</span>
+    <input class="num" data-f="a2" value="${esc(k.a2)}" inputmode="text" aria-label="C${i+1} coefficient of x2">
+    <span>x<sub>2</sub></span>
+    <select data-f="op" aria-label="C${i+1} relation">
+      ${Object.keys(OPS).map(o=>`<option value="${o}"${o===k.op?' selected':''}>${OPS[o]}</option>`).join('')}
+    </select>
+    <input class="num" data-f="b" value="${esc(k.b)}" inputmode="text" aria-label="C${i+1} right-hand side">
+    <button type="button" class="rm" aria-label="Remove constraint ${i+1}"${st.cons.length<=1?' disabled':''}>×</button>
+  </div>`;
+}
+function buildRows(){
+  $('rows').innerHTML=st.cons.map(rowHTML).join('');
+  $('add').disabled=st.cons.length>=4;
+  markBad();
+}
+function syncObjective(){
+  $('c1').value=st.c[0]; $('c2').value=st.c[1];
+  document.querySelectorAll('[data-sense]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.sense===st.sense)));
+}
+function markBad(){
+  document.querySelectorAll('#rows .num, #c1, #c2').forEach(el=>el.classList.toggle('bad',isNaN(parse(el.value))));
+  ['xmax','ymax'].forEach(id=>{const el=$(id); const v=el.value.trim(); el.classList.toggle('bad',v!==''&&!(parse(v)>0));});
+}
+function load(name){
+  const e=EXAMPLES[name]; if(!e) return;
+  st.sense=e.sense; st.c=e.c.slice();
+  st.cons=e.cons.map(r=>({a1:r[0],a2:r[1],op:r[2],b:r[3]}));
+  st.isoTouched=false;
+  syncObjective(); buildRows(); update();
+}
+
+/* ---------- render ---------- */
+function update(){
+  markBad();
+  const c=st.c.map(parse);
+  const cons=st.cons.map(k=>({a:[parse(k.a1),parse(k.a2)],op:k.op,b:parse(k.b)}));
+  const bad=c.some(isNaN)||cons.some(k=>k.a.some(isNaN)||isNaN(k.b));
+  if(bad){
+    setStatus('Enter a number in every box.','Fractions such as 2/3 and negatives such as -1.5 are accepted.',true);
+    svg.innerHTML=''; $('vt').innerHTML=''; $('st').innerHTML=''; view=null; return;
+  }
+  const res=solve(c,cons);
+
+  // axis limits
+  let xs=[],ys=[];
+  res.finite.forEach(v=>{xs.push(v[0]);ys.push(v[1]);});
+  cons.forEach(k=>{
+    if(Math.abs(k.a[0])>1e-12&&k.b/k.a[0]>0) xs.push(k.b/k.a[0]);
+    if(Math.abs(k.a[1])>1e-12&&k.b/k.a[1]>0) ys.push(k.b/k.a[1]);
+  });
+  let X=Math.max(0,...xs), Y=Math.max(0,...ys);
+  if(X<=0) X=Y>0?Y:10; if(Y<=0) Y=X>0?X:10;
+  X*=1.2; Y*=1.2;
+  const ux=parse($('xmax').value), uy=parse($('ymax').value);
+  let sx=niceStep(X/8), sy=niceStep(Y/8);
+  X=Math.ceil(X/sx-1e-9)*sx; Y=Math.ceil(Y/sy-1e-9)*sy;
+  if(ux>0){X=ux;sx=niceStep(X/8);} if(uy>0){Y=uy;sy=niceStep(Y/8);}
+  view={X,Y,c,cons};
+
+  const px=x=>ML+x/X*PW, py=y=>MT+PH-y/Y*PH;
+  const kx=PW/X, ky=PH/Y;
+  let s='';
+  s+=`<defs><clipPath id="pa"><rect x="${ML}" y="${MT}" width="${PW}" height="${PH}"/></clipPath>
+    <marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--obj)"/></marker>
+    ${COLORS.map((col,i)=>`<marker id="am${i}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" style="fill:${col}"/></marker>`).join('')}
+  </defs>`;
+
+  // grid
+  s+=`<g>`;
+  for(let i=1;i*sx/2<=X+1e-9;i++){const x=px(i*sx/2); s+=`<line x1="${x}" y1="${MT}" x2="${x}" y2="${MT+PH}" style="stroke:${i%2?'var(--grid)':'var(--gridMajor)'};stroke-width:1"/>`;}
+  for(let i=1;i*sy/2<=Y+1e-9;i++){const y=py(i*sy/2); s+=`<line x1="${ML}" y1="${y}" x2="${ML+PW}" y2="${y}" style="stroke:${i%2?'var(--grid)':'var(--gridMajor)'};stroke-width:1"/>`;}
+  s+=`</g>`;
+
+  s+=`<g clip-path="url(#pa)">`;
+  // feasible region in view
+  const vr=res.status==='infeasible'?[]:region(cons,X,Y);
+  if(vr.length>=3){
+    s+=`<polygon points="${vr.map(v=>px(v[0])+','+py(v[1])).join(' ')}" style="fill:var(--feas);stroke:var(--feasEdge);stroke-width:2.5;stroke-linejoin:round"/>`;
+  } else if(vr.length===2){
+    s+=`<line x1="${px(vr[0][0])}" y1="${py(vr[0][1])}" x2="${px(vr[1][0])}" y2="${py(vr[1][1])}" style="stroke:var(--feasEdge);stroke-width:7;stroke-linecap:round;opacity:.7"/>`;
+  } else if(vr.length===1){
+    s+=`<circle cx="${px(vr[0][0])}" cy="${py(vr[0][1])}" r="7" style="fill:var(--feasEdge);opacity:.7"/>`;
+  }
+
+  // constraint lines
+  const labels=[];
+  cons.forEach((k,i)=>{
+    const seg=lineInBox(k.a[0],k.a[1],k.b,X,Y);
+    if(!seg) return;
+    const [P,Q]=seg;
+    s+=`<line x1="${px(P[0])}" y1="${py(P[1])}" x2="${px(Q[0])}" y2="${py(Q[1])}" style="stroke:${COLORS[i]};stroke-width:2.2"/>`;
+    const mx=(P[0]+Q[0])/2, my=(P[1]+Q[1])/2;
+    if(k.op!=='='){
+      const sg=k.op==='<='?-1:1;
+      let u=sg*k.a[0]*kx, v=-sg*k.a[1]*ky; const L=Math.hypot(u,v)||1; u=u/L*22; v=v/L*22;
+      s+=`<line x1="${px(mx)}" y1="${py(my)}" x2="${px(mx)+u}" y2="${py(my)+v}" style="stroke:${COLORS[i]};stroke-width:2" marker-end="url(#am${i})"/>`;
+    }
+    const t=0.86, lx=px(P[0]+(Q[0]-P[0])*t), ly=py(P[1]+(Q[1]-P[1])*t);
+    labels.push(`<text x="${Math.min(Math.max(lx+6,ML+4),ML+PW-30)}" y="${Math.min(Math.max(ly-8,MT+14),MT+PH-6)}" style="fill:${COLORS[i]};font:700 14px 'Barlow Condensed',Barlow,sans-serif">C${i+1}</text>`);
+  });
+
+  // objective iso line
+  const corners=[[0,0],[X,0],[0,Y],[X,Y]].map(v=>c[0]*v[0]+c[1]*v[1]);
+  const zlo=Math.min(...corners), zhi=Math.max(...corners);
+  const hasOpt=res.status==='optimal'||res.status==='multiple';
+  if(!st.isoTouched||st.iso===null) st.iso=hasOpt?res.value:(zlo+zhi)/2;
+  const slider=$('isoZ');
+  const nonzeroC=!(Math.abs(c[0])<1e-15&&Math.abs(c[1])<1e-15);
+  slider.disabled=!nonzeroC;
+  slider.min=zlo; slider.max=zhi; slider.value=Math.min(Math.max(st.iso,zlo),zhi);
+  $('isoOut').textContent=nonzeroC?dec(st.iso):'n/a';
+  $('snap').disabled=!hasOpt;
+  if(nonzeroC){
+    const seg=lineInBox(c[0],c[1],st.iso,X,Y);
+    if(seg){
+      const [P,Q]=seg;
+      s+=`<line x1="${px(P[0])}" y1="${py(P[1])}" x2="${px(Q[0])}" y2="${py(Q[1])}" style="stroke:var(--obj);stroke-width:2;stroke-dasharray:8 6"/>`;
+      const sg=st.sense==='max'?1:-1;
+      const mx=(P[0]+Q[0])/2, my=(P[1]+Q[1])/2;
+      let u=sg*c[0]*kx, v=-sg*c[1]*ky; const L=Math.hypot(u,v)||1; u=u/L*40; v=v/L*40;
+      s+=`<line x1="${px(mx)}" y1="${py(my)}" x2="${px(mx)+u}" y2="${py(my)+v}" style="stroke:var(--obj);stroke-width:2" marker-end="url(#ar)"/>`;
+      s+=`<text x="${px(mx)+u+4}" y="${py(my)+v-4}" style="fill:var(--obj);font:600 13px Barlow,sans-serif">${st.sense==='max'?'Z rises':'Z falls'}</text>`;
+    }
+  }
+
+  // optimal set
+  if(res.status==='multiple'){
+    const pts=res.opt.slice();
+    if(res.optRay) pts.push(res.optRay);
+    let a=pts[0],b=pts[1],bd=-1;
+    for(let i=0;i<pts.length;i++)for(let j=i+1;j<pts.length;j++){const d=Math.hypot(pts[i][0]-pts[j][0],pts[i][1]-pts[j][1]); if(d>bd){bd=d;a=pts[i];b=pts[j];}}
+    s+=`<line x1="${px(a[0])}" y1="${py(a[1])}" x2="${px(b[0])}" y2="${py(b[1])}" style="stroke:var(--opt);stroke-width:6;stroke-linecap:round;opacity:.85"/>`;
+  }
+  s+=`</g>`;
+
+  // axes
+  s+=`<line x1="${ML}" y1="${MT+PH}" x2="${ML+PW}" y2="${MT+PH}" style="stroke:var(--ink);stroke-width:1.6"/>`;
+  s+=`<line x1="${ML}" y1="${MT}" x2="${ML}" y2="${MT+PH}" style="stroke:var(--ink);stroke-width:1.6"/>`;
+  for(let i=0;i*sx<=X+1e-9;i++){const x=px(i*sx); s+=`<text x="${x}" y="${MT+PH+18}" text-anchor="middle" style="fill:var(--muted);font:500 12.5px Barlow,sans-serif">${dec(i*sx)}</text>`;}
+  for(let i=1;i*sy<=Y+1e-9;i++){const y=py(i*sy); s+=`<text x="${ML-8}" y="${y+4}" text-anchor="end" style="fill:var(--muted);font:500 12.5px Barlow,sans-serif">${dec(i*sy)}</text>`;}
+  s+=`<text x="${ML+PW}" y="${H-8}" text-anchor="end" style="fill:var(--ink);font:600 15px Barlow,sans-serif">x<tspan dy="4" font-size="11">1</tspan></text>`;
+  s+=`<text x="14" y="${MT+10}" style="fill:var(--ink);font:600 15px Barlow,sans-serif">x<tspan dy="4" font-size="11">2</tspan></text>`;
+
+  s+=labels.join('');
+
+  // corner points
+  const names=res.finite.map((_,i)=>String.fromCharCode(65+i));
+  res.finite.forEach((v,i)=>{
+    if(v[0]>X+1e-9||v[1]>Y+1e-9) return;
+    const isOpt=res.opt.some(o=>Math.hypot(o[0]-v[0],o[1]-v[1])<1e-9*(1+res.M));
+    s+=`<circle cx="${px(v[0])}" cy="${py(v[1])}" r="${isOpt?7:4.5}" style="fill:${isOpt?'var(--opt)':'var(--panel)'};stroke:${isOpt?'var(--panel)':'var(--ink)'};stroke-width:2"/>`;
+    s+=`<text x="${px(v[0])+9}" y="${py(v[1])-9}" style="fill:${isOpt?'var(--opt)':'var(--ink)'};font:700 14px Barlow,sans-serif;paint-order:stroke;stroke:var(--panel);stroke-width:3px">${names[i]}</text>`;
+  });
+
+  // hover layer
+  s+=`<g id="hov" style="display:none;pointer-events:none">
+    <line id="hx" style="stroke:var(--muted);stroke-width:1;stroke-dasharray:3 3"/>
+    <line id="hy" style="stroke:var(--muted);stroke-width:1;stroke-dasharray:3 3"/>
+    <circle id="hc" r="3.5" style="fill:var(--ink)"/>
+  </g>`;
+  svg.innerHTML=s;
+
+  // status text
+  const Zs=st.sense==='max'?'maximum':'minimum';
+  if(res.status==='infeasible') setStatus('No feasible solution.','The constraints share no point with x1 ≥ 0 and x2 ≥ 0.',true);
+  else if(res.status==='unbounded') setStatus('Unbounded solution.',`Z has no ${Zs}. The feasible region extends forever in the direction where Z ${st.sense==='max'?'rises':'falls'}.`,true);
+  else if(res.status==='zero') setStatus('Objective is zero.','Every feasible point gives Z = 0. Enter at least one nonzero objective coefficient.',true);
+  else if(res.status==='optimal'){
+    const o=res.opt[0];
+    setStatus(`Optimal ${Zs}: Z = ${both(res.value)}`,`At x1 = ${both(o[0])}, x2 = ${both(o[1])} (point ${names[idxOf(res.finite,o)]}).`,false);
+  } else if(res.status==='multiple'){
+    const ids=res.opt.map(o=>names[idxOf(res.finite,o)]).join(' and ');
+    const sub=res.optRay?`Every point on the ray starting at point ${ids} gives the same Z. The region is unbounded, the optimum value is finite.`:`Every point on the edge between points ${ids} gives the same Z. The objective line runs parallel to a binding constraint.`;
+    setStatus(`Multiple optima: Z = ${both(res.value)}`,sub,false);
+  }
+
+  // corner table
+  if(res.finite.length){
+    let t='<thead><tr><th>Point</th><th>x<sub>1</sub></th><th>x<sub>2</sub></th><th>Z</th></tr></thead><tbody>';
+    res.finite.forEach((v,i)=>{
+      const isOpt=res.opt.some(o=>Math.hypot(o[0]-v[0],o[1]-v[1])<1e-9*(1+res.M));
+      t+=`<tr class="${isOpt?'best':''}"><td>${names[i]}</td><td>${frac(v[0])}</td><td>${frac(v[1])}</td><td>${frac(c[0]*v[0]+c[1]*v[1])}</td></tr>`;
+    });
+    $('vt').innerHTML=t+'</tbody>';
+  } else $('vt').innerHTML='<tbody><tr><td class="empty">No corner points.</td></tr></tbody>';
+
+  // slack table
+  if(hasOpt){
+    const o=res.opt[0];
+    let t='<thead><tr><th>Constraint</th><th>LHS</th><th>RHS</th><th>Slack/surplus</th><th>Status</th></tr></thead><tbody>';
+    cons.forEach((k,i)=>{
+      const l=k.a[0]*o[0]+k.a[1]*o[1];
+      const d=k.op==='>='?l-k.b:k.b-l;
+      const bind=Math.abs(l-k.b)<=1e-7*(1+Math.abs(k.b));
+      t+=`<tr><td style="color:${COLORS[i]};font-weight:700">C${i+1} (${OPS[k.op]})</td><td>${frac(l)}</td><td>${frac(k.b)}</td><td>${k.op==='='?'0':frac(bind?0:d)}</td><td>${bind?'Binding':'Not binding'}</td></tr>`;
+    });
+    $('st').innerHTML=t+'</tbody>';
+  } else $('st').innerHTML='<tbody><tr><td class="empty">No optimum to evaluate.</td></tr></tbody>';
+}
+function idxOf(arr,v){return arr.findIndex(a=>Math.hypot(a[0]-v[0],a[1]-v[1])<1e-9*(1+Math.abs(a[0])+Math.abs(a[1])));}
+function setStatus(a,b,warn){const s=$('status'); s.textContent=a; s.className='status '+(warn?'warn':'ok'); $('substatus').textContent=b;}
+
+/* ---------- events ---------- */
+document.querySelectorAll('[data-sense]').forEach(b=>b.addEventListener('click',()=>{st.sense=b.dataset.sense;st.isoTouched=false;syncObjective();update();}));
+$('c1').addEventListener('input',e=>{st.c[0]=e.target.value;st.isoTouched=false;update();});
+$('c2').addEventListener('input',e=>{st.c[1]=e.target.value;st.isoTouched=false;update();});
+$('rows').addEventListener('input',e=>{
+  const row=e.target.closest('[data-i]'); if(!row) return;
+  const i=+row.dataset.i, f=e.target.dataset.f; if(!f) return;
+  st.cons[i][f]=e.target.value; st.isoTouched=false; update();
+});
+$('rows').addEventListener('change',e=>{
+  if(e.target.tagName!=='SELECT') return;
+  const i=+e.target.closest('[data-i]').dataset.i; st.cons[i].op=e.target.value; st.isoTouched=false; update();
+});
+$('rows').addEventListener('click',e=>{
+  const b=e.target.closest('.rm'); if(!b||st.cons.length<=1) return;
+  const i=+b.closest('[data-i]').dataset.i; st.cons.splice(i,1); st.isoTouched=false; buildRows(); update();
+});
+$('add').addEventListener('click',()=>{
+  if(st.cons.length>=4) return;
+  st.cons.push({a1:'1',a2:'1',op:'<=',b:'10'}); st.isoTouched=false; buildRows(); update();
+  const r=$('rows').lastElementChild; if(r) r.querySelector('input').focus();
+});
+$('example').addEventListener('change',e=>{load(e.target.value);e.target.value='';});
+$('xmax').addEventListener('input',update);
+$('ymax').addEventListener('input',update);
+$('isoZ').addEventListener('input',e=>{st.iso=parseFloat(e.target.value);st.isoTouched=true;update();});
+$('snap').addEventListener('click',()=>{st.isoTouched=false;update();});
+
+function hover(e){
+  if(!view) return;
+  const pt=svg.createSVGPoint(); pt.x=e.clientX; pt.y=e.clientY;
+  const m=svg.getScreenCTM(); if(!m) return;
+  const q=pt.matrixTransform(m.inverse());
+  const g=document.getElementById('hov');
+  if(q.x<ML||q.x>ML+PW||q.y<MT||q.y>MT+PH){ if(g) g.style.display='none'; $('readout').textContent='Move the pointer over the graph to read coordinates.'; return; }
+  const x=(q.x-ML)/PW*view.X, y=(MT+PH-q.y)/PH*view.Y;
+  if(g){
+    g.style.display='';
+    const hx=document.getElementById('hx'),hy=document.getElementById('hy'),hc=document.getElementById('hc');
+    hx.setAttribute('x1',q.x);hx.setAttribute('x2',q.x);hx.setAttribute('y1',q.y);hx.setAttribute('y2',MT+PH);
+    hy.setAttribute('x1',ML);hy.setAttribute('x2',q.x);hy.setAttribute('y1',q.y);hy.setAttribute('y2',q.y);
+    hc.setAttribute('cx',q.x);hc.setAttribute('cy',q.y);
+  }
+  const z=view.c[0]*x+view.c[1]*y;
+  $('readout').textContent=`x1 = ${dec(x)}, x2 = ${dec(y)}, Z = ${dec(z)}, ${feasible(view.cons,x,y)?'feasible':'not feasible'}`;
+}
+svg.addEventListener('pointermove',hover);
+svg.addEventListener('pointerdown',hover);
+svg.addEventListener('pointerleave',()=>{const g=document.getElementById('hov'); if(g) g.style.display='none';});
+
+load('wyndor');
+})();
+</script>
+</body>
+</html>

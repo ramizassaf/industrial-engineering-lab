@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><script>/*ie-lab prelude*/(function(){try{var P="ie-lab:work-sampling-lab:",S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem;function mine(o){return o===window.localStorage}
+S.getItem=function(a){return mine(this)?g.call(this,P+a):g.call(this,a)};
+S.setItem=function(a,b){return mine(this)?s.call(this,P+a,b):s.call(this,a,b)};
+S.removeItem=function(a){return mine(this)?r.call(this,P+a):r.call(this,a)}}catch(e){}
+window.__ieOk=function(v){var h=2166136261,t="ie-lab:"+v;for(var i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619)}return (h>>>0)===3003473204}})();</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Work Sampling Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#FBFCFD; --ink:#16324F; --text:#22313F; --muted:#5B6B7A; --line:#D9E1E8;
+  --tint:#EEF3F7; --teal:#2B7A8C; --teal-soft:rgba(43,122,140,.22); --amber:#C98204; --amber-soft:rgba(217,142,4,.25);
+  --serif:"Source Serif 4", Georgia, "Times New Roman", serif;
+  --sans:"IBM Plex Sans", "Segoe UI", Roboto, Arial, sans-serif;
+  --arabic:"IBM Plex Sans Arabic", "Segoe UI", Tahoma, Arial, sans-serif;
+  box-sizing:border-box; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){ :root:not([data-theme="light"]){
+  --paper:#0F1A24; --ink:#E3ECF4; --text:#D4DEE8; --muted:#9AAABB; --line:#2A3A49; --tint:#172633;
+  --teal:#5CB3C4; --teal-soft:rgba(92,179,196,.25); --amber:#F0B23C; --amber-soft:rgba(240,178,60,.28);
+}}
+:root[data-theme="dark"]{
+  --paper:#0F1A24; --ink:#E3ECF4; --text:#D4DEE8; --muted:#9AAABB; --line:#2A3A49; --tint:#172633;
+  --teal:#5CB3C4; --teal-soft:rgba(92,179,196,.25); --amber:#F0B23C; --amber-soft:rgba(240,178,60,.28);
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--paper);color:var(--text);font:16px/1.55 var(--sans)}
+h1,h2,h3{font-family:var(--serif);color:var(--ink);margin:0;font-weight:700}
+h1{font-size:1.5rem;line-height:1.2}
+h2{font-size:2rem;line-height:1.15;margin-bottom:.75rem}
+h3{font-size:1.1rem;margin:1.5rem 0 .5rem}
+p{margin:0 0 .9rem;max-width:62ch}
+.wrap{display:grid;grid-template-columns:230px 1fr;min-height:100vh}
+aside{border-right:1px solid var(--line);padding:1.5rem 1rem;position:sticky;top:0;height:100vh;overflow:auto}
+aside p{font-size:.85rem;color:var(--muted);margin-top:.5rem}
+nav ol{list-style:none;margin:1.5rem 0 0;padding:0;counter-reset:s}
+nav li{counter-increment:s}
+nav button{all:unset;cursor:pointer;display:flex;gap:.6rem;width:100%;padding:.55rem .6rem;border-radius:6px;font-size:.95rem;color:var(--muted)}
+nav button::before{content:counter(s);font-family:var(--serif);font-weight:700;color:var(--muted);min-width:1.1rem}
+nav button:hover{background:var(--tint);color:var(--ink)}
+nav button[aria-current="true"]{background:var(--tint);color:var(--ink);font-weight:600}
+nav button[aria-current="true"]::before{color:var(--teal)}
+nav button:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+main{padding:2rem clamp(1rem,4vw,3rem) 4rem;max-width:1200px}
+section[hidden]{display:none}
+.grid{display:grid;grid-template-columns:minmax(260px,1fr) minmax(320px,1.35fr);gap:2.5rem;align-items:start}
+.panel{background:var(--tint);border-radius:10px;padding:1.1rem}
+.formula{font-family:var(--serif);font-size:1.25rem;color:var(--ink);background:var(--tint);border-left:3px solid var(--teal);padding:.6rem .9rem;margin:.4rem 0 1rem;border-radius:0 6px 6px 0;overflow-x:auto}
+.formula small{font-family:var(--sans);font-size:.8rem;color:var(--muted);display:block}
+svg{width:100%;height:auto;display:block}
+svg text{font-family:var(--sans);font-size:12px;fill:var(--muted)}
+.ctrl{display:grid;gap:.9rem;margin-bottom:1rem}
+.ctrl label{display:grid;gap:.2rem;font-size:.9rem;color:var(--muted)}
+.ctrl label b{color:var(--ink);font-weight:600}
+input[type=range]{width:100%;accent-color:var(--teal)}
+input[type=number]{font:inherit;padding:.35rem .5rem;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--text);width:100%}
+.row{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}
+.btn{font:inherit;font-size:.9rem;cursor:pointer;border:1px solid var(--teal);background:var(--teal);color:#fff;padding:.45rem .9rem;border-radius:6px}
+.btn.ghost{background:transparent;color:var(--teal)}
+.btn[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.btn:focus-visible,input:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:.6rem;margin:1rem 0}
+.stat{border:1px solid var(--line);border-radius:8px;padding:.55rem .7rem}
+.stat span{display:block;font-size:.8rem;color:var(--muted)}
+.stat strong{font-family:var(--serif);font-size:1.45rem;color:var(--ink)}
+.stat.warn strong{color:var(--amber)}
+.note{border-left:3px solid var(--amber);padding:.5rem .9rem;background:var(--tint);border-radius:0 6px 6px 0;font-size:.93rem;margin:1rem 0}
+.tablewrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.9rem}
+th,td{padding:.45rem .6rem;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th:first-child,td:first-child,th:nth-child(2),td:nth-child(2){text-align:left}
+th{color:var(--muted);font-weight:500}
+tr.max td{background:var(--teal-soft);font-weight:600}
+td.bad{color:var(--amber);font-weight:600}
+.ops{display:grid;grid-template-columns:repeat(3,1fr);gap:.6rem;margin:1rem 0}
+.op{border:1px solid var(--line);border-radius:8px;padding:.7rem;text-align:center;font-size:.9rem;transition:background .25s}
+.op .dot{width:34px;height:34px;border-radius:50%;margin:0 auto .4rem;background:var(--line)}
+.op.work .dot{background:var(--teal)}
+.op.idle .dot{background:var(--amber)}
+.next{margin-top:2rem}
+button.g{all:unset;cursor:help;color:inherit;text-decoration:underline;text-decoration-color:var(--teal);text-decoration-thickness:2px;text-underline-offset:3px}
+button.g:hover{background:var(--teal-soft)}
+button.g:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+#pop{position:fixed;z-index:10;max-width:320px;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:.8rem .95rem;box-shadow:0 8px 28px rgba(10,30,50,.18)}
+#pop[hidden]{display:none}
+#pop .en{font-family:var(--serif);font-weight:700;color:var(--ink)}
+#pop .ar{font-family:var(--arabic);direction:rtl;text-align:right;font-size:1.15rem;font-weight:600;color:var(--teal);margin:.2rem 0}
+#pop .ard{font-family:var(--arabic);direction:rtl;text-align:right;font-size:.95rem;margin:.2rem 0 .4rem}
+#pop .end{font-size:.85rem;color:var(--muted)}
+.legend{display:flex;gap:1rem;font-size:.85rem;color:var(--muted);margin-top:.4rem;flex-wrap:wrap}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:.3rem;vertical-align:-1px}
+@media (max-width:900px){
+  .wrap{grid-template-columns:1fr}
+  aside{position:static;height:auto;border-right:0;border-bottom:1px solid var(--line)}
+  nav ol{display:flex;overflow-x:auto;gap:.3rem;margin-top:1rem}
+  nav button{white-space:nowrap}
+  .grid{grid-template-columns:1fr}
+  h2{font-size:1.6rem}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<aside>
+  <h1>Work Sampling Lab</h1>
+  <p>Click any underlined word for its Arabic meaning.</p>
+  <nav><ol id="nav"></ol></nav>
+</aside>
+<main>
+
+<!-- 1 -->
+<section data-title="Random snaps">
+  <div class="grid">
+    <div>
+      <h2>Random snaps</h2>
+      <p><button class="g" data-t="ws">Work sampling</button> estimates how workers spend their time. You do not watch all day. You take short <button class="g" data-t="random">random</button> looks and record what each worker does at that instant.</p>
+      <p>Each look is one <button class="g" data-t="obs">observation</button>. Count the idle observations, divide by all observations, and you get the <button class="g" data-t="prop">observed proportion</button>.</p>
+      <div class="formula">p' = N<sub>i</sub> / N<small>N<sub>i</sub>: observations of the activity. N: all observations. (Eq. 2.7)</small></div>
+      <p>The factory has a <button class="g" data-t="truep">true idle proportion</button>. Nobody knows it. Take snaps and watch p' move toward it.</p>
+    </div>
+    <div>
+      <div class="row">
+        <button class="btn" id="s1one">Take 1 snap</button>
+        <button class="btn ghost" id="s1fifty">Take 50 snaps</button>
+        <button class="btn ghost" id="s1reveal" aria-pressed="false">Reveal true p</button>
+        <button class="btn ghost" id="s1reset">Reset</button>
+      </div>
+      <div class="ops" id="s1ops"></div>
+      <div class="stats">
+        <div class="stat"><span>Snap time</span><strong id="s1time">--:--</strong></div>
+        <div class="stat"><span>Observations N</span><strong id="s1n">0</strong></div>
+        <div class="stat"><span>Idle N<sub>i</sub></span><strong id="s1i">0</strong></div>
+        <div class="stat"><span>p' idle</span><strong id="s1p">0</strong></div>
+      </div>
+      <div id="s1chart"></div>
+      <div class="legend"><span><i style="background:var(--teal)"></i>p' after each snap</span><span><i style="background:var(--amber)"></i>true p (hidden until revealed)</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- 2 -->
+<section data-title="Binomial to normal" hidden>
+  <div class="grid">
+    <div>
+      <h2>Binomial to normal</h2>
+      <p>Each observation has two outcomes: idle or not idle. If you take N observations, the number of idle results follows the <button class="g" data-t="binom">binomial distribution</button>.</p>
+      <p>The bars show the chance of each possible count. Increase N. The bars take the bell shape of the <button class="g" data-t="normal">normal distribution</button>.</p>
+      <div class="formula">Mean = Np &nbsp;&nbsp; SD = √(Np(1−p))<small>For the proportion p': mean = p, SD = √(p(1−p)/N)</small></div>
+      <p>Rule of thumb for the <button class="g" data-t="approx">normal approximation</button>: Np ≥ 5 and N(1−p) ≥ 5. Work sampling studies use hundreds of observations, so the rule holds.</p>
+    </div>
+    <div>
+      <div class="ctrl">
+        <label>Observations N: <b id="s2nv"></b><input type="range" id="s2n" min="5" max="500" value="20"></label>
+        <label>True proportion p: <b id="s2pv"></b><input type="range" id="s2p" min="0.02" max="0.5" step="0.01" value="0.15"></label>
+        <label class="row" style="display:flex"><input type="checkbox" id="s2curve" checked> Show normal curve</label>
+      </div>
+      <div id="s2chart"></div>
+      <div class="stats">
+        <div class="stat"><span>Mean Np</span><strong id="s2m"></strong></div>
+        <div class="stat"><span>SD</span><strong id="s2s"></strong></div>
+        <div class="stat" id="s2rulebox"><span>Np and N(1−p)</span><strong id="s2rule"></strong></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 3 -->
+<section data-title="Z and confidence" hidden>
+  <div class="grid">
+    <div>
+      <h2>Z and confidence</h2>
+      <p>The <button class="g" data-t="z">Z value</button> tells you how many <button class="g" data-t="sd">standard deviations</button> to go left and right of the <button class="g" data-t="mean">mean</button>.</p>
+      <p>The shaded middle area is the <button class="g" data-t="cl">confidence level</button>. The two orange <button class="g" data-t="tail">tails</button> hold the chance of error.</p>
+      <p>Work sampling studies use 90% confidence as the standard, so Z = 1.645.</p>
+      <div class="tablewrap"><table>
+        <thead><tr><th>Confidence</th><th>Z</th><th>Outside limits</th></tr></thead>
+        <tbody><tr><td>68%</td><td>1.000</td><td>32%</td></tr><tr><td>90%</td><td>1.645</td><td>10%</td></tr><tr><td>95%</td><td>1.960</td><td>5%</td></tr><tr><td>99%</td><td>2.576</td><td>1%</td></tr></tbody>
+      </table></div>
+    </div>
+    <div>
+      <div class="row" id="s3quick"></div>
+      <div class="ctrl" style="margin-top:.8rem">
+        <label>Confidence level: <b id="s3cv"></b><input type="range" id="s3c" min="50" max="99.9" step="0.1" value="90"></label>
+      </div>
+      <div id="s3chart"></div>
+      <div class="stats">
+        <div class="stat"><span>Z</span><strong id="s3z"></strong></div>
+        <div class="stat"><span>Inside</span><strong id="s3in"></strong></div>
+        <div class="stat warn"><span>Each tail</span><strong id="s3tail"></strong></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 4 -->
+<section data-title="Confidence interval" hidden>
+  <div class="grid">
+    <div>
+      <h2>Confidence interval</h2>
+      <p>One study gives one p'. Around it you build a <button class="g" data-t="ci">confidence interval</button>. Its half width is Z times the <button class="g" data-t="se">standard error</button>.</p>
+      <div class="formula">σ<sub>p'</sub> = √(p'(1−p')/N)<small>Standard error (Eq. 2.8)</small></div>
+      <div class="formula">I = 2Z √(p'(1−p')/N)<small>Full width of the interval (Eq. 2.10)</small></div>
+      <p>Run 100 studies of the same factory. Each line is one study. At 90% confidence, about 10 lines miss the true value. That is the meaning of "90% confidence".</p>
+      <p>Raise N and watch every line get shorter.</p>
+    </div>
+    <div>
+      <div class="ctrl">
+        <label>True proportion p: <b id="s4pv"></b><input type="range" id="s4p" min="0.03" max="0.5" step="0.01" value="0.2"></label>
+        <label>Observations per study N: <b id="s4nv"></b><input type="range" id="s4n" min="50" max="2000" step="25" value="875"></label>
+        <label>Confidence level: <b id="s4cv"></b><input type="range" id="s4c" min="68" max="99" step="1" value="90"></label>
+      </div>
+      <div class="row"><button class="btn" id="s4run">Run 100 studies</button></div>
+      <div class="stats">
+        <div class="stat"><span>Hit true p</span><strong id="s4hit">-</strong></div>
+        <div class="stat warn"><span>Missed</span><strong id="s4miss">-</strong></div>
+        <div class="stat"><span>Typical width I</span><strong id="s4w">-</strong></div>
+      </div>
+      <div id="s4chart"></div>
+      <div class="legend"><span><i style="background:var(--teal)"></i>contains true p</span><span><i style="background:var(--amber)"></i>misses true p</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- 5 -->
+<section data-title="Sample size" hidden>
+  <div class="grid">
+    <div>
+      <h2>Sample size</h2>
+      <p>Before the study, decide how narrow the interval must be. Then solve Eq. 2.10 for N. This gives the <button class="g" data-t="ss">sample size</button>.</p>
+      <div class="formula">N = 4Z² p'(1−p') / I²<small>Required observations (Eq. 2.11). p' comes from a short preliminary study.</small></div>
+      <p>Two things drive N. A narrower <button class="g" data-t="interval">interval I</button> costs a lot: half the width needs four times the observations. And p' near 0.5 needs the most observations.</p>
+      <p><button class="g" data-t="rel">Relative accuracy</button> = (I/2) / p'. Small activities give poor relative accuracy for the same I.</p>
+    </div>
+    <div>
+      <div class="ctrl">
+        <label>Rough proportion p': <b id="s5pv"></b><input type="range" id="s5p" min="0.01" max="0.99" step="0.01" value="0.15"></label>
+        <label>Desired interval I: <b id="s5iv"></b><input type="range" id="s5i" min="0.01" max="0.1" step="0.005" value="0.03"></label>
+        <label>Confidence level: <b id="s5cv"></b><input type="range" id="s5c" min="68" max="99" step="1" value="90"></label>
+      </div>
+      <div class="stats">
+        <div class="stat"><span>Required N</span><strong id="s5n"></strong></div>
+        <div class="stat"><span>Z</span><strong id="s5z"></strong></div>
+        <div class="stat"><span>Relative accuracy</span><strong id="s5r"></strong></div>
+      </div>
+      <div id="s5chart"></div>
+    </div>
+  </div>
+  <h3>Table 2.3 recalculated at 90% confidence</h3>
+  <p>The app computes N from Eq. 2.11 for each <button class="g" data-t="element">element</button>. Orange cells differ from the slide.</p>
+  <div class="tablewrap"><table id="s5table"></table></div>
+  <div class="note" id="s5note"></div>
+</section>
+
+<!-- 6 -->
+<section data-title="Sampling error" hidden>
+  <div class="grid">
+    <div>
+      <h2>Sampling error</h2>
+      <p>After the study, use the real counts to find the <button class="g" data-t="serr">sampling error</button>. Then compare the interval you got with the interval you wanted.</p>
+      <p>Slide example, element 4 (load and unload spinner): N = 875, N<sub>4</sub> = 166.</p>
+      <div class="formula" id="s6formula"></div>
+      <p>If the achieved I is wider than the desired I, the study needs more observations.</p>
+    </div>
+    <div>
+      <div class="ctrl" style="grid-template-columns:1fr 1fr">
+        <label>Total observations N<input type="number" id="s6n" value="875" min="1"></label>
+        <label>Observations of element N<sub>i</sub><input type="number" id="s6i" value="166" min="0"></label>
+        <label>Confidence level (%)<input type="number" id="s6c" value="90" min="50" max="99.9" step="0.1"></label>
+        <label>Desired interval I<input type="number" id="s6d" value="0.04" min="0.001" step="0.005"></label>
+      </div>
+      <div class="stats">
+        <div class="stat"><span>p'</span><strong id="s6p"></strong></div>
+        <div class="stat"><span>Standard error</span><strong id="s6se"></strong></div>
+        <div class="stat" id="s6ibox"><span>Achieved I</span><strong id="s6ii"></strong></div>
+        <div class="stat"><span>N needed</span><strong id="s6need"></strong></div>
+      </div>
+      <div id="s6chart"></div>
+      <p id="s6verdict" style="margin-top:.8rem"></p>
+    </div>
+  </div>
+</section>
+
+<!-- 7 -->
+<section data-title="Standard time" hidden>
+  <div class="grid">
+    <div>
+      <h2>Standard time</h2>
+      <p>The <button class="g" data-t="photo">photolithography</button> study: 3 stations, 12 hours a day, 10 days, 360 hours in total. 1,550 observations.</p>
+      <p>Time of each element = its share of observations × 360 hours. Handling <button class="g" data-t="wafer">wafers</button> takes 25.7%, the first target for improvement.</p>
+      <div class="formula">Normal time = (total hours − idle hours) / units<small><button class="g" data-t="normaltime">Normal time</button> per wafer</small></div>
+      <div class="formula">Standard time = normal time × 100 / (100 − PF&amp;D)<small><button class="g" data-t="stdtime">Standard time</button> with <button class="g" data-t="pfd">PF&amp;D allowance</button> as a % of the shift</small></div>
+      <div class="note">Slide 8 shows 100/(100−80). With PF&amp;D = 20%, the factor is 100/(100−20) = 1.25. The final answer, 0.0696 hr, uses 1.25 and is correct.</div>
+    </div>
+    <div>
+      <div id="s7chart"></div>
+      <div class="ctrl" style="grid-template-columns:1fr 1fr;margin-top:1rem">
+        <label>Total hours<input type="number" id="s7h" value="360"></label>
+        <label>Wafers produced<input type="number" id="s7u" value="6000"></label>
+        <label>Idle hours<input type="number" id="s7idle" value="25.9" step="0.1"></label>
+        <label>PF&amp;D allowance (%)<input type="number" id="s7a" value="20" min="0" max="60"></label>
+      </div>
+      <div class="stats">
+        <div class="stat"><span>Productive hours</span><strong id="s7ph"></strong></div>
+        <div class="stat"><span>Normal time (hr)</span><strong id="s7nt"></strong></div>
+        <div class="stat"><span>Standard time (hr)</span><strong id="s7st"></strong></div>
+        <div class="stat"><span>Standard time (min)</span><strong id="s7min"></strong></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="next"><button class="btn ghost" id="nextBtn">Next step</button></div>
+</main>
+</div>
+
+<div id="pop" role="dialog" aria-live="polite" hidden></div>
+
+<script>
+/* ---------- glossary ---------- */
+const G={
+ws:["Work sampling","معاينة العمل (أخذ عينات العمل)","أسلوب إحصائي لتقدير نسبة الوقت الذي يقضيه العامل أو الآلة في كل نشاط، باستخدام مشاهدات لحظية عشوائية.","Estimating the share of time spent on each activity from random instant observations."],
+obs:["Observation","مشاهدة / ملاحظة","تسجيل حالة العامل (يعمل، خامل، غائب) في لحظة واحدة.","One record of what a worker does at one instant."],
+random:["Random","عشوائي","كل لحظة لها نفس فرصة الاختيار، فلا يعرف العامل موعد المشاهدة.","Every moment has the same chance of being chosen."],
+prop:["Observed proportion p'","النسبة المشاهدة","عدد مشاهدات النشاط مقسوماً على العدد الكلي للمشاهدات.","Ni divided by N."],
+truep:["True proportion p","النسبة الحقيقية","النسبة الفعلية غير المعروفة التي نحاول تقديرها من العينة.","The real, unknown share we try to estimate."],
+binom:["Binomial distribution","التوزيع ذو الحدين","يصف عدد مرات حدوث نتيجة معينة في N محاولة مستقلة، لكل محاولة نتيجتان فقط.","Counts successes in N independent yes/no trials."],
+normal:["Normal distribution","التوزيع الطبيعي","منحنى على شكل جرس، متماثل حول المتوسط، يحدده المتوسط والانحراف المعياري.","Symmetric bell curve set by its mean and standard deviation."],
+approx:["Normal approximation","التقريب الطبيعي","استخدام التوزيع الطبيعي بدل التوزيع ذي الحدين عندما يكون عدد المشاهدات كبيراً.","Using the normal curve in place of the binomial for large N."],
+mean:["Mean","المتوسط الحسابي","مركز التوزيع، أي القيمة المتوقعة.","The center of the distribution."],
+sd:["Standard deviation","الانحراف المعياري","مقياس لمدى تشتت القيم حول المتوسط.","How spread out values are around the mean."],
+z:["Z value","القيمة المعيارية Z","عدد الانحرافات المعيارية بين المتوسط وحد الفترة.","Number of standard deviations from the mean to the limit."],
+cl:["Confidence level","مستوى الثقة","نسبة الدراسات التي تحتوي فتراتها على القيمة الحقيقية لو كررنا الدراسة مرات كثيرة.","Share of repeated studies whose interval contains the true value."],
+tail:["Tail area","منطقة الذيل","المساحة خارج حدود الفترة، وتمثل احتمال الخطأ.","Area outside the limits; the chance of error."],
+ci:["Confidence interval","فترة الثقة","مدى من القيم حول p' نتوقع أن يحتوي على القيمة الحقيقية p.","A range around p' expected to contain the true p."],
+se:["Standard error","الخطأ المعياري","الانحراف المعياري للنسبة المقدّرة p'، ويقل كلما زاد عدد المشاهدات.","Standard deviation of p'. Falls as N grows."],
+ss:["Sample size","حجم العينة","عدد المشاهدات اللازم للوصول إلى الدقة المطلوبة.","Observations needed to reach the chosen accuracy."],
+interval:["Interval I","عرض الفترة (الدقة المطلوبة)","العرض الكلي لفترة الثقة، وهو ضعف هامش الخطأ.","Full width of the confidence interval."],
+rel:["Relative accuracy","الدقة النسبية","نصف عرض الفترة مقسوماً على p'.","Half the interval divided by p'."],
+element:["Work element","عنصر العمل","جزء محدد وواضح البداية والنهاية من العملية.","A distinct, defined part of the operation."],
+serr:["Sampling error","خطأ المعاينة","الفرق بين p' و p الناتج عن أخذ عينة بدل مراقبة كل الوقت.","Difference between p' and p caused by sampling."],
+photo:["Photolithography","الطباعة الضوئية (الليثوغرافيا)","نقل نمط الدائرة إلى رقاقة السيليكون باستخدام الضوء وطبقة بوليمر حساسة.","Printing a circuit pattern on a wafer with light."],
+wafer:["Wafer","رقاقة سيليكون","قرص رقيق من السيليكون تُصنع عليه الدوائر المتكاملة.","Thin silicon disc for making chips."],
+normaltime:["Normal time","الزمن العادي","الوقت المنتج لكل وحدة قبل إضافة السماحات.","Productive time per unit before allowances."],
+stdtime:["Standard time","الزمن القياسي","الزمن العادي بعد إضافة السماحات، ويُستخدم في تقدير التكلفة والطاقة الإنتاجية.","Normal time plus allowances. Used for costing."],
+pfd:["PF&D allowance","سماحات الاحتياجات الشخصية والتعب والتأخير","نسبة وقت تُضاف لتغطية الاستراحة والتعب والتأخيرات التي لا يمكن تجنبها.","Extra time for personal needs, fatigue, and delays."]
+};
+const pop=document.getElementById('pop');
+let popFor=null;
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button.g');
+  if(b){
+    e.stopPropagation();
+    if(popFor===b){closePop();return;}
+    const d=G[b.dataset.t]; if(!d)return;
+    pop.innerHTML=`<div class="en">${d[0]}</div><div class="ar" lang="ar">${d[1]}</div><div class="ard" lang="ar">${d[2]}</div><div class="end">${d[3]}</div>`;
+    pop.hidden=false; popFor=b;
+    const r=b.getBoundingClientRect(), pw=pop.offsetWidth, ph=pop.offsetHeight;
+    let left=Math.min(Math.max(8,r.left),window.innerWidth-pw-8);
+    let top=r.bottom+8; if(top+ph>window.innerHeight-8) top=r.top-ph-8;
+    pop.style.left=left+'px'; pop.style.top=Math.max(8,top)+'px';
+    return;
+  }
+  if(!pop.contains(e.target)) closePop();
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closePop();});
+window.addEventListener('scroll',closePop,true);
+function closePop(){pop.hidden=true;popFor=null;}
+
+/* ---------- math ---------- */
+function invNorm(p){const a=[-39.6968302866538,220.946098424521,-275.928510446969,138.357751867269,-30.6647980661472,2.50662827745924],b=[-54.4760987982241,161.585836858041,-155.698979859887,66.8013118877197,-13.2806815528857],c=[-7.78489400243029e-3,-0.322396458041136,-2.40085857988701,-2.54973253934373,4.37466414146497,2.93816398269878],d=[7.78469570904146e-3,0.32246712907004,2.445134137143,3.75440866190742],pl=0.02425;let q,r;
+if(p<pl){q=Math.sqrt(-2*Math.log(p));return(((((c[0]*q+c[1])*q+c[2])*q+c[3])*q+c[4])*q+c[5])/((((d[0]*q+d[1])*q+d[2])*q+d[3])*q+1);}
+if(p>1-pl){q=Math.sqrt(-2*Math.log(1-p));return-(((((c[0]*q+c[1])*q+c[2])*q+c[3])*q+c[4])*q+c[5])/((((d[0]*q+d[1])*q+d[2])*q+d[3])*q+1);}
+q=p-0.5;r=q*q;return(((((a[0]*r+a[1])*r+a[2])*r+a[3])*r+a[4])*r+a[5])*q/(((((b[0]*r+b[1])*r+b[2])*r+b[3])*r+b[4])*r+1);}
+const zOf=c=>{const std={68:1,90:1.645,95:1.96,99:2.576};return std[c]??invNorm(1-(1-c/100)/2);};
+const npdf=(x,m,s)=>Math.exp(-0.5*((x-m)/s)**2)/(s*Math.sqrt(2*Math.PI));
+const LF=[0];function lf(n){while(LF.length<=n)LF.push(LF[LF.length-1]+Math.log(LF.length));return LF[n];}
+const bpmf=(k,n,p)=>Math.exp(lf(n)-lf(k)-lf(n-k)+k*Math.log(p)+(n-k)*Math.log(1-p));
+const f=(x,d=3)=>Number(x).toFixed(d);
+const $=id=>document.getElementById(id);
+
+/* ---------- svg helpers ---------- */
+function frame(W,H,m,xs,ys,xt,yt,xl,yl){
+  let s='';
+  s+=`<line x1="${m.l}" y1="${H-m.b}" x2="${W-m.r}" y2="${H-m.b}" stroke="var(--line)"/>`;
+  s+=`<line x1="${m.l}" y1="${m.t}" x2="${m.l}" y2="${H-m.b}" stroke="var(--line)"/>`;
+  xt.forEach(v=>{s+=`<text x="${xs(v)}" y="${H-m.b+16}" text-anchor="middle">${v}</text>`;});
+  yt.forEach(v=>{s+=`<line x1="${m.l}" x2="${W-m.r}" y1="${ys(v)}" y2="${ys(v)}" stroke="var(--line)" stroke-dasharray="2 4"/><text x="${m.l-6}" y="${ys(v)+4}" text-anchor="end">${v}</text>`;});
+  if(xl)s+=`<text x="${(m.l+W-m.r)/2}" y="${H-4}" text-anchor="middle">${xl}</text>`;
+  if(yl)s+=`<text x="12" y="${(m.t+H-m.b)/2}" text-anchor="middle" transform="rotate(-90 12 ${(m.t+H-m.b)/2})">${yl}</text>`;
+  return s;
+}
+function ticks(a,b,n){const step=niceStep((b-a)/n);const out=[];for(let v=Math.ceil(a/step)*step;v<=b+1e-9;v+=step)out.push(+v.toFixed(6));return out;}
+function niceStep(x){const p=Math.pow(10,Math.floor(Math.log10(x)));const r=x/p;return(r<1.5?1:r<3?2:r<7?5:10)*p;}
+const wrapSvg=(W,H,inner,label)=>`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${label}">${inner}</svg>`;
+
+/* ---------- nav ---------- */
+const secs=[...document.querySelectorAll('main section')];
+const nav=$('nav');
+secs.forEach((s,i)=>{const li=document.createElement('li');li.innerHTML=`<button data-i="${i}">${s.dataset.title}</button>`;nav.appendChild(li);});
+let cur=0;
+function go(i){cur=i;secs.forEach((s,k)=>s.hidden=k!==i);nav.querySelectorAll('button').forEach((b,k)=>b.setAttribute('aria-current',k===i));$('nextBtn').hidden=i===secs.length-1;closePop();window.scrollTo(0,0);}
+nav.addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(+b.dataset.i);});
+$('nextBtn').onclick=()=>go(Math.min(cur+1,secs.length-1));
+go(0);
+
+/* ---------- 1 random snaps ---------- */
+const S1={p:0,n:0,i:0,hist:[],reveal:false};
+function s1reset(){S1.p=0.12+Math.random()*0.16;S1.n=0;S1.i=0;S1.hist=[];$('s1time').textContent='--:--';
+  $('s1ops').innerHTML=[1,2,3].map(k=>`<div class="op" id="op${k}"><div class="dot"></div>Operator ${k}<br><span>waiting</span></div>`).join('');s1draw();}
+function s1snap(){
+  const m=Math.floor(Math.random()*720),h=7+Math.floor(m/60),mm=m%60;
+  $('s1time').textContent=`${String(h).padStart(2,'0')}:${String(mm).padStart(2,'0')}`;
+  [1,2,3].forEach(k=>{const idle=Math.random()<S1.p;S1.n++;if(idle)S1.i++;const el=$('op'+k);el.className='op '+(idle?'idle':'work');el.querySelector('span').textContent=idle?'idle':'working';});
+  S1.hist.push(S1.i/S1.n);
+}
+function s1draw(){
+  $('s1n').textContent=S1.n;$('s1i').textContent=S1.i;$('s1p').textContent=S1.n?f(S1.i/S1.n):'0';
+  const W=560,H=240,m={l:44,r:14,t:12,b:36};const nmax=Math.max(60,S1.n);
+  const xs=v=>m.l+(v/nmax)*(W-m.l-m.r),ys=v=>H-m.b-(v/0.6)*(H-m.t-m.b);
+  let s=frame(W,H,m,xs,ys,ticks(0,nmax,5),[0,0.2,0.4,0.6],'number of observations N',"p' idle");
+  if(S1.hist.length){s+=`<polyline fill="none" stroke="var(--teal)" stroke-width="2" points="${S1.hist.map((v,k)=>`${xs((k+1)*3)},${ys(v)}`).join(' ')}"/>`;}
+  if(S1.reveal)s+=`<line x1="${m.l}" x2="${W-m.r}" y1="${ys(S1.p)}" y2="${ys(S1.p)}" stroke="var(--amber)" stroke-width="2" stroke-dasharray="6 4"/><text x="${W-m.r}" y="${ys(S1.p)-6}" text-anchor="end" style="fill:var(--amber)">true p = ${f(S1.p)}</text>`;
+  $('s1chart').innerHTML=wrapSvg(W,H,s,'p prime converging');
+}
+$('s1one').onclick=()=>{s1snap();s1draw();};
+$('s1fifty').onclick=()=>{for(let k=0;k<50;k++)s1snap();s1draw();};
+$('s1reveal').onclick=e=>{S1.reveal=!S1.reveal;e.target.setAttribute('aria-pressed',S1.reveal);e.target.textContent=S1.reveal?'Hide true p':'Reveal true p';s1draw();};
+$('s1reset').onclick=()=>{s1reset();};
+s1reset();
+
+/* ---------- 2 binomial ---------- */
+function s2(){
+  const N=+$('s2n').value,p=+$('s2p').value,mu=N*p,sd=Math.sqrt(N*p*(1-p));
+  $('s2nv').textContent=N;$('s2pv').textContent=f(p,2);$('s2m').textContent=f(mu,1);$('s2s').textContent=f(sd,2);
+  const a=N*p,b=N*(1-p),ok=a>=5&&b>=5;$('s2rule').textContent=`${f(a,1)} / ${f(b,1)}`;$('s2rulebox').className='stat'+(ok?'':' warn');
+  const k0=Math.max(0,Math.floor(mu-4*sd)),k1=Math.min(N,Math.ceil(mu+4*sd));
+  const pm=[];let ymax=0;for(let k=k0;k<=k1;k++){const v=bpmf(k,N,p);pm.push([k,v]);ymax=Math.max(ymax,v);}
+  ymax*=1.15;
+  const W=560,H=270,m={l:50,r:14,t:12,b:38};
+  const xs=v=>m.l+((v-(k0-0.5))/(k1-k0+1))*(W-m.l-m.r),ys=v=>H-m.b-(v/ymax)*(H-m.t-m.b);
+  let s=frame(W,H,m,xs,ys,ticks(k0,k1,6).filter(v=>Number.isInteger(v)),ticks(0,ymax,4).map(v=>+v.toFixed(3)),'number of idle observations out of N','probability');
+  const bw=(W-m.l-m.r)/(k1-k0+1);
+  pm.forEach(([k,v])=>{s+=`<rect x="${xs(k)-bw/2+0.5}" y="${ys(v)}" width="${Math.max(0.5,bw-1)}" height="${H-m.b-ys(v)}" fill="var(--teal)" opacity=".75"/>`;});
+  if($('s2curve').checked){const pts=[];for(let i=0;i<=120;i++){const x=k0-0.5+(k1-k0+1)*i/120;pts.push(`${xs(x)},${ys(npdf(x,mu,sd))}`);}s+=`<polyline fill="none" stroke="var(--ink)" stroke-width="2.2" points="${pts.join(' ')}"/>`;}
+  $('s2chart').innerHTML=wrapSvg(W,H,s,'binomial distribution with normal curve');
+}
+['s2n','s2p','s2curve'].forEach(id=>$(id).addEventListener('input',s2));s2();
+
+/* ---------- 3 normal ---------- */
+[68,90,95,99].forEach(c=>{const b=document.createElement('button');b.className='btn ghost';b.textContent=c+'%';b.onclick=()=>{$('s3c').value=c;s3();};$('s3quick').appendChild(b);});
+function s3(){
+  const c=+$('s3c').value,z=zOf(c);
+  $('s3cv').textContent=c+'%';$('s3z').textContent='±'+f(z);$('s3in').textContent=c+'%';$('s3tail').textContent=f((100-c)/2,2)+'%';
+  const W=560,H=260,m={l:30,r:14,t:14,b:38};
+  const xs=v=>m.l+((v+4)/8)*(W-m.l-m.r),ys=v=>H-m.b-(v/0.45)*(H-m.t-m.b);
+  let s=frame(W,H,m,xs,ys,[-4,-3,-2,-1,0,1,2,3,4],[],'Z (standard deviations from the mean)','');
+  const area=(a,b,col)=>{let d=`M${xs(a)},${ys(0)}`;for(let i=0;i<=80;i++){const x=a+(b-a)*i/80;d+=` L${xs(x)},${ys(npdf(x,0,1))}`;}d+=` L${xs(b)},${ys(0)} Z`;return`<path d="${d}" fill="${col}"/>`;};
+  s+=area(-4,-z,'var(--amber-soft)')+area(z,4,'var(--amber-soft)')+area(-z,z,'var(--teal-soft)');
+  const pts=[];for(let i=0;i<=160;i++){const x=-4+8*i/160;pts.push(`${xs(x)},${ys(npdf(x,0,1))}`);}
+  s+=`<polyline fill="none" stroke="var(--ink)" stroke-width="2" points="${pts.join(' ')}"/>`;
+  [-z,z].forEach(v=>{s+=`<line x1="${xs(v)}" x2="${xs(v)}" y1="${ys(0)}" y2="${ys(npdf(v,0,1))-8}" stroke="var(--ink)" stroke-dasharray="3 3"/><text x="${xs(v)}" y="${ys(npdf(v,0,1))-12}" text-anchor="middle" style="fill:var(--ink);font-weight:600">${v<0?'−':'+'}${f(z)}</text>`;});
+  s+=`<text x="${xs(0)}" y="${ys(0.12)}" text-anchor="middle" style="fill:var(--ink);font-size:16px;font-weight:600">${c}%</text>`;
+  s+=`<text x="${xs(-3.3)}" y="${ys(0.05)}" text-anchor="middle" style="fill:var(--amber)">${f((100-c)/2,1)}%</text><text x="${xs(3.3)}" y="${ys(0.05)}" text-anchor="middle" style="fill:var(--amber)">${f((100-c)/2,1)}%</text>`;
+  $('s3chart').innerHTML=wrapSvg(W,H,s,'standard normal curve with confidence area');
+}
+$('s3c').addEventListener('input',s3);s3();
+
+/* ---------- 4 CI simulation ---------- */
+function s4labels(){$('s4pv').textContent=f(+$('s4p').value,2);$('s4nv').textContent=$('s4n').value;$('s4cv').textContent=$('s4c').value+'%';}
+function s4run(){
+  s4labels();
+  const p=+$('s4p').value,N=+$('s4n').value,c=+$('s4c').value,z=zOf(c);
+  const res=[];let miss=0,wsum=0;
+  for(let r=0;r<100;r++){let k=0;for(let i=0;i<N;i++)if(Math.random()<p)k++;const pp=k/N,h=z*Math.sqrt(pp*(1-pp)/N);const lo=pp-h,hi=pp+h,hit=lo<=p&&p<=hi;if(!hit)miss++;wsum+=2*h;res.push([pp,lo,hi,hit]);}
+  $('s4hit').textContent=100-miss;$('s4miss').textContent=miss;$('s4w').textContent=f(wsum/100);
+  const sd=Math.sqrt(p*(1-p)/N),a=Math.max(0,p-4.5*sd),b=Math.min(1,p+4.5*sd);
+  const W=560,H=460,m={l:30,r:14,t:10,b:38};
+  const xs=v=>m.l+((v-a)/(b-a))*(W-m.l-m.r),row=(H-m.t-m.b)/100;
+  let s=frame(W,H,m,xs,v=>v,ticks(a,b,6).map(v=>+v.toFixed(3)),[],'proportion','');
+  res.forEach(([pp,lo,hi,hit],i)=>{const y=m.t+row*(i+0.5),col=hit?'var(--teal)':'var(--amber)';
+    s+=`<line x1="${xs(Math.max(a,lo))}" x2="${xs(Math.min(b,hi))}" y1="${y}" y2="${y}" stroke="${col}" stroke-width="${hit?1.6:2.6}"/><circle cx="${xs(pp)}" cy="${y}" r="1.6" fill="${col}"/>`;});
+  s+=`<line x1="${xs(p)}" x2="${xs(p)}" y1="${m.t}" y2="${H-m.b}" stroke="var(--ink)" stroke-width="1.5"/><text x="${xs(p)+4}" y="${m.t+10}" style="fill:var(--ink)">true p</text>`;
+  $('s4chart').innerHTML=wrapSvg(W,H,s,'100 confidence intervals');
+}
+['s4p','s4n','s4c'].forEach(id=>$(id).addEventListener('input',s4labels));
+$('s4run').onclick=s4run;s4run();
+
+/* ---------- 5 sample size ---------- */
+const needN=(p,I,z)=>4*z*z*p*(1-p)/(I*I);
+function s5(){
+  const p=+$('s5p').value,I=+$('s5i').value,c=+$('s5c').value,z=zOf(c),N=Math.ceil(needN(p,I,z));
+  $('s5pv').textContent=f(p,2);$('s5iv').textContent=f(I,3);$('s5cv').textContent=c+'%';
+  $('s5n').textContent=N.toLocaleString();$('s5z').textContent=f(z);$('s5r').textContent=f(I/2/p*100,1)+'%';
+  const W=560,H=260,m={l:56,r:14,t:14,b:38};const ymax=needN(0.5,I,z)*1.1;
+  const xs=v=>m.l+v*(W-m.l-m.r),ys=v=>H-m.b-(v/ymax)*(H-m.t-m.b);
+  let s=frame(W,H,m,xs,ys,[0,0.2,0.4,0.6,0.8,1],ticks(0,ymax,4).map(v=>Math.round(v)),"rough proportion p'",'required N');
+  const pts=[];for(let i=1;i<100;i++){const x=i/100;pts.push(`${xs(x)},${ys(needN(x,I,z))}`);}
+  s+=`<polyline fill="none" stroke="var(--teal)" stroke-width="2" points="${pts.join(' ')}"/>`;
+  s+=`<circle cx="${xs(p)}" cy="${ys(N)}" r="6" fill="var(--amber)"/><text x="${xs(p)}" y="${ys(N)-12}" text-anchor="middle" style="fill:var(--ink);font-weight:600">${N.toLocaleString()}</text>`;
+  $('s5chart').innerHTML=wrapSvg(W,H,s,'required sample size versus p prime');
+}
+['s5p','s5i','s5c'].forEach(id=>$(id).addEventListener('input',s5));s5();
+(function(){
+  const rows=[[1,'Prepare photopolymer',.10,.03,1083],[2,'Setup and fill spinner',.15,.03,1534],[3,'Handle wafers',.25,.04,1269],[4,'Load/unload spinner',.20,.04,1083],[5,'Monitor spin cycle',.12,.03,1270],[6,'Cleanup',.08,.02,1211],[7,'Coating inspection',.03,.02,479],[8,'Idle',.07,.02,1071]];
+  const z=1.645;const calc=rows.map(r=>Math.ceil(needN(r[2],r[3],z)-1e-9));const mx=Math.max(...calc);
+  let h='<thead><tr><th>Element</th><th>Description</th><th>p\'</th><th>I</th><th>N (Eq. 2.11)</th><th>N on slide</th><th>Rel. accuracy</th><th>90% interval</th></tr></thead><tbody>';
+  rows.forEach((r,i)=>{const bad=Math.abs(calc[i]-r[4])>2;h+=`<tr class="${calc[i]===mx?'max':''}"><td>${r[0]}</td><td>${r[1]}</td><td>${f(r[2],2)}</td><td>${r[3]}</td><td>${calc[i].toLocaleString()}</td><td class="${bad?'bad':''}">${r[4].toLocaleString()}</td><td>${f(r[3]/2/r[2]*100,1)}%</td><td>${f(r[2]-r[3]/2,3)} to ${f(r[2]+r[3]/2,3)}</td></tr>`;});
+  $('s5table').innerHTML=h+'</tbody>';
+  $('s5note').innerHTML=`Elements 6, 7 and 8 on the slide use Z in place of Z². Correct values: 1,992, 788 and 1,762. The largest N is ${mx.toLocaleString()} (element 6, cleanup), not 1,534. The rule stays the same: the element with the largest N sets the study size.`;
+})();
+
+/* ---------- 6 sampling error ---------- */
+function s6(){
+  const N=Math.max(1,+$('s6n').value),Ni=Math.min(N,Math.max(0,+$('s6i').value)),c=+$('s6c').value,D=+$('s6d').value,z=zOf(c);
+  const p=Ni/N,se=Math.sqrt(p*(1-p)/N),I=2*z*se,need=Math.ceil(needN(p,D,z));
+  $('s6p').textContent=f(p,4);$('s6se').textContent=f(se,4);$('s6ii').textContent=f(I,4);$('s6need').textContent=need.toLocaleString();
+  const ok=I<=D;$('s6ibox').className='stat'+(ok?'':' warn');
+  $('s6formula').innerHTML=`I = 2(${f(z)}) √(${f(p,4)} × ${f(1-p,4)} / ${N}) = ${f(I,4)}<small>Interval: ${f(p-I/2,4)} to ${f(p+I/2,4)}</small>`;
+  $('s6verdict').textContent=ok?`Achieved I (${f(I,4)}) meets the desired I (${D}). ${N} observations are enough.`:`Achieved I (${f(I,4)}) is wider than the desired I (${D}). You need about ${need.toLocaleString()} observations, ${(need-N).toLocaleString()} more.`;
+  const W=560,H=150,m={l:20,r:20,t:20,b:36};const half=Math.max(I,D)*0.9,a=Math.max(0,p-half),b=Math.min(1,p+half);
+  const xs=v=>m.l+((v-a)/(b-a))*(W-m.l-m.r);
+  let s=frame(W,H,m,xs,v=>v,ticks(a,b,5).map(v=>+v.toFixed(3)),[],'proportion','');
+  s+=`<rect x="${xs(p-D/2)}" y="36" width="${xs(p+D/2)-xs(p-D/2)}" height="22" fill="var(--teal-soft)" rx="4"/><text x="${xs(p+D/2)+6}" y="51">desired I</text>`;
+  s+=`<rect x="${xs(p-I/2)}" y="70" width="${xs(p+I/2)-xs(p-I/2)}" height="22" fill="${ok?'var(--teal)':'var(--amber)'}" rx="4" opacity=".85"/><text x="${Math.min(W-60,xs(p+I/2)+6)}" y="85">achieved I</text>`;
+  s+=`<line x1="${xs(p)}" x2="${xs(p)}" y1="28" y2="${H-m.b}" stroke="var(--ink)" stroke-width="2"/><text x="${xs(p)}" y="20" text-anchor="middle" style="fill:var(--ink)">p' = ${f(p,3)}</text>`;
+  $('s6chart').innerHTML=wrapSvg(W,H,s,'achieved versus desired interval');
+}
+['s6n','s6i','s6c','s6d'].forEach(id=>$(id).addEventListener('input',s6));s6();
+
+/* ---------- 7 standard time ---------- */
+(function(){
+  const rows=[['Prep photopolymer',146,9.4],['Setup/fill spinner',248,16.0],['Handle wafers',398,25.7],['Load/unload spinner',296,19.1],['Monitor spin cycle',176,11.4],['Cleanup',110,7.1],['Coating inspection',64,4.1],['Idle',112,7.2]];
+  const W=560,H=300,m={l:140,r:90,t:8,b:30};const rh=(H-m.t-m.b)/rows.length;
+  const xs=v=>m.l+(v/30)*(W-m.l-m.r);
+  let s=frame(W,H,m,xs,v=>v,[0,10,20,30],[],'% of observations','');
+  rows.forEach((r,i)=>{const y=m.t+i*rh+4,col=i===2?'var(--amber)':i===7?'var(--line)':'var(--teal)';
+    s+=`<text x="${m.l-8}" y="${y+rh/2+1}" text-anchor="end">${r[0]}</text><rect x="${m.l}" y="${y}" width="${xs(r[2])-m.l}" height="${rh-10}" fill="${col}" rx="3"/><text x="${xs(r[2])+6}" y="${y+rh/2+1}" style="fill:var(--ink)">${r[2]}%  ${f(r[2]/100*360,1)} h</text>`;});
+  $('s7chart').innerHTML=wrapSvg(W,H,s,'share of observations by element');
+})();
+function s7(){
+  const h=+$('s7h').value,u=+$('s7u').value,idle=+$('s7idle').value,a=+$('s7a').value;
+  const ph=h-idle,nt=ph/u,st=nt*100/(100-a);
+  $('s7ph').textContent=f(ph,1);$('s7nt').textContent=f(nt,4);$('s7st').textContent=f(st,4);$('s7min').textContent=f(st*60,2);
+}
+['s7h','s7u','s7idle','s7a'].forEach(id=>$(id).addEventListener('input',s7));s7();
+</script>
+</body>
+</html>

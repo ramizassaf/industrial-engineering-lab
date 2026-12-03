@@ -1,0 +1,1055 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><script>/*ie-lab prelude*/(function(){try{var P="ie-lab:shift-planner-time-study:",S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem;function mine(o){return o===window.localStorage}
+S.getItem=function(a){return mine(this)?g.call(this,P+a):g.call(this,a)};
+S.setItem=function(a,b){return mine(this)?s.call(this,P+a,b):s.call(this,a,b)};
+S.removeItem=function(a){return mine(this)?r.call(this,P+a):r.call(this,a)}}catch(e){}
+window.__ieOk=function(v){var h=2166136261,t="ie-lab:"+v;for(var i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619)}return (h>>>0)===3003473204}})();</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Shift Planner: Time Study Game</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Sans+Arabic:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#E7ECF0; --surface:#FFFFFF; --surface-2:#F3F6F8; --ink:#13293D; --muted:#56687A;
+  --line:#C9D2DA; --accent:#F2B705; --on-accent:#13293D; --good:#1C7F4E; --good-bg:#DFF3E8;
+  --bad:#B8361F; --bad-bg:#FBE4DE; --info:#246A91; --shadow:0 1px 0 rgba(19,41,61,.08),0 6px 18px rgba(19,41,61,.08);
+  --display:"Barlow Condensed","Arial Narrow",Arial,sans-serif;
+  --body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --arabic:"IBM Plex Sans Arabic","Segoe UI","Noto Sans Arabic",Tahoma,sans-serif;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0E1822; --surface:#16232F; --surface-2:#1C2B39; --ink:#E3EBF1; --muted:#93A5B4;
+    --line:#2D4050; --accent:#F5C21B; --on-accent:#10202E; --good:#46C184; --good-bg:#15372A;
+    --bad:#EE6D52; --bad-bg:#3D1F19; --info:#63B2DD; --shadow:0 1px 0 rgba(0,0,0,.3),0 8px 22px rgba(0,0,0,.35);
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0E1822; --surface:#16232F; --surface-2:#1C2B39; --ink:#E3EBF1; --muted:#93A5B4;
+  --line:#2D4050; --accent:#F5C21B; --on-accent:#10202E; --good:#46C184; --good-bg:#15372A;
+  --bad:#EE6D52; --bad-bg:#3D1F19; --info:#63B2DD; --shadow:0 1px 0 rgba(0,0,0,.3),0 8px 22px rgba(0,0,0,.35);
+}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+html,body{margin:0;min-height:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--info);outline-offset:2px}
+[lang="ar"],.ar{font-family:var(--arabic);direction:rtl}
+.wrap{max-width:1120px;margin:0 auto;padding:0 18px 80px}
+.num-font{font-variant-numeric:tabular-nums}
+
+/* top bar */
+.bar{display:flex;align-items:center;flex-wrap:wrap;gap:8px 10px;padding:12px 18px;max-width:1120px;margin:0 auto}
+.brand{white-space:nowrap;font-family:var(--display);font-weight:700;font-size:1.35rem;letter-spacing:.02em;display:flex;align-items:center;gap:8px;background:none;border:0;padding:0}
+.brand svg{width:26px;height:26px}
+.bar .grow{flex:1}
+.pill{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 12px;font-size:.9rem;display:inline-flex;align-items:center;gap:6px;min-height:36px}
+.pill[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+
+/* hero */
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:28px;align-items:center;padding:18px 0 26px}
+.hero h1{font-family:var(--display);font-weight:700;font-size:clamp(2.8rem,7vw,5.2rem);line-height:.92;margin:0 0 10px;letter-spacing:-.01em}
+.hero p{margin:0 0 8px;color:var(--muted);max-width:52ch}
+.hero .ar-tag{font-size:1.1rem;color:var(--ink);margin-bottom:14px}
+.big-watch{width:100%;max-width:340px;justify-self:center}
+.big-watch .hand{transform-origin:170px 190px;animation:sweep 2.4s cubic-bezier(.6,.05,.3,1) .2s both}
+@keyframes sweep{from{transform:rotate(-120deg)}to{transform:rotate(200deg)}}
+.profile-row{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:16px}
+.name-in{border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:10px 12px;min-width:200px}
+.rank{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 14px;min-width:240px}
+.rank b{font-family:var(--display);font-size:1.25rem;font-weight:700}
+.xpbar{height:8px;background:var(--surface-2);border-radius:99px;overflow:hidden;margin-top:6px}
+.xpbar i{display:block;height:100%;background:var(--accent)}
+.small{font-size:.85rem;color:var(--muted)}
+
+h2.sec{font-family:var(--display);font-weight:700;font-size:1.7rem;margin:26px 0 10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
+.prod{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;text-align:left;display:flex;flex-direction:column;gap:6px;box-shadow:var(--shadow);transition:transform .15s}
+.prod:hover{transform:translateY(-2px)}
+.prod .ico{font-size:2rem;line-height:1}
+.prod h3{margin:0;font-family:var(--display);font-size:1.4rem;font-weight:700;line-height:1.1}
+.prod .meta{color:var(--muted);font-size:.9rem}
+.stars{color:var(--accent);letter-spacing:2px;font-size:1.1rem}
+.stars .off{color:var(--line)}
+.badges{display:flex;flex-wrap:wrap;gap:10px}
+.badge{display:flex;gap:10px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:8px 12px;min-width:210px;flex:1}
+.badge .b-ico{font-size:1.5rem}
+.badge.locked{opacity:.45;filter:grayscale(1)}
+.badge b{display:block;font-size:.95rem}
+.badge span{font-size:.8rem;color:var(--muted)}
+
+/* play */
+.playhead{display:flex;align-items:center;gap:14px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 14px;margin:6px 0 14px;box-shadow:var(--shadow);flex-wrap:wrap}
+.playhead .mini-watch{width:58px;height:62px;flex:none}
+.playhead h1{font-family:var(--display);font-size:1.6rem;margin:0;line-height:1}
+.stat{display:flex;flex-direction:column;align-items:flex-end;min-width:64px}
+.stat b{font-family:var(--display);font-size:1.5rem;line-height:1}
+.stat span{font-size:.75rem;color:var(--muted)}
+.combo{background:var(--accent);color:var(--on-accent);border-radius:8px;padding:2px 8px;font-family:var(--display);font-weight:700;font-size:1.1rem}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;align-items:start}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:20px;box-shadow:var(--shadow)}
+.stage-no{font-size:.85rem;color:var(--muted)}
+.stage h2{font-family:var(--display);font-size:2.1rem;margin:0;line-height:1.05}
+.ar-sub{color:var(--muted);margin:2px 0 0;font-size:1rem}
+.instr{margin:12px 0 4px;max-width:70ch}
+.arline{display:none;margin:0 0 8px;color:var(--info);font-size:.98rem}
+body.show-ar .arline{display:block}
+.t{border-bottom:1.5px dotted var(--info);cursor:help}
+.t:hover{color:var(--info)}
+
+.jobsheet{position:sticky;top:12px}
+.jobsheet h3{font-family:var(--display);font-size:1.3rem;margin:0 0 6px}
+.js-row{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px dashed var(--line);font-size:.93rem}
+.js-row:last-child{border-bottom:0}
+.js-row b{font-variant-numeric:tabular-nums}
+.js-row .q{color:var(--muted)}
+.js-row.new b{background:var(--accent);color:var(--on-accent);padding:0 6px;border-radius:5px}
+
+/* drag and drop */
+[data-drag]{touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
+.ghost{position:fixed;z-index:1000;pointer-events:none;opacity:.92;transform:rotate(-2deg) scale(1.04);box-shadow:0 12px 30px rgba(0,0,0,.25)}
+.dragging-src{opacity:.35}
+.selected{outline:3px solid var(--accent);outline-offset:2px}
+[data-drop].over{background:color-mix(in srgb,var(--accent) 22%,var(--surface-2))!important;border-color:var(--accent)!important}
+body.has-sel [data-drop]{border-color:var(--accent)}
+
+.stepcard{background:var(--surface-2);border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:2px;min-height:52px;justify-content:center}
+.stepcard .ar{font-size:.85rem;color:var(--muted);display:none}
+body.show-ar .stepcard .ar{display:block}
+.order-wrap{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:12px}
+.tray{display:flex;flex-direction:column;gap:8px;min-height:80px;padding:10px;border:1.5px dashed var(--line);border-radius:12px;background:var(--surface)}
+.tray-label{font-size:.85rem;color:var(--muted);margin:0 0 6px}
+.oslots{display:flex;flex-direction:column;gap:8px}
+.oslot{display:flex;align-items:stretch;gap:8px}
+.oslot .n{font-family:var(--display);font-size:1.4rem;width:28px;display:flex;align-items:center;justify-content:center;color:var(--muted)}
+.oslot .drop{flex:1;border:1.5px dashed var(--line);border-radius:10px;min-height:52px;background:var(--surface-2);display:flex}
+.oslot .drop>.stepcard{flex:1;border:0;background:var(--surface)}
+.oslot.ok .drop{border:1.5px solid var(--good);background:var(--good-bg)}
+.oslot.bad .drop{border:1.5px solid var(--bad);background:var(--bad-bg)}
+
+table.watch{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;min-width:420px}
+.tscroll{overflow-x:auto;margin:12px 0}
+table.watch th,table.watch td{border:1px solid var(--line);padding:7px 10px;text-align:right}
+table.watch th{background:var(--surface-2);font-weight:600;font-size:.88rem}
+table.watch td:first-child,table.watch th:first-child{text-align:left}
+table.watch .avg{background:var(--good-bg);font-weight:600}
+table.watch .elar{display:none;font-size:.8rem;color:var(--muted)}
+body.show-ar table.watch .elar{display:block}
+
+.builder{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:14px 0 6px;font-family:var(--display);font-size:1.6rem}
+.bslot{min-width:64px;height:52px;border:1.5px dashed var(--line);border-radius:10px;background:var(--surface-2);display:flex;align-items:center;justify-content:center}
+.bslot.ok{border:1.5px solid var(--good);background:var(--good-bg)}
+.tiles{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.tile{font-family:var(--display);font-size:1.45rem;font-weight:700;min-width:54px;height:46px;padding:0 12px;border-radius:10px;background:var(--ink);color:var(--bg);display:inline-flex;align-items:center;justify-content:center;border:0}
+.tile.op{background:var(--surface-2);color:var(--ink);border:1.5px solid var(--line)}
+.bslot .tile{height:44px}
+.shake{animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-6px)}50%{transform:translateX(6px)}75%{transform:translateX(-3px)}}
+
+.num{display:flex;align-items:center;gap:8px;margin:10px 0;flex-wrap:wrap}
+.num .lbl{font-family:var(--display);font-size:1.5rem;min-width:70px}
+.num input{width:150px;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--surface-2);font-size:1.15rem;font-variant-numeric:tabular-nums}
+.num input.good{border-color:var(--good);background:var(--good-bg)}
+.num input.bad{border-color:var(--bad);background:var(--bad-bg)}
+.num .unit{color:var(--muted)}
+
+.clues{display:grid;gap:10px;margin:12px 0}
+.clue{border-left:5px solid var(--accent);background:var(--surface-2);padding:10px 12px;border-radius:0 10px 10px 0}
+.clue .ar{display:none;color:var(--muted);font-size:.93rem}
+body.show-ar .clue .ar{display:block}
+.aslots{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0}
+.aslot{border:1.5px dashed var(--line);border-radius:12px;background:var(--surface-2);padding:10px;text-align:center;min-height:98px;display:flex;flex-direction:column;align-items:center;gap:6px}
+.aslot .h{font-weight:600}
+.aslot.ok{border:1.5px solid var(--good);background:var(--good-bg)}
+.aslot.bad{border:1.5px solid var(--bad);background:var(--bad-bg)}
+.chip{font-family:var(--display);font-size:1.4rem;font-weight:700;background:var(--accent);color:var(--on-accent);border-radius:999px;padding:4px 16px;border:0}
+.pfd-total{font-family:var(--display);font-size:1.5rem}
+
+.scenario{border:2px solid var(--ink);border-radius:14px;padding:14px 16px;margin:12px 0;background:
+ repeating-linear-gradient(-45deg,var(--accent) 0 12px,var(--ink) 12px 24px) top/100% 8px no-repeat,var(--surface-2);padding-top:22px}
+.scenario b{font-family:var(--display);font-size:1.35rem}
+.decks{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0}
+.dcard{background:var(--surface);border:2px solid var(--ink);border-radius:12px;padding:12px;font-weight:600;display:flex;flex-direction:column;gap:4px;min-height:84px}
+.dcard .ico{font-size:1.5rem}
+.dcard .ar{display:none;font-weight:400;color:var(--muted);font-size:.9rem}
+body.show-ar .dcard .ar{display:block}
+.desk{border:2.5px dashed var(--ink);border-radius:14px;min-height:110px;display:flex;align-items:center;justify-content:center;padding:12px;background:var(--surface-2);text-align:center;color:var(--muted)}
+.desk .dcard{max-width:320px;width:100%;color:var(--ink)}
+
+.fb{margin-top:12px;border-radius:10px;padding:10px 12px;display:none}
+.fb.show{display:block}
+.fb.good{background:var(--good-bg);color:var(--ink);border:1px solid var(--good)}
+.fb.bad{background:var(--bad-bg);color:var(--ink);border:1px solid var(--bad)}
+.fb.info{background:var(--surface-2);border:1px solid var(--line)}
+.work{font-variant-numeric:tabular-nums;font-weight:600}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.btn{border:0;border-radius:10px;padding:11px 18px;font-weight:600;min-height:44px}
+.btn.primary{background:var(--accent);color:var(--on-accent)}
+.btn.dark{background:var(--ink);color:var(--bg)}
+.btn.ghostb{background:transparent;border:1.5px solid var(--line)}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+
+/* result */
+.result{text-align:center}
+.result h2{font-family:var(--display);font-size:clamp(2.2rem,6vw,3.4rem);margin:0;line-height:1}
+.result .stars{font-size:2.6rem;letter-spacing:8px}
+.scene{width:100%;max-width:560px;margin:12px auto;display:block;overflow:hidden}
+.truck{transition:transform 2.2s cubic-bezier(.5,0,.7,1)}
+.truck.go{transform:translateX(420px)}
+.report{text-align:left;max-width:560px;margin:16px auto}
+.newbadge{display:inline-flex;gap:8px;align-items:center;background:var(--accent);color:var(--on-accent);border-radius:999px;padding:6px 14px;margin:4px;font-weight:600}
+
+.credit{max-width:1120px;margin:0 auto;padding:18px 18px 90px;text-align:center;font-size:.85rem;color:var(--muted);border-top:1px solid var(--line)}
+.credit b{color:var(--ink)}
+/* calculator */
+.fab{position:fixed;right:18px;bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:50;background:var(--ink);color:var(--bg);border:0;border-radius:999px;padding:12px 18px;font-weight:600;box-shadow:var(--shadow);display:flex;gap:8px;align-items:center}
+.calc{position:fixed;right:18px;bottom:calc(76px + env(safe-area-inset-bottom,0px));z-index:60;width:272px;background:var(--surface);border:1px solid var(--line);border-radius:16px;box-shadow:0 18px 40px rgba(0,0,0,.28);display:none}
+.calc.open{display:block}
+.calc .ch{display:flex;align-items:center;justify-content:space-between;padding:8px 12px;border-bottom:1px solid var(--line);cursor:move;touch-action:none;font-weight:600}
+.calc .ch button{background:none;border:0;font-size:1.2rem}
+.calc .disp{padding:10px 12px}
+.calc .disp input{width:100%;border:1px solid var(--line);border-radius:8px;padding:8px;text-align:right;font-size:1.1rem;background:var(--surface-2);font-variant-numeric:tabular-nums}
+.calc .res{text-align:right;font-family:var(--display);font-size:1.8rem;min-height:36px;padding:0 4px;font-variant-numeric:tabular-nums}
+.calc .keys{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:0 12px 12px}
+.calc .keys button{border:1px solid var(--line);background:var(--surface-2);border-radius:8px;height:42px;font-weight:600}
+.calc .keys .eq{background:var(--accent);color:var(--on-accent);border:0}
+.calc .keys .use{grid-column:span 4;background:var(--ink);color:var(--bg);border:0}
+
+/* modal & popup */
+.modal{position:fixed;inset:0;background:rgba(8,16,24,.55);z-index:80;display:flex;align-items:center;justify-content:center;padding:16px}
+.modal .box{background:var(--surface);border-radius:16px;max-width:620px;width:100%;max-height:86vh;overflow:auto;padding:20px;border:1px solid var(--line)}
+.modal h2{font-family:var(--display);font-size:2rem;margin:0 0 8px}
+.modal table{border-collapse:collapse;width:100%;font-size:.93rem}
+.modal td,.modal th{border-bottom:1px solid var(--line);padding:7px 6px;text-align:left;vertical-align:top}
+.gl-item{padding:8px 0;border-bottom:1px solid var(--line)}
+.gl-item .ar{display:block;font-size:1.05rem}
+.eq-box{border:1.5px solid var(--info);border-radius:10px;padding:8px 12px;margin:6px 0;font-weight:600;font-variant-numeric:tabular-nums}
+.pop{position:fixed;z-index:90;background:var(--ink);color:var(--bg);border-radius:12px;padding:10px 14px;max-width:280px;box-shadow:0 12px 30px rgba(0,0,0,.3)}
+.pop .ar{font-size:1.25rem;font-weight:600;display:block}
+.pop .def{font-size:.92rem;opacity:.9}
+.pop .en{font-size:.8rem;opacity:.75}
+.toast{position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:95;background:var(--accent);color:var(--on-accent);padding:8px 16px;border-radius:999px;font-weight:700;font-family:var(--display);font-size:1.3rem;box-shadow:var(--shadow)}
+
+@media (max-width:860px){
+  .layout{grid-template-columns:1fr}
+  .jobsheet{position:static}
+  .hero{grid-template-columns:1fr}
+  .big-watch{max-width:240px;order:-1}
+}
+@media (max-width:560px){
+  .order-wrap{grid-template-columns:1fr}
+  .aslots{grid-template-columns:1fr}
+  .decks{grid-template-columns:1fr}
+  .stage h2{font-size:1.75rem}
+  .card{padding:16px}
+  #glossBtn [lang="ar"]{display:none}
+  .pill{padding:6px 10px}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important}
+}
+</style>
+</head>
+<body>
+<header class="bar">
+  <button class="brand" id="homeBtn" aria-label="Home">
+    <svg viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="15" r="10" fill="none" stroke="currentColor" stroke-width="2.4"/><rect x="10" y="1" width="6" height="3" rx="1" fill="currentColor"/><line x1="13" y1="15" x2="17" y2="9" stroke="var(--accent)" stroke-width="2.6" stroke-linecap="round"/></svg>
+    Shift Planner
+  </button>
+  <span class="grow"></span>
+  <button class="pill" id="glossBtn" title="Glossary">Glossary <span lang="ar">المصطلحات</span></button>
+  <button class="pill" id="arBtn" aria-pressed="false" title="Show Arabic help">عربي</button>
+  <button class="pill" id="themeBtn" title="Switch theme" aria-label="Switch theme">◐</button>
+</header>
+<main class="wrap" id="app"></main>
+<footer class="credit">
+  <p style="margin:0">Designed by <b>Dr. Ramiz Assaf</b>, Industrial Engineering, An-Najah National University</p>
+  <p style="margin:2px 0 0">Shift Planner v0.1 · 2026 · Built with Claude AI</p>
+  <p style="margin:2px 0 0" lang="ar">تصميم د. رامز عساف، جامعة النجاح الوطنية · 2026</p>
+</footer>
+
+<button class="fab" id="calcBtn" aria-expanded="false" aria-controls="calc"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><rect x="2" y="1" width="14" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="5" y="4" width="8" height="3" fill="currentColor"/><circle cx="6" cy="11" r="1.1" fill="currentColor"/><circle cx="9" cy="11" r="1.1" fill="currentColor"/><circle cx="12" cy="11" r="1.1" fill="currentColor"/><circle cx="6" cy="14" r="1.1" fill="currentColor"/><circle cx="9" cy="14" r="1.1" fill="currentColor"/><circle cx="12" cy="14" r="1.1" fill="currentColor"/></svg>Calculator</button>
+<section class="calc" id="calc" role="dialog" aria-label="Calculator">
+  <div class="ch" id="calcHead"><span>Calculator <span lang="ar" class="small">الآلة الحاسبة</span></span><button id="calcClose" aria-label="Close calculator">✕</button></div>
+  <div class="disp"><input id="calcIn" aria-label="Expression" inputmode="decimal" autocomplete="off"><div class="res" id="calcRes">0</div></div>
+  <div class="keys" id="calcKeys"></div>
+</section>
+
+<script>
+(function(){
+"use strict";
+/* ---------- data ---------- */
+const TERMS={
+ time_study:["Time study","دراسة الزمن","قياس الزمن اللازم لأداء عمل ما باستخدام ساعة إيقاف."],
+ element:["Work element","عنصر العمل","جزء صغير من العملية له بداية ونهاية واضحة."],
+ process:["Process","العملية الإنتاجية","مجموعة المراحل التي يمر بها المنتج."],
+ step:["Step","مرحلة / خطوة","جزء واحد من العملية."],
+ reading:["Reading (sample)","قراءة (عينة)","زمن واحد تم تسجيله بساعة الإيقاف."],
+ stopwatch:["Stopwatch","ساعة الإيقاف","ساعة لقياس الزمن بدقة."],
+ average:["Average","المتوسط","مجموع القيم مقسوماً على عددها."],
+ observed_time:["Observed time (Tobs)","الزمن المرصود","متوسط زمن الدورة كما سُجّل فعلياً بساعة الإيقاف."],
+ cycle_time:["Cycle time","زمن الدورة","الزمن اللازم لإنتاج وحدة واحدة."],
+ rating:["Performance rating (R)","تقييم الأداء","مقارنة سرعة العامل بالسرعة الطبيعية. 100% تعني سرعة طبيعية."],
+ normal_time:["Normal time (Tn)","الزمن العادي","الزمن المرصود بعد تعديله حسب تقييم أداء العامل."],
+ allowance:["Allowance","السماحية","وقت إضافي يُضاف إلى الزمن العادي."],
+ personal:["Personal allowance","السماحية الشخصية","وقت للحاجات الشخصية مثل شرب الماء ودورة المياه."],
+ fatigue:["Fatigue allowance","سماحية التعب","وقت للتعافي من الإجهاد الجسدي أو الذهني."],
+ delay:["Delay allowance","سماحية التأخير","وقت للتوقفات التي لا يتحكم بها العامل."],
+ pfd:["PF&D","السماحيات الشخصية والتعب والتأخير","مجموع نسب السماحيات الثلاث."],
+ fa:["Allowance multiplier (Fa)","مُضاعِف السماحية","الرقم الذي نضرب به الزمن العادي لإضافة السماحيات."],
+ standard_time:["Standard time (Ts)","الزمن القياسي","الزمن العادي بعد إضافة السماحيات."],
+ pph:["Pieces per hour","عدد القطع في الساعة","60 مقسومة على الزمن القياسي بالدقائق."],
+ output:["Output","الإنتاج (المُخرَجات)","عدد الوحدات المنتجة خلال فترة زمنية."],
+ shift:["Shift","الوردية","فترة عمل مدتها 8 ساعات."],
+ overtime:["Overtime","العمل الإضافي","ساعات عمل بعد نهاية الوردية وبتكلفة أعلى."],
+ deadline:["Deadline","الموعد النهائي","آخر وقت لتسليم الطلبية."],
+ order:["Order","الطلبية","كمية يطلبها الزبون."],
+ demand:["Demand","الطلب","الكمية المطلوبة من المنتج."],
+ capacity:["Capacity","الطاقة الإنتاجية","أكبر كمية يستطيع الخط إنتاجها."],
+ operator:["Operator","العامل (المشغّل)","الشخص الذي يؤدي العمل."],
+ formula:["Formula","المعادلة","علاقة رياضية لحساب قيمة."],
+ production_engineer:["Production engineer","مهندس الإنتاج","مهندس يخطط الإنتاج ويحدد الزمن والطاقة."],
+ customer:["Customer","الزبون","الجهة التي تشتري المنتج."],
+ unit:["Unit","وحدة","قطعة واحدة من المنتج."],
+ round:["Round","تقريب","كتابة الرقم بعدد أقل من الخانات العشرية."],
+ decision:["Decision","القرار","الخيار الذي يتخذه المهندس."],
+ hint:["Hint","تلميح","مساعدة صغيرة مقابل نقاط."],
+ line:["Production line","خط الإنتاج","مجموعة محطات عمل متتالية."],
+ minutes:["Minutes","دقائق",""], hours:["Hours","ساعات",""]
+};
+const CLUES={
+ p4a:[4,"The restroom and drinking water are close to the line.","دورة المياه ومياه الشرب قريبة من خط الإنتاج."],
+ p4b:[4,"Workers rest in a break room next to the line.","يرتاح العمال في غرفة استراحة بجانب الخط."],
+ p5a:[5,"Workers wear heavy safety gear. The restroom is in another building.","يرتدي العمال معدات سلامة ثقيلة، ودورة المياه في مبنى آخر."],
+ p5b:[5,"The hall is hot. Workers need water often.","القاعة حارة ويحتاج العمال إلى شرب الماء كثيراً."],
+ f2:[2,"The operator sits at a bench. Each part weighs less than 1 kg.","يجلس العامل على طاولة عمل، ووزن كل قطعة أقل من 1 كغ."],
+ f4:[4,"The operator stands for the whole shift. The parts are light.","يقف العامل طوال الوردية، والقطع خفيفة."],
+ f6a:[6,"The operator stands and lifts loads over 15 kg many times.","يقف العامل ويرفع أحمالاً تزيد عن 15 كغ مرات عديدة."],
+ f6b:[6,"The operator stands next to a hot furnace for the whole shift.","يقف العامل بجانب فرن ساخن طوال الوردية."],
+ d2:[2,"The machines are new. Material is always ready at the station.","الآلات جديدة والمواد جاهزة دائماً في محطة العمل."],
+ d3:[3,"Material sometimes arrives late from the warehouse.","تصل المواد أحياناً متأخرة من المستودع."],
+ d5:[5,"The old machine stops often and waits for maintenance.","الآلة القديمة تتوقف كثيراً وتنتظر الصيانة."]
+};
+const PRODUCTS=[
+ {id:"soap",ico:"🧼",name:"Olive oil soap",ar:"صابون زيت الزيتون",place:"Nablus",unit:"bar",units:"bars",
+  intro:"Soap factory in Nablus. A hotel chain orders olive oil soap bars.",introAr:"مصنع صابون في نابلس. طلبت سلسلة فنادق ألواح صابون زيت الزيتون.",
+  els:[["Pour and level the soap","صبّ الصابون وتسويته",.06],["Cut into bars","التقطيع إلى ألواح",.09],["Stamp the seal","ختم العلامة",.05],["Stack to dry","التكديس للتجفيف",.07],["Wrap in paper","التغليف بالورق",.12]],
+  p:["p4a","p5b"],f:["f4","f6a"]},
+ {id:"oil",ico:"🫒",name:"Olive oil bottles",ar:"تعبئة زيت الزيتون",place:"",unit:"bottle",units:"bottles",
+  intro:"Olive oil bottling plant. A supermarket chain orders 1-liter bottles.",introAr:"مصنع تعبئة زيت زيتون. طلبت سلسلة متاجر عبوات سعة لتر واحد.",
+  els:[["Place the empty bottle","وضع العبوة الفارغة",.05],["Fill with oil","التعبئة بالزيت",.18],["Screw the cap","إحكام الغطاء",.06],["Stick the label","لصق الملصق",.08],["Pack in a carton","الوضع في كرتونة",.10]],
+  p:["p4a","p4b"],f:["f2","f4"]},
+ {id:"shoes",ico:"👞",name:"Leather shoes",ar:"أحذية جلدية",place:"Hebron",unit:"pair",units:"pairs",
+  intro:"Shoe workshop in Hebron. A store orders pairs of leather shoes.",introAr:"ورشة أحذية في الخليل. طلب متجر أزواجاً من الأحذية الجلدية.",
+  els:[["Cut the leather","قص الجلد",2.4],["Stitch the upper","خياطة الجزء العلوي",5.2],["Shape on the last","التشكيل على القالب",3.1],["Attach the sole","تثبيت النعل",4.0],["Polish","التلميع",1.8],["Put in a box","الوضع في العلبة",.7]],
+  p:["p4a","p4b"],f:["f2","f4"]},
+ {id:"pcb",ico:"🔌",name:"Circuit boards (PCB)",ar:"تجميع اللوحات الإلكترونية",place:"",unit:"board",units:"boards",
+  intro:"Electronics plant, based on the PCB line in Chapter 2. A customer orders assembled boards.",introAr:"مصنع إلكترونيات مبني على خط اللوحات في الفصل الثاني. طلب زبون لوحات مجمّعة.",
+  els:[["Load the board","تحميل اللوحة",.08],["Apply epoxy","وضع الإيبوكسي",.75],["Place components","تركيب المكونات",.73],["Camera inspection","الفحص بالكاميرا",.74],["Heat in the oven","التسخين في الفرن",.74],["Unload the board","تفريغ اللوحة",.05]],
+  p:["p4a","p5a"],f:["f2","f4"]},
+ {id:"glass",ico:"🏺",name:"Hand-blown glass vases",ar:"مزهريات الزجاج اليدوي",place:"Hebron",unit:"vase",units:"vases",
+  intro:"Glass workshop in Hebron. A gift shop orders hand-blown vases.",introAr:"ورشة زجاج في الخليل. طلب متجر هدايا مزهريات زجاج منفوخ يدوياً.",
+  els:[["Gather molten glass","جمع الزجاج المصهور",.8],["Blow into shape","النفخ والتشكيل",2.6],["Add the handle","إضافة المقبض",1.9],["Cool and inspect","التبريد والفحص",1.2],["Wrap for shipping","التغليف للشحن",.6]],
+  p:["p4b","p5b"],f:["f6b"]},
+ {id:"chair",ico:"🪑",name:"Wooden school chairs",ar:"كراسي مدرسية خشبية",place:"",unit:"chair",units:"chairs",
+  intro:"Furniture workshop. A school orders wooden chairs for new classrooms.",introAr:"ورشة أثاث. طلبت مدرسة كراسي خشبية لصفوف جديدة.",
+  els:[["Cut the wood parts","قص القطع الخشبية",3.5],["Drill the holes","ثقب الفتحات",2.2],["Assemble the frame","تجميع الهيكل",4.6],["Sand the surfaces","صنفرة الأسطح",3.0],["Paint","الطلاء",2.8],["Pack","التغليف",1.2]],
+  p:["p4a","p5a"],f:["f4","f6a"]}
+];
+const OPS=["Ahmad","Lina","Yousef","Maryam","Omar","Rana","Khaled","Sara"];
+const STAGES=[
+ ["Line up the process","رتّب مراحل العملية"],
+ ["Read the stopwatch","اقرأ ساعة الإيقاف"],
+ ["Rate the operator","قيّم أداء العامل"],
+ ["Set the allowances","حدّد السماحيات"],
+ ["Find the standard time","احسب الزمن القياسي"],
+ ["Make the call","اتخذ القرار"]
+];
+const RANKS=[[0,"Trainee","متدرّب"],[1000,"Junior engineer","مهندس مبتدئ"],[2500,"Production engineer","مهندس إنتاج"],[4500,"Senior engineer","مهندس أول"],[7000,"Plant manager","مدير مصنع"]];
+const BADGES=[
+ ["first","🏁","First shift","Finish any product.","أنهِ أي منتج."],
+ ["perfect","💎","Perfect shift","All 6 steps right on the first try, no hints.","كل الخطوات صحيحة من أول محاولة وبدون تلميحات."],
+ ["mental","🧠","Mental math","Finish a product without the calculator.","أنهِ منتجاً بدون الآلة الحاسبة."],
+ ["floor","🔎","Floor reader","Set the allowances right without the guide.","حدّد السماحيات بدون الدليل."],
+ ["calls","📦","Five right calls","Make 5 correct production decisions.","اتخذ 5 قرارات إنتاج صحيحة."],
+ ["fast","⏱️","Fast shift","Finish a product in under 6 minutes.","أنهِ منتجاً في أقل من 6 دقائق."],
+ ["tour","🗺️","Full tour","Finish all 6 products.","أنهِ المنتجات الستة."],
+ ["top","🏆","Top engineer","Get 3 stars on all 6 products.","احصل على 3 نجوم في المنتجات الستة."]
+];
+const TOK={Tobs:"T<sub>obs</sub>",R:"R",Tn:"T<sub>n</sub>",Ts:"T<sub>s</sub>",Fa:"F<sub>a</sub>",PFD:"PF&amp;D","100":"100","60":"60",x:"×",d:"÷",p:"+",m:"−"};
+const OPTOK=["x","d","p","m"];
+
+/* ---------- helpers ---------- */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const uni=(a,b)=>a+Math.random()*(b-a);
+const r3=x=>(Math.round(x*1000)/1000).toFixed(3);
+const r2=x=>(Math.round(x*100)/100).toFixed(2);
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const T=(k,txt)=>`<span class="t" data-term="${k}" tabindex="0" role="button">${txt||esc(TERMS[k][0].replace(/^[A-Z](?=[a-z])/,c=>c.toLowerCase()))}</span>`;
+const close=(x,ans,absTol)=>isFinite(x)&&Math.abs(x-ans)<=Math.max(Math.abs(ans)*0.01,absTol||0.0015);
+const parseNum=v=>{if(v==null)return NaN;v=String(v).trim().replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace("٫",".").replace(",",".");return v===""?NaN:Number(v)};
+
+const KEY="shiftPlanner.v1";
+function load(){try{const d=JSON.parse(localStorage.getItem(KEY)||"null");if(d)return d}catch(e){}return null}
+const saved=load()||{};
+const S={
+ profile:Object.assign({name:"",xp:0,best:{},badges:[],calls:0,plays:0},saved.profile||{}),
+ theme:saved.theme||"auto", ar:!!saved.ar, screen:"home", play:null, sel:null, lastInput:null
+};
+function save(){try{localStorage.setItem(KEY,JSON.stringify({profile:S.profile,theme:S.theme,ar:S.ar}))}catch(e){}}
+
+/* ---------- theme & arabic ---------- */
+function applyTheme(){
+ const root=document.documentElement;
+ if(S.theme==="auto")root.removeAttribute("data-theme");else root.setAttribute("data-theme",S.theme);
+ $("#themeBtn").textContent=S.theme==="dark"?"☾ Dark":S.theme==="light"?"☀ Light":"◐ Auto";
+}
+function applyAr(){document.body.classList.toggle("show-ar",S.ar);$("#arBtn").setAttribute("aria-pressed",S.ar)}
+$("#themeBtn").onclick=()=>{S.theme=S.theme==="auto"?"light":S.theme==="light"?"dark":"auto";applyTheme();save()};
+$("#arBtn").onclick=()=>{S.ar=!S.ar;applyAr();save()};
+$("#homeBtn").onclick=()=>{if(S.screen!=="play"){goHome();return}const m=modal(`<h2>Leave this shift?</h2><p>Your progress on this product will be lost.</p><p lang="ar" class="ar">هل تريد مغادرة الوردية؟ سيضيع تقدمك في هذا المنتج.</p><button class="btn primary" id="leaveYes">Leave</button>`);m.querySelector("#leaveYes").onclick=()=>{m.remove();goHome()}};
+$("#glossBtn").onclick=showGlossary;
+
+/* ---------- puzzle generation ---------- */
+function niceRound(x){const step=x>=2000?50:x>=500?10:x>=100?5:1;return Math.max(step,Math.round(x/step)*step)}
+function makePuzzle(prod){
+ const n=pick([3,4]);
+ const readings=prod.els.map(e=>Array.from({length:n},()=>{const v=e[2]*(1+uni(-.08,.08));return e[2]<.3?Math.round(v*1000)/1000:Math.round(v*100)/100}));
+ const avgs=readings.map(r=>r.reduce((a,b)=>a+b,0)/n);
+ const Tobs=avgs.reduce((a,b)=>a+b,0);
+ const R=pick([85,90,95,100,105,110,115,120]);
+ const Tn=Tobs*R/100;
+ const pc=pick(prod.p),fc=pick(prod.f),dc=pick(["d2","d3","d5"]);
+ const P=CLUES[pc][0],F=CLUES[fc][0],D=CLUES[dc][0],PFD=P+F+D;
+ const Fa=100/(100-PFD),Ts=Tn*Fa;
+ const mode=pick(["time","output"]);
+ let sc=null;
+ for(let k=0;k<80&&!sc;k++){
+  if(mode==="time"){
+   const shifts=pick([1,2,3]),H=8*shifts,OT=2*shifts;
+   const target=pick(["ok","ot","late"]);
+   const t=target==="ok"?uni(.7,.92)*H:target==="ot"?H+uni(.25,.75)*OT:(H+OT)*uni(1.12,1.35);
+   const N=niceRound(t*60/Ts),need=N*Ts/60;
+   const cat=need<=H?"ok":need<=H+OT?"ot":"late";
+   if(cat===target&&Math.abs(need-H)/H>=.03&&Math.abs(need-(H+OT))/(H+OT)>=.03)sc={mode,shifts,H,OT,N,need,cat};
+  }else{
+   const out8=480/Ts,out10=600/Ts;
+   const target=pick(["ok","ot","late"]);
+   const d=target==="ok"?out8*uni(.7,.92):target==="ot"?out8*uni(1.06,1.2):out8*uni(1.35,1.7);
+   const Dm=niceRound(d);
+   const cat=Dm<=out8?"ok":Dm<=out10?"ot":"late";
+   if(cat===target&&Math.abs(Dm-out8)/out8>=.03&&Math.abs(Dm-out10)/out10>=.03)sc={mode,D:Dm,out8,out10,cat};
+  }
+ }
+ return {n,readings,avgs,Tobs,R,Tn,pc,fc,dc,P,F,D,PFD,Fa,Ts,sc,op:pick(OPS),orderShuffle:shuffle(prod.els.map((_,i)=>i))};
+}
+
+/* ---------- home ---------- */
+function rankOf(xp){let r=RANKS[0],next=null;for(let i=0;i<RANKS.length;i++){if(xp>=RANKS[i][0]){r=RANKS[i];next=RANKS[i+1]||null}}return{r,next}}
+function starStr(n){let s="";for(let i=0;i<3;i++)s+=i<n?"★":'<span class="off">★</span>';return s}
+function bigWatch(){
+ return `<svg class="big-watch" viewBox="0 0 340 360" role="img" aria-label="Stopwatch">
+ <rect x="150" y="6" width="40" height="22" rx="5" fill="var(--ink)"/><rect x="160" y="26" width="20" height="16" fill="var(--ink)"/>
+ <rect x="262" y="58" width="30" height="14" rx="4" transform="rotate(40 277 65)" fill="var(--ink)"/>
+ <circle cx="170" cy="190" r="150" fill="var(--surface)" stroke="var(--ink)" stroke-width="12"/>
+ <circle cx="170" cy="190" r="128" fill="none" stroke="var(--line)" stroke-width="2"/>
+ ${Array.from({length:60},(_,i)=>{const a=i*6*Math.PI/180,l=i%5===0?18:8;const x1=170+Math.sin(a)*128,y1=190-Math.cos(a)*128,x2=170+Math.sin(a)*(128-l),y2=190-Math.cos(a)*(128-l);return `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="var(--ink)" stroke-width="${i%5===0?3:1.5}"/>`}).join("")}
+ <path d="M170 190 L170 62 A128 128 0 0 1 280.9 126 Z" fill="var(--accent)" opacity=".35"/>
+ <text x="170" y="250" text-anchor="middle" font-family="Barlow Condensed,Arial Narrow,sans-serif" font-weight="700" font-size="34" fill="var(--ink)">T<tspan font-size="22" dy="6">s</tspan><tspan dy="-6"> = T</tspan><tspan font-size="22" dy="6">n</tspan><tspan dy="-6"> × F</tspan><tspan font-size="22" dy="6">a</tspan></text>
+ <g class="hand"><line x1="170" y1="190" x2="170" y2="76" stroke="var(--accent)" stroke-width="7" stroke-linecap="round"/><line x1="170" y1="190" x2="170" y2="214" stroke="var(--ink)" stroke-width="7" stroke-linecap="round"/></g>
+ <circle cx="170" cy="190" r="11" fill="var(--ink)"/></svg>`;
+}
+function goHome(){S.screen="home";S.play=null;S.sel=null;renderHome();window.scrollTo(0,0)}
+function renderHome(){
+ const p=S.profile,{r,next}=rankOf(p.xp);
+ const pct=next?Math.min(100,(p.xp-r[0])/(next[0]-r[0])*100):100;
+ $("#app").innerHTML=`
+ <section class="hero">
+  <div>
+   <h1>Shift Planner</h1>
+   <p class="ar-tag" lang="ar">مخطط الوردية: لعبة دراسة الزمن</p>
+   <p>You are the new ${T("production_engineer","production engineer")}. Time the work, rate the ${T("operator")}, add the ${T("allowance","allowances")}, and decide: does the line meet the ${T("order")}?</p>
+   <p class="small">6 steps per product. Every replay gives new numbers. Tap any underlined word for Arabic.</p>
+   <div class="profile-row">
+    <input class="name-in" id="nameIn" placeholder="Your name" aria-label="Your name" value="${esc(p.name)}" maxlength="40">
+    <div class="rank"><div class="small">Rank <span lang="ar">الرتبة</span></div><b>${r[1]}</b> <span lang="ar" class="small">${r[2]}</span>
+     <div class="xpbar"><i style="width:${pct}%"></i></div>
+     <div class="small num-font">${p.xp} XP${next?` · ${next[0]-p.xp} XP to ${next[1]}`:" · top rank"}</div></div>
+   </div>
+   <div class="actions"><button class="btn dark" id="howBtn">How to play <span lang="ar">طريقة اللعب</span></button></div>
+  </div>
+  ${bigWatch()}
+ </section>
+ <h2 class="sec">Pick a product <span lang="ar" class="small">اختر منتجاً</span></h2>
+ <div class="grid">${PRODUCTS.map(pr=>{const b=p.best[pr.id];return `<button class="prod" data-pid="${pr.id}">
+  <span class="ico" aria-hidden="true">${pr.ico}</span><h3>${esc(pr.name)}</h3>
+  <span class="ar small">${pr.ar}</span>
+  <span class="meta">${pr.place?pr.place+" · ":""}${pr.els.length} steps</span>
+  <span class="stars" aria-label="${b?b.stars:0} of 3 stars">${starStr(b?b.stars:0)}</span>
+  <span class="small num-font">${b?"Best: "+b.score+" pts":"Not played yet"}</span></button>`}).join("")}</div>
+ <h2 class="sec">Badges <span lang="ar" class="small">الأوسمة</span></h2>
+ <div class="badges">${BADGES.map(b=>`<div class="badge ${p.badges.includes(b[0])?"":"locked"}"><span class="b-ico" aria-hidden="true">${b[1]}</span><div><b>${b[2]}</b><span>${b[3]}</span><span class="ar" style="display:block">${b[4]}</span></div></div>`).join("")}</div>
+ <p class="small" style="margin-top:22px">Progress saves in this browser. <button class="btn ghostb" id="resetBtn" style="padding:4px 10px;min-height:0">Reset progress</button></p>`;
+ $("#nameIn").oninput=e=>{p.name=e.target.value.slice(0,40);save()};
+ $("#howBtn").onclick=showHow;
+ $("#resetBtn").onclick=()=>{const m=modal(`<h2>Reset progress?</h2><p>This deletes your XP, stars, and badges.</p><button class="btn primary" id="resetYes">Delete progress</button>`);m.querySelector("#resetYes").onclick=()=>{m.remove();S.profile={name:p.name,xp:0,best:{},badges:[],calls:0,plays:0};save();renderHome()}};
+ document.querySelectorAll(".prod").forEach(b=>b.onclick=()=>startLevel(b.dataset.pid));
+ bindTerms();
+}
+
+/* ---------- play ---------- */
+function startLevel(pid){
+ const prod=PRODUCTS.find(x=>x.id===pid);
+ S.play={prod,P:makePuzzle(prod),stage:0,pts:0,base:0,streak:0,bestStreak:0,log:[],hintsTotal:0,firstTries:0,calcUsed:false,guideOpened:false,start:Date.now(),s:null,fresh:null,decisionOk:null,choice:null};
+ S.screen="play";newStage();window.scrollTo(0,0);
+}
+function newStage(){
+ const pl=S.play,P=pl.P;
+ pl.s={att:0,hints:0,done:false,vals:{},fb:null,revealed:false};
+ if(pl.stage===0){pl.s.order=Array(pl.prod.els.length).fill(null);pl.s.tray=P.orderShuffle.slice();pl.s.marks=null}
+ if(pl.stage===2)pl.s.b={slots:Array(5).fill(null),ok:false,tried:0,correct:[["Tobs","x","R","d","100"],["R","x","Tobs","d","100"]],tiles:["Tobs","R","Ts","100","60","x","d","p","m"]};
+ if(pl.stage===3){pl.s.a={P:null,F:null,D:null};pl.s.marks=null}
+ if(pl.stage===4)pl.s.b={slots:Array(3).fill(null),ok:false,tried:0,correct:[["Tn","x","Fa"],["Fa","x","Tn"]],tiles:["Tn","Fa","Tobs","R","PFD","x","d","p"]};
+ if(pl.stage===5){pl.s.numOk=false;pl.s.desk=null}
+ renderPlay();
+}
+function miniWatch(stage){
+ const cx=29,cy=33,r=23;const pol=(deg,rr)=>[cx+Math.sin(deg*Math.PI/180)*rr,cy-Math.cos(deg*Math.PI/180)*rr];
+ let segs="";for(let i=0;i<6;i++){const a0=i*60+4,a1=i*60+56;const [x0,y0]=pol(a0,r),[x1,y1]=pol(a1,r);
+  const col=i<stage?"var(--accent)":i===stage?"var(--ink)":"var(--line)";
+  segs+=`<path d="M${x0.toFixed(2)} ${y0.toFixed(2)} A${r} ${r} 0 0 1 ${x1.toFixed(2)} ${y1.toFixed(2)}" fill="none" stroke="${col}" stroke-width="6" stroke-linecap="round"/>`}
+ const [hx,hy]=pol(Math.min(stage,5)*60+30,r-8);
+ return `<svg class="mini-watch" viewBox="0 0 58 62" role="img" aria-label="Step ${stage+1} of 6"><rect x="25" y="0" width="8" height="5" rx="1.5" fill="var(--ink)"/>${segs}<line x1="${cx}" y1="${cy}" x2="${hx.toFixed(2)}" y2="${hy.toFixed(2)}" stroke="var(--accent)" stroke-width="3" stroke-linecap="round"/><circle cx="${cx}" cy="${cy}" r="3.5" fill="var(--ink)"/></svg>`;
+}
+function elapsed(){const s=Math.floor((Date.now()-S.play.start)/1000);return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")}
+function jobSheet(){
+ const pl=S.play,P=pl.P,st=pl.stage,f=pl.fresh;
+ const row=(lbl,val,show,key)=>`<div class="js-row ${f===key?"new":""}"><span>${lbl}</span>${show?`<b>${val}</b>`:'<span class="q">?</span>'}</div>`;
+ const sc=P.sc;
+ return `<aside class="card jobsheet" aria-label="Job sheet"><h3>Job sheet <span lang="ar" class="small">بطاقة العمل</span></h3>
+  <div class="js-row"><span>${T("operator","Operator")}</span><b>${P.op}</b></div>
+  <div class="js-row"><span>Readings per ${T("element","element")}</span><b>${P.n}</b></div>
+  ${row(T("observed_time","T<sub>obs</sub>"),r3(P.Tobs)+" min",st>1,"tobs")}
+  ${row(T("rating","R"),P.R+"%",st>=2,"r")}
+  ${row(T("normal_time","T<sub>n</sub>"),r3(P.Tn)+" min",st>2,"tn")}
+  ${row(T("personal","P")+" / "+T("fatigue","F")+" / "+T("delay","D"),`${P.P}% / ${P.F}% / ${P.D}%`,st>3,"pfd")}
+  ${row(T("pfd","PF&amp;D"),P.PFD+"%",st>3,"pfd")}
+  ${row(T("fa","F<sub>a</sub>"),r3(P.Fa),st>4,"ts")}
+  ${row(T("standard_time","T<sub>s</sub>"),r3(P.Ts)+" min",st>4,"ts")}
+  <div class="js-row"><span>${sc.mode==="time"?T("order","Order"):T("demand","Demand per day")}</span><b>${sc.mode==="time"?sc.N+" "+pl.prod.units:sc.D+" "+pl.prod.units}</b></div>
+  ${sc.mode==="time"?`<div class="js-row"><span>Time available</span><b>${sc.shifts} ${sc.shifts>1?"shifts":"shift"} = ${sc.H} h</b></div>`:`<div class="js-row"><span>${T("shift","Shift")}</span><b>8 h = 480 min</b></div>`}
+  <p class="small" style="margin:10px 0 0">Values fill in as you finish each step. Use them in the next step.</p>
+ </aside>`;
+}
+function stageHeader(i,instr,instrAr){
+ return `<p class="stage-no">Step ${i+1} of 6</p><h2>${STAGES[i][0]}</h2><p class="ar-sub" lang="ar">${STAGES[i][1]}</p>
+ <p class="instr">${instr}</p><p class="arline" lang="ar">${instrAr}</p>`;
+}
+function numInput(key,label,unit){
+ const s=S.play.s,v=s.vals[key]||"";const cls=s.good&&s.good[key]?"good":s.badk&&s.badk[key]?"bad":"";
+ return `<label class="num"><span class="lbl">${label} =</span><input id="in-${key}" data-key="${key}" inputmode="decimal" autocomplete="off" value="${esc(v)}" class="${cls}" ${s.done?"disabled":""} aria-label="${key}"><span class="unit">${unit||""}</span></label>`;
+}
+function fbBox(){const f=S.play.s.fb;return `<div class="fb ${f?"show "+f[0]:""}" role="status" aria-live="polite">${f?f[1]:""}</div>`}
+function hintBtn(){const s=S.play.s;return s.done?"":`<button class="btn ghostb" id="hintBtn" ${s.hints>=2?"disabled":""}>💡 Hint (−20 pts)</button>`}
+function nextBtn(){const s=S.play.s;return s.done?`<button class="btn primary" id="nextBtn">${S.play.stage===5?"See the result":"Next step"}</button>`:""}
+function revealBtn(){const s=S.play.s;return !s.done&&s.att>=3?`<button class="btn ghostb" id="revealBtn">Show answer (0 pts)</button>`:""}
+
+function renderPlay(){
+ const pl=S.play,prod=pl.prod,P=pl.P,st=pl.stage,s=pl.s;
+ let body="";
+ if(st===0){
+  const cardHtml=(i,from)=>{const e=prod.els[i];return `<div class="stepcard ${S.sel===`card:${i}:${from}`?"selected":""}" data-drag="card:${i}:${from}" tabindex="0" role="button" aria-label="${esc(e[0])}"><span>${esc(e[0])}</span><span class="ar">${e[1]}</span></div>`};
+  body=stageHeader(0,`${esc(prod.intro)} Drag each ${T("step")} into the right place, from first to last.`,`${prod.introAr} اسحب كل مرحلة إلى مكانها الصحيح، من الأولى إلى الأخيرة.`)+
+  `<div class="order-wrap"><div><p class="tray-label">Steps <span lang="ar">المراحل</span></p><div class="tray" data-drop="otray">${s.tray.map(i=>cardHtml(i,"tray")).join("")||'<span class="small">All steps placed.</span>'}</div></div>
+  <div><p class="tray-label">${T("process","Process")} order</p><div class="oslots">${s.order.map((v,k)=>`<div class="oslot ${s.marks?(s.marks[k]?"ok":"bad"):""}"><span class="n">${k+1}</span><div class="drop" data-drop="oslot:${k}" tabindex="0" role="button" aria-label="Position ${k+1}">${v==null?"":cardHtml(v,"slot"+k)}</div></div>`).join("")}</div></div></div>`+
+  fbBox()+`<div class="actions">${s.done?"":`<button class="btn dark" id="checkBtn" ${s.order.includes(null)?"disabled":""}>Check order</button>`}${revealBtn()}${nextBtn()}</div>`;
+ }
+ if(st===1){
+  const cols=Array.from({length:P.n},(_,k)=>`<th>#${k+1}</th>`).join("");
+  const showAvg=s.hints>=2||s.done;
+  body=stageHeader(1,`Each row shows the ${T("stopwatch")} ${T("reading","readings")} for one ${T("element","work element")}. Find the average observed ${T("cycle_time","cycle time")} ${T("observed_time","T<sub>obs</sub>")} in minutes.`,"كل صف يعرض قراءات ساعة الإيقاف لعنصر عمل واحد. احسب متوسط زمن الدورة المرصود Tobs بالدقائق.")+
+  `<div class="tscroll"><table class="watch"><thead><tr><th>Element</th>${cols}${showAvg?"<th>Average</th>":""}</tr></thead><tbody>${prod.els.map((e,i)=>`<tr><td>${String.fromCharCode(65+i)}. ${esc(e[0])}<span class="elar ar">${e[1]}</span></td>${P.readings[i].map(v=>`<td>${e[2]<.3?v.toFixed(3):v.toFixed(2)}</td>`).join("")}${showAvg?`<td class="avg">${r3(P.avgs[i])}</td>`:""}</tr>`).join("")}</tbody></table></div>`+
+  numInput("tobs","T<sub>obs</sub>","min")+`<p class="small">Round to 3 decimals. Answers within 1% count.</p>`+fbBox()+
+  `<div class="actions">${s.done?"":'<button class="btn dark" id="checkBtn">Check</button>'}${hintBtn()}${revealBtn()}${nextBtn()}</div>`;
+ }
+ if(st===2){
+  const qual=P.R>100?"faster than":P.R<100?"slower than":"exactly at";
+  const qualAr=P.R>100?"أسرع من":P.R<100?"أبطأ من":"مساوٍ لـ";
+  body=stageHeader(2,`Build the ${T("normal_time","normal time")} ${T("formula")} with the tiles. Then calculate T<sub>n</sub>.`,"كوّن معادلة الزمن العادي باستخدام البطاقات، ثم احسب Tn.")+
+  `<div class="scenario"><b>${P.op}: ${T("rating","rating")} R = ${P.R}%</b><br>${P.op} works ${qual} normal pace.<span class="arline" lang="ar">يعمل ${P.op} بمعدل ${P.R}% وهو ${qualAr} السرعة الطبيعية.</span></div>`+
+  builderHtml("T<sub>n</sub>")+(s.b.ok?numInput("tn","T<sub>n</sub>","min"):"")+fbBox()+
+  `<div class="actions">${s.b.ok&&!s.done?'<button class="btn dark" id="checkBtn">Check</button>':""}${s.b.ok?hintBtn():""}${revealBtn()}${nextBtn()}</div>`;
+ }
+ if(st===3){
+  const clues=[["personal",P.pc],["fatigue",P.fc],["delay",P.dc]];
+  const slot=(k,term)=>{const v=s.a[k];const m=s.marks?(s.marks[k]?"ok":"bad"):"";return `<div class="aslot ${m}" data-drop="aslot:${k}" tabindex="0" role="button" aria-label="${TERMS[term][0]}"><span class="h">${T(term,TERMS[term][0].replace(" allowance",""))}</span>${v==null?'<span class="small">drop here</span>':`<span class="chip" data-drag="chip:${v}:${k}" tabindex="0">${v}%</span>`}</div>`};
+  const total=["P","F","D"].every(k=>s.a[k]!=null)?s.a.P+s.a.F+s.a.D:null;
+  body=stageHeader(3,`Read the floor notes. Drag a percentage to each ${T("allowance")}. Total ${T("pfd")} stays between 8% and 16%.`,"اقرأ ملاحظات أرض المصنع، واسحب نسبة مئوية إلى كل سماحية. مجموع السماحيات بين 8% و16%.")+
+  `<div class="clues">${clues.map(c=>`<div class="clue">${esc(CLUES[c[1]][1])}<span class="ar">${CLUES[c[1]][2]}</span></div>`).join("")}</div>`+
+  `<div class="tiles" aria-label="Percent chips">${[2,3,4,5,6].map(v=>`<span class="chip ${S.sel===`chip:${v}:tray`?"selected":""}" data-drag="chip:${v}:tray" tabindex="0" role="button">${v}%</span>`).join("")}</div>`+
+  `<div class="aslots">${slot("P","personal")}${slot("F","fatigue")}${slot("D","delay")}</div>`+
+  `<p class="pfd-total num-font">PF&amp;D = ${total==null?"?":total+"%"}</p>`+fbBox()+
+  `<div class="actions">${s.done?"":`<button class="btn dark" id="checkBtn" ${total==null?"disabled":""}>Check</button><button class="btn ghostb" id="guideBtn">📋 Allowance guide</button>`}${revealBtn()}${nextBtn()}</div>`+
+  (pl.guideOpened||s.done?"":`<p class="small">Bonus +30 if you get this right without the guide.</p>`);
+ }
+ if(st===4){
+  body=stageHeader(4,`Build the ${T("standard_time","standard time")} ${T("formula")}. Then calculate the ${T("fa","allowance multiplier")} and T<sub>s</sub>.`,"كوّن معادلة الزمن القياسي، ثم احسب مُضاعِف السماحية Fa والزمن القياسي Ts.")+
+  `<div class="eq-box">F<sub>a</sub> = 100% ÷ (100% − PF&amp;D)</div>`+builderHtml("T<sub>s</sub>")+
+  (s.b.ok?numInput("fa","F<sub>a</sub>","")+numInput("ts","T<sub>s</sub>","min"):"")+fbBox()+
+  `<div class="actions">${s.b.ok&&!s.done?'<button class="btn dark" id="checkBtn">Check</button>':""}${s.b.ok?hintBtn():""}${revealBtn()}${nextBtn()}</div>`;
+ }
+ if(st===5){
+  const sc=P.sc;
+  let scen,scenAr,q,qAr,cards;
+  if(sc.mode==="time"){
+   scen=`<b>Order: ${sc.N} ${prod.units}</b><br>The truck leaves after ${sc.shifts} ${sc.shifts>1?"shifts":"shift"} (${sc.H} h). You may add up to ${sc.OT} h of ${T("overtime")} in total.`;
+   scenAr=`الطلبية: ${sc.N} وحدة. تغادر الشاحنة بعد ${sc.shifts} وردية (${sc.H} ساعة). يمكنك إضافة ${sc.OT} ساعة عمل إضافي كحد أقصى.`;
+   q=`How many hours does the line need for the whole ${T("order")}?`;qAr="كم ساعة يحتاج الخط لإنتاج الطلبية كاملة؟";
+   cards=[["ok","✅","Accept. We finish on time.","قبول. ننهي في الوقت المحدد."],["ot","🌙","Accept with overtime.","قبول مع عمل إضافي."],["late","📞","Ask the customer for a later date.","نطلب من الزبون موعداً لاحقاً."]];
+  }else{
+   scen=`<b>${T("demand","Demand")}: ${sc.D} ${prod.units} per day</b><br>The line runs one 8-hour ${T("shift")}. You may add up to 2 h of ${T("overtime")} per day.`;
+   scenAr=`الطلب: ${sc.D} وحدة يومياً. يعمل الخط وردية واحدة مدتها 8 ساعات، ويمكن إضافة ساعتين عمل إضافي يومياً كحد أقصى.`;
+   q=`How many ${prod.units} does one 8-hour shift produce? (${T("output")})`;qAr="كم وحدة تنتج وردية واحدة مدتها 8 ساعات؟";
+   cards=[["ok","✅","One shift is enough.","وردية واحدة تكفي."],["ot","🌙","Add overtime.","نضيف عملاً إضافياً."],["late","👥","Add a second shift.","نضيف وردية ثانية."]];
+  }
+  pl.s.cards=cards;
+  const card=(c,from)=>`<div class="dcard ${S.sel===`dec:${c[0]}:${from}`?"selected":""}" data-drag="dec:${c[0]}:${from}" tabindex="0" role="button"><span class="ico" aria-hidden="true">${c[1]}</span>${c[2]}<span class="ar">${c[3]}</span></div>`;
+  body=stageHeader(5,`You are the ${T("production_engineer","production engineer")}. Do we have enough time?`,"أنت مهندس الإنتاج. هل لدينا وقت كافٍ؟")+
+  `<div class="scenario">${scen}<span class="arline" lang="ar">${scenAr}</span></div>`+
+  `<p>${q}</p><p class="arline" lang="ar">${qAr}</p>`+
+  (sc.mode==="time"?numInput("need","Hours","h"):numInput("out","Output",prod.units))+
+  (!s.numOk?`<div class="actions"><button class="btn dark" id="checkBtn">Check</button>${hintBtn()}${revealBtn()}</div>`:"")+
+  (s.numOk?`<p style="margin-top:14px"><b>Drag your ${T("decision")} to the manager's desk.</b></p><p class="arline" lang="ar">اسحب قرارك إلى مكتب المدير.</p>
+   <div class="decks">${cards.filter(c=>c[0]!==s.desk).map(c=>card(c,"deck")).join("")}</div>
+   <div class="desk" data-drop="desk" tabindex="0" role="button" aria-label="Manager's desk">${s.desk?card(cards.find(c=>c[0]===s.desk),"desk"):"Manager's desk <span lang='ar'>&nbsp;مكتب المدير</span>"}</div>`:"")+
+  fbBox()+`<div class="actions">${s.numOk&&!s.done?`<button class="btn primary" id="decideBtn" ${s.desk?"":"disabled"}>Send the decision</button>`:""}${nextBtn()}</div>`;
+ }
+ $("#app").innerHTML=`
+  <div class="playhead">${miniWatch(st)}
+   <div style="flex:1;min-width:160px"><div class="small">${prod.ico} ${prod.place?prod.place+" · ":""}<span lang="ar">${prod.ar}</span></div><h1>${esc(prod.name)}</h1></div>
+   ${pl.streak>=2?`<span class="combo" title="First-try streak">Combo ×${pl.streak}</span>`:""}
+   <div class="stat"><b class="num-font">${pl.pts}</b><span>points</span></div>
+   <div class="stat"><b class="num-font" id="clock">${elapsed()}</b><span>time</span></div>
+  </div>
+  <div class="layout"><section class="card stage" aria-live="off">${body}</section>${jobSheet()}</div>`;
+ bindPlay();
+}
+function builderHtml(lhs){
+ const b=S.play.s.b;
+ return `<div class="builder ${b.shake?"shake":""}" aria-label="Formula builder"><span>${lhs} =</span>${b.slots.map((t,k)=>`<div class="bslot ${b.ok?"ok":""}" data-drop="bslot:${k}" tabindex="0" role="button" aria-label="Slot ${k+1}">${t?`<span class="tile ${OPTOK.includes(t)?"op":""}" ${b.ok?"":`data-drag="tok:${t}:s${k}" tabindex="0"`}>${TOK[t]}</span>`:""}</div>`).join("")}</div>`+
+ (b.ok?"":`<div class="tiles">${b.tiles.map(t=>`<span class="tile ${OPTOK.includes(t)?"op":""} ${S.sel===`tok:${t}:tray`?"selected":""}" data-drag="tok:${t}:tray" tabindex="0" role="button">${TOK[t]}</span>`).join("")}</div><button class="btn ghostb" id="clearB" style="min-height:36px;padding:6px 12px">Clear formula</button>`);
+}
+
+/* ---------- scoring ---------- */
+function toast(msg){const t=document.createElement("div");t.className="toast";t.textContent=msg;document.body.appendChild(t);setTimeout(()=>t.remove(),1400)}
+function award(firstTryPossible){
+ const pl=S.play,s=pl.s;
+ let base=s.revealed?0:[100,60,30][Math.min(s.att,2)];
+ let pts=Math.max(0,base-20*s.hints);
+ if(!s.revealed&&s.att===0&&s.hints===0){pl.streak++;pl.firstTries++;pl.bestStreak=Math.max(pl.bestStreak,pl.streak)}else pl.streak=0;
+ const combo=pl.streak>=2?10*(pl.streak-1):0;
+ pl.pts+=pts+combo;pl.base+=pts;pl.hintsTotal+=s.hints;
+ pl.log.push({stage:pl.stage,pts,combo});
+ toast(pts+combo>0?`+${pts+combo}${combo?` (combo +${combo})`:""}`:"+0");
+}
+function finishStage(msg){const s=S.play.s;s.done=true;s.fb=["good",msg];renderPlay()}
+function fail(msg){const s=S.play.s;s.att++;s.fb=["bad",msg+(s.att>=3?" You can see the answer now.":"")];renderPlay()}
+
+/* ---------- checks ---------- */
+function check(){
+ const pl=S.play,P=pl.P,s=pl.s,st=pl.stage;
+ if(s.done||(st===5&&s.numOk))return;
+ if(st===0){
+  const marks=s.order.map((v,k)=>v===k);s.marks=marks;
+  if(marks.every(Boolean)){award();finishStage("Correct order. The stopwatch table is next.");}
+  else{s.att++;s.fb=["bad",`${marks.filter(x=>!x).length} step(s) in the wrong place. Red slots need a change.`+(s.att>=3?" You can see the answer now.":"")];renderPlay()}
+  return;
+ }
+ if(st===1){
+  const v=parseNum(s.vals.tobs);s.good={};s.badk={};
+  if(close(v,P.Tobs)){s.good.tobs=1;award();finishStage(`<span class="work">T<sub>obs</sub> = ${P.avgs.map(r3).join(" + ")} = ${r3(P.Tobs)} min</span>`)}
+  else{s.badk.tobs=1;fail(isNaN(v)?"Type a number first.":"Not yet. Average each row, then add the averages.")}
+  return;
+ }
+ if(st===2){
+  const v=parseNum(s.vals.tn);s.good={};s.badk={};
+  if(close(v,P.Tn)){s.good.tn=1;award();finishStage(`<span class="work">T<sub>n</sub> = ${r3(P.Tobs)} × ${P.R} / 100 = ${r3(P.Tn)} min</span>`)}
+  else{s.badk.tn=1;fail(isNaN(v)?"Type a number first.":"Not yet. Multiply T<sub>obs</sub> by R, then divide by 100.")}
+  return;
+ }
+ if(st===3){
+  const m={P:s.a.P===P.P,F:s.a.F===P.F,D:s.a.D===P.D};s.marks=m;
+  if(m.P&&m.F&&m.D){
+   award();
+   if(!pl.guideOpened&&s.att===0){pl.pts+=30;pl.log.push({stage:3,pts:0,combo:0,bonus:30});pl.floorBadge=true;toast("Floor reader +30")}
+   finishStage(`<span class="work">PF&amp;D = ${P.P}% + ${P.F}% + ${P.D}% = ${P.PFD}%</span>`);
+  }else{s.att++;s.fb=["bad","Some allowances do not match the floor notes. Red boxes need a change."+(s.att>=3?" You can see the answer now.":"")];renderPlay()}
+  return;
+ }
+ if(st===4){
+  const fa=parseNum(s.vals.fa),ts=parseNum(s.vals.ts);s.good={};s.badk={};
+  const okF=close(fa,P.Fa,.002),okT=close(ts,P.Ts);
+  if(okF)s.good.fa=1;else s.badk.fa=1;if(okT)s.good.ts=1;else s.badk.ts=1;
+  if(okF&&okT){award();finishStage(`<span class="work">F<sub>a</sub> = 100 / (100 − ${P.PFD}) = ${r3(P.Fa)}<br>T<sub>s</sub> = ${r3(P.Tn)} × ${r3(P.Fa)} = ${r3(P.Ts)} min</span>`)}
+  else fail(!okF?"Check F<sub>a</sub>: 100 divided by (100 minus PF&amp;D).":"F<sub>a</sub> is right. Check T<sub>s</sub>: multiply T<sub>n</sub> by F<sub>a</sub>.");
+  return;
+ }
+ if(st===5){
+  const sc=P.sc;s.good={};s.badk={};
+  if(sc.mode==="time"){
+   const v=parseNum(s.vals.need);
+   if(close(v,sc.need,.01)){s.good.need=1;s.numOk=true;award();s.fb=["good",`<span class="work">Hours needed = ${sc.N} × ${r3(P.Ts)} / 60 = ${r2(sc.need)} h</span>`];renderPlay()}
+   else{s.badk.need=1;fail(isNaN(v)?"Type a number first.":"Not yet. Multiply the order by T<sub>s</sub> (minutes), then divide by 60.")}
+  }else{
+   const v=parseNum(s.vals.out);
+   if(isFinite(v)&&Math.abs(v-sc.out8)<=Math.max(1,sc.out8*.01)){s.good.out=1;s.numOk=true;award();s.fb=["good",`<span class="work">Output = 480 / ${r3(P.Ts)} = ${Math.floor(sc.out8)} ${S.play.prod.units} per shift (${r2(60/P.Ts)} pieces per hour)</span>`];renderPlay()}
+   else{s.badk.out=1;fail(isNaN(v)?"Type a number first.":"Not yet. Divide 480 minutes by T<sub>s</sub>.")}
+  }
+ }
+}
+function hint(){
+ const pl=S.play,P=pl.P,s=pl.s,st=pl.stage;if(s.hints>=2)return;s.hints++;
+ const sc=P.sc;let h="";
+ if(st===1)h=s.hints===1?"Average of a row = (sum of its readings) ÷ "+P.n+". Then add all the row averages.":"The table now shows each row average. Add them.";
+ if(st===2)h=s.hints===1?"T<sub>n</sub> = T<sub>obs</sub> × R / 100":`T<sub>n</sub> = ${r3(P.Tobs)} × ${P.R} / 100`;
+ if(st===4)h=s.hints===1?"F<sub>a</sub> = 100 / (100 − PF&amp;D), then T<sub>s</sub> = T<sub>n</sub> × F<sub>a</sub>":`F<sub>a</sub> = 100 / (100 − ${P.PFD}), T<sub>s</sub> = ${r3(P.Tn)} × F<sub>a</sub>`;
+ if(st===5){
+  if(sc.mode==="time")h=s.hints===1?"Hours = order × T<sub>s</sub> ÷ 60":`Hours = ${sc.N} × ${r3(P.Ts)} ÷ 60`;
+  else h=s.hints===1?"Output = shift minutes ÷ T<sub>s</sub>. One shift = 8 × 60 = 480 min.":`Output = 480 ÷ ${r3(P.Ts)}`;
+ }
+ s.fb=["info","💡 "+h];renderPlay();
+}
+function reveal(){
+ const pl=S.play,P=pl.P,s=pl.s,st=pl.stage;s.revealed=true;
+ if(st===0){s.order=pl.prod.els.map((_,i)=>i);s.tray=[];s.marks=s.order.map(()=>true);award();finishStage("Here is the right order. Study it, then continue.");return}
+ if(st===1){s.vals.tobs=r3(P.Tobs);award();finishStage(`<span class="work">T<sub>obs</sub> = ${P.avgs.map(r3).join(" + ")} = ${r3(P.Tobs)} min</span>`);return}
+ if(st===2){if(!s.b.ok){s.b.slots=s.b.correct[0].slice();s.b.ok=true}s.vals.tn=r3(P.Tn);award();finishStage(`<span class="work">T<sub>n</sub> = ${r3(P.Tobs)} × ${P.R} / 100 = ${r3(P.Tn)} min</span>`);return}
+ if(st===3){s.a={P:P.P,F:P.F,D:P.D};s.marks={P:1,F:1,D:1};award();finishStage(`<span class="work">P ${P.P}% + F ${P.F}% + D ${P.D}% = ${P.PFD}%</span> Open the guide to see why.`);return}
+ if(st===4){if(!s.b.ok){s.b.slots=s.b.correct[0].slice();s.b.ok=true}s.vals.fa=r3(P.Fa);s.vals.ts=r3(P.Ts);award();finishStage(`<span class="work">F<sub>a</sub> = 100 / (100 − ${P.PFD}) = ${r3(P.Fa)}<br>T<sub>s</sub> = ${r3(P.Tn)} × ${r3(P.Fa)} = ${r3(P.Ts)} min</span>`);return}
+ if(st===5){const sc=P.sc;if(sc.mode==="time")s.vals.need=r2(sc.need);else s.vals.out=String(Math.floor(sc.out8));s.numOk=true;award();s.fb=["info",sc.mode==="time"?`<span class="work">Hours = ${sc.N} × ${r3(P.Ts)} / 60 = ${r2(sc.need)} h</span>`:`<span class="work">Output = 480 / ${r3(P.Ts)} = ${Math.floor(sc.out8)} ${pl.prod.units}</span>`];renderPlay()}
+}
+function builderComplete(){
+ const pl=S.play,b=pl.s.b;
+ if(b.slots.includes(null))return;
+ const ok=b.correct.some(c=>c.every((t,i)=>t===b.slots[i]));
+ if(ok){b.ok=true;const bonus=b.tried===0?50:20;pl.pts+=bonus;pl.base+=bonus;pl.log.push({stage:pl.stage,pts:bonus,combo:0,builder:1});toast(`Formula +${bonus}`);pl.s.fb=["good","Right formula. Now calculate."];}
+ else{b.tried++;b.shake=true;pl.s.fb=["bad",pl.stage===2?"Not this formula. Look at Eq. 2.1 in your notes.":"Not this formula. Look at Eq. 2.3 in your notes."];setTimeout(()=>{b.shake=false},400)}
+ renderPlay();
+}
+function decide(){
+ const pl=S.play,s=pl.s,sc=pl.P.sc;if(!s.desk)return;
+ const order=["ok","ot","late"];
+ pl.choice=s.desk;pl.decisionOk=s.desk===sc.cat;
+ if(pl.decisionOk){pl.streak++;const combo=pl.streak>=2?10*(pl.streak-1):0;pl.pts+=100+combo;pl.base+=100;pl.log.push({stage:6,pts:100,combo});toast(`Right call +${100+combo}`)}
+ else{pl.streak=0;pl.log.push({stage:6,pts:0,combo:0})}
+ s.done=true;
+ const ci=order.indexOf(s.desk),ai=order.indexOf(sc.cat);
+ let msg;
+ if(pl.decisionOk)msg="Right call.";
+ else if(ci<ai)msg="You promised more than the line produces.";
+ else msg="The line had more time than you thought.";
+ s.fb=[pl.decisionOk?"good":"bad",msg+" "+explainDecision()];
+ renderPlay();
+}
+function explainDecision(){
+ const pl=S.play,P=pl.P,sc=P.sc,u=pl.prod.units;
+ if(sc.mode==="time")return `The line needs <b>${r2(sc.need)} h</b>. Regular time: ${sc.H} h. With overtime: ${sc.H+sc.OT} h. `+(sc.cat==="ok"?"Regular time is enough.":sc.cat==="ot"?"Regular time is short, overtime covers the gap.":"Even with overtime the line is short. Ask for a later date.");
+ return `One shift makes <b>${Math.floor(sc.out8)} ${u}</b>. With 2 h overtime: ${Math.floor(sc.out10)} ${u}. Demand: ${sc.D}. `+(sc.cat==="ok"?"One shift covers the demand.":sc.cat==="ot"?"Overtime covers the gap.":"Overtime is not enough. Add a second shift.");
+}
+
+/* ---------- result ---------- */
+function finishLevel(){
+ const pl=S.play,p=S.profile,prod=pl.prod;
+ const secs=(Date.now()-pl.start)/1000;
+ let speed=0;if(secs<360){speed=50;pl.pts+=50}
+ const ratio=pl.base/800;
+ const stars=ratio>=.85?3:ratio>=.6?2:1;
+ const earned=[];const give=id=>{if(!p.badges.includes(id)){p.badges.push(id);earned.push(id)}};
+ give("first");
+ if(pl.firstTries>=6&&pl.decisionOk&&pl.hintsTotal===0)give("perfect");
+ if(!pl.calcUsed)give("mental");
+ if(pl.floorBadge)give("floor");
+ if(pl.decisionOk)p.calls=(p.calls||0)+1;
+ if(p.calls>=5)give("calls");
+ if(secs<360)give("fast");
+ const prev=p.best[prod.id];
+ p.best[prod.id]={stars:Math.max(stars,prev?prev.stars:0),score:Math.max(pl.pts,prev?prev.score:0)};
+ if(PRODUCTS.every(x=>p.best[x.id]))give("tour");
+ if(PRODUCTS.every(x=>p.best[x.id]&&p.best[x.id].stars===3))give("top");
+ const oldRank=rankOf(p.xp).r[1];p.xp+=pl.pts;p.plays=(p.plays||0)+1;const newRank=rankOf(p.xp).r;
+ save();
+ S.screen="result";
+ const P=pl.P,sc=P.sc,ok=pl.decisionOk;
+ const story=ok?(sc.cat==="ok"?"The truck leaves on time. The customer is happy.":sc.cat==="ot"?"The team works overtime. The truck leaves on time, at extra labor cost.":sc.mode==="time"?"You called the customer before starting. They agreed to a later date. No penalty.":"The second shift starts next week. Every day's demand ships.")
+  :(["ok","ot","late"].indexOf(pl.choice)<["ok","ot","late"].indexOf(sc.cat)?"The line falls short. The truck leaves late and the customer charges a penalty.":"You planned more than needed. The extra cost eats the profit.");
+ const name=p.name?esc(p.name):"Engineer";
+ $("#app").innerHTML=`<section class="card result">
+  <p class="small">${prod.ico} ${esc(prod.name)} · ${name}</p>
+  <h2>${ok?"Shift complete":"Shift over"}</h2>
+  <div class="stars" aria-label="${stars} of 3 stars">${starStr(stars)}</div>
+  <svg class="scene" viewBox="0 0 560 150" role="img" aria-label="${ok?"Truck leaving":"Truck waiting"}">
+   <rect x="0" y="120" width="560" height="30" fill="var(--surface-2)"/>${Array.from({length:10},(_,i)=>`<rect x="${i*60+10}" y="133" width="30" height="4" fill="var(--accent)"/>`).join("")}
+   <rect x="10" y="40" width="110" height="80" fill="var(--line)"/><rect x="30" y="70" width="30" height="50" fill="var(--surface)"/><text x="65" y="60" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ink)" font-family="Barlow Condensed,sans-serif">FACTORY</text>
+   <g class="truck" id="truck"><rect x="150" y="62" width="130" height="52" rx="4" fill="var(--ink)"/><text x="215" y="94" text-anchor="middle" font-size="16" font-weight="700" fill="var(--accent)" font-family="Barlow Condensed,sans-serif">${ok?"ON TIME":"LATE"}</text>
+    <path d="M280 76 h30 l18 20 v18 h-48z" fill="var(--accent)"/><rect x="288" y="81" width="18" height="12" fill="var(--surface)"/>
+    <circle cx="180" cy="118" r="11" fill="var(--ink)" stroke="var(--surface)" stroke-width="4"/><circle cx="300" cy="118" r="11" fill="var(--ink)" stroke="var(--surface)" stroke-width="4"/></g>
+   ${ok?"":`<text x="360" y="60" font-size="34" fill="var(--bad)" font-weight="700">!</text>`}
+  </svg>
+  <p style="font-size:1.1rem;max-width:52ch;margin:0 auto">${story}</p>
+  <p class="big num-font" style="font-family:var(--display);font-size:2.6rem;margin:10px 0 0">${pl.pts} pts</p>
+  <p class="small num-font">Time ${Math.floor(secs/60)}:${String(Math.floor(secs%60)).padStart(2,"0")}${speed?" · speed bonus +50":""} · first-try steps ${pl.firstTries}/6 · hints ${pl.hintsTotal} · best combo ×${pl.bestStreak}</p>
+  ${newRank[1]!==oldRank?`<p><span class="newbadge">⬆ New rank: ${newRank[1]} <span lang="ar">${newRank[2]}</span></span></p>`:""}
+  ${earned.length?`<div>${earned.map(id=>{const b=BADGES.find(x=>x[0]===id);return `<span class="newbadge">${b[1]} ${b[2]}</span>`}).join("")}</div>`:""}
+  <div class="report"><h3 style="font-family:var(--display);font-size:1.4rem;margin:0 0 6px">Shift report <span lang="ar" class="small">تقرير الوردية</span></h3>
+   <div class="js-row"><span>T<sub>obs</sub></span><b>${r3(P.Tobs)} min</b></div>
+   <div class="js-row"><span>T<sub>n</sub> = T<sub>obs</sub> × ${P.R}/100</span><b>${r3(P.Tn)} min</b></div>
+   <div class="js-row"><span>PF&amp;D = ${P.P}+${P.F}+${P.D}</span><b>${P.PFD}%</b></div>
+   <div class="js-row"><span>F<sub>a</sub> = 100/(100−${P.PFD})</span><b>${r3(P.Fa)}</b></div>
+   <div class="js-row"><span>T<sub>s</sub> = T<sub>n</sub> × F<sub>a</sub></span><b>${r3(P.Ts)} min</b></div>
+   <div class="js-row"><span>Pieces per hour = 60/T<sub>s</sub></span><b>${r2(60/P.Ts)}</b></div>
+   <div class="js-row"><span>${sc.mode==="time"?"Hours needed":"Output per shift"}</span><b>${sc.mode==="time"?r2(sc.need)+" h":Math.floor(sc.out8)+" "+prod.units}</b></div>
+   <p class="small">${explainDecision()}</p></div>
+  <div class="actions" style="justify-content:center">
+   <button class="btn primary" id="againBtn">Play again, new numbers</button>
+   <button class="btn dark" id="nextProd">Next product</button>
+   <button class="btn ghostb" id="toHome">All products</button></div>
+ </section>`;
+ requestAnimationFrame(()=>setTimeout(()=>{const t=$("#truck");if(t&&ok)t.classList.add("go")},400));
+ $("#againBtn").onclick=()=>startLevel(prod.id);
+ $("#nextProd").onclick=()=>{const i=PRODUCTS.indexOf(prod);startLevel(PRODUCTS[(i+1)%PRODUCTS.length].id)};
+ $("#toHome").onclick=goHome;
+ window.scrollTo(0,0);
+}
+
+/* ---------- binding ---------- */
+function bindPlay(){
+ const pl=S.play;
+ document.querySelectorAll(".stage input[data-key]").forEach(inp=>{
+  inp.addEventListener("input",e=>{pl.s.vals[inp.dataset.key]=e.target.value});
+  inp.addEventListener("focus",()=>{S.lastInput=inp.dataset.key});
+  inp.addEventListener("keydown",e=>{if(e.key==="Enter")check()});
+ });
+ const on=(id,fn)=>{const el=document.getElementById(id);if(el)el.onclick=fn};
+ on("checkBtn",check);on("hintBtn",hint);on("revealBtn",reveal);on("decideBtn",decide);
+ on("guideBtn",()=>{pl.guideOpened=true;showGuide()});
+ on("clearB",()=>{pl.s.b.slots=pl.s.b.slots.map(()=>null);renderPlay()});
+ on("nextBtn",()=>{if(pl.stage===5){finishLevel();return}pl.fresh=["x","tobs","tn","pfd","ts","dec"][pl.stage];pl.stage++;newStage();window.scrollTo({top:0,behavior:"smooth"})});
+ document.body.classList.toggle("has-sel",!!S.sel);
+ bindTerms();
+}
+function bindTerms(){
+ document.querySelectorAll(".t").forEach(t=>{
+  t.onclick=e=>{e.stopPropagation();showPop(t)};
+  t.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();showPop(t)}};
+ });
+}
+setInterval(()=>{const c=$("#clock");if(c&&S.play)c.textContent=elapsed()},1000);
+
+/* ---------- drag & drop (pointer + tap) ---------- */
+let D=null;
+document.addEventListener("pointerdown",e=>{
+ if(e.button>0)return;
+ const el=e.target.closest("[data-drag]");const dz=e.target.closest("[data-drop]");
+ if(!el&&!dz)return;
+ if(S.screen!=="play"||S.play.s.done&&S.play.stage!==5)return;
+ D={el,dz,x:e.clientX,y:e.clientY,moved:false,ghost:null,over:null};
+ if(el)e.preventDefault();
+});
+document.addEventListener("pointermove",e=>{
+ if(!D||!D.el)return;
+ if(!D.moved&&Math.hypot(e.clientX-D.x,e.clientY-D.y)>6){
+  D.moved=true;const r=D.el.getBoundingClientRect();
+  const g=D.el.cloneNode(true);g.classList.add("ghost");g.style.width=r.width+"px";g.style.height=r.height+"px";g.style.left=r.left+"px";g.style.top=r.top+"px";
+  document.body.appendChild(g);D.ghost=g;D.ox=e.clientX-r.left;D.oy=e.clientY-r.top;D.el.classList.add("dragging-src");
+ }
+ if(D.moved){
+  D.ghost.style.left=(e.clientX-D.ox)+"px";D.ghost.style.top=(e.clientY-D.oy)+"px";
+  const under=document.elementFromPoint(e.clientX,e.clientY);const z=under&&under.closest("[data-drop]");
+  if(D.over&&D.over!==z)D.over.classList.remove("over");if(z)z.classList.add("over");D.over=z;
+ }
+});
+function endDrag(e,cancel){
+ if(!D)return;const d=D;D=null;
+ if(d.ghost)d.ghost.remove();if(d.el)d.el.classList.remove("dragging-src");if(d.over)d.over.classList.remove("over");
+ if(cancel)return;
+ if(d.moved){
+  const under=document.elementFromPoint(e.clientX,e.clientY);const z=under&&under.closest("[data-drop]");
+  S.sel=null;dropOn(d.el.dataset.drag,z?z.dataset.drop:null);return;
+ }
+ tapAt(d.el,d.dz);
+}
+function tapAt(el,dz){
+ const payload=el?el.dataset.drag:null;
+ if(S.sel&&dz&&payload!==S.sel){const p=S.sel;S.sel=null;dropOn(p,dz.dataset.drop);return}
+ if(payload){S.sel=S.sel===payload?null:payload;renderPlay();return}
+}
+document.addEventListener("pointerup",e=>endDrag(e,false));
+document.addEventListener("pointercancel",e=>endDrag(e,true));
+document.addEventListener("keydown",e=>{
+ if(e.key!=="Enter"&&e.key!==" ")return;
+ if(S.screen!=="play")return;
+ const el=e.target.closest&&e.target.closest("[data-drag]"),dz=e.target.closest&&e.target.closest("[data-drop]");
+ if(!el&&!dz)return;e.preventDefault();tapAt(el,dz);
+});
+function dropOn(payload,target){
+ const pl=S.play;if(!pl)return;const s=pl.s;
+ if(s.done){renderPlay();return}
+ const [kind,val,from]=payload.split(":");
+ if(kind==="card"&&pl.stage===0){
+  const i=+val;
+  const removeFrom=()=>{if(from==="tray")s.tray=s.tray.filter(x=>x!==i);else s.order[+from.slice(4)]=null};
+  if(target&&target.startsWith("oslot:")){
+   const k=+target.split(":")[1];const prev=s.order[k];
+   if(from==="slot"+k){renderPlay();return}
+   removeFrom();s.order[k]=i;
+   if(prev!=null){if(from==="tray")s.tray.push(prev);else s.order[+from.slice(4)]=prev}
+   s.marks=null;
+  }else if(target==="otray"&&from!=="tray"){removeFrom();s.tray.push(i);s.marks=null}
+  renderPlay();return;
+ }
+ if(kind==="tok"&&(pl.stage===2||pl.stage===4)){
+  const b=s.b;if(b.ok)return;
+  if(target&&target.startsWith("bslot:")){
+   const k=+target.split(":")[1];
+   if(from.startsWith("s")){const j=+from.slice(1);const prev=b.slots[k];b.slots[k]=val;b.slots[j]=prev}
+   else b.slots[k]=val;
+   renderPlay();builderComplete();return;
+  }
+  if(!target&&from.startsWith("s")){b.slots[+from.slice(1)]=null}
+  renderPlay();return;
+ }
+ if(kind==="chip"&&pl.stage===3){
+  const v=+val;
+  if(target&&target.startsWith("aslot:")){const k=target.split(":")[1];if(from!=="tray"&&from!==k){const prev=s.a[k];s.a[k]=v;s.a[from]=prev}else s.a[k]=v;s.marks=null}
+  else if(!target&&from!=="tray"){s.a[from]=null;s.marks=null}
+  renderPlay();return;
+ }
+ if(kind==="dec"&&pl.stage===5){
+  if(target==="desk")s.desk=val;else if(from==="desk"&&!target)s.desk=null;
+  renderPlay();return;
+ }
+ renderPlay();
+}
+
+/* ---------- popups & modals ---------- */
+let popEl=null;
+function showPop(t){
+ hidePop();const k=t.dataset.term,d=TERMS[k];if(!d)return;
+ popEl=document.createElement("div");popEl.className="pop";popEl.setAttribute("role","tooltip");
+ popEl.innerHTML=`<span class="ar" lang="ar">${d[1]}</span>${d[2]?`<span class="def ar" lang="ar" style="display:block">${d[2]}</span>`:""}<span class="en">${esc(d[0])}</span>`;
+ document.body.appendChild(popEl);
+ const r=t.getBoundingClientRect(),pr=popEl.getBoundingClientRect();
+ let left=Math.min(Math.max(8,r.left+r.width/2-pr.width/2),window.innerWidth-pr.width-8);
+ let top=r.bottom+8;if(top+pr.height>window.innerHeight-8)top=r.top-pr.height-8;
+ popEl.style.left=left+"px";popEl.style.top=Math.max(8,top)+"px";
+}
+function hidePop(){if(popEl){popEl.remove();popEl=null}}
+document.addEventListener("click",e=>{if(!e.target.closest(".t"))hidePop()});
+window.addEventListener("scroll",hidePop,{passive:true});
+function modal(html){
+ const m=document.createElement("div");m.className="modal";m.innerHTML=`<div class="box" role="dialog" aria-modal="true">${html}<div class="actions"><button class="btn dark" data-close>Close</button></div></div>`;
+ document.body.appendChild(m);
+ const done=()=>{m.remove();document.removeEventListener("keydown",esc1)};const esc1=e=>{if(e.key==="Escape")done()};
+ document.addEventListener("keydown",esc1);
+ m.addEventListener("click",e=>{if(e.target===m||e.target.hasAttribute("data-close"))done()});
+ const b=m.querySelector("[data-close]");b.focus();return m;
+}
+function showGuide(){
+ modal(`<h2>Allowance guide <span lang="ar" class="small">دليل السماحيات</span></h2>
+ <table><thead><tr><th>Allowance</th><th>%</th><th>When</th></tr></thead><tbody>
+ <tr><td rowspan="2"><b>Personal</b><br><span lang="ar">شخصية</span></td><td>4%</td><td>Restroom, water, and rest area close to the line.</td></tr>
+ <tr><td>5%</td><td>Hot hall, heavy safety gear, or facilities far away.</td></tr>
+ <tr><td rowspan="3"><b>Fatigue</b><br><span lang="ar">تعب</span></td><td>2%</td><td>Sitting work, parts under 1 kg.</td></tr>
+ <tr><td>4%</td><td>Standing all shift, light parts.</td></tr>
+ <tr><td>6%</td><td>Standing with heavy lifting (over 15 kg) or next to heat.</td></tr>
+ <tr><td rowspan="3"><b>Delay</b><br><span lang="ar">تأخير</span></td><td>2%</td><td>New machines, material always ready.</td></tr>
+ <tr><td>3%</td><td>Material sometimes late.</td></tr>
+ <tr><td>5%</td><td>Machine stops often.</td></tr></tbody></table>
+ <p class="small">Total PF&amp;D in this game: 8% to 16%. The textbook PCB example uses 5% + 5% + 5% = 15%.</p>`);
+ renderPlay();
+}
+function showHow(){
+ const m=modal(`<h2>How to play <span lang="ar" class="small">طريقة اللعب</span></h2>
+ <p>Each product has 6 steps. Finish them to decide if the line meets the order.</p>
+ <div class="eq-box">T<sub>n</sub> = T<sub>obs</sub> × R / 100 &nbsp; (Eq. 2.1)</div>
+ <div class="eq-box">F<sub>a</sub> = 100% / (100% − PF&amp;D) &nbsp; (Eq. 2.2)</div>
+ <div class="eq-box">T<sub>s</sub> = T<sub>n</sub> × F<sub>a</sub> &nbsp; (Eq. 2.3)</div>
+ <div class="eq-box">Pieces per hour = 60 / T<sub>s</sub> &nbsp; (Eq. 2.5)</div>
+ <table><tbody>
+ <tr><td>Right on first try</td><td>100 pts</td></tr><tr><td>Second try / third try</td><td>60 / 30 pts</td></tr>
+ <tr><td>Correct formula tiles</td><td>50 pts (20 after a miss)</td></tr><tr><td>Hint</td><td>−20 pts each</td></tr>
+ <tr><td>Combo: first-try steps in a row</td><td>+10 per step in the streak</td></tr>
+ <tr><td>Allowances without the guide</td><td>+30</td></tr><tr><td>Right decision</td><td>100 pts</td></tr><tr><td>Finish under 6 minutes</td><td>+50</td></tr></tbody></table>
+ <p>Drag cards with the mouse or your finger. You can also tap a card, then tap the place for it.</p>
+ <p>Tap any underlined word to see it in Arabic. The <b>عربي</b> button shows Arabic help lines on every step.</p>
+ <p lang="ar" class="ar">كل منتج له 6 خطوات. اسحب البطاقات أو اضغط على البطاقة ثم على المكان المناسب. اضغط على أي كلمة تحتها خط لترى ترجمتها.</p>`);
+ m.querySelector(".box").style.maxWidth="660px";
+}
+function showGlossary(){
+ const m=modal(`<h2>Glossary <span lang="ar" class="small">المصطلحات</span></h2>
+ <input class="name-in" id="glq" placeholder="Search in English or Arabic" style="width:100%;margin-bottom:8px" aria-label="Search terms">
+ <div id="gll"></div>`);
+ const list=m.querySelector("#gll"),q=m.querySelector("#glq");
+ const draw=()=>{const v=q.value.trim().toLowerCase();list.innerHTML=Object.values(TERMS).filter(t=>!v||t[0].toLowerCase().includes(v)||t[1].includes(v)).map(t=>`<div class="gl-item"><b>${esc(t[0])}</b><span class="ar" lang="ar">${t[1]}${t[2]?" · "+t[2]:""}</span></div>`).join("")||'<p class="small">No match.</p>'};
+ q.oninput=draw;draw();
+}
+
+/* ---------- calculator ---------- */
+const calc=$("#calc"),cin=$("#calcIn"),cres=$("#calcRes");let lastRes=null;
+const KEYS=["C","(",")","⌫","7","8","9","÷","4","5","6","×","1","2","3","−","0",".","=","+"];
+$("#calcKeys").innerHTML=KEYS.map(k=>`<button data-k="${k}" class="${k==="="?"eq":""}" aria-label="${k}">${k}</button>`).join("")+`<button class="use" data-k="use">Put result in my answer</button>`;
+function evalExpr(str){
+ const s=str.replace(/×/g,"*").replace(/÷/g,"/").replace(/−/g,"-").replace(/,/g,".").replace(/\s+/g,"");
+ let i=0;
+ const num=()=>{const m=/^\d*\.?\d+(e[+-]?\d+)?|^\d+\./.exec(s.slice(i));if(!m)throw 0;i+=m[0].length;return parseFloat(m[0])};
+ const factor=()=>{if(s[i]==="-"){i++;return -factor()}if(s[i]==="+"){i++;return factor()}if(s[i]==="("){i++;const v=expr();if(s[i]!==")")throw 0;i++;return v}return num()};
+ const term=()=>{let v=factor();while(s[i]==="*"||s[i]==="/"){const o=s[i++];const w=factor();v=o==="*"?v*w:v/w}return v};
+ const expr=()=>{let v=term();while(s[i]==="+"||s[i]==="-"){const o=s[i++];const w=term();v=o==="+"?v+w:v-w}return v};
+ const v=expr();if(i!==s.length)throw 0;return v;
+}
+function calcShow(final){
+ const t=cin.value;if(!t.trim()){cres.textContent="0";lastRes=null;return}
+ try{const v=evalExpr(t);if(!isFinite(v))throw 0;lastRes=Math.round(v*1e6)/1e6;cres.textContent=String(lastRes);if(final){cin.value=String(lastRes)}}
+ catch(e){cres.textContent=final?"Check the expression":"…";if(final)lastRes=null}
+}
+$("#calcKeys").addEventListener("click",e=>{
+ const b=e.target.closest("button");if(!b)return;const k=b.dataset.k;
+ if(S.play)S.play.calcUsed=true;
+ if(k==="C"){cin.value="";calcShow()}
+ else if(k==="⌫"){cin.value=cin.value.slice(0,-1);calcShow()}
+ else if(k==="="){calcShow(true)}
+ else if(k==="use"){
+  calcShow(false);if(lastRes==null||S.screen!=="play")return;
+  const inputs=[...document.querySelectorAll(".stage input[data-key]:not([disabled])")];
+  let target=inputs.find(x=>x.dataset.key===S.lastInput)||inputs.find(x=>!x.value)||inputs[0];
+  if(!target){toast("No answer box open");return}
+  const v=Math.round(lastRes*1000)/1000;target.value=String(v);S.play.s.vals[target.dataset.key]=String(v);target.focus();toast("Added to answer");
+ }
+ else{cin.value+=k;calcShow()}
+});
+cin.addEventListener("input",()=>{if(S.play)S.play.calcUsed=true;calcShow()});
+cin.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();calcShow(true)}});
+function toggleCalc(open){calc.classList.toggle("open",open);$("#calcBtn").setAttribute("aria-expanded",open);if(open){cin.focus();if(S.play)S.play.calcUsed=true}}
+$("#calcBtn").onclick=()=>toggleCalc(!calc.classList.contains("open"));
+$("#calcClose").onclick=()=>toggleCalc(false);
+(function(){let d=null;const h=$("#calcHead");
+ h.addEventListener("pointerdown",e=>{if(e.target.closest("button"))return;const r=calc.getBoundingClientRect();d={x:e.clientX-r.left,y:e.clientY-r.top};h.setPointerCapture(e.pointerId)});
+ h.addEventListener("pointermove",e=>{if(!d)return;const w=calc.offsetWidth,hh=calc.offsetHeight;calc.style.left=Math.min(Math.max(4,e.clientX-d.x),window.innerWidth-w-4)+"px";calc.style.top=Math.min(Math.max(4,e.clientY-d.y),window.innerHeight-hh-4)+"px";calc.style.right="auto";calc.style.bottom="auto"});
+ h.addEventListener("pointerup",()=>{d=null});
+})();
+
+/* ---------- boot ---------- */
+applyTheme();applyAr();renderHome();
+})();
+</script>
+</body>
+</html>

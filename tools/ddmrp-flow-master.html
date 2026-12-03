@@ -1,0 +1,951 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><script>/*ie-lab prelude*/(function(){try{var P="ie-lab:ddmrp-flow-master:",S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem;function mine(o){return o===window.localStorage}
+S.getItem=function(a){return mine(this)?g.call(this,P+a):g.call(this,a)};
+S.setItem=function(a,b){return mine(this)?s.call(this,P+a,b):s.call(this,a,b)};
+S.removeItem=function(a){return mine(this)?r.call(this,P+a):r.call(this,a)}}catch(e){}
+window.__ieOk=function(v){var h=2166136261,t="ie-lab:"+v;for(var i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619)}return (h>>>0)===3003473204}})();</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>DDMRP Flow Master</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #eef1f4; --panel: #ffffff; --panel-2: #f4f6f9; --ink: #18202c; --muted: #5b6778; --line: #d6dce4;
+  --accent: #d9660a; --accent-ink: #ffffff; --focus: #2f6fd6;
+  --red: #d63a3a; --yellow: #e2a900; --green: #1f9a55; --blue: #2f6fd6;
+  --red-soft: rgba(214,58,58,.16); --yellow-soft: rgba(226,169,0,.2); --green-soft: rgba(31,154,85,.16); --blue-soft: rgba(47,111,214,.12);
+  --shadow: 0 1px 2px rgba(24,32,44,.08);
+  box-sizing: border-box;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #161c26; --panel: #1f2733; --panel-2: #273142; --ink: #e9edf3; --muted: #9ba7b9; --line: #354255;
+    --accent: #ff8f2e; --accent-ink: #1d1206; --focus: #7fb0ff;
+    --red: #f05252; --yellow: #f5c02b; --green: #34c16f; --blue: #5b93f0;
+    --red-soft: rgba(240,82,82,.2); --yellow-soft: rgba(245,192,43,.2); --green-soft: rgba(52,193,111,.18); --blue-soft: rgba(91,147,240,.16);
+    --shadow: none;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #161c26; --panel: #1f2733; --panel-2: #273142; --ink: #e9edf3; --muted: #9ba7b9; --line: #354255;
+  --accent: #ff8f2e; --accent-ink: #1d1206; --focus: #7fb0ff;
+  --red: #f05252; --yellow: #f5c02b; --green: #34c16f; --blue: #5b93f0;
+  --red-soft: rgba(240,82,82,.2); --yellow-soft: rgba(245,192,43,.2); --green-soft: rgba(52,193,111,.18); --blue-soft: rgba(91,147,240,.16);
+  --shadow: none;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-padding-top: env(safe-area-inset-top, 0px); }
+body {
+  font-family: 'Barlow', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  background: var(--bg); color: var(--ink); line-height: 1.45; font-size: 15px;
+  min-height: 100%; overflow-x: hidden;
+}
+.num { font-family: 'Barlow Condensed', 'Arial Narrow', 'Segoe UI', sans-serif; font-weight: 700; font-variant-numeric: tabular-nums; }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.wrap { max-width: 1240px; margin: 0 auto; padding: 16px; }
+
+/* Top bar */
+.topbar { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+.brand h1 { font-family: 'Barlow Condensed', sans-serif; font-size: 2.1rem; line-height: 1; letter-spacing: .2px; }
+.brand p { color: var(--muted); font-size: .92rem; margin-top: 4px; }
+.chip { display: inline-block; background: var(--panel-2); border: 1px solid var(--line); border-radius: 999px; padding: 2px 10px; font-size: .85rem; margin-right: 6px; }
+.controls { display: flex; gap: 8px; flex-wrap: wrap; }
+.btn { border: 1px solid var(--line); background: var(--panel); border-radius: 8px; padding: 9px 14px; font-weight: 600; font-size: .92rem; box-shadow: var(--shadow); }
+.btn:hover { background: var(--panel-2); }
+.btn:disabled { opacity: .45; cursor: not-allowed; }
+.btn-main { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.btn-main:hover { background: var(--accent); filter: brightness(1.07); }
+.btn-small { padding: 5px 9px; font-size: .82rem; }
+
+/* Stats */
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; margin-bottom: 14px; }
+.stat { background: var(--panel); padding: 10px 14px; }
+.stat .label { color: var(--muted); font-size: .82rem; }
+.stat .value { font-size: 1.75rem; line-height: 1.1; }
+.good { color: var(--green); } .warn { color: var(--yellow); } .bad { color: var(--red); }
+
+details.help { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; margin-bottom: 14px; }
+details.help summary { font-weight: 600; cursor: pointer; }
+.help-body { display: grid; gap: 10px; margin-top: 10px; color: var(--muted); font-size: .9rem; }
+.help-zones { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 8px; }
+.help-zones div { border-left: 4px solid; padding: 4px 10px; background: var(--panel-2); border-radius: 4px; }
+.help-zones strong { color: var(--ink); display: block; }
+
+/* SKU cards */
+.skus { display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 14px; margin-bottom: 14px; }
+.sku { background: var(--panel); border: 1px solid var(--line); border-top: 5px solid var(--line); border-radius: 10px; padding: 14px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 12px; }
+.sku.z-red { border-top-color: var(--red); } .sku.z-yellow { border-top-color: var(--yellow); }
+.sku.z-green { border-top-color: var(--green); } .sku.z-blue { border-top-color: var(--blue); }
+.sku-head { display: flex; gap: 10px; align-items: flex-start; }
+.sku-head .emoji { font-size: 2rem; line-height: 1; }
+.sku-head h2 { font-size: 1.15rem; line-height: 1.2; }
+.sku-head .meta { color: var(--muted); font-size: .83rem; }
+.badge { margin-left: auto; font-size: .8rem; font-weight: 700; padding: 3px 9px; border-radius: 999px; white-space: nowrap; }
+.badge.red { background: var(--red-soft); color: var(--red); }
+.badge.yellow { background: var(--yellow-soft); color: var(--ink); }
+.badge.green { background: var(--green-soft); color: var(--green); }
+.badge.blue { background: var(--blue-soft); color: var(--blue); }
+.alertline { background: var(--red-soft); border-radius: 6px; padding: 6px 10px; font-size: .85rem; }
+
+/* Gauge: the memorable element */
+.gauge { position: relative; height: 58px; display: flex; border-radius: 6px; overflow: visible; margin: 6px 0 22px; }
+.gauge .zone { height: 100%; display: flex; align-items: center; justify-content: center; font-size: .78rem; font-weight: 700; color: rgba(0,0,0,.7); }
+.gauge .zone:first-child { border-radius: 6px 0 0 6px; }
+.gauge .zone:nth-child(4) { border-radius: 0 6px 6px 0; }
+.zone.zr { background: var(--red); } .zone.zy { background: var(--yellow); } .zone.zg { background: var(--green); } .zone.zb { background: repeating-linear-gradient(135deg, var(--blue) 0 6px, color-mix(in srgb, var(--blue) 75%, white) 6px 12px); }
+.marker { position: absolute; top: -8px; bottom: -8px; width: 4px; margin-left: -2px; background: var(--ink); border-radius: 2px; transition: left .5s ease; }
+.marker span { position: absolute; top: 100%; left: 50%; transform: translateX(-50%); margin-top: 2px; background: var(--ink); color: var(--panel); font-size: .75rem; font-weight: 700; padding: 0 5px; border-radius: 3px; white-space: nowrap; }
+.ticks { position: relative; height: 0; }
+@media (prefers-reduced-motion: reduce) { .marker { transition: none; } }
+
+.kv { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.kv div { background: var(--panel-2); border-radius: 6px; padding: 5px 9px; display: flex; justify-content: space-between; align-items: baseline; font-size: .86rem; }
+.kv div span:first-child { color: var(--muted); }
+.kv .num { font-size: 1.15rem; }
+.small { font-size: .83rem; color: var(--muted); }
+.row-label { font-size: .85rem; font-weight: 600; margin-bottom: 4px; }
+.daf { display: flex; gap: 4px; flex-wrap: wrap; }
+.daf button { flex: 1; min-width: 44px; border: 1px solid var(--line); background: var(--panel-2); border-radius: 6px; padding: 5px 0; font-weight: 600; font-size: .85rem; }
+.daf button[aria-pressed="true"] { background: var(--ink); color: var(--panel); border-color: var(--ink); }
+.fc svg { width: 100%; height: 70px; display: block; }
+.fc-legend { display: flex; gap: 12px; font-size: .78rem; color: var(--muted); }
+.sw { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 4px; vertical-align: -1px; }
+.orders { display: grid; gap: 4px; }
+.cust { display: flex; align-items: center; justify-content: space-between; gap: 8px; background: var(--panel-2); border-radius: 6px; padding: 5px 9px; font-size: .85rem; }
+.cust button[aria-pressed="true"] { background: var(--ink); color: var(--panel); border-color: var(--ink); }
+.actions { display: flex; gap: 8px; margin-top: auto; }
+.actions .btn { flex: 1; }
+
+/* Bottom panels */
+.panels { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px; }
+.panel h3 { font-size: 1rem; margin-bottom: 8px; }
+.log { max-height: 260px; overflow-y: auto; display: grid; gap: 2px; }
+.log p { font-size: .86rem; padding: 4px 0; border-bottom: 1px solid var(--line); }
+.log p:last-child { border-bottom: none; }
+.log b { display: inline-block; min-width: 34px; color: var(--muted); font-weight: 600; }
+.log .alert { color: var(--red); } .log .success { color: var(--green); }
+.intel { display: grid; gap: 6px; }
+.intel div { background: var(--panel-2); border-radius: 6px; padding: 7px 10px; font-size: .86rem; border-left: 4px solid var(--accent); }
+.ach { display: grid; gap: 4px; }
+.ach div { display: flex; gap: 8px; align-items: center; font-size: .85rem; opacity: .45; padding: 3px 0; }
+.ach div.on { opacity: 1; }
+.ach div.on strong::after { content: ' ✓'; color: var(--green); }
+.ach .i { font-size: 1.15rem; width: 24px; text-align: center; }
+.ach small { color: var(--muted); display: block; }
+
+/* Modals */
+.overlay { position: fixed; inset: 0; background: rgba(10,14,20,.62); display: flex; align-items: flex-start; justify-content: center; padding: calc(16px + env(safe-area-inset-top, 0px)) 12px calc(16px + env(safe-area-inset-bottom, 0px)); overflow-y: auto; z-index: 40; }
+.overlay[hidden] { display: none; }
+.modal { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; width: 100%; max-width: 560px; padding: 20px; margin: auto 0; }
+.modal.wide { max-width: 900px; }
+.modal h2 { font-family: 'Barlow Condensed', sans-serif; font-size: 1.8rem; line-height: 1.1; margin-bottom: 6px; }
+.modal p { color: var(--muted); }
+.levels { display: grid; gap: 8px; margin: 14px 0; }
+.level { text-align: left; border: 1px solid var(--line); background: var(--panel-2); border-radius: 8px; padding: 10px 12px; display: grid; grid-template-columns: 44px 1fr auto; gap: 10px; align-items: center; }
+.level[aria-pressed="true"] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.level:disabled { opacity: .5; cursor: not-allowed; }
+.level .n { font-family: 'Barlow Condensed', sans-serif; font-size: 1.9rem; font-weight: 700; text-align: center; }
+.level strong { display: block; }
+.level span.d { font-size: .84rem; color: var(--muted); }
+.field { display: grid; gap: 4px; margin: 10px 0; }
+.field label { font-weight: 600; font-size: .9rem; }
+.field input[type=text], .field input[type=number] { border: 1px solid var(--line); background: var(--panel-2); border-radius: 6px; padding: 8px 10px; font-size: 1rem; }
+.modal-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 14px; flex-wrap: wrap; }
+.check { display: flex; gap: 8px; align-items: flex-start; font-size: .9rem; margin: 8px 0; }
+.check input { margin-top: 4px; }
+.summary { background: var(--panel-2); border-radius: 8px; padding: 10px 12px; font-size: .92rem; margin-top: 8px; }
+.err { color: var(--red); font-size: .88rem; min-height: 1.2em; margin-top: 6px; }
+
+.grade { display: flex; align-items: center; gap: 16px; margin: 8px 0 14px; flex-wrap: wrap; }
+.grade .g { font-family: 'Barlow Condensed', sans-serif; font-size: 4.2rem; font-weight: 700; line-height: 1; width: 84px; height: 84px; border-radius: 12px; display: flex; align-items: center; justify-content: center; background: var(--panel-2); border: 2px solid var(--line); }
+.g.S { color: var(--green); border-color: var(--green); } .g.A { color: var(--blue); border-color: var(--blue); } .g.B { color: var(--yellow); border-color: var(--yellow); } .g.C { color: var(--red); border-color: var(--red); }
+.table-wrap { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: .9rem; }
+th, td { padding: 6px 10px; border-bottom: 1px solid var(--line); text-align: right; white-space: nowrap; }
+th:first-child, td:first-child { text-align: left; }
+thead th { color: var(--muted); font-weight: 600; }
+td.you { font-weight: 700; }
+.tabs { display: flex; gap: 6px; margin: 16px 0 8px; flex-wrap: wrap; }
+.tabs button[aria-pressed="true"] { background: var(--ink); color: var(--panel); border-color: var(--ink); }
+.chart-wrap { overflow-x: auto; }
+.chart-wrap svg { width: 100%; min-width: 520px; height: auto; display: block; }
+.lessons { display: grid; gap: 8px; margin-top: 10px; counter-reset: l; }
+.lessons p { color: var(--ink); background: var(--panel-2); border-radius: 8px; padding: 9px 12px 9px 40px; position: relative; }
+.lessons p::before { counter-increment: l; content: counter(l); position: absolute; left: 12px; top: 8px; font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 1.2rem; color: var(--accent); }
+h4 { margin-top: 16px; font-size: 1rem; }
+
+.toast { position: fixed; right: 16px; top: calc(16px + env(safe-area-inset-top, 0px)); background: var(--ink); color: var(--panel); padding: 10px 14px; border-radius: 8px; font-weight: 600; font-size: .9rem; z-index: 60; max-width: 320px; }
+.shake { animation: shake .4s; }
+@keyframes shake { 20%,60% { transform: translateX(-4px); } 40%,80% { transform: translateX(4px); } }
+@media (prefers-reduced-motion: reduce) { .shake { animation: none; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <div class="brand">
+      <h1>🎯 DDMRP Flow Master</h1>
+      <p id="levelLine">Pick a level to start.</p>
+    </div>
+    <div class="controls">
+      <button class="btn btn-main" id="runBtn">Run day (Space)</button>
+      <button class="btn" id="autoBtn">Auto run</button>
+      <button class="btn" id="restartBtn">Restart</button>
+      <button class="btn" id="levelsBtn">Levels</button>
+    </div>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><div class="label">Day</div><div class="value num" id="sDay">1 / 30</div></div>
+    <div class="stat"><div class="label">Cash</div><div class="value num" id="sCash">$0</div></div>
+    <div class="stat"><div class="label">Profit so far</div><div class="value num" id="sProfit">$0</div></div>
+    <div class="stat"><div class="label">Service level</div><div class="value num good" id="sService">100%</div></div>
+    <div class="stat"><div class="label">Auto orders left</div><div class="value num" id="sTokens">5</div></div>
+  </div>
+
+  <details class="help">
+    <summary>How to play</summary>
+    <div class="help-body">
+      <p>You plan 3 products for 30 days. Before each day runs, place orders, set buffer factors, and qualify big customer orders. Every sale earns margin. Every order costs $60. Every unit on the shelf costs money each night. Every unit short costs the lost margin plus a goodwill penalty of the same size.</p>
+      <p>Net flow position (NFP) = on hand + on order − qualified demand. The DDMRP rule: when NFP falls to the top of yellow or below, order enough to bring NFP to the top of green.</p>
+      <div class="help-zones">
+        <div style="border-color:var(--red)"><strong>Red</strong>Safety stock. Stockout risk.</div>
+        <div style="border-color:var(--yellow)"><strong>Yellow</strong>Order zone. Place a replenishment order.</div>
+        <div style="border-color:var(--green)"><strong>Green</strong>Order cycle. No order needed.</div>
+        <div style="border-color:var(--blue)"><strong>Above green</strong>Excess stock. Paying to hold units.</div>
+      </div>
+      <p>The DAF (demand adjustment factor) scales every zone. Use the forecast and market intel to set the DAF ahead of a change. Orders still follow real NFP, not the forecast.</p>
+      <p>A customer order counts as qualified demand when the order size reaches the spike threshold (50% of red) and ships within the lead time. Qualify those orders so NFP drops before the order ships.</p>
+      <p>Your grade compares your score with a DDMRP bot playing the same scenario. Beat the bot for an S. Grade B or better opens the next level.</p>
+    </div>
+  </details>
+
+  <div class="skus" id="skus"></div>
+
+  <div class="panels">
+    <div class="panel"><h3>Activity log</h3><div class="log" id="log"></div></div>
+    <div class="panel" id="intelPanel"><h3 id="intelTitle">Market intel</h3><div class="intel" id="intel"></div></div>
+    <div class="panel"><h3>Achievements</h3><div class="ach" id="ach"></div></div>
+  </div>
+</div>
+
+<div class="overlay" id="startModal">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="startTitle">
+    <h2 id="startTitle">Choose a level</h2>
+    <p>Grade B or better on a level opens the next one.</p>
+    <div class="levels" id="levelList"></div>
+    <div class="field">
+      <label for="seedInput">Scenario code</label>
+      <input type="text" id="seedInput" value="NNU-01" maxlength="24" autocomplete="off">
+      <span class="small">Players with the same code and level face the same demand. Share one code with your class for fair grading.</span>
+    </div>
+    <div class="modal-actions">
+      <button class="btn" id="startCancel">Close</button>
+      <button class="btn btn-main" id="startGo">Start level</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="orderModal" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="orderTitle">
+    <h2 id="orderTitle">Order</h2>
+    <div id="orderInfo" class="kv"></div>
+    <p id="orderAdvice" style="margin-top:10px"></p>
+    <div class="field">
+      <label for="orderQty">Order quantity</label>
+      <input type="number" id="orderQty" min="1" step="1" inputmode="numeric">
+    </div>
+    <label class="check"><input type="checkbox" id="orderExp"><span id="orderExpLabel">Expedite</span></label>
+    <div class="summary" id="orderSummary"></div>
+    <div class="err" id="orderErr"></div>
+    <div class="modal-actions">
+      <button class="btn" id="orderCancel">Cancel</button>
+      <button class="btn btn-main" id="orderGo">Place order</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="endModal" hidden>
+  <div class="modal wide" role="dialog" aria-modal="true" aria-labelledby="endTitle" id="endBody"></div>
+</div>
+
+<script id="engine">
+// ================= ENGINE (shared by player and bots) =================
+const DAYS = 30, START_CASH = 8000, PO_COST = 60, DAF_OPTS = [0.8, 1, 1.2, 1.5, 2];
+
+const SKUS = [
+  { id: 'phones',   name: 'Smart phones',  emoji: '📱', adu: 6, cv: 0.25, lt: 3, zones: { red: 12, yellow: 18, green: 18 }, cost: 200, price: 260, hold: 2, init: 40, fcAcc: 0.25, fcBias: 0 },
+  { id: 'consoles', name: 'Game consoles', emoji: '🎮', adu: 4, cv: 0.35, lt: 5, zones: { red: 12, yellow: 20, green: 18 }, cost: 300, price: 380, hold: 3, init: 42, fcAcc: 0.40, fcBias: 0.3 },
+  { id: 'watches',  name: 'Smart watches', emoji: '⌚', adu: 8, cv: 0.20, lt: 2, zones: { red: 14, yellow: 16, green: 24 }, cost: 100, price: 140, hold: 1, init: 38, fcAcc: 0.10, fcBias: 0 },
+];
+
+const LEVELS = {
+  1: { name: 'Steady flow', desc: 'Stable demand. Learn the zones, the order trigger, and the costs.', forecast: false, daf: false, trend: false, intel: false, spikes: false, disruption: false, delayP: 0.03, tokens: 5 },
+  2: { name: 'Forecast signal', desc: 'Demand shifts. A 7-day forecast and the DAF appear. One forecast runs biased.', forecast: true, daf: true, trend: true, intel: false, spikes: false, disruption: false, delayP: 0.03, tokens: 5 },
+  3: { name: 'Promos and big orders', desc: 'Market intel announces promos, some false. Big customer orders need qualifying.', forecast: true, daf: true, trend: true, intel: true, spikes: true, disruption: false, delayP: 0.03, tokens: 4 },
+  4: { name: 'Supply disruption', desc: 'All of the above plus a supplier disruption. Only 3 auto orders.', forecast: true, daf: true, trend: true, intel: true, spikes: true, disruption: true, delayP: 0.04, tokens: 3 },
+};
+
+const SOURCES = {
+  confirmed: { label: 'confirmed marketing plan', p: 0.9 },
+  rumor: { label: 'sales rumor', p: 0.35 },
+};
+
+function hashStr(str) {
+  let h = 1779033703 ^ str.length;
+  for (let i = 0; i < str.length; i++) { h = Math.imul(h ^ str.charCodeAt(i), 3432918353); h = (h << 13) | (h >>> 19); }
+  h = Math.imul(h ^ (h >>> 16), 2246822507); h = Math.imul(h ^ (h >>> 13), 3266489909);
+  return (h ^= h >>> 16) >>> 0;
+}
+function mulberry32(a) {
+  return function () { a |= 0; a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+}
+
+function makeScenario(code, lv) {
+  const L = LEVELS[lv];
+  const rng = mulberry32(hashStr(code.trim().toUpperCase() + '|L' + lv));
+  const nrm = () => { const u1 = Math.max(1e-9, rng()), u2 = rng(); return Math.sqrt(-2 * Math.log(u1)) * Math.cos(2 * Math.PI * u2); };
+  const H = DAYS + 12;
+  const sc = { code: code.trim().toUpperCase(), lv, L, plan: [], fe: [], trend: [], mean: [], demand: [], baseDemand: [], fz: [], delay: [], intel: [], spikes: [], disruption: null };
+  const z = [];
+  SKUS.forEach((k, s) => {
+    const amp = 0.8 + 0.4 * rng();
+    sc.trend[s] = []; sc.fz[s] = []; sc.delay[s] = []; z[s] = [];
+    for (let t = 0; t <= H; t++) {
+      let m = k.adu;
+      if (L.trend) {
+        if (k.id === 'watches' && t >= 10) m = k.adu * (1 + 0.375 * amp * Math.min(1, (t - 10) / 8));
+        if (k.id === 'phones' && t >= 16) m = k.adu * (1 - 0.25 * amp * Math.min(1, (t - 16) / 6));
+      }
+      sc.trend[s][t] = m; sc.fz[s][t] = nrm(); z[s][t] = nrm(); sc.delay[s][t] = rng() < L.delayP;
+    }
+    // Forecast plan: the planning team's view, not the truth
+    sc.plan[s] = []; sc.fe[s] = [];
+    let e = 0;
+    for (let t = 0; t <= H; t++) {
+      let m = k.adu;
+      if (L.trend && k.id === 'watches') m = k.adu * (1 + 0.4 * Math.min(1, Math.max(0, (t - 8) / 8)));
+      sc.plan[s][t] = m;
+      e = 0.8 * e + 0.6 * sc.fz[s][t];
+      sc.fe[s][t] = e;
+    }
+  });
+  if (L.intel) {
+    const perm = [0, 1, 2];
+    for (let i = 2; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [perm[i], perm[j]] = [perm[j], perm[i]]; }
+    for (let i = 0; i < 3; i++) {
+      const s = perm[i];
+      const start = 10 + Math.floor(rng() * 12), len = 4 + Math.floor(rng() * 3);
+      const lift = 0.4 + 0.1 * Math.floor(rng() * 5);
+      const source = i === 0 ? 'confirmed' : i === 1 ? 'rumor' : (rng() < 0.5 ? 'confirmed' : 'rumor');
+      const roll = rng();
+      const truth = i === 0 ? true : i === 1 ? false : roll < SOURCES[source].p;
+      const announce = Math.max(2, start - (5 + Math.floor(rng() * 3)));
+      const actualLift = truth ? lift * (0.8 + 0.4 * rng()) : 0;
+      sc.intel.push({ id: i + 1, s, start, end: Math.min(DAYS, start + len - 1), lift, source, truth, announce, actualLift });
+    }
+    sc.intel.sort((a, b) => a.announce - b.announce);
+  }
+  SKUS.forEach((k, s) => {
+    sc.mean[s] = []; sc.demand[s] = []; sc.baseDemand[s] = [];
+    for (let t = 0; t <= H; t++) {
+      let m = sc.trend[s][t];
+      sc.intel.forEach(c => { if (c.s === s && c.truth && t >= c.start && t <= c.end) m *= 1 + c.actualLift; });
+      sc.mean[s][t] = m;
+      const d = Math.max(0, Math.round(m * (1 + z[s][t] * k.cv)));
+      sc.baseDemand[s][t] = d; sc.demand[s][t] = d;
+    }
+  });
+  if (L.spikes) {
+    const raw = [];
+    for (let i = 0; i < 6; i++) {
+      const s = Math.floor(rng() * 3), big = i < 4, red = SKUS[s].zones.red;
+      const qty = big ? Math.round(red * (0.7 + 0.7 * rng())) : Math.max(2, Math.round(red * (0.25 + 0.15 * rng())));
+      const ship = 7 + Math.floor(rng() * 22);
+      const announce = Math.max(1, ship - (2 + Math.floor(rng() * 5)));
+      raw.push({ s, qty, ship, announce });
+    }
+    raw.sort((a, b) => a.announce - b.announce || a.ship - b.ship);
+    raw.forEach((p, i) => { p.id = '#' + (101 + i); sc.spikes.push(p); sc.demand[p.s][p.ship] += p.qty; });
+  }
+  if (L.disruption) {
+    const s = Math.floor(rng() * 3), start = 8 + Math.floor(rng() * 6);
+    sc.disruption = { s, start, end: start + 7, extra: 3 };
+  }
+  return sc;
+}
+
+function forecastFor(sc, s, t, asOf) {
+  const k = SKUS[s];
+  let m = sc.plan[s][t] * (1 + k.fcBias);
+  sc.intel.forEach(c => { if (c.s === s && c.announce <= asOf && t >= c.start && t <= c.end) m *= 1 + c.lift; });
+  return Math.max(0, m * (1 + sc.fe[s][t] * k.fcAcc * 0.5));
+}
+function snapDaf(f) { return DAF_OPTS.reduce((a, b) => Math.abs(b - f) < Math.abs(a - f) ? b : a); }
+
+class Sim {
+  constructor(sc, opts = {}) {
+    this.sc = sc; this.L = sc.L; this.day = 1; this.done = false;
+    this.cash = START_CASH; this.tokens = sc.L.tokens; this.auto = !!opts.auto; this.player = !!opts.player;
+    this.log = []; this.ach = new Set(); this.fresh = [];
+    this.streak = 0; this.bestStreak = 0; this.greenDays = 0; this.lastShort = -99; this.nextPO = 1;
+    this.initInv = SKUS.reduce((a, k) => a + k.init * k.cost, 0);
+    this.st = SKUS.map((k, s) => ({ s, onHand: k.init, pending: [], daf: 1, qual: new Set(), pos: 0, units: 0, poCost: 0, hold: 0, pen: 0, rev: 0, exp: 0, expN: 0, dem: 0, sold: 0, short: 0, shortDays: [], missed: 0, ordered: false, spikeLog: [], hist: [] }));
+  }
+  addLog(msg, type = 'info') { if (this.player) this.log.push({ d: this.day, msg, type }); }
+  earn(id) { if (!this.player || this.ach.has(id)) return; this.ach.add(id); this.fresh.push(id); }
+  leadTime(s) { const k = SKUS[s], d = this.sc.disruption; return k.lt + (d && d.s === s && this.day >= d.start && this.day <= d.end ? d.extra : 0); }
+  zones(s) {
+    const k = SKUS[s], f = this.st[s].daf, ltf = this.leadTime(s) / k.lt;
+    const red = Math.max(1, Math.round(k.zones.red * f * ltf)), yellow = Math.max(1, Math.round(k.zones.yellow * f * ltf)), green = Math.max(1, Math.round(k.zones.green * f));
+    return { red, yellow, green, tor: red, toy: red + yellow, tog: red + yellow + green };
+  }
+  onOrder(s) { return this.st[s].pending.reduce((a, o) => a + o.qty, 0); }
+  openSpikes(s) { return this.sc.spikes.filter(p => p.s === s && p.announce <= this.day && p.ship >= this.day); }
+  threshold(s) { return Math.max(1, Math.round(this.zones(s).red * 0.5)); }
+  correctQual(s) { const th = this.threshold(s), h = SKUS[s].lt; return this.openSpikes(s).filter(p => p.qty >= th && p.ship <= this.day + h); }
+  qualDemand(s, correct) {
+    const list = correct ? this.correctQual(s) : this.openSpikes(s).filter(p => this.st[s].qual.has(p.id));
+    return list.reduce((a, p) => a + p.qty, 0);
+  }
+  nfp(s, correct) { return this.st[s].onHand + this.onOrder(s) - this.qualDemand(s, correct === undefined ? this.auto : correct); }
+  zoneOf(s, n) { const z = this.zones(s); return n <= z.tor ? 'red' : n <= z.toy ? 'yellow' : n <= z.tog ? 'green' : 'blue'; }
+  suggested(s, correct) { const n = this.nfp(s, correct), z = this.zones(s); return n <= z.toy ? z.tog - n : 0; }
+  orderCost(s, qty, exp) {
+    const k = SKUS[s], goods = qty * k.cost, fee = exp ? 3 * PO_COST + Math.round(0.2 * k.cost * qty) : 0;
+    return { goods, fee, total: goods + PO_COST + fee };
+  }
+  arrivalFor(s, exp) { const lt = this.leadTime(s); return this.day + (exp ? Math.max(1, Math.ceil(lt / 2)) : lt); }
+  placeOrder(s, qty, exp = false) {
+    if (this.done) return { ok: false, msg: 'The game is over.' };
+    qty = Math.floor(qty);
+    if (!(qty > 0)) return { ok: false, msg: 'Enter a quantity of 1 or more.' };
+    const c = this.orderCost(s, qty, exp);
+    if (c.total > this.cash) return { ok: false, msg: 'Not enough cash. This order costs ' + money(c.total) + ' and cash is ' + money(this.cash) + '.' };
+    const st = this.st[s], k = SKUS[s], arrival = this.arrivalFor(s, exp);
+    this.cash -= c.total; st.poCost += PO_COST; st.exp += c.fee; if (exp) st.expN++;
+    st.pos++; st.units += qty; st.ordered = true;
+    st.pending.push({ id: this.nextPO++, qty, arrival, exp });
+    this.addLog('📋 Ordered ' + qty + ' ' + k.emoji + ' ' + k.name + (exp ? ' (expedited)' : '') + '. Arrives day ' + arrival + '.');
+    this.earn('first_order');
+    return { ok: true, arrival };
+  }
+  maxAffordable(s) { return Math.max(0, Math.floor((this.cash - PO_COST) / SKUS[s].cost)); }
+  useToken(s) {
+    if (this.tokens <= 0) return { ok: false, msg: 'No auto orders left. Order by hand.' };
+    const q = this.suggested(s, true), k = SKUS[s];
+    if (q <= 0) return { ok: false, msg: k.name + ': NFP sits above top of yellow. DDMRP says wait. Token kept.' };
+    const qd = this.qualDemand(s, true);
+    const r = this.placeOrder(s, Math.min(q, this.maxAffordable(s)));
+    if (r.ok) { this.tokens--; if (qd > 0) this.addLog('⚡ Auto order counted ' + qd + ' units of qualified customer demand for ' + k.name + '.'); }
+    return r;
+  }
+  advance() {
+    if (this.done) return;
+    const d = this.day, sc = this.sc, dis = sc.disruption, res = [];
+    this.st.forEach((st, s) => {
+      const k = SKUS[s];
+      if (this.nfp(s, true) <= this.zones(s).toy && !st.ordered) st.missed++;
+      if (dis && dis.s === s && dis.start === d) {
+        st.pending.forEach(o => o.arrival += 2);
+        this.addLog('🚧 Supplier disruption for ' + k.name + '. Open orders slip 2 days. New orders take ' + (k.lt + dis.extra) + ' days until day ' + dis.end + '.', 'alert');
+      } else if (sc.delay[s][d] && st.pending.length) {
+        st.pending.forEach(o => o.arrival += 1);
+        this.addLog('⏰ Supplier delay. ' + k.emoji + ' ' + k.name + ' open orders slip 1 day.', 'alert');
+      }
+      st.pending.filter(o => o.arrival <= d).forEach(o => { st.onHand += o.qty; this.addLog('📦 Received ' + o.qty + ' ' + k.emoji + ' ' + k.name + '.', 'success'); });
+      st.pending = st.pending.filter(o => o.arrival > d);
+      const dem = sc.demand[s][d], sold = Math.min(dem, st.onHand), short = dem - sold;
+      st.onHand -= sold; st.dem += dem; st.sold += sold; st.short += short;
+      const rev = sold * k.price, pen = short * (k.price - k.cost), hc = st.onHand * k.hold;
+      st.rev += rev; st.pen += pen; st.hold += hc; this.cash += rev - pen - hc;
+      sc.spikes.filter(p => p.s === s && p.ship === d).forEach(p => {
+        const was = this.auto || st.qual.has(p.id); st.qual.delete(p.id);
+        st.spikeLog.push({ p, was, short });
+        if (this.player && was && short === 0 && p.qty >= Math.round(k.zones.red * 0.5)) this.earn('spike_spotter');
+        this.addLog('🚚 Customer order ' + p.id + ' shipped: ' + p.qty + ' ' + k.name + '.');
+      });
+      if (short > 0) { st.shortDays.push(d); this.addLog('🚨 Stockout. ' + k.emoji + ' ' + k.name + ': ' + sold + ' of ' + dem + ' shipped.', 'alert'); }
+      res[s] = { short, dem };
+      st.ordered = false;
+    });
+    this.day++;
+    let allGreen = true, dayShort = 0;
+    this.st.forEach((st, s) => {
+      const z = this.zones(s), n = this.nfp(s), zone = this.zoneOf(s, n);
+      if (zone !== 'green') allGreen = false;
+      dayShort += res[s].short;
+      st.hist.push({ d, onHand: st.onHand, nfp: n, tor: z.tor, toy: z.toy, tog: z.tog, short: res[s].short, dem: res[s].dem, daf: st.daf, zone, trueF: sc.mean[s][d] / SKUS[s].adu });
+    });
+    if (dayShort === 0) {
+      this.streak++; this.bestStreak = Math.max(this.bestStreak, this.streak);
+      if (this.streak >= 5) this.earn('perfect_5');
+      if (this.streak >= 10) this.earn('streak_10');
+      if (this.streak === 2 && this.lastShort === d - 2) this.earn('recovery');
+    } else { this.streak = 0; this.lastShort = d; }
+    if (allGreen) { this.greenDays++; if (this.greenDays >= 10) this.earn('lean_green'); }
+    if (this.day > DAYS) this.done = true;
+  }
+  totals() {
+    const t = { dem: 0, sold: 0, short: 0, pos: 0, hold: 0, poCost: 0, pen: 0, exp: 0, rev: 0, inv: 0, avgOnHand: 0 };
+    this.st.forEach((st, s) => {
+      ['dem', 'sold', 'short', 'pos', 'hold', 'poCost', 'pen', 'exp', 'rev'].forEach(f => t[f] += st[f]);
+      t.inv += (st.onHand + this.onOrder(s)) * SKUS[s].cost;
+      if (st.hist.length) t.avgOnHand += st.hist.reduce((a, h) => a + h.onHand, 0) / st.hist.length;
+    });
+    t.service = t.dem ? t.sold / t.dem : 1;
+    t.profit = Math.round(this.cash - START_CASH + t.inv - this.initInv);
+    t.score = Math.round(t.profit / 10) + (t.service >= 0.95 ? 300 : t.service >= 0.9 ? 150 : 0);
+    return t;
+  }
+}
+
+function runBot(sc, type) {
+  const sim = new Sim(sc, { auto: true });
+  while (!sim.done) {
+    const d = sim.day;
+    SKUS.forEach((k, s) => {
+      if (type === 'ddmrp') {
+        if (sc.L.daf) {
+          // Recalculate ADU from the last 7 days of actual demand, then add planned adjustments for confirmed promos
+          const past = []; for (let t = Math.max(1, d - 7); t < d; t++) past.push(sc.baseDemand[s][t]);
+          let f = past.length >= 3 ? past.reduce((a, v) => a + v, 0) / past.length / k.adu : 1;
+          sc.intel.forEach(c => { if (c.s === s && c.source === 'confirmed' && c.announce <= d && d >= c.start - k.lt && d <= c.end - k.lt) f = Math.max(f, 1 + c.lift); });
+          sim.st[s].daf = snapDaf(f);
+        }
+        const q = sim.suggested(s, true);
+        if (q > 0) { const a = Math.min(q, sim.maxAffordable(s)); if (a > 0) sim.placeOrder(s, a); }
+      } else {
+        const lt = sim.leadTime(s);
+        const known = sim.openSpikes(s).filter(p => p.ship < d + lt).reduce((a, p) => a + p.qty, 0);
+        const pos = sim.st[s].onHand + sim.onOrder(s) - known;
+        let req = 0; for (let t = d; t < d + lt; t++) req += forecastFor(sc, s, t, d);
+        let cover = 0; for (let t = d + lt; t < d + lt + 3; t++) cover += forecastFor(sc, s, t, d);
+        const safety = k.zones.red;
+        if (pos - req < safety) {
+          const q = Math.ceil(req + safety + cover - pos);
+          const a = Math.min(q, sim.maxAffordable(s)); if (a > 0) sim.placeOrder(s, a);
+        }
+      }
+    });
+    sim.advance();
+  }
+  return sim;
+}
+
+function money(n) { n = Math.round(n); return (n < 0 ? '−$' : '$') + Math.abs(n).toLocaleString('en-US'); }
+function gradeFor(p, b) {
+  const ratio = b.score > 0 ? p.score / b.score : (p.score >= b.score ? 1 : 0);
+  if (ratio >= 1 && p.service >= 0.9) return 'S';
+  if (ratio >= 0.95 && p.service >= 0.88) return 'A';
+  if (ratio >= 0.8 && p.service >= 0.85) return 'B';
+  return 'C';
+}
+</script>
+
+<script id="ui">
+// ================= UI =================
+const ACHIEVEMENTS = [
+  { id: 'first_order', icon: '📋', title: 'First order', desc: 'Place a replenishment order' },
+  { id: 'perfect_5', icon: '⭐', title: '5 perfect days', desc: '5 days in a row with no stockout' },
+  { id: 'streak_10', icon: '🔥', title: 'On fire', desc: '10 days in a row with no stockout' },
+  { id: 'recovery', icon: '🚑', title: 'Comeback', desc: '2 clean days right after a stockout' },
+  { id: 'lean_green', icon: '🌿', title: 'Lean green', desc: '10 days with all items in green' },
+  { id: 'spike_spotter', icon: '🔎', title: 'Spike spotter', desc: 'Qualify a big order and ship it in full', lv: 3 },
+  { id: 'forecast_skeptic', icon: '🧐', title: 'Forecast skeptic', desc: 'Keep the DAF at 1.0 or lower through a false promo', lv: 3 },
+  { id: 'right_sized', icon: '📐', title: 'Right sized', desc: 'DAF within 0.2 of true demand on average', lv: 2 },
+  { id: 'token_saver', icon: '🪙', title: 'Token saver', desc: 'Finish with 2+ auto orders left and 95%+ service' },
+  { id: 'survivor', icon: '🏁', title: 'Survivor', desc: 'Finish all 30 days' },
+  { id: 'master_planner', icon: '🏆', title: 'Master planner', desc: 'Finish with 95%+ service level' },
+  { id: 'beat_bot', icon: '🤖', title: 'Beat the bot', desc: 'Outscore the DDMRP bot' },
+];
+const ZONE_LABEL = { red: 'Danger', yellow: 'Order now', green: 'Healthy', blue: 'Too high' };
+const ALL_OPEN = new URLSearchParams(location.search).has('all');
+
+let sc = null, game = null, bots = null, autoTimer = null, selLevel = 1, orderSku = null, chartSku = 0, lastResult = null;
+let progress = loadProgress();
+
+function loadProgress() { try { return JSON.parse(localStorage.getItem('ddmrp_fm_v2') || '{}') || {}; } catch (e) { return {}; } }
+function saveProgress() { try { localStorage.setItem('ddmrp_fm_v2', JSON.stringify(progress)); } catch (e) {} }
+function isOpen(lv) { return ALL_OPEN || lv === 1 || !!(progress.passed && progress.passed[lv - 1]); }
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const mean = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : 0;
+
+// ---------- Start / levels ----------
+function renderLevels() {
+  const best = progress.best || {};
+  $('levelList').innerHTML = [1, 2, 3, 4].map(lv => {
+    const L = LEVELS[lv], open = isOpen(lv), b = best[lv];
+    return '<button class="level" data-lv="' + lv + '" aria-pressed="' + (selLevel === lv) + '"' + (open ? '' : ' disabled') + '>' +
+      '<span class="n">' + lv + '</span><span><strong>' + L.name + '</strong><span class="d">' + L.desc + '</span></span>' +
+      '<span class="small">' + (open ? (b ? 'Best: ' + b.grade : 'Open') : '🔒 Locked') + '</span></button>';
+  }).join('');
+}
+function openStart() {
+  stopAuto();
+  if (!isOpen(selLevel)) selLevel = 1;
+  if (sc) $('seedInput').value = sc.code;
+  renderLevels(); $('startModal').hidden = false;
+  $('startCancel').hidden = !game;
+  setTimeout(() => $('startGo').focus(), 0);
+}
+function startGame(lv, code) {
+  stopAuto();
+  code = (code || '').trim() || 'NNU-01';
+  sc = makeScenario(code, lv); game = new Sim(sc, { player: true }); bots = null; lastResult = null;
+  game.addLog('Level ' + lv + ', scenario ' + sc.code + '. Plan day 1, then run the day.');
+  if (sc.L.spikes) game.addLog('Customer orders appear on product cards. Qualify the ones at or above the spike threshold that ship within the lead time.');
+  $('startModal').hidden = true; $('endModal').hidden = true;
+  render();
+}
+
+// ---------- Rendering ----------
+function render() {
+  if (!game) return;
+  const t = game.totals(), L = sc.L;
+  $('levelLine').innerHTML = '<span class="chip">Level ' + sc.lv + ': ' + L.name + '</span><span class="chip">Scenario ' + esc(sc.code) + '</span>';
+  $('sDay').textContent = Math.min(game.day, DAYS) + ' / ' + DAYS;
+  $('sCash').textContent = money(game.cash);
+  $('sProfit').textContent = money(t.profit);
+  $('sProfit').className = 'value num ' + (t.profit >= 0 ? '' : 'bad');
+  $('sService').textContent = Math.round(t.service * 100) + '%';
+  $('sService').className = 'value num ' + (t.service >= 0.95 ? 'good' : t.service >= 0.85 ? 'warn' : 'bad');
+  $('sTokens').textContent = game.tokens;
+  $('runBtn').disabled = game.done;
+  $('runBtn').textContent = game.done ? 'Game over' : 'Run day ' + game.day + ' (Space)';
+  $('skus').innerHTML = SKUS.map((k, s) => skuCard(s)).join('');
+  renderLog(); renderIntel(); renderAch();
+}
+
+function skuCard(s) {
+  const k = SKUS[s], st = game.st[s], L = sc.L, z = game.zones(s);
+  const n = game.nfp(s, false), zone = game.zoneOf(s, n), lt = game.leadTime(s);
+  const blueBand = z.yellow, total = z.tog + blueBand;
+  const pct = Math.max(0, Math.min(100, n / total * 100));
+  const dis = sc.disruption, disOn = dis && dis.s === s && game.day >= dis.start && game.day <= dis.end;
+  const qd = game.qualDemand(s, false);
+  let h = '<article class="sku z-' + zone + '" id="card-' + s + '">';
+  h += '<header class="sku-head"><span class="emoji" aria-hidden="true">' + k.emoji + '</span><div><h2>' + k.name + '</h2>' +
+    '<p class="meta">Lead time ' + lt + ' days. Base ADU ' + k.adu + '/day. Cost $' + k.cost + ', price $' + k.price + ', hold $' + k.hold + '/unit/night.</p></div>' +
+    '<span class="badge ' + zone + '">' + ZONE_LABEL[zone] + '</span></header>';
+  if (disOn) h += '<div class="alertline">🚧 Supplier disruption until day ' + dis.end + '. New orders take ' + lt + ' days.</div>';
+  h += '<div class="gauge" role="img" aria-label="NFP ' + n + ', top of red ' + z.tor + ', top of yellow ' + z.toy + ', top of green ' + z.tog + '">' +
+    '<div class="zone zr" style="flex-grow:' + z.red + '">' + (z.red / total > .12 ? z.tor : '') + '</div>' +
+    '<div class="zone zy" style="flex-grow:' + z.yellow + '">' + (z.yellow / total > .12 ? z.toy : '') + '</div>' +
+    '<div class="zone zg" style="flex-grow:' + z.green + '">' + (z.green / total > .12 ? z.tog : '') + '</div>' +
+    '<div class="zone zb" style="flex-grow:' + blueBand + '"></div>' +
+    '<div class="marker" style="left:' + pct + '%"><span>NFP ' + n + '</span></div></div>';
+  h += '<div class="kv">' +
+    '<div><span>On hand</span><span class="num">' + st.onHand + '</span></div>' +
+    '<div><span>On order</span><span class="num">' + game.onOrder(s) + '</span></div>' +
+    (L.spikes ? '<div><span>Qualified demand</span><span class="num">' + qd + '</span></div>' : '') +
+    '<div><span>Top of yellow / green</span><span class="num">' + z.toy + ' / ' + z.tog + '</span></div>' +
+    '</div>';
+  if (st.pending.length) h += '<p class="small">Arriving: ' + st.pending.slice().sort((a, b) => a.arrival - b.arrival).map(o => o.qty + ' on day ' + o.arrival + (o.exp ? ' (exp.)' : '')).join(', ') + '</p>';
+  if (L.daf) {
+    h += '<div><div class="row-label">Demand adjustment factor (DAF)</div><div class="daf" role="group" aria-label="DAF for ' + k.name + '">' +
+      DAF_OPTS.map(v => '<button data-act="daf" data-s="' + s + '" data-v="' + v + '" aria-pressed="' + (st.daf === v) + '">' + v.toFixed(1) + '</button>').join('') + '</div></div>';
+  }
+  h += fcChart(s);
+  if (L.spikes) {
+    const open = game.openSpikes(s);
+    h += '<div><div class="row-label">Customer orders</div><p class="small">Spike threshold ' + game.threshold(s) + ' units. Horizon: ships by day ' + (game.day + k.lt) + ' (today plus the ' + k.lt + '-day lead time).</p><div class="orders">' +
+      (open.length ? open.map(p => '<div class="cust"><span><strong>' + p.id + '</strong>: ' + p.qty + ' units, ships day ' + p.ship + '</span>' +
+        '<button class="btn btn-small" data-act="qual" data-s="' + s + '" data-id="' + p.id + '" aria-pressed="' + st.qual.has(p.id) + '">' + (st.qual.has(p.id) ? 'Qualified' : 'Qualify') + '</button></div>').join('')
+        : '<p class="small">No open customer orders.</p>') + '</div></div>';
+  }
+  h += '<div class="actions"><button class="btn btn-main" data-act="order" data-s="' + s + '"' + (game.done ? ' disabled' : '') + '>Order…</button>' +
+    '<button class="btn" data-act="token" data-s="' + s + '" title="Order by the DDMRP rule. Uses 1 auto order."' + (game.done || game.tokens <= 0 ? ' disabled' : '') + '>⚡ Auto order</button></div>';
+  return h + '</article>';
+}
+
+function fcChart(s) {
+  const k = SKUS[s], st = game.st[s], d = game.day, L = sc.L;
+  const past = st.hist.slice(-7).map(h => ({ d: h.d, v: sc.baseDemand[s][h.d] }));
+  const fut = [];
+  if (L.forecast && !game.done) for (let t = d; t < d + 7; t++) fut.push({ d: t, v: forecastFor(sc, s, t, d) });
+  if (!past.length && !fut.length) return '<p class="small">Demand history appears after day 1.</p>';
+  const all = past.concat(fut), max = Math.max(k.adu * 1.6, ...all.map(x => x.v)) * 1.1;
+  const W = 280, H = 70, slots = 14, bw = W / slots;
+  let svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" aria-hidden="true">';
+  const baseY = H - 2, sc2 = (H - 6) / max;
+  svg += '<line x1="0" x2="' + W + '" y1="' + (baseY - k.adu * sc2) + '" y2="' + (baseY - k.adu * sc2) + '" stroke="var(--muted)" stroke-dasharray="3 3" stroke-width="1"/>';
+  past.forEach((p, i) => { const x = (7 - past.length + i) * bw + 2, hh = p.v * sc2; svg += '<rect x="' + x + '" y="' + (baseY - hh) + '" width="' + (bw - 4) + '" height="' + hh + '" fill="var(--ink)" opacity=".75"/>'; });
+  svg += '<line x1="' + (7 * bw) + '" x2="' + (7 * bw) + '" y1="0" y2="' + H + '" stroke="var(--line)" stroke-width="2"/>';
+  fut.forEach((p, i) => { const x = (7 + i) * bw + 2, hh = p.v * sc2; svg += '<rect x="' + x + '" y="' + (baseY - hh) + '" width="' + (bw - 4) + '" height="' + hh + '" fill="var(--accent)" opacity=".35" stroke="var(--accent)" stroke-width="1"/>'; });
+  svg += '</svg>';
+  let facts = '';
+  if (past.length) facts += 'Actual avg, last ' + past.length + ' days: <strong>' + mean(past.map(p => p.v)).toFixed(1) + '/day</strong>. ';
+  if (fut.length) {
+    const ltAvg = mean(fut.slice(0, k.lt).map(p => p.v));
+    facts += 'Forecast avg, next ' + k.lt + ' days: <strong>' + ltAvg.toFixed(1) + '/day</strong>. ';
+    if (past.length >= 3) {
+      const fsum = past.reduce((a, p) => a + forecastFor(sc, s, p.d, p.d), 0), asum = past.reduce((a, p) => a + p.v, 0);
+      if (asum > 0) { const e = Math.round((fsum / asum - 1) * 100); facts += 'Forecast vs actual, last ' + past.length + ' days: <strong>' + (e > 0 ? '+' : '') + e + '%</strong>.'; }
+    }
+  }
+  return '<div class="fc"><div class="fc-legend"><span><i class="sw" style="background:var(--ink)"></i>Actual</span>' + (fut.length ? '<span><i class="sw" style="background:var(--accent);opacity:.5"></i>Forecast</span>' : '') + '<span>Dashed line: base ADU</span></div>' + svg + '<p class="small">' + facts + '</p></div>';
+}
+
+function renderLog() {
+  $('log').innerHTML = game.log.slice(-40).reverse().map(e => '<p class="' + e.type + '"><b>D' + e.d + '</b>' + esc(e.msg) + '</p>').join('');
+}
+function renderIntel() {
+  const L = sc.L;
+  if (!L.intel) {
+    $('intelTitle').textContent = 'Level brief';
+    const tips = {
+      1: 'Watch the NFP marker. Order when the marker reaches yellow. Bring NFP back to the top of green. Small daily orders pile up $60 fees. Parking stock above green costs holding money every night.',
+      2: 'Compare the forecast with actual demand on each card. One forecast runs high every day. One demand shift never shows up in the forecast. Trust actual demand first, and set the DAF before a change lands, not after.',
+    };
+    $('intel').innerHTML = '<div>' + tips[sc.lv] + '</div>';
+    return;
+  }
+  $('intelTitle').textContent = 'Market intel';
+  const cards = sc.intel.filter(c => c.announce <= game.day);
+  $('intel').innerHTML = cards.length ? cards.slice().reverse().map(c => {
+    const k = SKUS[c.s], over = game.day > c.end || game.done;
+    return '<div>📣 <strong>' + k.emoji + ' ' + k.name + ' promo, days ' + c.start + ' to ' + c.end + '.</strong> Expected lift +' + Math.round(c.lift * 100) + '%. Source: ' + SOURCES[c.source].label + '.' +
+      (over ? '<br><span class="small">Outcome: ' + (c.truth ? 'the promo ran.' : 'the promo never happened.') + '</span>' : '') + '</div>';
+  }).join('') : '<div>No intel yet. Promo news arrives 5 to 7 days ahead. Confirmed plans hold most of the time. Rumors fail often.</div>';
+}
+function renderAch() {
+  const lv = sc ? sc.lv : 1;
+  $('ach').innerHTML = ACHIEVEMENTS.filter(a => !a.lv || lv >= a.lv).map(a =>
+    '<div class="' + (game && game.ach.has(a.id) ? 'on' : '') + '"><span class="i">' + a.icon + '</span><span><strong>' + a.title + '</strong><small>' + a.desc + '</small></span></div>').join('');
+}
+
+function drainAch() {
+  while (game.fresh.length) { const a = ACHIEVEMENTS.find(x => x.id === game.fresh.shift()); if (a) toast('🏆 Achievement: ' + a.title); }
+}
+function toast(msg) {
+  const t = document.createElement('div'); t.className = 'toast'; t.setAttribute('role', 'status'); t.textContent = msg;
+  document.body.appendChild(t); setTimeout(() => t.remove(), 2600);
+}
+
+// ---------- Actions ----------
+function runDay() {
+  if (!game || game.done) return;
+  game.advance();
+  render();
+  game.st.forEach((st, s) => { const h = st.hist[st.hist.length - 1]; if (h && h.short > 0) { const c = $('card-' + s); if (c) c.classList.add('shake'); } });
+  drainAch();
+  if (game.done) finish();
+}
+function toggleAuto() {
+  if (autoTimer) return stopAuto();
+  if (!game || game.done) return;
+  $('autoBtn').textContent = 'Pause';
+  autoTimer = setInterval(() => { if (!game || game.done) return stopAuto(); runDay(); }, 900);
+}
+function stopAuto() { if (autoTimer) clearInterval(autoTimer); autoTimer = null; $('autoBtn').textContent = 'Auto run'; }
+
+function openOrder(s) {
+  if (!game || game.done) return;
+  stopAuto();
+  orderSku = s;
+  const k = SKUS[s], z = game.zones(s), n = game.nfp(s, false), sug = game.suggested(s, false);
+  $('orderTitle').textContent = 'Order ' + k.emoji + ' ' + k.name;
+  $('orderInfo').innerHTML = '<div><span>NFP now</span><span class="num">' + n + '</span></div><div><span>Top of yellow</span><span class="num">' + z.toy + '</span></div>' +
+    '<div><span>Top of green</span><span class="num">' + z.tog + '</span></div><div><span>Cash</span><span class="num">' + money(game.cash) + '</span></div>';
+  $('orderAdvice').textContent = sug > 0 ? 'DDMRP rule: NFP sits at or below top of yellow. Order ' + sug + ' to reach top of green.' : 'DDMRP rule: NFP sits above top of yellow. No order needed yet.';
+  $('orderQty').value = sug > 0 ? sug : '';
+  const lt = game.leadTime(s), el = Math.max(1, Math.ceil(lt / 2));
+  $('orderExp').checked = false;
+  $('orderExpLabel').textContent = 'Expedite: arrives in ' + el + ' days instead of ' + lt + '. Fee: ' + money(3 * PO_COST) + ' plus 20% of unit cost per unit.';
+  $('orderErr').textContent = '';
+  updateOrderSummary();
+  $('orderModal').hidden = false;
+  setTimeout(() => $('orderQty').focus(), 0);
+}
+function updateOrderSummary() {
+  if (orderSku === null) return;
+  const q = Math.floor(Number($('orderQty').value) || 0), exp = $('orderExp').checked;
+  if (q <= 0) { $('orderSummary').textContent = 'Enter a quantity to see the cost.'; return; }
+  const c = game.orderCost(orderSku, q, exp), arr = game.arrivalFor(orderSku, exp);
+  $('orderSummary').innerHTML = 'Goods ' + money(c.goods) + ' + order fee ' + money(PO_COST) + (exp ? ' + expedite ' + money(c.fee) : '') + ' = <strong>' + money(c.total) + '</strong>. Cash after: ' + money(game.cash - c.total) + '. Arrives day ' + arr + '.';
+}
+function submitOrder() {
+  const r = game.placeOrder(orderSku, Number($('orderQty').value), $('orderExp').checked);
+  if (!r.ok) { $('orderErr').textContent = r.msg; return; }
+  closeOrder(); render(); drainAch();
+}
+function closeOrder() { $('orderModal').hidden = true; orderSku = null; }
+
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-act]');
+  if (b && game && !game.done) {
+    const s = Number(b.dataset.s), act = b.dataset.act;
+    if (act === 'order') openOrder(s);
+    else if (act === 'token') { const r = game.useToken(s); if (!r.ok) toast(r.msg); render(); drainAch(); }
+    else if (act === 'daf') { const v = Number(b.dataset.v); if (game.st[s].daf !== v) { game.st[s].daf = v; game.addLog('🎚️ ' + SKUS[s].name + ' DAF set to ' + v.toFixed(1) + '.'); } render(); }
+    else if (act === 'qual') { const q = game.st[s].qual; if (q.has(b.dataset.id)) q.delete(b.dataset.id); else q.add(b.dataset.id); render(); }
+    return;
+  }
+  const lvBtn = e.target.closest('.level');
+  if (lvBtn && !lvBtn.disabled) { selLevel = Number(lvBtn.dataset.lv); renderLevels(); }
+  const tab = e.target.closest('[data-tab]');
+  if (tab) { chartSku = Number(tab.dataset.tab); renderEnd(); }
+  const endAct = e.target.closest('[data-end]');
+  if (endAct) {
+    const a = endAct.dataset.end;
+    if (a === 'replay') startGame(sc.lv, sc.code);
+    else if (a === 'next') { selLevel = sc.lv + 1; startGame(sc.lv + 1, sc.code); }
+    else if (a === 'levels') { $('endModal').hidden = true; openStart(); }
+    else if (a === 'close') $('endModal').hidden = true;
+  }
+});
+$('runBtn').addEventListener('click', runDay);
+$('autoBtn').addEventListener('click', toggleAuto);
+$('restartBtn').addEventListener('click', () => { if (sc) startGame(sc.lv, sc.code); else openStart(); });
+$('levelsBtn').addEventListener('click', openStart);
+$('startGo').addEventListener('click', () => { if (isOpen(selLevel)) startGame(selLevel, $('seedInput').value); });
+$('startCancel').addEventListener('click', () => { $('startModal').hidden = true; });
+$('orderQty').addEventListener('input', updateOrderSummary);
+$('orderExp').addEventListener('change', updateOrderSummary);
+$('orderGo').addEventListener('click', submitOrder);
+$('orderCancel').addEventListener('click', closeOrder);
+document.addEventListener('keydown', e => {
+  const orderOpen = !$('orderModal').hidden;
+  if (orderOpen) { if (e.key === 'Escape') closeOrder(); else if (e.key === 'Enter') { e.preventDefault(); submitOrder(); } return; }
+  if (!$('startModal').hidden || !$('endModal').hidden) { if (e.key === 'Escape' && game) { $('startModal').hidden = true; $('endModal').hidden = true; } return; }
+  if (e.code === 'Space' && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) { e.preventDefault(); runDay(); }
+});
+
+// ---------- End of game ----------
+function finish() {
+  stopAuto();
+  bots = { ddmrp: runBot(sc, 'ddmrp'), mrp: runBot(sc, 'mrp') };
+  const p = game.totals(), b = bots.ddmrp.totals(), m = bots.mrp.totals();
+  game.earn('survivor');
+  if (p.service >= 0.95) game.earn('master_planner');
+  if (game.tokens >= 2 && p.service >= 0.95) game.earn('token_saver');
+  if (sc.L.daf) {
+    const errs = []; game.st.forEach(st => st.hist.forEach(h => errs.push(Math.abs(h.daf - h.trueF))));
+    if (mean(errs) <= 0.2) game.earn('right_sized');
+  }
+  if (sc.L.intel) {
+    sc.intel.filter(c => !c.truth).forEach(c => {
+      const hs = game.st[c.s].hist.filter(h => h.d >= c.start && h.d <= c.end);
+      if (hs.length && hs.every(h => h.daf <= 1)) game.earn('forecast_skeptic');
+    });
+  }
+  if (p.score > b.score) game.earn('beat_bot');
+  const grade = gradeFor(p, b), pass = grade !== 'C';
+  progress.passed = progress.passed || {}; progress.best = progress.best || {};
+  if (pass) progress.passed[sc.lv] = true;
+  const order = { S: 4, A: 3, B: 2, C: 1 }, prev = progress.best[sc.lv];
+  if (!prev || order[grade] > order[prev.grade] || (order[grade] === order[prev.grade] && p.score > prev.score)) progress.best[sc.lv] = { grade, score: p.score, code: sc.code };
+  saveProgress();
+  lastResult = { p, b, m, grade, pass };
+  chartSku = 0;
+  renderAch(); drainAch(); render();
+  renderEnd();
+  $('endModal').hidden = false;
+}
+
+function renderEnd() {
+  if (!lastResult) return;
+  const { p, b, m, grade, pass } = lastResult;
+  const pct = x => Math.round(x * 100) + '%';
+  const comments = { S: 'You beat the DDMRP bot on the same demand.', A: 'Close to the DDMRP bot. Tighten order timing.', B: 'Level passed. The bot still ran leaner.', C: 'Below the pass mark. Study the lessons and replay the same scenario.' };
+  const rows = [
+    ['Score', p.score, b.score, m.score, v => v.toLocaleString('en-US')],
+    ['Profit', p.profit, b.profit, m.profit, money],
+    ['Service level', p.service, b.service, m.service, pct],
+    ['Orders placed', p.pos, b.pos, m.pos, v => v],
+    ['Units short', p.short, b.short, m.short, v => v],
+    ['Avg units on hand', p.avgOnHand, b.avgOnHand, m.avgOnHand, v => Math.round(v)],
+    ['Holding cost', p.hold, b.hold, m.hold, money],
+    ['Ordering cost', p.poCost, b.poCost, m.poCost, money],
+    ['Expedite fees', p.exp, b.exp, m.exp, money],
+  ];
+  let h = '<h2 id="endTitle">Level ' + sc.lv + ' complete: ' + LEVELS[sc.lv].name + '</h2>';
+  h += '<div class="grade"><div class="g ' + grade + '">' + grade + '</div><div><p style="color:var(--ink);font-weight:600">' + comments[grade] + '</p>' +
+    '<p>Your score ' + p.score.toLocaleString('en-US') + ' vs DDMRP bot ' + b.score.toLocaleString('en-US') + '. Scenario ' + esc(sc.code) + '. Achievements: ' + game.ach.size + '.</p></div></div>';
+  h += '<div class="table-wrap"><table><thead><tr><th></th><th>You</th><th>DDMRP bot</th><th>MRP bot</th></tr></thead><tbody>' +
+    rows.map(r => '<tr><td>' + r[0] + '</td><td class="you">' + r[4](r[1]) + '</td><td>' + r[4](r[2]) + '</td><td>' + r[4](r[3]) + '</td></tr>').join('') + '</tbody></table></div>';
+  h += '<p class="small" style="margin-top:6px">DDMRP bot: resizes buffers from the last 7 days of actual demand, plans for confirmed promos only, qualifies spikes, and orders at top of yellow. MRP bot: orders from the forecast plus known customer orders, with a fixed safety stock.</p>';
+  h += '<h4>NFP over 30 days</h4><div class="tabs">' + SKUS.map((k, s) => '<button class="btn btn-small" data-tab="' + s + '" aria-pressed="' + (chartSku === s) + '">' + k.emoji + ' ' + k.name + '</button>').join('') + '</div>';
+  h += '<div class="chart-wrap">' + chartSVG(chartSku) + '</div>';
+  h += '<div class="fc-legend" style="margin-top:6px;flex-wrap:wrap"><span><i class="sw" style="background:var(--accent)"></i>You</span><span><i class="sw" style="background:var(--ink)"></i>DDMRP bot (dashed)</span><span><i class="sw" style="background:var(--muted)"></i>MRP bot (dotted)</span><span><i class="sw" style="background:var(--red)"></i>Your stockout day</span><span>Bands: your zones each day</span></div>';
+  h += '<h4>3 lessons from your game</h4><div class="lessons">' + lessons().map(l => '<p>' + l + '</p>').join('') + '</div>';
+  h += '<div class="modal-actions"><button class="btn" data-end="close">View board</button><button class="btn" data-end="levels">Levels</button><button class="btn" data-end="replay">Replay same scenario</button>' +
+    (pass && sc.lv < 4 ? '<button class="btn btn-main" data-end="next">Next level</button>' : '') + '</div>';
+  $('endBody').innerHTML = h;
+}
+
+function chartSVG(s) {
+  const ph = game.st[s].hist, bh = bots.ddmrp.st[s].hist, mh = bots.mrp.st[s].hist;
+  if (!ph.length) return '';
+  const W = 700, H = 250, pl = 40, pr = 12, pt = 10, pb = 28, iw = W - pl - pr, ih = H - pt - pb;
+  const vals = ph.concat(bh, mh).map(h => h.nfp);
+  const maxY = Math.ceil(Math.max(...ph.map(h => h.tog * 1.3), ...vals) * 1.05), minY = Math.min(0, ...vals);
+  const x = d => pl + (d - 0.5) / DAYS * iw, y = v => pt + (maxY - v) / (maxY - minY) * ih, bw = iw / DAYS;
+  let g = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="NFP by day for ' + SKUS[s].name + '">';
+  ph.forEach(hh => {
+    const x0 = pl + (hh.d - 1) * bw;
+    const band = (lo, hi, col) => { const a = y(Math.min(hi, maxY)), b = y(Math.max(lo, minY)); if (b > a) g += '<rect x="' + x0 + '" y="' + a + '" width="' + (bw + 0.3) + '" height="' + (b - a) + '" fill="' + col + '"/>'; };
+    band(minY, hh.tor, 'var(--red-soft)'); band(hh.tor, hh.toy, 'var(--yellow-soft)'); band(hh.toy, hh.tog, 'var(--green-soft)'); band(hh.tog, maxY, 'var(--blue-soft)');
+  });
+  const tickStep = maxY > 120 ? 40 : maxY > 60 ? 20 : 10;
+  for (let v = 0; v <= maxY; v += tickStep) g += '<line x1="' + pl + '" x2="' + (W - pr) + '" y1="' + y(v) + '" y2="' + y(v) + '" stroke="var(--line)" stroke-width="1"/><text x="' + (pl - 6) + '" y="' + (y(v) + 4) + '" text-anchor="end" font-size="11" fill="var(--muted)">' + v + '</text>';
+  [1, 5, 10, 15, 20, 25, 30].forEach(d => g += '<text x="' + x(d) + '" y="' + (H - 8) + '" text-anchor="middle" font-size="11" fill="var(--muted)">' + d + '</text>');
+  const line = (hs, col, dash, w) => '<polyline fill="none" stroke="' + col + '" stroke-width="' + w + '" stroke-linejoin="round"' + (dash ? ' stroke-dasharray="' + dash + '"' : '') + ' points="' + hs.map(hh => x(hh.d).toFixed(1) + ',' + y(hh.nfp).toFixed(1)).join(' ') + '"/>';
+  g += line(mh, 'var(--muted)', '2 4', 2) + line(bh, 'var(--ink)', '6 4', 2) + line(ph, 'var(--accent)', '', 3);
+  ph.filter(hh => hh.short > 0).forEach(hh => g += '<circle cx="' + x(hh.d) + '" cy="' + (y(minY) - 5) + '" r="5" fill="var(--red)"><title>Day ' + hh.d + ': ' + hh.short + ' short</title></circle>');
+  return g + '</svg>';
+}
+
+function lessons() {
+  const out = [], B = bots.ddmrp;
+  game.st.forEach((st, s) => {
+    const k = SKUS[s], b = B.st[s], margin = k.price - k.cost;
+    const extra = st.pos - b.pos;
+    if (extra >= 4) out.push({ v: extra * PO_COST, t: 'You placed ' + st.pos + ' orders for ' + k.name + '. The DDMRP bot placed ' + b.pos + '. Extra ordering cost: ' + money(extra * PO_COST) + '. Wait for NFP to reach yellow, then refill to the top of green in one order.' });
+    const extraHold = st.hold - b.hold, blueDays = st.hist.filter(h => h.zone === 'blue').length;
+    if (extraHold >= 150) out.push({ v: extraHold, t: k.name + ' holding cost reached ' + money(st.hold) + '. The bot paid ' + money(b.hold) + '. Your NFP sat above top of green on ' + blueDays + ' of 30 days.' });
+    if (st.short > 0) {
+      const lost = st.short * 2 * margin, days = st.shortDays.slice(0, 5).join(', ') + (st.shortDays.length > 5 ? ' and more' : '');
+      out.push({ v: lost, t: k.name + ' ran short by ' + st.short + ' units (day ' + days + '). Lost margin plus penalty: ' + money(lost) + '. ' + (st.missed > 0 ? 'NFP sat at or below top of yellow on ' + st.missed + ' planning days with no order placed.' : 'You ordered on every trigger day, so the buffer ran too small for the demand. Raise the DAF ahead of a rise or a longer lead time.') });
+    }
+    if (sc.L.daf) {
+      const aD = mean(st.hist.map(h => h.daf)), aT = mean(st.hist.map(h => h.trueF));
+      if (Math.abs(aD - aT) >= 0.2) out.push({ v: Math.abs(aD - aT) * 800, t: 'Your ' + k.name + ' DAF averaged ' + aD.toFixed(2) + '. Real demand ran at a factor of ' + aT.toFixed(2) + '.' + (k.fcBias ? ' The forecast for this item runs about ' + Math.round(k.fcBias * 100) + '% high. Check forecast vs actual before trusting the number.' : ' Compare the forecast with actual demand each week and adjust.') });
+    }
+    st.spikeLog.forEach(x => {
+      if (!x.was && x.short > 0 && x.p.qty >= Math.round(k.zones.red * 0.5)) out.push({ v: x.short * 2 * margin, t: 'Customer order ' + x.p.id + ' for ' + x.p.qty + ' ' + k.name + ' shipped on day ' + x.p.ship + ' without being qualified. The shelf came up ' + x.short + ' units short. Qualify big orders once they enter the lead-time horizon.' });
+    });
+  });
+  sc.intel.filter(c => !c.truth).forEach(c => {
+    const hs = game.st[c.s].hist.filter(h => h.d >= c.start && h.d <= c.end);
+    if (hs.some(h => h.daf > 1)) out.push({ v: 400, t: 'The ' + SOURCES[c.source].label + ' about a ' + SKUS[c.s].name + ' promo on days ' + c.start + ' to ' + c.end + ' was false. You raised the DAF anyway. Weigh the source before resizing a buffer.' });
+  });
+  sc.intel.filter(c => c.truth).forEach(c => {
+    const st = game.st[c.s], hs = st.hist.filter(h => h.d >= c.start && h.d <= c.end);
+    const short = hs.reduce((a, h) => a + h.short, 0);
+    if (short > 0 && hs.every(h => h.daf <= 1)) out.push({ v: short * 2 * (SKUS[c.s].price - SKUS[c.s].cost), t: 'The ' + SKUS[c.s].name + ' promo on days ' + c.start + ' to ' + c.end + ' ran as announced. Your DAF stayed at 1.0 or lower and you lost ' + short + ' units. Raise the DAF about one lead time before a confirmed promo.' });
+  });
+  const exp = game.st.reduce((a, st) => a + st.exp, 0), expN = game.st.reduce((a, st) => a + st.expN, 0);
+  if (exp > 0) out.push({ v: exp, t: 'You paid ' + money(exp) + ' in expedite fees on ' + expN + ' orders. Earlier orders at the yellow trigger avoid rush fees.' });
+  out.sort((a, b) => b.v - a.v);
+  const top = out.slice(0, 3).map(o => o.t);
+  if (!top.length) top.push('Your plan matched or beat the DDMRP bot on every item. Replay with a new scenario code or move to the next level.');
+  return top;
+}
+
+// ---------- Boot ----------
+renderAch();
+openStart();
+</script>
+</body>
+</html>

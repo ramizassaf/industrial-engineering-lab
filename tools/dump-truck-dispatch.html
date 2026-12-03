@@ -1,0 +1,1229 @@
+<!doctype html>
+<html lang="en">
+<head><script>/*ie-lab prelude*/(function(){try{var P="ie-lab:dump-truck-dispatch:",S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem;function mine(o){return o===window.localStorage}
+S.getItem=function(a){return mine(this)?g.call(this,P+a):g.call(this,a)};
+S.setItem=function(a,b){return mine(this)?s.call(this,P+a,b):s.call(this,a,b)};
+S.removeItem=function(a){return mine(this)?r.call(this,P+a):r.call(this,a)}}catch(e){}
+window.__ieOk=function(v){var h=2166136261,t="ie-lab:"+v;for(var i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619)}return (h>>>0)===3003473204}})();</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Dump Truck Dispatch: learn discrete-event simulation step by step</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600;700&family=Noto+Naskh+Arabic:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#E6EAED; --panel:#F8FAFB; --ink:#17212B; --muted:#4F5D69; --line:#C3CCD3;
+  --hazard:#F4B400; --hazard-ink:#1C1500; --loader:#B4561A; --loader-soft:#F3DFD0;
+  --scale:#12708A; --scale-soft:#D7ECF1; --road:#8C969E; --road-soft:#DDE2E5;
+  --ok:#23784A; --ok-soft:#D9F0E2; --bad:#B3261E; --bad-soft:#F8DEDB;
+  --cond:'Barlow Condensed','Arial Narrow','Roboto Condensed',sans-serif;
+  --body:'Barlow',system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;
+  color-scheme:light;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#11171C; --panel:#1A222A; --ink:#E5EBEF; --muted:#9DABB6; --line:#2D3943;
+    --hazard:#F4B400; --hazard-ink:#1C1500; --loader:#E58C4E; --loader-soft:#3A2618;
+    --scale:#52B6CF; --scale-soft:#16323B; --road:#5E6A73; --road-soft:#232D35;
+    --ok:#62C690; --ok-soft:#173326; --bad:#F08A80; --bad-soft:#3B1C1A;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#11171C; --panel:#1A222A; --ink:#E5EBEF; --muted:#9DABB6; --line:#2D3943;
+  --hazard:#F4B400; --hazard-ink:#1C1500; --loader:#E58C4E; --loader-soft:#3A2618;
+  --scale:#52B6CF; --scale-soft:#16323B; --road:#5E6A73; --road-soft:#232D35;
+  --ok:#62C690; --ok-soft:#173326; --bad:#F08A80; --bad-soft:#3B1C1A;
+  color-scheme:dark;
+}
+html{scroll-padding-top:calc(env(safe-area-inset-top,0px) + 72px)}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.5;-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--paper)}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--hazard);outline-offset:2px}
+sub{font-size:.7em}
+.wrap{max-width:1200px;margin:0 auto;padding:0 20px 56px}
+
+/* HUD */
+.hud{position:sticky;top:env(safe-area-inset-top,0px);z-index:25;background:var(--paper);border-bottom:1px solid var(--line)}
+.hud-in{max-width:1200px;margin:0 auto;padding:10px 20px;display:flex;align-items:center;gap:14px}
+.brand{font-family:var(--cond);font-weight:700;font-size:22px;line-height:1;display:flex;align-items:center;gap:10px}
+.helpbtn{width:40px;height:40px;border-radius:50%;border:2px solid var(--ink);background:var(--panel);font-family:var(--cond);font-weight:700;font-size:24px;line-height:1;display:grid;place-items:center;flex:none}
+.helpbtn[aria-pressed="true"]{background:var(--hazard);border-color:var(--hazard);color:var(--hazard-ink)}
+.arbtn{font-family:'Noto Naskh Arabic','Geeza Pro','Segoe UI',Tahoma,sans-serif;font-size:22px;padding-bottom:4px}
+.arw{text-decoration:underline;text-decoration-style:dotted;text-decoration-color:var(--hazard);text-decoration-thickness:2.5px;text-underline-offset:3px;cursor:pointer;border-radius:3px}
+.arw:hover,.arw:focus-visible{background:var(--road-soft)}
+.arpop{position:fixed;z-index:70;display:none;max-width:300px;background:var(--ink);color:var(--paper);border-radius:10px;padding:8px 12px;box-shadow:0 8px 24px rgba(0,0,0,.25);pointer-events:none}
+.arpop.on{display:block}
+.arpop .en{display:block;font-size:13px;opacity:.75}
+.arpop .arx{display:block;font-family:'Noto Naskh Arabic','Geeza Pro','Segoe UI',Tahoma,sans-serif;font-size:19px;line-height:1.6;text-align:right}
+.xp{margin-left:auto;display:flex;align-items:center;gap:12px;font-family:var(--cond);font-size:18px}
+.xp b{font-variant-numeric:tabular-nums;font-weight:700}
+.xpbar{width:120px;height:8px;background:var(--line);border-radius:4px;overflow:hidden}
+.xpbar i{display:block;height:100%;width:0;background:var(--hazard);transition:width .5s}
+.rank{color:var(--muted)}
+.hb{display:none;background:var(--hazard);color:var(--hazard-ink);text-align:center;font-weight:600;padding:6px 12px;font-size:15px}
+body.helpmode .hb{display:block}
+body.helpmode, body.helpmode *{cursor:help !important}
+body.helpmode [data-help]:hover{outline:2px dashed var(--hazard);outline-offset:2px}
+body.helpmode svg [data-help]:hover{opacity:.7}
+@media (max-width:600px){.xpbar,.rank{display:none}.brand span{font-size:18px}}
+
+/* popover */
+.pop{position:fixed;z-index:60;max-width:360px;background:var(--panel);border:2px solid var(--ink);border-radius:12px;padding:14px 16px 12px;box-shadow:0 10px 30px rgba(0,0,0,.25);display:none}
+.pop.on{display:block}
+.pop h4{margin:0 34px 6px 0;font-family:var(--cond);font-size:21px;line-height:1.1}
+.pop p{margin:0 0 6px;font-size:15.5px}
+.pop .x{position:absolute;top:8px;right:8px;width:30px;height:30px;border-radius:50%;border:1px solid var(--line);background:var(--paper);font-size:18px;line-height:1}
+@media (max-width:600px){.pop{left:10px !important;right:10px;top:auto !important;bottom:calc(env(safe-area-inset-bottom,0px) + 10px);max-width:none}}
+
+/* intro */
+.intro{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px;align-items:end;padding:32px 0 6px}
+.intro h1{font-family:var(--cond);font-weight:700;font-size:clamp(42px,7vw,82px);line-height:.92;margin:0;letter-spacing:-.01em}
+.intro h1 span:not(.arw){display:block;color:var(--muted);font-weight:500;font-size:.42em;letter-spacing:0;margin-top:14px;line-height:1.15}
+.intro p{margin:0 0 10px;max-width:58ch}
+.intro .src{color:var(--muted);font-size:15px}
+.qmark{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;border:2px solid var(--ink);font-family:var(--cond);font-weight:700;font-size:15px;vertical-align:-3px}
+@media (max-width:820px){.intro{grid-template-columns:1fr;gap:14px;padding-top:22px}}
+
+/* mission roads */
+.track{margin-top:22px}
+.track h2{font-family:var(--cond);font-weight:600;font-size:20px;margin:0 0 8px;color:var(--muted)}
+.road{position:relative;display:grid;gap:6px}
+.road.l{grid-template-columns:repeat(7,minmax(0,1fr))}
+.road.t{grid-template-columns:repeat(4,minmax(0,1fr))}
+.road::before{content:"";position:absolute;left:24px;right:24px;top:22px;height:6px;background:var(--road);border-radius:3px;z-index:0}
+.stop{position:relative;z-index:1;background:none;border:0;padding:0 4px 6px;text-align:left;display:flex;flex-direction:column;gap:6px;align-items:flex-start;border-radius:8px}
+.stop .num{width:50px;height:50px;border-radius:50%;display:grid;place-items:center;font-family:var(--cond);font-weight:700;font-size:22px;background:var(--panel);border:3px solid var(--road);color:var(--ink)}
+.stop .tt{font-family:var(--cond);font-weight:600;font-size:17px;line-height:1.1}
+.stop .st{font-size:13px;color:var(--muted)}
+.stop.done .num{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.stop.now .num{background:var(--hazard);color:var(--hazard-ink);border-color:var(--hazard)}
+.stop[disabled]{cursor:not-allowed;opacity:.5}
+@media (max-width:860px){
+  .road.l,.road.t{grid-template-columns:repeat(4,minmax(0,1fr));row-gap:14px}
+  .road::before{display:none}
+  .stop .num{width:42px;height:42px;font-size:19px}
+}
+@media (max-width:480px){.road.l,.road.t{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.badges{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 26px}
+.badge{display:flex;align-items:center;gap:8px;padding:5px 12px 5px 6px;border:1px dashed var(--line);border-radius:999px;font-size:14px;color:var(--muted);background:none}
+.badge.got{border-style:solid;border-color:var(--ink);color:var(--ink);background:var(--panel)}
+.badge .tag{fill:none;stroke:var(--line);stroke-width:2}
+.badge.got .tag{fill:var(--hazard);stroke:var(--ink)}
+
+/* generic */
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px}
+.mhead h2{font-family:var(--cond);font-weight:700;font-size:34px;line-height:1.05;margin:0 0 6px}
+.mhead p{margin:0 0 16px;max-width:72ch}
+h3{font-family:var(--cond);font-weight:600;font-size:22px;margin:0 0 8px;line-height:1.15}
+.btn{border:2px solid var(--ink);background:var(--ink);color:var(--paper);border-radius:8px;padding:9px 16px;font-weight:600}
+.btn.ghost{background:transparent;color:var(--ink)}
+.btn.small{padding:5px 12px;font-size:15px}
+.btn.stuck{border-color:var(--hazard);background:transparent;color:var(--ink)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.fb{margin:14px 0 0}
+.fb:empty{display:none}
+.msg{border-radius:8px;padding:10px 14px;font-size:16px}
+.msg+.msg{margin-top:8px}
+.msg.ok{background:var(--ok-soft);border-left:5px solid var(--ok)}
+.msg.bad{background:var(--bad-soft);border-left:5px solid var(--bad)}
+.msg.hint{background:var(--road-soft);border-left:5px solid var(--hazard)}
+.msg p{margin:0}
+.msg p+p{margin-top:6px}
+.rule{background:var(--scale-soft);border-left:5px solid var(--scale);border-radius:8px;padding:10px 14px;margin:6px 0 12px;font-size:16px}
+.rule p{margin:0}
+.rule p+p{margin-top:6px}
+.rule ol{margin:4px 0 0;padding-left:20px}
+details.ruled{margin:4px 0 12px;font-size:15.5px}
+details.ruled summary{cursor:pointer;font-weight:600}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+
+/* lessons */
+.lesson{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:16px;align-items:start}
+.lesson.novis{grid-template-columns:minmax(0,760px)}
+.ltext{position:sticky;top:calc(env(safe-area-inset-top,0px) + 70px)}
+.ltext p{margin:0 0 10px}
+.ltext ul{margin:0 0 10px;padding-left:20px}
+.ltext li+li{margin-top:4px}
+.lnav{display:flex;justify-content:space-between;gap:10px;margin-top:16px;border-top:1px solid var(--line);padding-top:12px}
+.tip{font-size:15px;color:var(--muted);border-top:1px dashed var(--line);padding-top:8px;margin-top:10px}
+@media (max-width:900px){.lesson{grid-template-columns:minmax(0,1fr)}.ltext{position:static}}
+.demo{margin-top:12px}
+.demotext{margin-top:10px}
+
+/* quiz */
+.quiz{max-width:760px}
+.lcheck .quiz{max-width:none;margin-top:12px;padding:14px;background:var(--paper)}
+.qhead{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:15px;margin-bottom:8px;gap:10px}
+.dots{display:flex;gap:5px}
+.dots i{width:10px;height:10px;border-radius:50%;background:var(--line)}
+.dots i.on{background:var(--hazard)}
+.dots i.done{background:var(--ink)}
+.qtext{font-size:18px;font-weight:500;margin:4px 0 12px}
+.answers{display:grid;gap:8px}
+.ans{border:2px solid var(--line);background:var(--panel);border-radius:10px;padding:9px 14px;text-align:left;font-size:16px}
+.ans.right{border-color:var(--ok);background:var(--ok-soft)}
+.ans.wrong{border-color:var(--bad);background:var(--bad-soft);text-decoration:line-through;opacity:.8}
+.numin{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+input[type=number]{width:120px;padding:8px 10px;border:2px solid var(--line);border-radius:8px;background:var(--paper);font-variant-numeric:tabular-nums;font-size:18px}
+input[type=number]:focus{border-color:var(--hazard);outline:none}
+.tk-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+
+/* distribution tables and roller */
+.dtables{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.dt th,.dt td{padding:5px 8px;text-align:right;border-bottom:1px solid var(--line);font-size:15px}
+.dt th{font-family:var(--cond);font-weight:600;font-size:15px;color:var(--muted)}
+.dt caption{text-align:left;font-family:var(--cond);font-weight:600;font-size:18px;padding-bottom:4px}
+.dt tr.lit td{background:var(--hazard);color:var(--hazard-ink);font-weight:700}
+.roller{display:flex;gap:14px;align-items:center;margin-top:14px;flex-wrap:wrap}
+.die{width:64px;height:64px;border-radius:12px;border:3px solid var(--ink);display:grid;place-items:center;font-family:var(--cond);font-size:40px;font-weight:700;background:var(--panel)}
+.rollres{font-size:17px}
+
+/* logic cards */
+.logic{display:grid;gap:10px}
+.lcard{background:var(--panel);border:1px solid var(--line);border-top:6px solid var(--road);border-radius:10px;padding:12px 14px}
+.lcard.el{border-top-color:var(--loader)}
+.lcard.ew{border-top-color:var(--scale)}
+.lcard ol{margin:0;padding-left:20px;font-size:15.5px}
+
+/* board */
+.dash{display:flex;gap:10px;align-items:stretch;flex-wrap:wrap;margin-bottom:8px}
+.clock{background:var(--hazard);color:var(--hazard-ink);border-radius:10px;padding:6px 14px 8px;display:flex;align-items:baseline;gap:8px;min-width:160px}
+.clock .lb{font-size:14px;font-weight:600;align-self:center;line-height:1.1}
+.clock .v{font-family:var(--cond);font-weight:700;font-size:52px;line-height:1;font-variant-numeric:tabular-nums}
+.clock .u{font-family:var(--cond);font-weight:600;font-size:20px}
+.meter{border:1px solid var(--line);border-radius:10px;padding:6px 12px;display:flex;flex-direction:column;justify-content:center;min-width:110px}
+.meter span{font-size:14px;color:var(--muted)}
+.meter b{font-family:var(--cond);font-size:30px;line-height:1;font-variant-numeric:tabular-nums}
+.meter.l b{color:var(--loader)}
+.meter.s b{color:var(--scale)}
+.counters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:6px}
+.counters div{border-top:2px solid var(--line);padding-top:4px;font-size:14px;color:var(--muted);line-height:1.25}
+.counters b{display:block;font-family:var(--cond);font-size:26px;color:var(--ink);line-height:1.1;font-variant-numeric:tabular-nums}
+.yard{width:100%;height:auto;display:block}
+.yard .roadway{fill:none;stroke:var(--road);stroke-width:20;stroke-linejoin:round}
+.yard .centerline{fill:none;stroke:var(--panel);stroke-width:1.5;stroke-dasharray:8 8;pointer-events:none}
+.yard .lane{fill:var(--road-soft);stroke:var(--road);stroke-width:1}
+.yard .bay{fill:var(--loader-soft);stroke:var(--loader);stroke-width:2}
+.yard .scalebox{fill:var(--scale-soft);stroke:var(--scale);stroke-width:2}
+.yard .link{fill:none;stroke:var(--road);stroke-width:2}
+.yard text{fill:var(--muted);font-family:var(--body);font-size:12.5px}
+.yard text.fac{font-family:var(--cond);font-weight:600;font-size:15px;fill:var(--ink)}
+.yard .hl .lane,.yard .hl .bay,.yard .hl .scalebox{stroke:var(--hazard);stroke-width:5}
+.yard .hl .roadway{stroke:var(--hazard)}
+.truck{transition:transform .8s cubic-bezier(.4,.1,.2,1)}
+.truck .bed{fill:var(--ink)}
+.truck .cab{fill:var(--muted)}
+.truck .wh{fill:var(--panel);stroke:var(--ink);stroke-width:2}
+.truck .tl{fill:var(--paper);font-family:var(--cond);font-weight:700;font-size:12px;text-anchor:middle;pointer-events:none}
+.truck.hot .bed{fill:var(--hazard)}
+.truck.hot .tl{fill:var(--hazard-ink)}
+
+/* activity chips */
+.acts .arow{display:flex;align-items:center;gap:10px;margin:8px 0;flex-wrap:wrap}
+.acts .an{width:76px;font-family:var(--cond);font-weight:600;font-size:17px}
+.acts .cs{display:flex;flex-wrap:wrap;gap:5px}
+.ac{min-width:46px;border:2px solid var(--line);border-radius:6px;padding:2px 6px 1px;text-align:center;font-variant-numeric:tabular-nums;position:relative;background:none}
+.ac b{display:block;font-family:var(--cond);font-size:19px;line-height:1.1}
+.ac small{display:block;font-size:11px;color:var(--muted);line-height:1.2;min-height:13px}
+.ac .dg{position:absolute;top:-8px;left:-6px;background:var(--panel);border:1px solid var(--line);border-radius:4px;font-size:10px;padding:0 3px;color:var(--muted)}
+.ac.used{opacity:.5;border-style:dashed}
+.ac.next{border-color:var(--hazard);box-shadow:0 0 0 2px var(--hazard) inset}
+
+/* simulation */
+.problem{margin-bottom:16px}
+.problem ul{margin:6px 0 0;padding-left:20px}
+.sim{display:grid;gap:16px;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);grid-template-areas:"left task";align-items:start}
+.simleft{grid-area:left;display:grid;gap:16px;grid-template-columns:minmax(0,1fr);min-width:0}
+.logp{min-width:0}
+.boardp{padding:14px}
+.task{grid-area:task;position:sticky;top:calc(env(safe-area-inset-top,0px) + 68px);max-height:calc(100vh - env(safe-area-inset-top,0px) - 84px);overflow-y:auto;overscroll-behavior:contain}
+@media (max-width:920px){
+  .sim{grid-template-columns:minmax(0,1fr);grid-template-areas:none}
+  .simleft{display:contents}
+  .sim>*,.simleft>*{grid-area:auto !important}
+  .boardp{order:1}.task{order:2}.sim .acts{order:3}.logp{order:4}
+  .task{position:static;max-height:none;overflow:visible}
+}
+.task .tk-top{display:flex;justify-content:space-between;color:var(--muted);font-size:15px;gap:8px}
+.phases{list-style:none;padding:0;margin:10px 0 12px;display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+.phases li{font-size:13px;color:var(--muted);border-top:4px solid var(--line);padding-top:3px}
+.phases li.done{border-top-color:var(--ink);color:var(--ink)}
+.phases li.now{border-top-color:var(--hazard);color:var(--ink);font-weight:600}
+.task h2{font-family:var(--cond);font-weight:700;font-size:28px;line-height:1.05;margin:0 0 6px}
+.task p{margin:0 0 10px}
+.evnote{font-family:var(--cond);font-size:22px;font-weight:600;margin:2px 0 10px}
+.tickets{display:grid;gap:6px;margin:8px 0}
+.ticket{display:flex;justify-content:space-between;align-items:center;gap:10px;border:2px solid var(--line);border-left-width:7px;background:var(--panel);border-radius:8px;padding:7px 12px;text-align:left;width:100%}
+.ticket .e{font-family:var(--cond);font-size:20px;font-weight:600;font-variant-numeric:tabular-nums}
+.ticket .m{font-size:13px;color:var(--muted);text-align:right}
+.t-EL{border-left-color:var(--loader)!important}
+.t-EW{border-left-color:var(--scale)!important}
+.t-ALQ{border-left-color:var(--road)!important}
+.ticket.right{border-color:var(--ok);background:var(--ok-soft)}
+.ticket.wrong{border-color:var(--bad);background:var(--bad-soft);opacity:.75}
+.ticket.new{background:var(--road-soft)}
+.ticket.top{border-color:var(--hazard)}
+.felbox{margin-top:16px;border-top:1px solid var(--line);padding-top:12px}
+.given{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 12px}
+.given span{background:var(--road-soft);border-radius:6px;padding:3px 9px;font-size:15px;font-variant-numeric:tabular-nums}
+.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.fields label{display:flex;flex-direction:column;gap:4px;font-size:15px;font-weight:600}
+.fields input{width:100%}
+.stepper{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.stp{border:2px solid var(--line);border-radius:10px;padding:6px;text-align:center}
+.stp.off{border-color:var(--bad)}
+.stp .k{font-size:14px;font-weight:600}
+.stp .was{font-size:12px;color:var(--muted)}
+.stp .val{font-family:var(--cond);font-size:34px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
+.stp .pm{display:flex;justify-content:center;gap:6px;margin-top:4px}
+.stp .pm button{width:34px;height:30px;border:1px solid var(--line);background:var(--paper);border-radius:6px;font-weight:700;font-size:18px;line-height:1}
+.cnt{display:flex;gap:8px}
+.cnt .ans{min-width:60px;text-align:center}
+.sched{display:grid;gap:8px;margin-top:10px}
+.sline{border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+.sline .why{font-size:14px;color:var(--muted)}
+.sline .eq{display:flex;align-items:center;gap:6px;font-family:var(--cond);font-size:21px;font-weight:600;flex-wrap:wrap}
+.sline input{width:90px}
+.watch{display:flex;gap:0;margin:12px 0 0;border:2px solid var(--ink);border-radius:9px;overflow:hidden;width:max-content;max-width:100%}
+.watch button{border:0;background:transparent;padding:6px 12px;font-size:15px;font-weight:600}
+.watch button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+.logp summary{cursor:pointer;font-family:var(--cond);font-weight:600;font-size:20px}
+.tablewrap{overflow-x:auto;margin-top:10px}
+.log{min-width:820px}
+.log th,.log td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top;font-size:14px}
+.log th{font-family:var(--cond);font-weight:600;font-size:15px;color:var(--muted)}
+.log td.n{text-align:right}
+.log td div{white-space:nowrap}
+.log tr.fresh td{background:var(--road-soft)}
+.big{font-family:var(--cond);font-size:44px;font-weight:700;line-height:1}
+.chartwrap svg{width:100%;height:auto;display:block}
+.chartwrap .axis{stroke:var(--line);stroke-width:1}
+.chartwrap .stepl{fill:none;stroke:var(--loader);stroke-width:2.5}
+.chartwrap .stepw{fill:none;stroke:var(--scale);stroke-width:2.5}
+.chartwrap .areal{fill:var(--loader-soft)}
+.chartwrap .areaw{fill:var(--scale-soft)}
+.chartwrap text{fill:var(--muted);font-size:12px;font-family:var(--body)}
+.chartwrap .cur{stroke:var(--hazard);stroke-width:3}
+.chartwrap input[type=range]{width:100%;accent-color:var(--hazard)}
+.chartout{display:flex;gap:16px;flex-wrap:wrap;font-size:16px;margin-top:6px}
+footer{margin-top:40px;padding-top:16px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;color:var(--muted);font-size:14px}
+footer label{display:flex;gap:6px;align-items:center}
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 18px);transform:translate(-50%,30px);opacity:0;background:var(--ink);color:var(--paper);padding:8px 16px;border-radius:999px;font-weight:600;transition:transform .3s,opacity .3s;z-index:40;pointer-events:none}
+.toast.on{transform:translate(-50%,0);opacity:1}
+.sr{position:absolute;left:-9999px}
+@media (prefers-reduced-motion: reduce){
+  .truck,.toast,.xpbar i{transition:none}
+}
+</style>
+</head>
+<body>
+<header class="hud">
+  <div class="hud-in">
+    <div class="brand" data-help="brand">
+      <svg width="34" height="22" viewBox="-22 -14 44 26" aria-hidden="true"><path d="M-20,-12 L8,-12 L4,4 L-20,4 Z" fill="var(--hazard)"/><rect x="8" y="-6" width="12" height="10" rx="2" fill="var(--ink)"/><circle cx="-12" cy="7" r="4" fill="var(--panel)" stroke="var(--ink)" stroke-width="2"/><circle cx="12" cy="7" r="4" fill="var(--panel)" stroke="var(--ink)" stroke-width="2"/></svg>
+      <span>Dump Truck Dispatch</span>
+    </div>
+    <button class="helpbtn" id="helpBtn" aria-pressed="false" aria-label="Explain something: press this, then press anything on the page" title="Explain something" data-help="help">?</button>
+    <button class="helpbtn arbtn" id="arBtn" aria-pressed="false" aria-label="Arabic meanings: underline harder English words" title="معاني الكلمات بالعربية" data-help="arabic" lang="ar">ع</button>
+    <div class="xp" data-help="xp">
+      <span class="rank" id="rank">Trainee</span>
+      <div class="xpbar" aria-hidden="true"><i id="xpbar"></i></div>
+      <span><b id="xp">0</b> XP</span>
+    </div>
+  </div>
+  <div class="hb" role="status">Help is on. Press anything on the page to see what it means. Press Esc to cancel.</div>
+</header>
+
+<main class="wrap">
+  <section class="intro">
+    <h1>Learn to run a simulation by hand<span>Discrete-event simulation, one small step at a time</span></h1>
+    <div>
+      <p>Seven short lessons walk you through the dump-truck example step by step. Then four test problems check you on new mines with different trucks, loaders, scales and times.</p>
+      <p>Stuck on a move? Press <b>I’m stuck</b> for help in three steps. Unsure what something means? Press <span class="qmark" aria-hidden="true">?</span> at the top, then press the thing. Want Arabic meanings? Press <b lang="ar">ع</b>, then tap any underlined word.</p>
+      <p class="src">Based on Example 3.5, Banks, Carson, Nelson and Nicol, Discrete-Event System Simulation.</p>
+    </div>
+  </section>
+
+  <div class="track"><h2>Learn</h2><nav class="road l" id="roadL" aria-label="Lessons"></nav></div>
+  <div class="track"><h2>Test yourself on new problems</h2><nav class="road t" id="roadT" aria-label="Tests"></nav></div>
+  <div class="badges" id="badges" aria-label="Badges" data-help="badges"></div>
+
+  <section id="mission" tabindex="-1"></section>
+
+  <footer>
+    <span>Progress saves in this browser only.</span>
+    <div class="row">
+      <label data-help="teacher"><input type="checkbox" id="unlockAll"> Open everything (teacher view)</label>
+      <button class="btn ghost small" id="reset" data-help="reset">Reset progress</button>
+    </div>
+  </footer>
+</main>
+<div class="toast" id="toast" role="status"></div>
+<div class="arpop" id="arpop" role="tooltip"></div>
+<div class="pop" id="pop" role="dialog" aria-modal="false" aria-labelledby="popT"><button class="x" id="popX" aria-label="Close">&times;</button><h4 id="popT"></h4><div id="popB"></div></div>
+<script>
+/*ENGINE-START*/
+const TABLES = {
+  load:{name:'Loading time', short:'Loading', act:'loading', rows:[{t:5,p:.30,c:.30,r:'1-3',d:[1,2,3]},{t:10,p:.50,c:.80,r:'4-8',d:[4,5,6,7,8]},{t:15,p:.20,c:1,r:'9-0',d:[9,0]}]},
+  weigh:{name:'Weighing time', short:'Weighing', act:'weighing', rows:[{t:12,p:.70,c:.70,r:'1-7',d:[1,2,3,4,5,6,7]},{t:16,p:.30,c:1,r:'8-0',d:[8,9,0]}]},
+  travel:{name:'Travel time', short:'Travel', act:'travel', rows:[{t:40,p:.40,c:.40,r:'1-4',d:[1,2,3,4]},{t:60,p:.30,c:.70,r:'5-7',d:[5,6,7]},{t:80,p:.20,c:.90,r:'8-9',d:[8,9]},{t:100,p:.10,c:1,r:'0',d:[0]}]}
+};
+function decode(kind,d){ return TABLES[kind].rows.find(r=>r.d.includes(d)).t; }
+const BOOK_CFG = {
+  id:'book', title:'Example 3.5: the dump-truck problem',
+  trucks:['DT1','DT2','DT3','DT4','DT5','DT6'], nLoaders:2, nScales:1,
+  init:{lq:['DT4','DT5','DT6'], bays:['DT2','DT3'], wq:[], scales:['DT1'], travel:[]},
+  lists:{load:[10,5,5,10,15,10,10], weigh:[12,12,12,16,12,16], travel:[60,100,40,40,80]},
+  stop:76
+};
+function placeName(kind,i,n){ return kind==='bay' ? (n===1?'the loader':'loader '+'AB'[i]) : (n===1?'the scale':'scale '+'AB'[i]); }
+function simulate(cfg){
+  const lists=cfg.lists, nL=cfg.nLoaders, nS=cfg.nScales;
+  let clock=0, BL=0, BS=0, seq=0;
+  const ptr={load:0,weigh:0,travel:0}, usage={load:[],weigh:[],travel:[]};
+  const pad=(a,n)=>{ const b=(a||[]).slice(0,n); while(b.length<n) b.push(null); return b; };
+  const S={lq:(cfg.init.lq||[]).slice(), bays:pad(cfg.init.bays,nL), wq:(cfg.init.wq||[]).slice(), scales:pad(cfg.init.scales,nS), travel:[]};
+  let fel=[];
+  const cmp=(a,b)=>a.time-b.time || a.seq-b.seq;
+  const take=(k,truck)=>{ const i=ptr[k]; if(i>=lists[k].length) throw new Error('Activity list ran out: '+k); ptr[k]++; usage[k][i]=truck; return {v:lists[k][i], i}; };
+  const sched=(type,dur,truck,act,i,why)=>{ const e={type,time:clock+dur,truck,seq:++seq,at:clock,dur,act,i,why}; fel.push(e); return e; };
+  const cnt=()=>({LQ:S.lq.length, L:S.bays.filter(Boolean).length, WQ:S.wq.length, W:S.scales.filter(Boolean).length});
+  const snap=()=>({clock,BL,BS,
+    S:{lq:S.lq.slice(),bays:S.bays.slice(),wq:S.wq.slice(),scales:S.scales.slice(),travel:S.travel.map(x=>Object.assign({},x))},
+    fel:fel.slice().sort(cmp).map(e=>Object.assign({},e)), ptr:Object.assign({},ptr), n:cnt()});
+  S.bays.forEach(id=>{ if(id){ const a=take('load',id); sched('EL',a.v,id,'load',a.i,''); } });
+  S.scales.forEach(id=>{ if(id){ const a=take('weigh',id); sched('EW',a.v,id,'weigh',a.i,''); } });
+  (cfg.init.travel||[]).forEach(x=>{ S.travel.push({id:x.id,depart:x.depart,arrive:x.arrive}); sched('ALQ',x.arrive,x.id,null,null,''); });
+  const init=snap(), steps=[];
+  const bay=i=>placeName('bay',i,nL), sc=i=>placeName('scale',i,nS);
+  while(fel.length){
+    fel.sort(cmp);
+    const ev=fel[0];
+    if(cfg.stop!=null && ev.time>cfg.stop) break;
+    if(cfg.maxEvents && steps.length>=cfg.maxEvents) break;
+    const before=snap();
+    fel.shift();
+    const dt=ev.time-clock, Lold=before.n.L, Wold=before.n.W;
+    BL+=Lold*dt; BS+=Wold*dt; clock=ev.time;
+    const created=[], story=[], j=ev.truck;
+    if(ev.type==='EL'){
+      const b=S.bays.indexOf(j); S.bays[b]=null;
+      story.push(j+' finishes loading and leaves '+bay(b)+'.');
+      const f=S.scales.indexOf(null);
+      if(f>=0){ S.scales[f]=j; const w=take('weigh',j);
+        created.push(sched('EW',w.v,j,'weigh',w.i,j+' starts weighing on '+sc(f)));
+        story.push((nS===1?'The scale is':sc(f)[0].toUpperCase()+sc(f).slice(1)+' is')+' free, so '+j+' starts weighing right away.'); }
+      else { S.wq.push(j); story.push((nS===1?'The scale is busy':'Both scales are busy')+', so '+j+' joins the weigh queue.'); }
+      if(S.lq.length){ const k=S.lq.shift(); S.bays[b]=k; const l=take('load',k);
+        created.push(sched('EL',l.v,k,'load',l.i,k+' leaves the loader queue and starts loading'));
+        story.push(k+' was first in the loader queue, so '+k+' moves onto '+bay(b)+'.'); }
+      else story.push('Nobody waits in the loader queue, so '+bay(b)+' goes idle.');
+    } else if(ev.type==='EW'){
+      const f=S.scales.indexOf(j); S.scales[f]=null; const tr=take('travel',j);
+      S.travel.push({id:j, depart:clock, arrive:clock+tr.v});
+      created.push(sched('ALQ',tr.v,j,'travel',tr.i,j+' leaves the scale and starts the round trip'));
+      story.push(j+' finishes weighing and drives off to the railroad.');
+      if(S.wq.length){ const k=S.wq.shift(); S.scales[f]=k; const w=take('weigh',k);
+        created.push(sched('EW',w.v,k,'weigh',w.i,k+' moves from the weigh queue onto the scale'));
+        story.push(k+' was first in the weigh queue, so '+k+' moves onto '+sc(f)+'.'); }
+      else story.push('Nobody waits in the weigh queue, so '+sc(f)+' goes idle.');
+    } else {
+      S.travel=S.travel.filter(x=>x.id!==j);
+      const f=S.bays.indexOf(null);
+      if(f>=0){ S.bays[f]=j; const l=take('load',j);
+        created.push(sched('EL',l.v,j,'load',l.i,j+' finds a free loader and starts loading'));
+        story.push(j+' comes back from the railroad. '+bay(f)[0].toUpperCase()+bay(f).slice(1)+' is free, so '+j+' starts loading right away.'); }
+      else { S.lq.push(j); story.push(j+' comes back from the railroad. '+(nL===1?'The loader is busy':'Both loaders are busy')+', so '+j+' joins the loader queue.'); }
+    }
+    steps.push({ev, before, after:snap(), created, dt, Lold, Wold, story});
+  }
+  return {cfg, init, steps, usage, final:snap()};
+}
+/*ENGINE-END*/
+
+/* ---------- tiny helpers ---------- */
+const $=(s,r)=>(r||document).querySelector(s);
+const $$=(s,r)=>Array.from((r||document).querySelectorAll(s));
+const deep=o=>JSON.parse(JSON.stringify(o));
+const shuffle=a=>{ const b=a.slice(); for(let i=b.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [b[i],b[j]]=[b[j],b[i]]; } return b; };
+const reduced=()=>window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const ok=t=>'<div class="msg ok">'+t+'</div>';
+const bad=t=>'<div class="msg bad">'+t+'</div>';
+const hint=t=>'<div class="msg hint">'+t+'</div>';
+const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+const EVN={EL:'ends loading', EW:'ends weighing', ALQ:'arrives back at the loader queue'};
+const evs=(e,expr)=>'('+e.type+', '+(expr&&e.dur!=null?e.at+' + '+e.dur:e.time)+', '+e.truck+')';
+function mkBtn(label,cls,help){ const b=document.createElement('button'); b.className='btn'+(cls?' '+cls:''); b.textContent=label; if(help) b.dataset.help=help; return b; }
+
+/* ---------- storage, XP, badges ---------- */
+const KEY='dumptruck-des-v2';
+let save={awards:{}, badges:{}, done:{}, unlockAll:false, watch:false, helps:0};
+try{ const r=localStorage.getItem(KEY); if(r) save=Object.assign(save, JSON.parse(r)); }catch(e){}
+function persist(){ try{ localStorage.setItem(KEY, JSON.stringify(save)); }catch(e){} }
+const RANKS=[{n:'Trainee',x:0},{n:'Dispatcher',x:100},{n:'Yard chief',x:500},{n:'Simulation engineer',x:1000}];
+const BADGES=[
+  {id:'L1', name:'First look', how:'Finish lesson 1'},
+  {id:'L3', name:'Event thinker', how:'Finish lesson 3'},
+  {id:'L6', name:'Guided run', how:'Finish the guided run in lesson 6'},
+  {id:'L7', name:'Results reader', how:'Finish lesson 7'},
+  {id:'T1', name:'Quarry pass', how:'Finish test 1'},
+  {id:'T2', name:'One-loader pass', how:'Finish test 2'},
+  {id:'T3', name:'Two-scale pass', how:'Finish test 3'},
+  {id:'T4', name:'Surprise pass', how:'Finish test 4'},
+  {id:'clean', name:'No help needed', how:'Finish a test with full marks'},
+  {id:'curious', name:'Curious', how:'Use the ? button 5 times'}
+];
+const xpTotal=()=>Object.values(save.awards).reduce((a,b)=>a+b,0);
+let toastTimer=null;
+function toast(t){ const el=$('#toast'); el.textContent=t; el.classList.add('on'); clearTimeout(toastTimer); toastTimer=setTimeout(()=>el.classList.remove('on'),1700); }
+function award(id,pts){ const prev=save.awards[id]||0; if(pts>prev){ save.awards[id]=pts; persist(); toast('+'+(pts-prev)+' XP'); renderHUD(); } }
+function giveBadge(id){ if(save.badges[id]) return; save.badges[id]=true; persist(); const b=BADGES.find(x=>x.id===id); setTimeout(()=>toast('Badge earned: '+b.name),900); renderBadges(); }
+function rankOf(xp){ let r=RANKS[0], nx=RANKS[1]; RANKS.forEach((k,i)=>{ if(xp>=k.x){ r=k; nx=RANKS[i+1]||null; } }); return {r,nx}; }
+function renderHUD(){ const xp=xpTotal(); $('#xp').textContent=xp; const {r,nx}=rankOf(xp); $('#rank').textContent=r.n; $('#xpbar').style.width=(nx?Math.min(100,(xp-r.x)/(nx.x-r.x)*100):100)+'%'; }
+function renderBadges(){
+  $('#badges').innerHTML=BADGES.map(b=>'<span class="badge'+(save.badges[b.id]?' got':'')+'" data-help="badge" data-b="'+b.id+'"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path class="tag" d="M11 2 L19 6.5 V15.5 L11 20 L3 15.5 V6.5 Z"/></svg>'+b.name+(save.badges[b.id]?'':'<span class="sr">, not earned yet</span>')+'</span>').join('');
+}
+
+/* ---------- the ? help system ---------- */
+const COLS={clock:['Clock t','The time of the event this row records.'],LQ:['LQ','Trucks waiting in the loader queue right after the event.'],L:['L','Trucks being loaded right after the event.'],WQ:['WQ','Trucks waiting in the weigh queue right after the event.'],W:['W','Trucks being weighed right after the event.'],lql:['Loader queue','Which trucks wait for a loader, first in line on top.'],wql:['Weigh queue','Which trucks wait for the scale, first in line on top.'],fel:['Future event list','All notices waiting after this event, earliest first. A notice written like (EL, 5 + 5, DT4) was created in this row: now + activity time.'],BL:['B_L','Total loader busy minutes up to this row.'],BS:['B_S','Total scale busy minutes up to this row.']};
+function truckWhere(svg,id){
+  const v=svg&&svg._view, cfg=svg&&svg._cfg; if(!v) return null;
+  const S=v.S, f=(type)=>v.fel.find(e=>e.truck===id&&e.type===type);
+  let i=S.lq.indexOf(id); if(i>=0) return id+' waits in the loader queue, place '+(i+1)+' in line. '+(i===0?'It takes the next loader that frees up.':'It starts loading after the '+i+' truck'+(i>1?'s':'')+' ahead of it.');
+  i=S.bays.indexOf(id); if(i>=0){ const e=f('EL'); return id+' is loading on '+placeName('bay',i,cfg.nLoaders)+'.'+(e?' Loading ends at t = '+e.time+', shown by the notice '+evs(e)+'.':''); }
+  i=S.scales.indexOf(id); if(i>=0){ const e=f('EW'); return id+' is on '+placeName('scale',i,cfg.nScales)+'.'+(e?' Weighing ends at t = '+e.time+', shown by the notice '+evs(e)+'.':''); }
+  i=S.wq.indexOf(id); if(i>=0) return id+' waits in the weigh queue, place '+(i+1)+' in line. '+(i===0?'It takes the next scale opening.':'It gets weighed after the '+i+' truck'+(i>1?'s':'')+' ahead of it.');
+  const tr=S.travel.find(x=>x.id===id); if(tr) return id+' is on the round trip to the railroad. It unloads there and comes back to the loader queue at t = '+tr.arrive+'.';
+  return id+' is being handled by the current event.';
+}
+const HELP={
+  arabic:{t:'The ع button: Arabic meanings',d:'Press ع to underline the harder English words (above level B1) with a dotted yellow line. Then hover over or tap an underlined word to see its meaning in Arabic. Press ع again to hide the lines.'},
+  help:{t:'The ? button',d:'Press ?, then press anything on the page: a truck, a number, a box, a button. A note explains it. Press Esc to cancel.'},
+  brand:{t:'Dump Truck Dispatch',d:'A step-by-step tutorial for event-scheduling simulation, built on Example 3.5 from Banks et al.'},
+  xp:{t:'XP and rank',d:'Lessons give 20 XP when you finish them. Tests give up to 10 XP per move. Each help step or wrong try lowers the XP for that move. More XP raises your rank.'},
+  badges:{t:'Badges',d:'Badges mark milestones. Grey ones are still open. Press ? then a badge to see how to earn it.'},
+  badge:el=>{ const b=BADGES.find(x=>x.id===el.dataset.b); return {t:'Badge: '+b.name, d:(save.badges[b.id]?'Earned. ':'Not earned yet. ')+'How: '+b.how+'.'}; },
+  teacher:{t:'Teacher view',d:'Opens every lesson and test at once, so you can jump straight to any part in class.'},
+  reset:{t:'Reset progress',d:'Erases XP, badges and finished lessons in this browser.'},
+  stop:el=>{ const m=MISSIONS.find(x=>x.id===el.dataset.m); return {t:m.t, d:m.help+(el.disabled?' Locked: finish the step before it, or tick teacher view at the bottom.':'')}; },
+  clock:{t:'Simulation clock t',d:'The simulated time in minutes. The clock never ticks minute by minute. It jumps from one event straight to the next event on the future event list.'},
+  bl:{t:'B_L, loader busy time',d:'Total minutes of loader work so far, all loaders added together. Two loaders busy for 5 minutes add 10. At the end, loader utilization = B_L divided by (number of loaders × end time).'},
+  bs:{t:'B_S, scale busy time',d:'Total minutes of scale work so far. One busy scale for 5 minutes adds 5. At the end, scale utilization = B_S divided by (number of scales × end time).'},
+  cLQ:{t:'LQ(t)',d:'How many trucks wait in the loader queue right now.'},
+  cL:{t:'L(t)',d:'How many trucks are being loaded right now. It can never exceed the number of loaders.'},
+  cWQ:{t:'WQ(t)',d:'How many trucks wait in the weigh queue right now.'},
+  cW:{t:'W(t)',d:'How many trucks are being weighed right now. With one scale it is 0 or 1.'},
+  loaderq:{t:'Loader queue',d:'Trucks back from the railroad wait here for a free loader. First come, first served. LQ(t) counts them.'},
+  loader:el=>{ const svg=el.closest('svg'); const i=+el.dataset.i; const id=svg&&svg._view?svg._view.S.bays[i]:null; return {t:cap(placeName('bay',i,svg._cfg.nLoaders)), d:'A loader fills one truck at a time. The time comes from the loading-time list. '+(id?'Right now it loads '+id+'.':'Right now it is idle.')}; },
+  weighq:{t:'Weigh queue',d:'Loaded trucks wait here when the scale is busy. First come, first served. WQ(t) counts them. The drive from loader to scale takes zero time in this model.'},
+  scale:el=>{ const svg=el.closest('svg'); const i=+el.dataset.i; const id=svg&&svg._view?svg._view.S.scales[i]:null; return {t:cap(placeName('scale',i,svg._cfg.nScales)), d:'The scale weighs one truck at a time. The time comes from the weighing-time list. '+(id?'Right now it weighs '+id+'.':'Right now it is idle.')}; },
+  road:{t:'Round trip',d:'After weighing, a truck drives to the railroad, unloads, and comes back. The whole trip is one travel time. It ends with an ALQ event: the truck arrives at the loader queue.'},
+  truck:el=>({t:'Truck '+el.dataset.id, d:truckWhere(el.closest('svg'),el.dataset.id)||'A dump truck. Each truck is an entity the model tracks by name.'}),
+  ticket:el=>{ const d=el.dataset; const what={EL:'ends loading',EW:'ends weighing',ALQ:'arrives back at the loader queue'}[d.type];
+    return {t:'Event notice ('+d.type+', '+d.time+', '+d.truck+')', d:'<p>Read it as: at t = '+d.time+', '+d.truck+' '+what+'.</p><p>'+(d.dur?'The model wrote this notice at t = '+d.at+', when '+d.truck+' started an activity of '+d.dur+' minutes: '+d.at+' + '+d.dur+' = '+d.time+'.':'This notice was part of the starting conditions.')+'</p>'}; },
+  fel:{t:'Future event list (FEL)',d:'A to-do list of future events, sorted by time. The top notice is the next event. When two notices share a time, the one written first goes first.'},
+  acts:{t:'Activity times',d:'The times already drawn from the random digits, in the order the model uses them. Each new activity takes the next unused value in its row. Dashed values are used. The outlined value is next.'},
+  chip:el=>{ const d=el.dataset, nm=TABLES[d.k].short.toLowerCase();
+    return {t:TABLES[d.k].name+': '+d.v+' minutes', d:(d.used?d.used+' used this value.':(d.next?'This is the next '+nm+' time. The next truck that starts '+TABLES[d.k].act+' gets '+d.v+' minutes.':'Not used yet. It waits behind the outlined value.'))+(d.dg?' Random digit '+d.dg+' produced it.':'')}; },
+  phases:{t:'The four moves',d:'Every event takes the same four moves. 1 Clock: jump to the next event. 2 Busy time: add busy minutes for the gap. 3 State: move the trucks and update the counts. 4 Schedule: write notices for activities that start.'},
+  rule:{t:'Rule box',d:'The rule for this move, in plain words. Read it first, then apply it to the numbers in front of you.'},
+  stuck:{t:'I’m stuck',d:'Help in three steps. Press once for a nudge. Press again to see the rule applied to this case. Press a third time to see the answer with the reason. In tests, each step lowers the XP for the move.'},
+  watch:{t:'Try or show',d:'"I’ll try" asks you to answer each move. "Show me" fills in each answer with the reason, so you watch the whole run like a worked example. Switch any time.'},
+  check:{t:'Check',d:'Compares your answer with the model. A wrong answer is safe: fix it and press Check again.'},
+  next:{t:'Next',d:'Moves on to the next step.'},
+  simtable:{t:'Your simulation table',d:'One row per event, in the same layout as Table 3.6. Compare it with the book as you go.'},
+  col:el=>{ const c=COLS[el.dataset.col]; return {t:'Column: '+c[0], d:c[1]}; },
+  problem:{t:'The problem',d:'The facts for this run: trucks, servers, starting positions and the stop rule. The activity times sit in the panel below the yard.'},
+  numin:{t:'Answer box',d:'Type a number. Decimals with a point or a comma both work. For utilization you can type 0.32 or 32.'},
+  given:{t:'Given values',d:'Numbers you need for this move, copied from the board before the event changes anything.'},
+  stp:el=>({t:el.dataset.k+'(t) setter', d:'Use + and − to set '+el.dataset.k+'(t) as it stands right after this event. "Was" shows the value before.'}),
+  cnt:{t:'How many new notices?',d:'Count the trucks that start an activity right now: loading, weighing or travel. Each one gets a notice. Joining a queue gets none.'},
+  sline:{t:'New notice',d:'Fill in the event time: current clock + the activity time this truck just drew.'},
+  dtable:{t:'Distribution table',d:'Each row is one possible time with its probability. Cumulative probability adds the rows up. The digit block gives each row as many digits out of 10 as its probability, so 0.30 gets 3 digits.'},
+  die:{t:'Random digit',d:'A digit from 0 to 9, each with a 10% chance. Digit 0 stands for 10.'},
+  roll:{t:'Roll',d:'Draws a random digit and shows which time it gives.'},
+  play:{t:'Play the event',d:'Runs this one event so you can watch the trucks move and the counts change.'},
+  replay:{t:'Reset',d:'Puts the yard back to the state before the event.'},
+  chart:{t:'Busy-time chart',d:'The top line shows L(t), the number of busy loaders. The bottom line shows W(t). Busy time is the shaded area under each line, from 0 to the slider.'},
+  slider:{t:'Time slider',d:'Drag to pick a time. The boxes below show B_L and B_S up to that time.'},
+  lnav:{t:'Lesson steps',d:'Back and Next move between the steps of this lesson. You can go back any time.'},
+  logic:{t:'Event logic card',d:'What the model does when this event happens, in order.'}
+};
+let helpOn=false;
+function setHelp(on){ helpOn=on; document.body.classList.toggle('helpmode',on); $('#helpBtn').setAttribute('aria-pressed',on?'true':'false'); }
+function closePop(){ $('#pop').classList.remove('on'); }
+function showPop(el,ev){
+  let h;
+  if(!el) h={t:'Nothing to explain here',d:'Press ? again, then press a truck, a box, a number, a notice or a button.'};
+  else { const k=el.dataset.help, x=HELP[k]; h=typeof x==='function'?x(el):(x||{t:k,d:''}); }
+  $('#popT').textContent=h.t; $('#popB').innerHTML=/^<p/.test(h.d)?h.d:'<p>'+h.d+'</p>';
+  const p=$('#pop'); p.classList.add('on');
+  const w=p.offsetWidth, hh=p.offsetHeight, X=ev.clientX, Y=ev.clientY;
+  let left=Math.max(8,Math.min(window.innerWidth-w-8,X-24)); let top=Y+16; if(top+hh>window.innerHeight-8) top=Math.max(8,Y-hh-16);
+  p.style.left=left+'px'; p.style.top=top+'px';
+  $('#popX').focus({preventScroll:true});
+  save.helps=(save.helps||0)+1; persist(); if(save.helps>=5) giveBadge('curious');
+}
+document.addEventListener('click',e=>{
+  if(!helpOn){ if(!e.target.closest('#pop')&&!e.target.closest('#helpBtn')) closePop(); return; }
+  if(e.target.closest('#helpBtn')) return;
+  e.preventDefault(); e.stopPropagation();
+  setHelp(false); showPop(e.target.closest('[data-help]'), e);
+},true);
+document.addEventListener('keydown',e=>{ if(e.key==='Escape'){ setHelp(false); closePop(); } });
+
+/* ---------- board: clock, meters, yard, counters ---------- */
+function truckSVG(id){
+  return '<g class="truck" data-help="truck" data-id="'+id+'" style="transform:translate(-80px,-80px)"><path class="bed" d="M-23,-14 L8,-14 L4,4 L-23,4 Z"/><rect class="cab" x="8" y="-7" width="12" height="11" rx="2"/><circle class="wh" cx="-14" cy="7" r="4"/><circle class="wh" cx="12" cy="7" r="4"/><text class="tl" x="-8" y="-1">'+id+'</text></g>';
+}
+const ys=n=>n===1?[190]:[138,242];
+function yardSVG(cfg){
+  const bY=ys(cfg.nLoaders), sY=ys(cfg.nScales);
+  let s='<svg class="yard" viewBox="0 0 720 292" role="img" aria-label="Mine yard: loader queue, loaders, weigh queue, scale and the round trip">';
+  s+='<g data-help="road" data-part="road"><path class="roadway" d="M660,190 H694 V46 H26 V190 H58"/><path class="centerline" d="M660,190 H694 V46 H26 V190 H58"/><text x="360" y="22" text-anchor="middle">Round trip to the railroad: travel time, the truck unloads there</text></g>';
+  s+='<g data-help="loaderq" data-part="loaderq"><rect class="lane" x="58" y="172" width="140" height="36" rx="6"/><text class="fac" x="128" y="228" text-anchor="middle">Loader queue</text></g>';
+  s+='<path class="link" d="'+bY.map(y=>'M198,190 H206 V'+y+' H214').join(' ')+'"/>';
+  bY.forEach((y,i)=>{ const lab=cfg.nLoaders===1?'Loader':'Loader '+'AB'[i]; const ty=cfg.nLoaders===1?y-32:(i===0?y-32:y+42);
+    s+='<g data-help="loader" data-i="'+i+'" data-part="loader"><rect class="bay" x="214" y="'+(y-26)+'" width="90" height="52" rx="8"/><text class="fac" x="259" y="'+ty+'" text-anchor="middle">'+lab+'</text></g>'; });
+  s+='<path class="link" d="'+bY.map(y=>'M304,'+y+' H318 V190').join(' ')+' M318,190 H334"/>';
+  s+='<g data-help="weighq" data-part="weighq"><rect class="lane" x="334" y="172" width="182" height="36" rx="6"/><text class="fac" x="425" y="228" text-anchor="middle">Weigh queue</text></g>';
+  s+='<path class="link" d="'+sY.map(y=>'M516,190 H530 V'+y+' H542').join(' ')+'"/>';
+  sY.forEach((y,i)=>{ const lab=cfg.nScales===1?'Scale':'Scale '+'AB'[i]; const ty=cfg.nScales===1?y+48:(i===0?y-34:y+46);
+    s+='<g data-help="scale" data-i="'+i+'" data-part="scale"><rect class="scalebox" x="542" y="'+(y-30)+'" width="96" height="60" rx="8"/><text class="fac" x="590" y="'+ty+'" text-anchor="middle">'+lab+'</text></g>'; });
+  s+='<path class="link" d="'+sY.map(y=>'M638,'+y+' H660 V190').join(' ')+'"/>';
+  s+=cfg.trucks.map(truckSVG).join('')+'</svg>';
+  return s;
+}
+function truckPos(cfg,S,clock){
+  const pos={}, bY=ys(cfg.nLoaders), sY=ys(cfg.nScales);
+  const gap=(n,len)=>n>1?Math.min(50,(len-46)/(n-1)):0;
+  const gl=gap(S.lq.length,140), gw=gap(S.wq.length,182);
+  S.lq.forEach((id,i)=>pos[id]=[174-i*gl,190]);
+  S.bays.forEach((id,i)=>{ if(id) pos[id]=[260,bY[i]]; });
+  S.wq.forEach((id,i)=>pos[id]=[494-i*gw,190]);
+  S.scales.forEach((id,i)=>{ if(id) pos[id]=[592,sY[i]]; });
+  S.travel.forEach(x=>{ const f=Math.max(0,Math.min(1,(clock-x.depart)/(x.arrive-x.depart))); pos[x.id]=[684-f*650,46]; });
+  return pos;
+}
+function makeBoard(host,cfg,opt){
+  opt=opt||{};
+  const lab1=cfg.nLoaders===1?'loader busy time':'loaders busy time', lab2=cfg.nScales===1?'scale busy time':'scales busy time';
+  host.innerHTML=(opt.meters===false?'':'<div class="dash"><div class="clock" data-help="clock"><span class="lb">Clock<br>t</span><span class="v">0</span><span class="u">min</span></div><div class="meter l" data-help="bl"><span>B<sub>L</sub> '+lab1+'</span><b class="vBL">0</b></div><div class="meter s" data-help="bs"><span>B<sub>S</sub> '+lab2+'</span><b class="vBS">0</b></div></div>')+
+    yardSVG(cfg)+
+    '<div class="counters"><div data-help="cLQ">LQ(t) loader queue<b class="cLQ">0</b></div><div data-help="cL">L(t) loading<b class="cL">0</b></div><div data-help="cWQ">WQ(t) weigh queue<b class="cWQ">0</b></div><div data-help="cW">W(t) weighing<b class="cW">0</b></div></div>';
+  const svg=$('svg',host); svg._cfg=cfg;
+  let shown=null, raf=null;
+  function setClock(v){ const el=$('.clock .v',host); if(!el) return; if(shown===null||reduced()||v===shown){ shown=v; el.textContent=v; return; }
+    const from=shown, t0=performance.now(); cancelAnimationFrame(raf);
+    const tick=now=>{ const k=Math.min(1,(now-t0)/600); el.textContent=Math.round(from+(v-from)*k); if(k<1) raf=requestAnimationFrame(tick); else shown=v; }; raf=requestAnimationFrame(tick); }
+  return {
+    render(view,hot){
+      svg._view=view; setClock(view.clock);
+      if($('.vBL',host)){ $('.vBL',host).textContent=view.BL; $('.vBS',host).textContent=view.BS; }
+      ['LQ','L','WQ','W'].forEach(k=>$('.c'+k,host).textContent=view.n[k]);
+      const pos=truckPos(cfg,view.S,view.clock);
+      cfg.trucks.forEach(id=>{ const g=$('.truck[data-id="'+id+'"]',svg); const p=pos[id]||[-80,-80]; g.style.transform='translate('+p[0]+'px,'+p[1]+'px)'; g.classList.toggle('hot',hot===id); });
+    },
+    highlight(part){ $$('[data-part]',svg).forEach(g=>g.classList.toggle('hl',!!part && (part===g.dataset.part || (Array.isArray(part)&&part.includes(g.dataset.part))))); }
+  };
+}
+function ticketHTML(e,opt){
+  opt=opt||{};
+  const inner='<span class="e">'+evs(e)+'</span><span class="m">'+e.truck+' '+EVN[e.type]+'<br>written at t = '+e.at+'</span>';
+  const data=' data-help="ticket" data-type="'+e.type+'" data-time="'+e.time+'" data-truck="'+e.truck+'" data-at="'+e.at+'" data-dur="'+(e.dur==null?'':e.dur)+'" data-seq="'+e.seq+'"';
+  const cls='ticket t-'+e.type+(opt.fresh?' new':'')+(opt.top?' top':'');
+  return opt.btn?'<button class="'+cls+'"'+data+'>'+inner+'</button>':'<div class="'+cls+'"'+data+'>'+inner+'</div>';
+}
+function actsHTML(cfg,usage,ptr,showN){
+  return ['load','weigh','travel'].map(k=>{
+    const n=Math.min(cfg.lists[k].length, showN?showN[k]:cfg.lists[k].length); let chips='';
+    for(let i=0;i<n;i++){
+      const used=i<ptr[k], nxt=i===ptr[k], dg=cfg.digits?cfg.digits[k][i]:null;
+      chips+='<span class="ac '+(used?'used':nxt?'next':'')+'" data-help="chip" data-k="'+k+'" data-v="'+cfg.lists[k][i]+'"'+(used?' data-used="'+usage[k][i]+'"':'')+(nxt?' data-next="1"':'')+(dg!=null?' data-dg="'+dg+'"':'')+'>'+(dg!=null?'<span class="dg">'+dg+'</span>':'')+'<b>'+cfg.lists[k][i]+'</b><small>'+(used?usage[k][i]:'')+'</small></span>';
+    }
+    return '<div class="arow"><span class="an">'+TABLES[k].short+'</span><span class="cs">'+chips+'</span></div>';
+  }).join('');
+}
+function dtable(kind,lit){
+  const T=TABLES[kind];
+  return '<table class="dt" data-help="dtable"><caption>'+T.name+'</caption><thead><tr><th>Minutes</th><th>Prob.</th><th>Cum.</th><th>Digits</th></tr></thead><tbody>'+T.rows.map(r=>'<tr class="'+(lit===r.t?'lit':'')+'" data-t="'+r.t+'"><td>'+r.t+'</td><td>'+r.p.toFixed(2)+'</td><td>'+r.c.toFixed(2)+'</td><td>'+r.r+'</td></tr>').join('')+'</tbody></table>';
+}
+function logicRule(type,cfg){
+  const one=cfg.nScales===1, oneL=cfg.nLoaders===1;
+  if(type==='EL') return '<p><b>EL rule.</b> The truck leaves its loader.</p><ol><li>'+(one?'Scale free':'A scale free')+': the truck starts weighing and gets an EW notice. '+(one?'Scale busy':'All scales busy')+': it joins the weigh queue.</li><li>Loader queue not empty: the first truck there takes the free loader and gets an EL notice. Empty: the loader goes idle.</li></ol>';
+  if(type==='EW') return '<p><b>EW rule.</b> The truck leaves the scale and starts the round trip, so it gets an ALQ notice.</p><ol><li>Weigh queue not empty: the first truck there gets on the scale and gets an EW notice.</li><li>Weigh queue empty: the scale goes idle.</li></ol>';
+  return '<p><b>ALQ rule.</b> The truck comes back from the railroad.</p><ol><li>'+(oneL?'The loader is free':'A loader is free')+': it starts loading and gets an EL notice.</li><li>'+(oneL?'The loader is busy':'All loaders busy')+': it joins the loader queue.</li></ol>';
+}
+
+/* ---------- I'm stuck ladder ---------- */
+function stuckLadder(act, fb, levels, onReveal){
+  let lv=0; const b=mkBtn('I’m stuck','stuck small','stuck');
+  b.onclick=()=>{
+    if(lv<levels.length){ const t=typeof levels[lv]==='function'?levels[lv]():levels[lv]; fb.innerHTML=hint('<p><b>Help '+(lv+1)+' of 3.</b> '+t+'</p>'); lv++; b.textContent=lv<levels.length?'Still stuck':'Show me the answer'; }
+    else onReveal();
+  };
+  act.appendChild(b);
+  return {level:()=>lv, remove:()=>b.remove()};
+}
+const movePoints=(lv,misses,revealed)=>revealed?0:Math.max(0,10-3*lv-3*misses);
+
+/* ---------- quiz with help ---------- */
+function quiz(host, qs, prefix, onDone, opt){
+  opt=opt||{};
+  const box=document.createElement('div'); box.className='quiz panel'; host.appendChild(box);
+  let i=0;
+  function show(){
+    if(i>=qs.length){ if(!opt.single) box.innerHTML='<p style="margin:0"><b>All '+qs.length+' questions done.</b></p>'; onDone&&onDone(); return; }
+    const q=qs[i]; let misses=0, solved=false;
+    const dots=qs.length>1?'<span class="dots">'+qs.map((_,k)=>'<i class="'+(k<i?'done':k===i?'on':'')+'"></i>').join('')+'</span>':'';
+    box.innerHTML='<div class="qhead"><span>'+(opt.single?'Check yourself':'Question '+(i+1)+' of '+qs.length)+'</span>'+dots+'</div>'+(q.pre||'')+'<p class="qtext">'+q.q+'</p><div class="answers"></div><div class="fb" aria-live="polite"></div><div class="tk-actions"></div>';
+    const ans=$('.answers',box), fb=$('.fb',box), act=$('.tk-actions',box);
+    let ladder;
+    const win=(revealed)=>{ solved=true; ladder&&ladder.remove();
+      if(!opt.learn){ const p=movePoints(ladder?ladder.level():0,misses,revealed); award(prefix+i,p); if(opt.score){ opt.score.got+=p; opt.score.max+=10; if(p<10) opt.score.clean=false; } }
+      fb.innerHTML=ok((revealed?'<p><b>Here is the answer.</b></p>':'<p><b>Right.</b></p>')+'<p>'+q.why+'</p>');
+      act.innerHTML='';
+      if(!opt.single || i+1<qs.length){ const nb=mkBtn(i+1<qs.length?'Next question':'Finish','', 'next'); nb.onclick=()=>{ i++; show(); }; act.appendChild(nb); nb.focus({preventScroll:true}); }
+      else { i++; onDone&&onDone(); } };
+    if(q.num!=null){
+      ans.innerHTML='<div class="numin" data-help="numin"><input type="number" step="any" inputmode="decimal" aria-label="Your answer"><button class="btn" data-help="check">Check</button></div>';
+      const inp=$('input',ans), cb=$('button',ans);
+      const check=()=>{ if(solved) return; let v=parseFloat(String(inp.value).replace(',','.')); if(isNaN(v)){ fb.innerHTML=hint('Type a number first.'); return; } if(q.pct && v>1.5) v=v/100;
+        if(Math.abs(v-q.num)<=(q.tol||0)){ inp.disabled=true; cb.disabled=true; win(false); } else { misses++; fb.innerHTML=bad(q.nudge||'Not yet. Check the numbers and try again.'); } };
+      cb.onclick=check; inp.onkeydown=e=>{ if(e.key==='Enter') check(); };
+      ladder=stuckLadder(act,fb,q.stuck||['Read the question again slowly.','Look at the numbers given in the question.'],()=>{ inp.value=q.show!=null?q.show:(+q.num.toFixed(2)); inp.disabled=true; cb.disabled=true; win(true); });
+    } else {
+      const order=shuffle(q.opts.map((o,k)=>({o,k})));
+      ans.innerHTML=order.map(x=>'<button class="ans" data-k="'+x.k+'">'+x.o+'</button>').join('');
+      $$('.ans',ans).forEach(b=>b.onclick=()=>{
+        if(solved) return;
+        if(+b.dataset.k===q.a){ b.classList.add('right'); $$('.ans',ans).forEach(x=>x.disabled=true); win(false); }
+        else { misses++; b.classList.add('wrong'); b.disabled=true; fb.innerHTML=bad((q.nudges&&q.nudges[b.dataset.k])||q.nudge||'Not this one. Try another.'); }
+      });
+      ladder=stuckLadder(act,fb,q.stuck||['Read the question again slowly.','Cross out the choice that breaks a rule you know.'],()=>{ const b=$('.ans[data-k="'+q.a+'"]',ans); b.classList.add('right'); $$('.ans',ans).forEach(x=>x.disabled=true); win(true); });
+    }
+  }
+  show();
+}
+
+/* ---------- lesson runner ---------- */
+function lessonRun(root, L){
+  let i=0;
+  root.innerHTML='<div class="mhead"><h2>'+L.title+'</h2><p>'+L.sub+'</p></div><div class="lesson"><div class="lvis panel"></div><div class="ltext panel"></div></div>';
+  const wrap=$('.lesson',root), vis=$('.lvis',root), txt=$('.ltext',root);
+  function show(){
+    const sl=L.slides[i], n=L.slides.length;
+    wrap.classList.toggle('novis',!sl.visual); vis.style.display=sl.visual?'':'none'; vis.innerHTML='';
+    if(sl.visual) sl.visual(vis);
+    txt.innerHTML='<div class="qhead"><span>Step '+(i+1)+' of '+n+'</span><span class="dots">'+L.slides.map((_,k)=>'<i class="'+(k<i?'done':k===i?'on':'')+'"></i>').join('')+'</span></div><h3>'+sl.title+'</h3>'+sl.body+(sl.tip?'<p class="tip">'+sl.tip+'</p>':'')+'<div class="lcheck"></div><div class="lnav" data-help="lnav"><button class="btn ghost" '+(i===0?'disabled':'')+'>Back</button><button class="btn">'+(i+1<n?'Next':'Finish lesson')+'</button></div>';
+    if(sl.check) quiz($('.lcheck',txt),[sl.check],L.id+'c'+i,null,{learn:true,single:true});
+    const [bk,nx]=$$('.lnav button',txt);
+    bk.onclick=()=>{ i--; show(); top(); };
+    nx.onclick=()=>{ if(i+1<n){ i++; show(); top(); } else finish(); };
+  }
+  function top(){ root.scrollIntoView({behavior:reduced()?'auto':'smooth',block:'start'}); }
+  function finish(){
+    save.done[L.id]=true; persist(); award(L.id,20); if(BADGES.find(b=>b.id===L.id)) giveBadge(L.id); renderRoads();
+    const nextM=MISSIONS[MISSIONS.findIndex(m=>m.id===L.id)+1];
+    txt.innerHTML='<h3>Lesson done</h3><p>'+L.done+'</p><div class="row"><button class="btn">'+(nextM?'Go to '+nextM.t.toLowerCase():'Back to the start')+'</button><button class="btn ghost">Repeat this lesson</button></div>';
+    const [a,b]=$$('button',txt); a.onclick=()=>goto(nextM?nextM.id:'L1',true); b.onclick=()=>{ i=0; show(); top(); };
+  }
+  show();
+}
+
+/* ---------- lesson visuals ---------- */
+const BOOK=simulate(BOOK_CFG);
+function visBoard(snap,part,hot){ return host=>{ const b=makeBoard(host,BOOK_CFG); b.render(snap,hot); b.highlight(part); }; }
+function visFel(snap,opt){ opt=opt||{}; return host=>{
+  const b=document.createElement('div'); host.appendChild(b); makeBoard(b,BOOK_CFG).render(snap);
+  const f=document.createElement('div'); f.className='felbox'; f.dataset.help='fel';
+  f.innerHTML='<h3>Future event list at t = '+snap.clock+'</h3><div class="tickets">'+snap.fel.map((e,k)=>ticketHTML(e,{top:k===0&&opt.top,fresh:opt.fresh&&opt.fresh.includes(e.seq)})).join('')+'</div>';
+  host.appendChild(f); }; }
+function visDemo(k){ return host=>{
+  const st=BOOK.steps[k]; const bh=document.createElement('div'); host.appendChild(bh); const b=makeBoard(bh,BOOK_CFG); b.render(st.before);
+  const d=document.createElement('div'); d.className='demo';
+  d.innerHTML='<div class="felbox" data-help="fel"><h3>Next notice on the list</h3><div class="tickets">'+ticketHTML(st.ev,{top:true})+'</div></div><div class="row"><button class="btn" data-help="play">Play this event</button><button class="btn ghost" data-help="replay">Reset</button></div><div class="demotext"></div>';
+  host.appendChild(d);
+  const [pl,rs]=$$('.row button',d), out=$('.demotext',d);
+  pl.onclick=()=>{ b.render(st.after,st.ev.truck); pl.disabled=true;
+    out.innerHTML=ok('<p><b>t = '+st.ev.time+'.</b> '+st.story.join(' ')+'</p><p>New notices: '+(st.created.length?st.created.map(e=>evs(e,true)+' = '+evs(e)).join(', '):'none')+'.</p><p>Counts now: LQ = '+st.after.n.LQ+', L = '+st.after.n.L+', WQ = '+st.after.n.WQ+', W = '+st.after.n.W+'.</p>'); };
+  rs.onclick=()=>{ b.render(st.before); pl.disabled=false; out.innerHTML=''; };
+}; }
+function visTables(kinds,rollKind){ return host=>{
+  host.innerHTML='<div class="dtables">'+kinds.map(k=>dtable(k)).join('')+'</div>'+(rollKind?'<div class="roller"><div class="die" data-help="die" aria-live="polite">?</div><div><button class="btn" data-help="roll">Roll a digit</button><div class="rollres" style="margin-top:6px"></div></div></div>':'');
+  if(!rollKind) return;
+  const die=$('.die',host), res=$('.rollres',host), tabs=$$('.dt',host);
+  $('.roller button',host).onclick=()=>{
+    const d=Math.floor(Math.random()*10); die.textContent=d;
+    const parts=kinds.map((k,ix)=>{ const t=decode(k,d); $$('tr',tabs[ix]).forEach(r=>r.classList.toggle('lit',+r.dataset.t===t)); const r=TABLES[k].rows.find(x=>x.t===t); return TABLES[k].short+': digit '+d+' sits in block '+r.r+', so '+t+' minutes.'; });
+    res.innerHTML=parts.join('<br>');
+  };
+}; }
+function visActs(snap){ return host=>{ host.innerHTML='<div class="acts" data-help="acts"><h3>Activity times in Example 3.5</h3>'+actsHTML(BOOK_CFG,BOOK.usage,snap.ptr)+'</div>'; }; }
+function visLogic(){ return host=>{ host.innerHTML='<div class="logic"><div class="lcard el" data-help="logic">'+logicRule('EL',BOOK_CFG)+'</div><div class="lcard ew" data-help="logic">'+logicRule('EW',BOOK_CFG)+'</div><div class="lcard" data-help="logic">'+logicRule('ALQ',BOOK_CFG)+'</div></div>'; }; }
+function visChart(){ return host=>{
+  const segs=[]; const snaps=[BOOK.init].concat(BOOK.steps.map(s=>s.after));
+  for(let k=0;k<snaps.length-1;k++) segs.push({a:snaps[k].clock,b:snaps[k+1].clock,L:snaps[k].n.L,W:snaps[k].n.W});
+  const T=76, X=t=>40+t*(540/T), YL=v=>120-v*40, YW=v=>230-v*50;
+  const path=(key,Y)=>{ let d='M'+X(0)+','+Y(segs[0][key]); segs.forEach(s=>{ d+=' L'+X(s.a)+','+Y(s[key])+' L'+X(s.b)+','+Y(s[key]); }); return d; };
+  const area=(key,Y,base)=>{ let d='M'+X(0)+','+base; segs.forEach(s=>{ d+=' L'+X(s.a)+','+Y(s[key])+' L'+X(s.b)+','+Y(s[key]); }); return d+' L'+X(T)+','+base+' Z'; };
+  host.innerHTML='<div class="chartwrap" data-help="chart"><svg viewBox="0 0 600 270" role="img" aria-label="L(t) and W(t) from 0 to 76 minutes"><defs><clipPath id="clipT"><rect x="0" y="0" width="40" height="270"/></clipPath></defs>'+
+    '<text x="40" y="22">L(t), loaders busy</text><text x="28" y="44" text-anchor="end">2</text><text x="28" y="124" text-anchor="end">0</text><line class="axis" x1="40" x2="580" y1="120" y2="120"/>'+
+    '<text x="40" y="160">W(t), scale busy</text><text x="28" y="184" text-anchor="end">1</text><text x="28" y="234" text-anchor="end">0</text><line class="axis" x1="40" x2="580" y1="230" y2="230"/>'+
+    '<g clip-path="url(#clipT)"><path class="areal" d="'+area('L',YL,120)+'"/><path class="areaw" d="'+area('W',YW,230)+'"/></g>'+
+    '<path class="stepl" d="'+path('L',YL)+'"/><path class="stepw" d="'+path('W',YW)+'"/>'+
+    [0,12,20,24,36,52,64,76].map(t=>'<text x="'+X(t)+'" y="252" text-anchor="middle">'+t+'</text>').join('')+
+    '<line class="cur" x1="40" x2="40" y1="30" y2="236"/></svg>'+
+    '<label data-help="slider" style="display:block;margin-top:6px;font-size:15px">Time t = <b class="tv">0</b><input type="range" min="0" max="76" value="0" step="1"></label>'+
+    '<div class="chartout"><span>B<sub>L</sub> = shaded loader area = <b class="ol">0</b></span><span>B<sub>S</sub> = shaded scale area = <b class="os">0</b></span></div></div>';
+  const rng=$('input',host), cl=$('#clipT rect',host), cur=$('.cur',host);
+  const upd=()=>{ const t=+rng.value; let bl=0,bs=0; segs.forEach(s=>{ const len=Math.max(0,Math.min(t,s.b)-s.a); bl+=len*s.L; bs+=len*s.W; });
+    cl.setAttribute('width',X(t)); cur.setAttribute('x1',X(t)); cur.setAttribute('x2',X(t)); $('.tv',host).textContent=t; $('.ol',host).textContent=bl; $('.os',host).textContent=bs; };
+  rng.oninput=upd; rng.value=20; upd();
+}; }
+
+/* ---------- lessons ---------- */
+const S0=BOOK.init;
+const LESSONS={
+L1:{id:'L1',title:'Lesson 1. Meet the mine',sub:'What moves, where it waits, and what we measure.',done:'You know the parts of the system. Next you see where the times come from.',slides:[
+  {title:'The story',visual:visBoard(S0),body:'<p>Six dump trucks haul coal from a mine to the railroad.</p><p>Every truck repeats the same loop: wait for a loader, load, wait for the scale, weigh, drive to the railroad and back.</p><p>The picture shows the mine at t = 0.</p>',tip:'Try it now: press ? at the top, then press a truck. A note tells you where the truck is and what it waits for.'},
+  {title:'The loader queue',visual:visBoard(S0,'loaderq'),body:'<p>Trucks wait here for a free loader. The first truck in line goes first.</p><p><b>LQ(t)</b> counts the waiting trucks.</p><p>At t = 0, DT4, DT5 and DT6 wait, so LQ(0) = 3.</p>'},
+  {title:'Two loaders',visual:visBoard(S0,'loader'),body:'<p>Each loader fills one truck at a time.</p><p><b>L(t)</b> counts trucks being loaded. With two loaders, L(t) is 0, 1 or 2.</p><p>At t = 0, DT2 and DT3 load, so L(0) = 2.</p>'},
+  {title:'The weigh queue and the scale',visual:visBoard(S0,['weighq','scale']),body:'<p>A loaded truck goes straight to the scale. The short drive takes zero time in this model.</p><p>If the scale is busy, the truck waits in the weigh queue. <b>WQ(t)</b> counts them.</p><p><b>W(t)</b> is 1 when the scale works and 0 when it sits idle.</p><p>At t = 0, DT1 is on the scale: W(0) = 1 and WQ(0) = 0.</p>'},
+  {title:'The round trip',visual:visBoard(S0,'road'),body:'<p>After weighing, the truck drives to the railroad, unloads, and comes back to the loader queue.</p><p>The book treats the whole trip as one <b>travel time</b>. When the truck comes back, we call it an <b>arrival at the loader queue</b>.</p>'},
+  {title:'What we want to know',visual:visBoard(S0),body:'<p>The goal: <b>utilization</b>, the share of time each server works.</p><ul><li>Loader utilization = loader busy time ÷ (2 loaders × total time).</li><li>Scale utilization = scale busy time ÷ total time.</li></ul><p>So the simulation keeps two running totals: <b>B<sub>L</sub></b> for the loaders and <b>B<sub>S</sub></b> for the scale. Look at the two boxes next to the clock.</p>'},
+  {title:'Five words you need',body:'<ul><li><b>Entity</b>: a thing the model tracks by name. Here, each truck.</li><li><b>State</b>: the counts that describe the mine right now: LQ, L, WQ, W.</li><li><b>List</b>: an ordered line of waiting trucks. Here, the two queues.</li><li><b>Activity</b>: a time you know the moment it starts: loading, weighing, travel.</li><li><b>Delay</b>: a time nobody knows in advance: waiting in a queue.</li></ul>',
+    check:{q:'DT4 waits 8 minutes in the weigh queue. Is that an activity or a delay?',opts:['A delay','An activity'],a:0,why:'Nobody knew the 8 minutes in advance. The trucks ahead of DT4 decided it. A time like that is a delay.',stuck:['Ask yourself: did anyone know the length before the wait started?','Loading time comes from a table when loading starts, so we know it right away. Waiting time depends on the other trucks.']}}
+]},
+L2:{id:'L2',title:'Lesson 2. Where the times come from',sub:'Random digits turn a probability table into real minutes.',done:'You can turn a digit into a time. In the example the book already drew the digits for you.',slides:[
+  {title:'Times vary',visual:visTables(['load']),body:'<p>Loading does not take the same time every trip. It takes 5, 10 or 15 minutes.</p><p>The table says how often: 5 minutes in 30% of trips, 10 minutes in 50%, 15 minutes in 20%.</p>'},
+  {title:'A digit is a 10-sided die',visual:visTables(['load'],'load'),body:'<p>A random digit from 0 to 9 works like a 10-sided die. Each digit has a 10% chance.</p><p>So give 3 digits (1, 2, 3) to the 30% row, 5 digits (4 to 8) to the 50% row, and 2 digits (9, 0) to the 20% row.</p><p>Digit 0 stands for 10, so it sits at the end.</p>',tip:'Press "Roll a digit" a few times and watch which row lights up.'},
+  {title:'Weighing and travel work the same way',visual:visTables(['weigh','travel'],'weigh'),body:'<p>Weighing: 12 minutes for digits 1 to 7, 16 minutes for 8, 9, 0.</p><p>Travel: 40, 60, 80 or 100 minutes. Only digit 0 gives 100.</p>',
+    check:{q:'You draw digit 6 for a travel time. How many minutes?',opts:['60 minutes','40 minutes','80 minutes'],a:0,why:'Digit 6 sits in block 5-7, which gives 60 minutes.',stuck:['Look at the Digits column of the travel table.','Find the block that holds 6: 1-4, 5-7, 8-9 or 0.']}},
+  {title:'The book rolled in advance',visual:visActs(S0),body:'<p>Example 3.5 already drew the digits and lists the times in order.</p><p>Each new activity takes the <b>next unused value</b> in its row. You never choose. You take the next one in line.</p><p>At t = 0, DT2 and DT3 already used the first two loading times (10 and 5), and DT1 used the first weighing time (12). The outlined values come next.</p>',tip:'Press ? then press a value to see which truck used it.'}
+]},
+L3:{id:'L3',title:'Lesson 3. The three events',sub:'Only three kinds of moments change the mine. Watch each one happen.',done:'You know what each event does. Next you learn how the clock picks which event comes next.',slides:[
+  {title:'What is an event?',visual:visLogic(),body:'<p>An <b>event</b> is an instant when the state changes. Here only three things change it:</p><ul><li><b>EL</b>: a truck ends loading.</li><li><b>EW</b>: a truck ends weighing.</li><li><b>ALQ</b>: a truck arrives back at the loader queue.</li></ul><p>Between two events nothing changes, so the simulation skips the quiet minutes.</p>'},
+  {title:'Event notices',visual:visFel(S0),body:'<p>The model writes each future event as a <b>notice</b>: (type, time, truck).</p><p>(EL, 5, DT3) reads: at t = 5, DT3 ends loading.</p><p>At t = 0 three notices wait: DT3 and DT2 will end loading, and DT1 will end weighing.</p>'},
+  {title:'Watch an EL event',visual:visDemo(0),body:'<p>At t = 5, DT3 ends loading. Press <b>Play this event</b>.</p><ol><li>DT3 leaves its loader.</li><li>The scale is busy with DT1, so DT3 joins the weigh queue.</li><li>DT4 waits first in the loader queue, so DT4 takes the free loader.</li></ol><p>DT4 starts an activity, so it gets a new notice. DT3 only joins a queue, so it gets none.</p>'},
+  {title:'Watch an EW event',visual:visDemo(3),body:'<p>At t = 12, DT1 ends weighing. Press <b>Play this event</b>.</p><ol><li>DT1 leaves the scale and starts the round trip. It gets an ALQ notice for its return.</li><li>DT3 waits first in the weigh queue, so DT3 gets on the scale and gets an EW notice.</li></ol><p>Two trucks start activities, so two new notices appear.</p>'},
+  {title:'Watch an ALQ event',visual:visDemo(10),body:'<p>At t = 72, DT1 comes back from the railroad. Press <b>Play this event</b>.</p><p>Both loaders sit idle, so DT1 starts loading at once and gets an EL notice.</p><p>If both loaders were busy, DT1 would join the loader queue and get no notice.</p>',
+    check:{q:'A truck ends loading and the scale is idle. What happens to that truck?',opts:['It starts weighing and gets an EW notice','It joins the weigh queue','It goes back to the loader queue'],a:0,why:'A free scale means no waiting. The truck starts weighing at once, so the model writes (EW, now + weighing time, truck).',stuck:['Check the EL rule card: what happens when the scale is free?','Trucks only queue when the server is busy. Here the scale is idle.']}}
+]},
+L4:{id:'L4',title:'Lesson 4. The clock and the future event list',sub:'How the simulation decides what happens next.',done:'You know how the clock jumps and how notices are born. Next: busy time.',slides:[
+  {title:'Jump, don’t tick',visual:visFel(S0,{top:true}),body:'<p>The <b>future event list (FEL)</b> is a to-do list sorted by time.</p><p>The clock jumps straight to the top notice. Here the top notice is (EL, 5, DT3), so the clock jumps from 0 to 5.</p><p>Minutes 1 to 4 get skipped. Nothing happens in them.</p>'},
+  {title:'How a notice is born',visual:visFel(BOOK.steps[0].after,{fresh:[BOOK.steps[0].created[0].seq]}),body:'<p>When a truck <b>starts</b> an activity, the model writes its end time right away:</p><p><b>event time = now + activity time</b></p><p>At t = 5, DT4 starts loading. The next loading time is 5. So the notice reads (EL, 5 + 5, DT4) = (EL, 10, DT4). The shaded notice is the new one.</p>'},
+  {title:'Ties',visual:visFel(BOOK.steps[0].after,{top:true}),body:'<p>Two notices can share a time. Here (EL, 10, DT2) and (EL, 10, DT4) both say t = 10.</p><p>Rule: the notice written first goes first. DT2’s notice dates from t = 0. DT4’s dates from t = 5. So DT2 goes first.</p>',tip:'Each notice shows "written at" under it. Use that to break a tie.'},
+  {title:'Check yourself',body:'<p>Use the rule: the smallest time goes first.</p>',
+    check:{q:'The FEL holds (EW, 24, DT3), (EL, 20, DT5) and (EL, 25, DT6). Which event comes next?',opts:['(EL, 20, DT5)','(EW, 24, DT3)','(EL, 25, DT6)'],a:0,why:'20 is the smallest time, so the clock jumps to t = 20 and DT5 ends loading.',stuck:['Ignore the type and the truck. Look only at the middle number.','The times are 24, 20 and 25. Which is smallest?']}}
+]},
+L5:{id:'L5',title:'Lesson 5. Counting busy time',sub:'B<sub>L</sub> and B<sub>S</sub> grow between events. Here is how to add them up.',done:'You can update B_L and B_S. Now you are ready to run the whole example.',slides:[
+  {title:'Busy time is an area',visual:visChart(),body:'<p>The top line shows how many loaders work at each moment. The bottom line shows the scale.</p><p>Busy time is the <b>shaded area</b> under each line. Drag the slider and watch B<sub>L</sub> and B<sub>S</sub> grow.</p><p>From 0 to 20 both loaders work: 2 × 20 = 40 loader-minutes.</p>'},
+  {title:'Add before you change',visual:visChart(),body:'<p>At each event, do this in order:</p><ol><li>Find the gap: new clock − old clock.</li><li>Add busy time for that gap, using the counts that held <b>during</b> the gap.</li><li>Only then change the state.</li></ol><p>Example at t = 24: one loader worked from 20 to 24. B<sub>L</sub> was 40, so B<sub>L</sub> = 40 + 1 × 4 = 44.</p>'},
+  {title:'Check yourself',body:'<p>Use: new total = old total + (number busy) × gap.</p>',
+    check:{q:'Two loaders worked from t = 10 to t = 12. B<sub>L</sub> was 20. What is the new B<sub>L</sub>?',num:24,tol:0,why:'Gap = 12 − 10 = 2. Busy loaders = 2. B<sub>L</sub> = 20 + 2 × 2 = 24.',nudge:'Find the gap first, then multiply by 2 loaders and add to 20.',stuck:['The gap is 12 − 10.','Gap = 2 minutes. Two loaders × 2 minutes = 4 loader-minutes. Add that to 20.']}}
+]}
+};
+
+/* ---------- test problems ---------- */
+const TESTS={
+  T1:{cfg:{id:'T1',trucks:['DT1','DT2','DT3','DT4','DT5'],nLoaders:2,nScales:1,init:{scales:['DT1'],bays:['DT2','DT3'],lq:['DT4','DT5'],wq:[],travel:[]},lists:{load:[10,15,5,10,5,10,15],weigh:[16,12,12,16,12,12],travel:[40,80,60,40,100]},maxEvents:10},
+    title:'Test 1. Gravel quarry', story:'Five trucks haul gravel from a quarry to a rail siding. Same layout as the example: two loaders and one scale, but one truck fewer and different times. Watch for ties.'},
+  T2:{cfg:{id:'T2',trucks:['DT1','DT2','DT3','DT4'],nLoaders:1,nScales:1,init:{scales:['DT4'],bays:['DT1'],lq:['DT2','DT3'],wq:[],travel:[]},lists:{load:[10,5,15,10,5,10],weigh:[12,16,12,12,16],travel:[60,40,80,40]},maxEvents:10},
+    title:'Test 2. Grain terminal', story:'Four trucks haul grain from a silo to a port. This site has only one loader, so L(t) is 0 or 1, and loader utilization divides by 1, not 2. The scale can sit idle here.'},
+  T3:{cfg:{id:'T3',trucks:['DT1','DT2','DT3','DT4','DT5','DT6'],nLoaders:2,nScales:2,init:{scales:['DT1','DT2'],bays:['DT3','DT4'],lq:['DT5','DT6'],wq:[],travel:[]},lists:{load:[5,10,10,15,5,10],weigh:[16,12,12,16,12,12,16],travel:[40,60,40,80,60,100]},maxEvents:10},
+    title:'Test 3. Phosphate yard', story:'Six trucks, two loaders and two scales. W(t) now runs from 0 to 2, and B<sub>S</sub> adds the work of both scales. A loaded truck takes any free scale.'}
+};
+function randomCfg(){
+  const r=n=>Math.floor(Math.random()*n);
+  const nT=4+r(3), nL=1+r(2), nS=(nT>=5&&Math.random()<.35)?2:1;
+  const trucks=Array.from({length:nT},(_,i)=>'DT'+(i+1));
+  const lists={load:[],weigh:[],travel:[]}, digits={load:[],weigh:[],travel:[]};
+  ['load','weigh','travel'].forEach(k=>{ for(let i=0;i<40;i++){ const d=r(10); digits[k].push(d); lists[k].push(decode(k,d)); } });
+  return {id:'T4',trucks,nLoaders:nL,nScales:nS,init:{scales:trucks.slice(0,nS),bays:trucks.slice(nS,nS+nL),lq:trucks.slice(nS+nL),wq:[],travel:[]},lists,digits,maxEvents:10};
+}
+function listWords(a){ return a.length===0?'none':a.length===1?a[0]:a.slice(0,-1).join(', ')+' and '+a[a.length-1]; }
+function problemCard(cfg,story){
+  const I=cfg.init;
+  return '<div class="panel problem" data-help="problem"><h3>The problem</h3><p style="margin:0 0 6px">'+story+'</p><ul>'+
+    '<li>'+cfg.trucks.length+' trucks, '+cfg.nLoaders+' loader'+(cfg.nLoaders>1?'s':'')+', '+cfg.nScales+' scale'+(cfg.nScales>1?'s':'')+'.</li>'+
+    '<li>At t = 0: on the scale'+(cfg.nScales>1?'s':'')+': '+listWords(I.scales)+'. Loading: '+listWords(I.bays)+'. Loader queue, in order: '+listWords(I.lq)+'.</li>'+
+    '<li>Activity times: '+(cfg.digits?'drawn from new random digits with Tables 3.3 to 3.5 (digit shown on each value)':'already drawn, listed in the activity panel')+'. Take them in order.</li>'+
+    '<li>Run 10 events. Utilization uses the clock at the 10th event.</li></ul></div>';
+}
+
+/* ---------- the simulation runner (lesson 6 and tests) ---------- */
+function simRun(root, cfg, mode, meta){
+  const run=simulate(cfg), N=run.steps.length, test=mode==='test';
+  window.__run=run;
+  const score={got:0,max:0,clean:true};
+  const showN=cfg.digits?{load:run.final.ptr.load+1,weigh:run.final.ptr.weigh+1,travel:run.final.ptr.travel+1}:null;
+  const cols=[['clock','Clock t'],['LQ','LQ'],['L','L'],['WQ','WQ'],['W','W'],['lql','Loader queue'],['wql','Weigh queue'],['fel','Future event list'],['BL','B<sub>L</sub>'],['BS','B<sub>S</sub>']];
+  root.innerHTML='<div class="mhead"><h2>'+meta.title+'</h2><p>'+meta.sub+'</p></div>'+(test?problemCard(cfg,meta.story):'')+
+    '<div class="sim"><div class="simleft"><section class="panel boardp"></section>'+
+    '<section class="panel acts" data-help="acts"><h3>Activity times, in order of use</h3><div class="actsrow"></div><p style="font-size:14px;color:var(--muted);margin:6px 0 0">Dashed values are used. The outlined value is the next one taken.'+(cfg.digits?' Small tags show the random digit behind each value.':'')+'</p></section>'+
+    '<details class="panel logp" open><summary data-help="simtable">Your simulation table</summary><div class="tablewrap"><table class="log"><thead><tr>'+cols.map(c=>'<th data-help="col" data-col="'+c[0]+'">'+c[1]+'</th>').join('')+'</tr></thead><tbody class="logb"></tbody></table></div></details></div>'+
+    '<section class="panel task" aria-live="polite"></section></div>';
+  const board=makeBoard($('.boardp',root),cfg), task=$('.task',root);
+  let view=deep(run.init), hot=null, fresh=[], s=0;
+  const W=cfg.nScales, Lmax=cfg.nLoaders;
+
+  function draw(){
+    board.render(view,hot);
+    $('.actsrow',root).innerHTML=actsHTML(cfg,run.usage,view.ptr,showN);
+    const fl=$('.felL',task); if(fl) fl.innerHTML=view.fel.map(e=>ticketHTML(e,{fresh:fresh.includes(e.seq)})).join('')||'<p>Empty</p>';
+  }
+  function logRow(snap,created){
+    const cs=new Set((created||[]).map(e=>e.seq)), tr=document.createElement('tr'); tr.className='fresh';
+    tr.innerHTML='<td class="n">'+snap.clock+'</td><td class="n">'+snap.n.LQ+'</td><td class="n">'+snap.n.L+'</td><td class="n">'+snap.n.WQ+'</td><td class="n">'+snap.n.W+'</td><td>'+snap.S.lq.map(x=>'<div>'+x+'</div>').join('')+'</td><td>'+snap.S.wq.map(x=>'<div>'+x+'</div>').join('')+'</td><td>'+snap.fel.map(e=>'<div>'+evs(e,cs.has(e.seq))+'</div>').join('')+'</td><td class="n">'+snap.BL+'</td><td class="n">'+snap.BS+'</td>';
+    $$('.logb tr',root).forEach(r=>r.classList.remove('fresh')); $('.logb',root).appendChild(tr);
+  }
+  function shell(m){
+    task.innerHTML='<div class="tk-top"><span>Event '+(s+1)+' of '+N+'</span><span>'+(test?'Score so far: '+score.got+' of '+score.max:'Practice: no penalty')+'</span></div>'+
+      '<ol class="phases" data-help="phases">'+['Clock','Busy time','State','Schedule'].map((p,i)=>'<li class="'+(i<m.idx?'done':i===m.idx?'now':'')+'">'+(i+1)+'. '+p+'</li>').join('')+'</ol>'+
+      '<h2>'+m.title+'</h2>'+
+      (test?'<details class="ruled" data-help="rule"><summary>Show the rule</summary><div class="rule">'+m.rule+'</div></details>':'<div class="rule" data-help="rule">'+m.rule+'</div>')+
+      '<div class="mbody">'+m.body+'</div><div class="fb" aria-live="polite"></div><div class="tk-actions"></div>'+
+      (test?'':'<div class="watch" role="group" aria-label="Answer mode" data-help="watch"><button data-w="0">I’ll try</button><button data-w="1">Show me</button></div>')+
+      (m.noFel?'':'<div class="felbox" data-help="fel"><h3>Future event list</h3><div class="tickets felL"></div></div>');
+    draw();
+  }
+  function runMove(m){
+    shell(m);
+    const fb=$('.fb',task), act=$('.tk-actions',task), body=$('.mbody',task);
+    const st={misses:0,done:false}; let checkBtn=null, watching=false;
+    const api={
+      wrong(msg){ if(st.done) return; st.misses++; fb.innerHTML=bad(msg); },
+      right(){ if(!st.done) finish(false); },
+      setCheck(fn){ if(checkBtn) checkBtn.remove(); checkBtn=null; if(fn){ checkBtn=mkBtn('Check','','check'); checkBtn.onclick=()=>{ if(!st.done) fn(); }; act.prepend(checkBtn); } },
+      say(h){ fb.innerHTML=h; }
+    };
+    const ctl=m.setup(body,api);
+    const ladder=stuckLadder(act,fb,m.stuck,()=>{ if(st.done) return; ctl.fill(); finish(true); });
+    function finish(revealed){
+      st.done=true; act.innerHTML='';
+      $$('input,button',body).forEach(x=>x.disabled=true);
+      if(test){ const p=movePoints(ladder.level(),st.misses,revealed); award(cfg.id+'s'+s+m.key,p); score.got+=p; score.max+=10; if(p<10) score.clean=false; }
+      m.apply(); draw();
+      fb.innerHTML=ok((revealed?'<p><b>'+(watching?'Here is what happens.':'Here is the answer.')+'</b></p>':'<p><b>Right.</b></p>')+m.why());
+      const nb=mkBtn(m.nextLabel,'','next'); nb.onclick=m.next; act.appendChild(nb); nb.focus({preventScroll:true});
+    }
+    if(!test){
+      const wb=$$('.watch button',task);
+      const mark=()=>wb.forEach(b=>b.setAttribute('aria-pressed',(b.dataset.w==='1')===!!save.watch?'true':'false'));
+      mark();
+      wb.forEach(b=>b.onclick=()=>{ save.watch=b.dataset.w==='1'; persist(); mark(); if(save.watch&&!st.done){ watching=true; ctl.fill(); finish(true); } });
+      if(save.watch){ watching=true; ctl.fill(); finish(true); }
+    }
+  }
+
+  function movePick(){
+    const st=run.steps[s], times=st.before.fel.map(e=>e.time), tie=st.before.fel.filter(e=>e.time===st.ev.time).length>1;
+    return {idx:0,key:'p',title:'Move 1. Advance the clock',noFel:true,
+      rule:'<p>The clock jumps straight to the notice with the <b>smallest time</b>.</p><p>Tie: when two notices share a time, the one written first goes first.</p>',
+      body:'<p>These are all the notices on the future event list, shuffled. Press the one that happens next.</p><div class="tickets pick">'+shuffle(st.before.fel).map(e=>ticketHTML(e,{btn:true})).join('')+'</div>',
+      setup(body,api){
+        $$('.pick .ticket',body).forEach(b=>b.onclick=()=>{
+          const seq=+b.dataset.seq;
+          if(seq===st.ev.seq){ b.classList.add('right'); api.right(); }
+          else { b.classList.add('wrong'); b.disabled=true; const e=st.before.fel.find(x=>x.seq===seq);
+            api.wrong(e.time===st.ev.time?'Same time, wrong order. '+st.ev.truck+'’s notice was written at t = '+st.ev.at+', before '+e.truck+'’s at t = '+e.at+'. Written first, handled first.':'That notice happens at t = '+e.time+'. Another notice happens sooner.'); }
+        });
+        return {fill(){ const b=$('.pick [data-seq="'+st.ev.seq+'"]',body); b.classList.add('right'); }};
+      },
+      stuck:['Look only at the middle number of each notice. That number is the event time.', ()=>'The times are '+times.join(', ')+'. The smallest is '+st.ev.time+'.'+(tie?' Two notices share it, so pick the one written first. Check "written at" under each notice.':'')],
+      apply(){ view.clock=st.ev.time; view.fel=view.fel.filter(x=>x.seq!==st.ev.seq); hot=st.ev.truck; fresh=[]; },
+      why:()=>'<p>The clock jumps from '+st.before.clock+' to <b>t = '+st.ev.time+'</b>. '+st.ev.truck+' '+EVN[st.ev.type]+'. The truck in yellow is the one this event is about.</p>'+(tie?'<p>Tie at t = '+st.ev.time+': this notice was written first (at t = '+st.ev.at+'), so it goes first.</p>':''),
+      nextLabel:'Go to move 2', next:()=>runMove(moveStats())};
+  }
+  function moveStats(){
+    const st=run.steps[s], t0=st.before.clock, t1=st.ev.time, a=st.after;
+    return {idx:1,key:'b',title:'Move 2. Add busy time',
+      rule:'<p>Busy time grows only between events. For the gap that just ended:</p><p><b>new total = old total + (number busy) × gap</b></p><p>Use the counts from <b>before</b> this event, because those counts held during the gap.</p>',
+      body:'<p>The gap runs from t = '+t0+' to t = '+t1+'.</p><div class="given" data-help="given"><span>L during gap = '+st.Lold+'</span><span>W during gap = '+st.Wold+'</span><span>B<sub>L</sub> was '+st.before.BL+'</span><span>B<sub>S</sub> was '+st.before.BS+'</span></div><div class="fields"><label data-help="numin">New B<sub>L</sub><input type="number" inputmode="numeric" class="iBL"></label><label data-help="numin">New B<sub>S</sub><input type="number" inputmode="numeric" class="iBS"></label></div>',
+      setup(body,api){
+        const x=$('.iBL',body), y=$('.iBS',body);
+        const check=()=>{ const p=parseFloat(x.value), q=parseFloat(y.value); if(isNaN(p)||isNaN(q)){ api.say(hint('Type both numbers, then press Check.')); return; }
+          if(p===a.BL&&q===a.BS) api.right(); else { const w=[]; if(p!==a.BL) w.push('B<sub>L</sub>'); if(q!==a.BS) w.push('B<sub>S</sub>'); api.wrong(w.join(' and ')+' not right yet. Multiply the busy count by the gap, then add the old total.'); } };
+        api.setCheck(check); [x,y].forEach(i=>i.onkeydown=e=>{ if(e.key==='Enter') check(); });
+        return {fill(){ x.value=a.BL; y.value=a.BS; }};
+      },
+      stuck:['First find the gap: new clock minus old clock. Then use L and W from the grey boxes above.', ()=>'Gap = '+t1+' − '+t0+' = '+st.dt+'. B<sub>L</sub> grows by '+st.Lold+' × '+st.dt+' = '+st.Lold*st.dt+'. B<sub>S</sub> grows by '+st.Wold+' × '+st.dt+' = '+st.Wold*st.dt+'. Add each to its old total.'],
+      apply(){ view.BL=a.BL; view.BS=a.BS; },
+      why:()=>'<p>B<sub>L</sub> = '+st.before.BL+' + '+st.Lold+' × '+st.dt+' = <b>'+a.BL+'</b></p><p>B<sub>S</sub> = '+st.before.BS+' + '+st.Wold+' × '+st.dt+' = <b>'+a.BS+'</b></p>'+(st.dt===0?'<p>The gap is 0 minutes (same time as the last event), so nothing adds.</p>':''),
+      nextLabel:'Go to move 3', next:()=>runMove(moveState())};
+  }
+  function moveState(){
+    const st=run.steps[s], b=st.before.n, a=st.after.n;
+    const keys=[['LQ','LQ',cfg.trucks.length],['L','L',Lmax],['WQ','WQ',cfg.trucks.length],['W','W',W]];
+    const val=Object.assign({},b);
+    return {idx:2,key:'s',title:'Move 3. Update the state',
+      rule:logicRule(st.ev.type,cfg),
+      body:'<p class="evnote">'+evs(st.ev)+': '+st.ev.truck+' '+EVN[st.ev.type]+'.</p><p>Set the four counts as they stand right after this event.</p><div class="stepper">'+keys.map(k=>'<div class="stp" data-help="stp" data-k="'+k[0]+'"><div class="k">'+k[1]+'(t)</div><div class="val">'+val[k[0]]+'</div><div class="was">was '+b[k[0]]+'</div><div class="pm"><button aria-label="Lower '+k[1]+'" data-d="-1">−</button><button aria-label="Raise '+k[1]+'" data-d="1">+</button></div></div>').join('')+'</div>',
+      setup(body,api){
+        $$('.stp',body).forEach(box=>{ const k=box.dataset.k, mx=keys.find(x=>x[0]===k)[2];
+          $$('.pm button',box).forEach(bt=>bt.onclick=()=>{ val[k]=Math.max(0,Math.min(mx,val[k]+(+bt.dataset.d))); $('.val',box).textContent=val[k]; box.classList.remove('off'); }); });
+        api.setCheck(()=>{ const off=keys.filter(k=>val[k[0]]!==a[k[0]]);
+          if(!off.length) api.right();
+          else { off.forEach(k=>$('.stp[data-k="'+k[0]+'"]',body).classList.add('off')); api.wrong(off.map(k=>k[1]).join(', ')+(off.length>1?' are':' is')+' not right yet (red border). Follow the rule box one line at a time.'); } });
+        return {fill(){ $$('.stp',body).forEach(box=>{ box.classList.remove('off'); $('.val',box).textContent=a[box.dataset.k]; }); }};
+      },
+      stuck:['Follow '+st.ev.truck+' first: where does it go? Then check the queue it leaves behind: does a waiting truck move up?', ()=>st.story.join(' ')+' Now count each place.'],
+      apply(){ view.S=deep(st.after.S); view.n=Object.assign({},a); },
+      why:()=>'<p>'+st.story.join(' ')+'</p><p>'+keys.map(k=>k[1]+': '+b[k[0]]+' → '+a[k[0]]).join(', ')+'.</p>',
+      nextLabel:'Go to move 4', next:()=>runMove(moveSched())};
+  }
+  function moveSched(){
+    const st=run.steps[s], C=st.created, t=st.ev.time;
+    let shown=false;
+    return {idx:3,key:'n',title:'Move 4. Write new notices',
+      rule:'<p>A truck that <b>starts</b> loading, weighing or travel gets a new notice: (type, now + activity time, truck).</p><p>A truck that only joins a queue gets no notice.</p><p>Take each activity time from the activity panel: the outlined value in the matching row.</p>',
+      body:'<p>How many new notices does this event write?</p><div class="cnt" data-help="cnt">'+[0,1,2].map(n=>'<button class="ans" data-n="'+n+'">'+n+'</button>').join('')+'</div><div class="sched"></div>',
+      setup(body,api){
+        const sch=$('.sched',body);
+        const showInputs=()=>{ if(shown) return; shown=true;
+          sch.innerHTML=C.map((e,i)=>'<div class="sline" data-help="sline"><div class="why">'+cap(e.why)+'. Next '+TABLES[e.act].short.toLowerCase()+' time: '+e.dur+'.</div><div class="eq">('+e.type+', <input type="number" inputmode="numeric" data-i="'+i+'" aria-label="Event time for '+e.truck+'">, '+e.truck+')</div></div>').join('');
+          const ins=$$('input',sch);
+          const check=()=>{ let wrongN=0; ins.forEach((x,i)=>{ const v=parseFloat(x.value); const good=v===C[i].time; x.style.borderColor=good?'var(--ok)':'var(--bad)'; if(!good) wrongN++; });
+            if(!wrongN) api.right(); else api.wrong('Event time = now ('+t+') + the activity time shown above the box.'); };
+          api.setCheck(check); ins.forEach(x=>x.onkeydown=e=>{ if(e.key==='Enter') check(); }); if(ins[0]) ins[0].focus({preventScroll:true});
+        };
+        $$('.cnt .ans',body).forEach(bt=>bt.onclick=()=>{
+          if(+bt.dataset.n===C.length){ bt.classList.add('right'); $$('.cnt .ans',body).forEach(x=>x.disabled=true);
+            if(!C.length) api.right(); else { api.say(ok('<p>Yes, '+C.length+'. Now fill in the time'+(C.length>1?'s':'')+'.</p>')); showInputs(); } }
+          else { bt.classList.add('wrong'); bt.disabled=true; api.wrong('Count only the trucks that start an activity right now. Joining a queue does not count.'); }
+        });
+        return {fill(){ $$('.cnt .ans',body).forEach(x=>{ x.disabled=true; if(+x.dataset.n===C.length) x.classList.add('right'); }); showInputs(); $$('input',sch).forEach((x,i)=>{ x.value=C[i].time; }); }};
+      },
+      stuck:['A new notice appears only when a truck starts loading, weighing or travel. Joining a queue makes no notice.', ()=>C.length?'Trucks that start an activity now: '+C.map(e=>e.truck+' starts '+TABLES[e.act].act).join('; ')+'. Each time = '+t+' + its activity time.':'In this event no truck starts an activity. The answer is 0.'],
+      apply(){ view=deep(st.after); hot=null; fresh=C.map(e=>e.seq); logRow(st.after,C); },
+      why:()=>C.length?C.map(e=>'<p>'+cap(e.why)+': <b>'+evs(e,true)+' = '+evs(e)+'</b>.</p>').join('')+'<p>The new row sits at the bottom of your simulation table.</p>':'<p>No truck starts an activity, so no new notice. The new row sits at the bottom of your simulation table.</p>',
+      nextLabel:s+1<N?'Next event':'Finish the run', next:()=>{ s++; startStep(); }};
+  }
+  function startStep(){ if(s>=N) return finishRun(); runMove(movePick()); }
+  function finishRun(){
+    const T=run.final.clock, BL=run.final.BL, BS=run.final.BS;
+    if(!test){
+      save.done.L6=true; persist(); award('L6',20); giveBadge('L6'); renderRoads();
+      task.innerHTML='<h2>Run complete</h2><p>The clock stops at t = '+T+'. Your table matches Table 3.6 row by row.</p><div class="row" style="gap:28px"><div><span class="big">'+BL+'</span><br>B<sub>L</sub></div><div><span class="big">'+BS+'</span><br>B<sub>S</sub></div></div><p style="margin-top:12px">Next: turn these two numbers into utilizations.</p><div class="row"><button class="btn">Go to lesson 7</button><button class="btn ghost">Run it again</button></div>';
+      const [a,b]=$$('button',task); a.onclick=()=>goto('L7',true); b.onclick=()=>goto('L6',true);
+      return;
+    }
+    const nL=cfg.nLoaders, nS=cfg.nScales, lu=BL/(nL*T), su=BS/(nS*T);
+    task.innerHTML='<h2>Last step: utilization</h2><p>The run ends at t = '+T+' with B<sub>L</sub> = '+BL+' and B<sub>S</sub> = '+BS+'.</p><div class="uq"></div>';
+    quiz($('.uq',task),[
+      {q:'Loader utilization, as a decimal? ('+nL+' loader'+(nL>1?'s':'')+')',num:lu,tol:.006,pct:true,show:+lu.toFixed(2),why:BL+' ÷ ('+nL+' × '+T+') = '+lu.toFixed(2)+'.',nudge:'Divide B<sub>L</sub> by (number of loaders × end time).',stuck:['Utilization = busy time ÷ available time.','Available loader time = '+nL+' × '+T+' = '+nL*T+'. Divide '+BL+' by '+nL*T+'.']},
+      {q:'Scale utilization, as a decimal? ('+nS+' scale'+(nS>1?'s':'')+')',num:su,tol:.006,pct:true,show:+su.toFixed(2),why:BS+' ÷ ('+nS+' × '+T+') = '+su.toFixed(2)+'.',nudge:'Divide B<sub>S</sub> by (number of scales × end time).',stuck:['Same idea as the loaders, with B<sub>S</sub>.','Available scale time = '+nS+' × '+T+' = '+nS*T+'. Divide '+BS+' by '+nS*T+'.']}
+    ],cfg.id+'u',()=>{
+      save.done[cfg.id]=true; persist(); giveBadge(cfg.id); if(score.clean) giveBadge('clean'); renderRoads();
+      const pct=score.max?Math.round(score.got/score.max*100):0;
+      const idx=MISSIONS.findIndex(m=>m.id===cfg.id), nx=MISSIONS[idx+1];
+      const d=document.createElement('div'); d.style.marginTop='14px';
+      d.innerHTML='<h3>Test result</h3><p><span class="big">'+pct+'%</span> &nbsp;'+score.got+' of '+score.max+' points.</p><p>'+(pct>=90?'Strong work. You run the method on your own.':pct>=60?'Good progress. Repeat the lesson 6 run in "I’ll try" mode, then retry.':'Go back to lesson 6 and use "Show me" for a few events, then retry this test.')+'</p><div class="row">'+(nx?'<button class="btn">Go to '+nx.t.toLowerCase()+'</button>':'<button class="btn">New surprise problem</button>')+'<button class="btn ghost">Retry this test</button></div>';
+      $('.uq',task).appendChild(d);
+      const [a,b]=$$('button',d); a.onclick=()=>goto(nx?nx.id:'T4',true); b.onclick=()=>goto(cfg.id,true);
+    },{score});
+  }
+  logRow(run.init,[]);
+  startStep();
+}
+
+/* ---------- lesson 7 ---------- */
+function lesson7(root){
+  root.innerHTML='<div class="mhead"><h2>Lesson 7. What the numbers mean</h2><p>The run ended at t = 76 with B<sub>L</sub> = 49 and B<sub>S</sub> = 76. Turn them into utilizations, then judge how far to trust them. Help is free here.</p></div>';
+  quiz(root,[
+    {q:'Loader utilization, as a decimal? Two loaders, B<sub>L</sub> = 49, t = 76.',num:49/152,tol:.006,pct:true,show:0.32,why:'49 ÷ (2 × 76) = 49 ÷ 152 = 0.32. Each loader worked about a third of the time.',nudge:'Divide 49 by (2 × 76).',stuck:['Utilization = busy time ÷ available time.','Two loaders over 76 minutes give 2 × 76 = 152 loader-minutes. Divide 49 by 152.']},
+    {q:'Scale utilization, as a decimal? B<sub>S</sub> = 76, t = 76.',num:1,tol:.006,pct:true,show:1,why:'76 ÷ 76 = 1.00. The scale never stopped. It is the bottleneck in this run.',stuck:['One scale over 76 minutes gives 76 scale-minutes.','Divide 76 by 76.']},
+    {q:'Why divide B<sub>L</sub> by 2 × 76 and not by 76?',opts:['B<sub>L</sub> adds the work of both loaders, so the available time is 2 × 76','Each loader works half the run','The book rounds the result'],a:0,why:'L(t) runs from 0 to 2, so B<sub>L</sub> counts loader-minutes for both machines together.',stuck:['Look back at how B<sub>L</sub> grows: by L × gap, and L can be 2.','Two loaders could give at most 2 × 76 = 152 busy minutes.']},
+    {q:'Is 0.32 a good estimate of loader utilization over a long time?',opts:['No. The run is short and starts with five trucks at the loaders, which bends the result','Yes. Twelve events cover every case','Yes, after rounding'],a:0,why:'A much longer run would wash out the starting conditions. This run is one sample of the first 76 minutes only.',stuck:['Think about t = 0: where were the trucks?','Five of six trucks started at the loaders. That start shapes a short run a lot.']},
+    {q:'How do you get more samples of these first 76 minutes?',opts:['Run again with the same start and new random digits','Run again with the same digits','Run once and double the clock'],a:0,why:'Same start, new digits, new sample. Test 4 does exactly this with a new problem each time.',stuck:['The same digits give the same table every time.','You need different activity times but the same starting picture.']},
+    {q:'You want the mean time each truck spends from loader queue to leaving the scale. What does the model need?',opts:['Truck entities with an arrival-time attribute','Only the counts LQ, L, WQ, W','A third loader'],a:0,why:'Counts say how many trucks sit where, not which truck arrived when. Store each truck’s arrival time; when it leaves the scale, response time = t − arrival time.',stuck:['Counts lose the names of the trucks.','To time one truck, you must remember when that truck arrived.']}
+  ],'L7q',()=>{
+    save.done.L7=true; persist(); award('L7',20); giveBadge('L7'); renderRoads();
+    const d=document.createElement('div'); d.className='panel'; d.style.marginTop='16px';
+    d.innerHTML='<h3>Lessons done</h3><p>Now test yourself on new problems. Each test has a different mine: fewer trucks, one loader, or two scales. Same four moves.</p><div class="row"><button class="btn">Start test 1</button></div>';
+    root.appendChild(d); $('button',d).onclick=()=>goto('T1',true);
+  },{learn:true});
+}
+
+/* ---------- missions and routing ---------- */
+const MISSIONS=[
+  {id:'L1',t:'Meet the mine',s:'Parts and words',help:'Lesson 1: the trucks, loaders, scale, queues, and what we measure.'},
+  {id:'L2',t:'Random times',s:'Digits to minutes',help:'Lesson 2: how random digits turn into loading, weighing and travel times.'},
+  {id:'L3',t:'Three events',s:'EL, EW, ALQ',help:'Lesson 3: watch each event type happen in the yard.'},
+  {id:'L4',t:'Clock and FEL',s:'What comes next',help:'Lesson 4: how the clock jumps and how notices are written.'},
+  {id:'L5',t:'Busy time',s:'Busy minutes',help:'Lesson 5: busy time as an area, and when to add it.'},
+  {id:'L6',t:'Guided run',s:'Table 3.6',help:'Lesson 6: run the whole example yourself with the rule shown at every move. Use "Show me" to watch it like a worked example.'},
+  {id:'L7',t:'What it means',s:'Utilization',help:'Lesson 7: compute utilization and judge how far to trust it.'},
+  {id:'T1',t:'Gravel quarry',s:'5 trucks',help:'Test 1: five trucks, two loaders, one scale, new times.'},
+  {id:'T2',t:'Grain terminal',s:'1 loader',help:'Test 2: four trucks and only one loader.'},
+  {id:'T3',t:'Phosphate yard',s:'2 scales',help:'Test 3: six trucks, two loaders and two scales.'},
+  {id:'T4',t:'Surprise problem',s:'New every time',help:'Test 4: a random mine with fresh random digits. Different every time you open it.'}
+];
+function unlocked(id){
+  if(save.unlockAll) return true;
+  if(id==='L1') return true;
+  if(id[0]==='L') return !!save.done['L'+(+id[1]-1)];
+  return !!save.done.L6;
+}
+let current='L1';
+function renderRoads(){
+  const stop=m=>{ const lock=!unlocked(m.id); const cls=(save.done[m.id]?'done':'')+(current===m.id?' now':'');
+    return '<button class="stop '+cls+'" data-help="stop" data-m="'+m.id+'" '+(lock?'disabled':'')+' aria-current="'+(current===m.id?'step':'false')+'"><span class="num">'+(save.done[m.id]?'✓':m.id.slice(1))+'</span><span><span class="tt">'+m.t+'</span><br><span class="st">'+(lock?'Locked':m.s)+'</span></span></button>'; };
+  $('#roadL').innerHTML=MISSIONS.filter(m=>m.id[0]==='L').map(stop).join('');
+  $('#roadT').innerHTML=MISSIONS.filter(m=>m.id[0]==='T').map(stop).join('');
+  $$('.stop').forEach(b=>b.onclick=()=>goto(b.dataset.m,true));
+}
+function goto(id,scroll){
+  current=id; renderRoads(); closePop();
+  const root=$('#mission'); root.innerHTML='';
+  if(LESSONS[id]) lessonRun(root,LESSONS[id]);
+  else if(id==='L6') simRun(root,BOOK_CFG,'learn',{title:'Lesson 6. Guided run of Example 3.5',sub:'You rebuild Table 3.6 one event at a time. Every event takes the same four moves, and the rule for each move sits right above it. Choose "I’ll try" to answer, or "Show me" to watch each answer with its reason. Press I’m stuck any time.'});
+  else if(id==='L7') lesson7(root);
+  else if(id==='T4'){ const c=randomCfg(); simRun(root,c,'test',{title:'Test 4. Surprise problem',sub:'A new random mine every time you open this test. Same four moves.',story:'A random mine: '+c.trucks.length+' trucks, '+c.nLoaders+' loader'+(c.nLoaders>1?'s':'')+', '+c.nScales+' scale'+(c.nScales>1?'s':'')+'. The activity times come from fresh random digits.'}); }
+  else { const T=TESTS[id]; simRun(root,T.cfg,'test',{title:T.title,sub:'A new problem built like Example 3.5. Same four moves. Each move is worth 10 points. Each help step or wrong try costs 3. The rule is hidden; open it if you need it.',story:T.story}); }
+  if(scroll){ root.scrollIntoView({behavior:reduced()?'auto':'smooth',block:'start'}); root.focus({preventScroll:true}); }
+}
+
+/* ---------- ع Arabic meanings for words above B1 ---------- */
+const GLOSS=[
+ ['future event lists?','future event list','قائمة الأحداث المستقبلية: قائمة مرتّبة زمنياً بالأحداث القادمة'],
+ ['first come,? first served','first come, first served','الأسبق فالأسبق: من يصل أولاً يُخدَم أولاً'],
+ ['round trips?','round trip','رحلة ذهاب وعودة'],
+ ['response times?','response time','زمن الاستجابة: من وصول الشاحنة حتى انتهاء خدمتها'],
+ ['worked examples?','worked example','مثال محلول خطوة بخطوة'],
+ ['wash(?:es)? out','wash out','يُزيل الأثر'],
+ ['to-do lists?','to-do list','قائمة مهام'],
+ ['dump[- ]trucks?','dump truck','شاحنة قلّابة'],
+ ['discrete-event','discrete-event','الأحداث المنفصلة: الحالة تتغيّر في لحظات محددة فقط'],
+ ['event-scheduling','event-scheduling','جدولة الأحداث'],
+ ['simulat(?:ion|ions|e|ed|es|ing)','simulation','محاكاة'],
+ ['utilizations?','utilization','نسبة الاستغلال: نسبة الوقت الذي يكون فيه المورد مشغولاً'],
+ ['entit(?:y|ies)','entity','كيان: عنصر يتتبّعه النموذج باسمه'],
+ ['attributes?','attribute','خاصية (سمة) يحملها الكيان'],
+ ['queues?','queue','طابور انتظار'],
+ ['loaders?','loader','آلة تحميل (لودر)'],
+ ['scales?','scale','ميزان (قبّان) لوزن الشاحنات'],
+ ['weigh(?:s|ed|ing)?','weigh','يَزِن / الوزن'],
+ ['haul(?:s|ed|ing)?','haul','ينقل حمولة ثقيلة'],
+ ['coal','coal','فحم'],
+ ['railroads?','railroad','سكة حديد'],
+ ['sidings?','siding','خط سكة حديد جانبي للتحميل'],
+ ['quarr(?:y|ies)','quarry','محجر'],
+ ['gravel','gravel','حصى'],
+ ['grain','grain','حبوب'],
+ ['silos?','silo','صومعة'],
+ ['terminals?','terminal','محطة'],
+ ['phosphate','phosphate','فوسفات'],
+ ['mines?','mine','منجم'],
+ ['dispatch(?:er)?','dispatch','توزيع الحركة وإرسال الشاحنات'],
+ ['cumulative','cumulative','تراكمي'],
+ ['probabilit(?:y|ies)','probability','احتمال'],
+ ['distributions?','distribution','توزيع احتمالي'],
+ ['digits?','digit','رقم (خانة من 0 إلى 9)'],
+ ['random','random','عشوائي'],
+ ['decimals?','decimal','عدد عشري'],
+ ['estimates?','estimate','تقدير'],
+ ['samples?','sample','عيّنة'],
+ ['bottlenecks?','bottleneck','عنق الزجاجة: أبطأ مرحلة تحدّ من أداء النظام كله'],
+ ['idle','idle','متوقف عن العمل (غير مشغول)'],
+ ['instant','instant','لحظة'],
+ ['notices?','notice','إشعار حدث: سجلّ لحدث سيقع لاحقاً'],
+ ['schedul(?:e|ed|es|ing)','schedule','يُجدوِل'],
+ ['activit(?:y|ies)','activity','نشاط: مدته معروفة لحظة بدايته'],
+ ['delays?','delay','تأخير: انتظار لا تُعرف مدته مسبقاً'],
+ ['state','state','حالة النظام: أعداد الشاحنات في كل مكان'],
+ ['earliest','earliest','الأبكر (الأقرب زمناً)'],
+ ['exceed(?:s|ed)?','exceed','يتجاوز'],
+ ['arrivals?','arrival','وصول'],
+ ['unload(?:s|ed|ing)?','unload','يُفرغ الحمولة'],
+ ['outlined','outlined','مُحاط بإطار'],
+ ['shuffled','shuffled','مخلوطة بترتيب عشوائي'],
+ ['dashed','dashed','متقطّع'],
+ ['shaded','shaded','مُظلَّل'],
+ ['multipl(?:y|ied|ies)','multiply','اضرب (عملية الضرب)'],
+ ['divid(?:e|ed|es)','divide','اقسم (عملية القسمة)'],
+ ['vary','vary','يتفاوت'],
+ ['conditions','conditions','الظروف (الشروط)'],
+ ['bends','bends','يُحرِّف النتيجة'],
+ ['judge','judge','يحكم على / يقيّم'],
+ ['nudges?','nudge','تلميح خفيف'],
+ ['penalty','penalty','خصم نقاط'],
+ ['milestones?','milestone','محطة إنجاز'],
+ ['reveal(?:s|ed)?','reveal','يكشف'],
+ ['rebuild','rebuild','يعيد بناء'],
+ ['servers?','server','مُقدِّم الخدمة (محطة الخدمة)'],
+ ['loops?','loop','دورة متكررة'],
+ ['ticks?','tick','يتقدّم دقيقةً بدقيقة'],
+ ['skip(?:s|ped)?','skip','يتخطّى'],
+ ['sooner','sooner','أبكر'],
+ ['counters','counters','عدّادات'],
+ ['yard','yard','ساحة'],
+ ['tutorial','tutorial','درس تعليمي'],
+ ['ties?','tie','تعادل: حدثان في الوقت نفسه'],
+ ['gap','gap','الفترة الفاصلة بين حدثين'],
+ ['available','available','متاح'],
+ ['curious','curious','فضولي'],
+ ['badges?','badge','شارة'],
+ ['rank','rank','رتبة'],
+ ['erase(?:s)?','erase','يمحو'],
+ ['compute','compute','يحسب'],
+ ['measure','measure','يقيس'],
+ ['trust','trust','يثق']
+];
+const AR_RE=new RegExp('(?<![A-Za-z])(?:'+GLOSS.map(g=>'('+g[0]+')').join('|')+')(?![A-Za-z])','gi');
+const AR_SKIP=['SCRIPT','STYLE','BUTTON','INPUT','TEXTAREA','OPTION','TITLE','SUMMARY','LABEL'];
+function arSkip(n){ for(let p=n.parentNode;p&&p!==document.body;p=p.parentNode){ if(p.nodeType!==1) continue; if(AR_SKIP.includes(p.tagName)||p.namespaceURI==='http://www.w3.org/2000/svg'||p.id==='arpop'||p.id==='toast'||p.classList.contains('arw')||p.classList.contains('badge')) return true; } return false; }
+function arWrap(node){
+  const txt=node.nodeValue; if(!txt||!/[A-Za-z]{3}/.test(txt)) return; AR_RE.lastIndex=0; if(!AR_RE.test(txt)) return; AR_RE.lastIndex=0;
+  const frag=document.createDocumentFragment(); let last=0, m;
+  while((m=AR_RE.exec(txt))){ const gi=m.slice(1).findIndex(x=>x!==undefined); frag.append(txt.slice(last,m.index)); const sp=document.createElement('span'); sp.className='arw'; sp.tabIndex=0; sp.dataset.g=gi; sp.textContent=m[0]; frag.append(sp); last=m.index+m[0].length; }
+  frag.append(txt.slice(last)); node.replaceWith(frag);
+}
+function arScan(root){
+  if(root.nodeType===3){ if(!arSkip(root)) arWrap(root); return; }
+  if(root.nodeType!==1||arSkip(root)||AR_SKIP.includes(root.tagName)||root.namespaceURI==='http://www.w3.org/2000/svg'||root.id==='arpop'||(root.classList&&(root.classList.contains('arw')||root.classList.contains('badge')))) return;
+  const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT), list=[]; let n; while((n=w.nextNode())) list.push(n);
+  list.forEach(t=>{ if(!arSkip(t)) arWrap(t); });
+}
+function arOff(){ $$('.arw').forEach(s=>{ const p=s.parentNode; s.replaceWith(document.createTextNode(s.textContent)); if(p) p.normalize(); }); arHide(); }
+const arObs=new MutationObserver(ms=>{ if(!save.ar) return; ms.forEach(m=>m.addedNodes.forEach(n=>{ if(n.isConnected&&!(n.classList&&n.classList.contains('arw'))) arScan(n); })); });
+let arPinned=null;
+function arHide(){ $('#arpop').classList.remove('on'); arPinned=null; }
+function arShow(el,pin){
+  const g=GLOSS[+el.dataset.g]; if(!g) return; const p=$('#arpop');
+  p.innerHTML='<span class="en">'+g[1]+'</span><span class="arx" lang="ar" dir="rtl">'+g[2]+'</span>'; p.classList.add('on');
+  const r=el.getBoundingClientRect(), w=p.offsetWidth, h=p.offsetHeight;
+  let left=Math.max(8,Math.min(window.innerWidth-w-8,r.left+r.width/2-w/2)); let top=r.top-h-8; if(top<8) top=r.bottom+8;
+  p.style.left=left+'px'; p.style.top=top+'px'; arPinned=pin?el:null;
+}
+function setAr(on){ save.ar=on; persist(); $('#arBtn').setAttribute('aria-pressed',on?'true':'false'); if(on){ arScan(document.body); arObs.observe(document.body,{childList:true,subtree:true}); toast('Arabic meanings on: tap an underlined word'); } else { arObs.disconnect(); arOff(); } }
+$('#arBtn').addEventListener('click',()=>{ if(helpOn) return; setAr(!save.ar); });
+document.addEventListener('mouseover',e=>{ if(helpOn||arPinned) return; const w=e.target.closest&&e.target.closest('.arw'); if(w) arShow(w,false); });
+document.addEventListener('mouseout',e=>{ if(arPinned) return; const w=e.target.closest&&e.target.closest('.arw'); if(w) arHide(); });
+document.addEventListener('click',e=>{ if(helpOn) return; const w=e.target.closest('.arw'); if(w) arShow(w,true); else arHide(); });
+document.addEventListener('focusin',e=>{ if(e.target.classList&&e.target.classList.contains('arw')) arShow(e.target,true); });
+document.addEventListener('keydown',e=>{ if(e.key==='Escape') arHide(); });
+document.addEventListener('scroll',()=>{ if($('#arpop').classList.contains('on')) arHide(); },true);
+
+/* ---------- boot ---------- */
+$('#popX').onclick=closePop;
+$('#helpBtn').addEventListener('click',()=>{ closePop(); setHelp(!helpOn); });
+$('#unlockAll').checked=!!save.unlockAll;
+$('#unlockAll').onchange=e=>{ save.unlockAll=e.target.checked; persist(); renderRoads(); };
+$('#reset').onclick=()=>{ if(!confirm('Erase all XP, badges and progress?')) return; save={awards:{},badges:{},done:{},unlockAll:false,watch:false,helps:0}; persist(); $('#unlockAll').checked=false; renderHUD(); renderBadges(); goto('L1',true); };
+renderHUD(); renderBadges();
+current=(MISSIONS.find(m=>!save.done[m.id]&&unlocked(m.id))||MISSIONS[0]).id;
+goto(current,false);
+if(save.ar) setAr(true);
+</script>
+</body></html>

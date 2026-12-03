@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><script>/*ie-lab prelude*/(function(){try{var P="ie-lab:scrap-vs-rework:",S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem;function mine(o){return o===window.localStorage}
+S.getItem=function(a){return mine(this)?g.call(this,P+a):g.call(this,a)};
+S.setItem=function(a,b){return mine(this)?s.call(this,P+a,b):s.call(this,a,b)};
+S.removeItem=function(a){return mine(this)?r.call(this,P+a):r.call(this,a)}}catch(e){}
+window.__ieOk=function(v){var h=2166136261,t="ie-lab:"+v;for(var i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619)}return (h>>>0)===3003473204}})();</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Process capability tutorial: scrap, rework, and the best target</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600;7..72,700&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#F5F7F8;
+  --panel:#FFFFFF;
+  --ink:#16212C;
+  --steel:#566676;
+  --rule:#D5DCE2;
+  --band:#E6EDF2;
+  --scrap:#B3262E;
+  --scrap-soft:#F3D9DA;
+  --rework:#B87400;
+  --rework-soft:#F6E6C7;
+  --target:#0E6F73;
+  --target-soft:#D4ECEC;
+  --curve:#2C4A66;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#10171E;
+    --panel:#17212A;
+    --ink:#E6ECF1;
+    --steel:#9AABBA;
+    --rule:#2D3B48;
+    --band:#1F2C38;
+    --scrap:#F07A80;
+    --scrap-soft:#4A2226;
+    --rework:#F2B54A;
+    --rework-soft:#4A3716;
+    --target:#5CC9CC;
+    --target-soft:#16393B;
+    --curve:#9CC0E0;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#10171E;
+  --panel:#17212A;
+  --ink:#E6ECF1;
+  --steel:#9AABBA;
+  --rule:#2D3B48;
+  --band:#1F2C38;
+  --scrap:#F07A80;
+  --scrap-soft:#4A2226;
+  --rework:#F2B54A;
+  --rework-soft:#4A3716;
+  --target:#5CC9CC;
+  --target-soft:#16393B;
+  --curve:#9CC0E0;
+  color-scheme:dark;
+}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:inherit}
+body{
+  margin:0;background:var(--paper);color:var(--ink);
+  font-family:"Literata",Georgia,"Times New Roman",serif;
+  font-size:1.0625rem;line-height:1.7;
+}
+.wrap{max-width:46rem;margin:0 auto;padding:2.5rem 1.25rem 4rem}
+h1,h2,h3,.ui{font-family:"Instrument Sans",system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
+h1{font-size:clamp(1.9rem,5vw,2.75rem);line-height:1.12;font-weight:700;margin:0 0 .75rem;letter-spacing:-.01em}
+h2{font-size:1.45rem;line-height:1.25;margin:3.25rem 0 .75rem;font-weight:700;display:flex;gap:.75rem;align-items:baseline}
+h2 .step{font-size:.95rem;font-weight:600;color:var(--target);border:1.5px solid var(--target);border-radius:999px;min-width:2rem;height:2rem;display:inline-flex;align-items:center;justify-content:center;flex:none;transform:translateY(-.15rem)}
+h3{font-size:1.08rem;margin:1.75rem 0 .4rem;font-weight:600}
+p{margin:.6rem 0}
+.lede{color:var(--steel);font-size:1.05rem;max-width:38rem}
+.problem{background:var(--panel);border-left:4px solid var(--curve);padding:1rem 1.25rem;margin:1.5rem 0;border-radius:0 6px 6px 0}
+.problem ol{margin:.5rem 0 0;padding-left:1.4rem}
+.problem li{margin:.35rem 0}
+.given{display:grid;grid-template-columns:repeat(auto-fit,minmax(8.5rem,1fr));gap:.6rem;margin:1rem 0}
+.given div{background:var(--panel);border:1px solid var(--rule);border-radius:6px;padding:.6rem .8rem}
+.given b{display:block;font-family:"Instrument Sans",system-ui,sans-serif;font-size:1.4rem;line-height:1.2}
+.given span{font-family:"Instrument Sans",system-ui,sans-serif;font-size:.85rem;color:var(--steel)}
+.eq{
+  font-family:"Literata",Georgia,serif;font-style:normal;
+  background:var(--panel);border:1px solid var(--rule);border-radius:6px;
+  padding:.9rem 1.1rem;margin:.9rem 0;overflow-x:auto;white-space:nowrap;
+  display:flex;align-items:center;gap:.5rem;flex-wrap:nowrap
+}
+.eq .tag{margin-left:auto;padding-left:1.5rem;color:var(--steel);font-size:.85rem;font-family:"Instrument Sans",system-ui,sans-serif}
+.frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 .2rem}
+.frac>span:first-child{border-bottom:1.5px solid currentColor;padding:0 .3rem .1rem}
+.frac>span:last-child{padding:.1rem .3rem 0}
+.v{font-style:italic}
+.ans{
+  background:var(--target-soft);border-radius:6px;padding:.85rem 1.1rem;margin:1.1rem 0;
+  font-family:"Instrument Sans",system-ui,sans-serif;font-size:1rem;line-height:1.55
+}
+.ans strong{color:var(--target)}
+.note{color:var(--steel);font-size:.95rem}
+.scrap{color:var(--scrap);font-weight:600}
+.rework{color:var(--rework);font-weight:600}
+figure{margin:1.25rem 0}
+figure svg{width:100%;height:auto;display:block}
+figcaption{font-family:"Instrument Sans",system-ui,sans-serif;font-size:.85rem;color:var(--steel);margin-top:.4rem}
+.tablewrap{overflow-x:auto;margin:1rem 0}
+table{border-collapse:collapse;width:100%;font-family:"Instrument Sans",system-ui,sans-serif;font-size:.92rem;font-variant-numeric:tabular-nums}
+th,td{padding:.5rem .6rem;text-align:right;border-bottom:1px solid var(--rule);white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th{font-weight:600;color:var(--steel)}
+tr.best td{background:var(--target-soft);font-weight:600}
+.lab{background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:1.1rem;margin:1.25rem 0}
+.controls{display:grid;grid-template-columns:1fr 1fr;gap:1rem 1.5rem;margin-bottom:.75rem}
+.controls label{display:block;font-family:"Instrument Sans",system-ui,sans-serif;font-size:.92rem;font-weight:600}
+.controls output{font-weight:700;color:var(--target);margin-left:.35rem}
+input[type=range]{width:100%;accent-color:var(--target);margin-top:.35rem}
+.btns{display:flex;gap:.5rem;flex-wrap:wrap;margin:.25rem 0 1rem}
+button{
+  font-family:"Instrument Sans",system-ui,sans-serif;font-size:.9rem;font-weight:600;
+  background:transparent;color:var(--target);border:1.5px solid var(--target);border-radius:6px;
+  padding:.45rem .85rem;cursor:pointer
+}
+button:hover{background:var(--target-soft)}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--target);outline-offset:2px}
+.readout{display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem;margin-top:.75rem}
+.readout div{border:1px solid var(--rule);border-radius:6px;padding:.5rem .65rem;font-family:"Instrument Sans",system-ui,sans-serif}
+.readout span{display:block;font-size:.78rem;color:var(--steel)}
+.readout b{font-size:1.15rem;font-variant-numeric:tabular-nums}
+details{background:var(--panel);border:1px solid var(--rule);border-radius:6px;margin:.6rem 0;padding:.2rem 1rem}
+summary{cursor:pointer;font-family:"Instrument Sans",system-ui,sans-serif;font-weight:600;padding:.6rem 0}
+details p{margin:.2rem 0 .8rem}
+.summary-grid{display:grid;grid-template-columns:auto 1fr;gap:.4rem 1rem;font-family:"Instrument Sans",system-ui,sans-serif;background:var(--panel);border:1px solid var(--rule);border-radius:6px;padding:1rem 1.2rem}
+.summary-grid b{color:var(--target)}
+svg text{font-family:"Instrument Sans",system-ui,sans-serif}
+@media (max-width:560px){
+  .controls{grid-template-columns:1fr}
+  .readout{grid-template-columns:repeat(2,1fr)}
+  body{font-size:1rem}
+}
+@media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<main class="wrap">
+
+<h1>Scrap or rework: where should you center the process?</h1>
+<p class="lede">A worked tutorial on process capability ratios, out-of-spec fractions, and a cost-based process target. Notation follows Montgomery, <em>Introduction to Statistical Quality Control</em>, Chapter 8.</p>
+
+<figure aria-label="Specification band from 16 to 24 compared with the natural tolerance band from 16.4 to 23.6">
+<svg viewBox="0 0 640 150" role="img">
+  <rect x="40" y="58" width="560" height="34" rx="3" fill="var(--band)"/>
+  <rect x="68" y="66" width="504" height="18" rx="2" fill="var(--target)" opacity=".85"/>
+  <line x1="40" y1="40" x2="40" y2="112" stroke="var(--scrap)" stroke-width="2.5"/>
+  <line x1="600" y1="40" x2="600" y2="112" stroke="var(--rework)" stroke-width="2.5"/>
+  <line x1="320" y1="48" x2="320" y2="102" stroke="var(--ink)" stroke-width="1.5" stroke-dasharray="4 3"/>
+  <text x="40" y="30" text-anchor="middle" font-size="14" font-weight="700" fill="var(--scrap)">LSL = 16</text>
+  <text x="600" y="30" text-anchor="middle" font-size="14" font-weight="700" fill="var(--rework)">USL = 24</text>
+  <text x="320" y="128" text-anchor="middle" font-size="13" fill="var(--ink)">x̄ = 20</text>
+  <text x="68" y="128" text-anchor="middle" font-size="12" fill="var(--steel)">16.4</text>
+  <text x="572" y="128" text-anchor="middle" font-size="12" fill="var(--steel)">23.6</text>
+  <text x="320" y="79" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--paper)">process spread 6σ = 7.2</text>
+</svg>
+<figcaption>The grey bar is the specification band (8 units wide). The teal bar is the natural spread of the process, x̄ ± 3σ. The process fills 90% of the band.</figcaption>
+</figure>
+
+<div class="problem">
+<p><b class="ui">Problem.</b> A process is in statistical control with x̄ = 20 and s = 1.2. Specifications are at LSL = 16 and USL = 24.</p>
+<ol type="a">
+<li>Estimate the process capability with an appropriate process capability ratio.</li>
+<li>Items below the LSL are scrapped. Items above the USL are reworked. What proportion of the output is scrap, and what proportion is rework?</li>
+<li>Scrap costs four times as much as rework. Does moving the process center reduce overall cost? What process target do you recommend?</li>
+</ol>
+</div>
+
+<h2><span class="step">1</span>Read the data</h2>
+<div class="given">
+  <div><b>20</b><span>process mean x̄</span></div>
+  <div><b>1.2</b><span>std. deviation s</span></div>
+  <div><b>16</b><span>lower spec LSL</span></div>
+  <div><b>24</b><span>upper spec USL</span></div>
+  <div><b>20</b><span>spec midpoint m</span></div>
+</div>
+<p>Three facts drive the whole solution.</p>
+<p>The process is in statistical control, so one normal distribution describes the output. Use σ̂ = s = 1.2. The problem gives no sample size, so no c<sub>4</sub> correction applies.</p>
+<p>The midpoint of the specs is m = (16 + 24) / 2 = 20. The mean sits on the midpoint, so the process is centered.</p>
+<p>The specs are two-sided, so you need a two-sided ratio.</p>
+
+<h2><span class="step">2</span>Part a: process capability</h2>
+<h3>Potential capability, C<sub>p</sub></h3>
+<p>C<sub>p</sub> compares the allowed spread with the actual spread of the process.</p>
+<div class="eq">
+  <span class="v">Ĉ<sub>p</sub></span> =
+  <span class="frac"><span>USL − LSL</span><span>6σ̂</span></span> =
+  <span class="frac"><span>24 − 16</span><span>6(1.2)</span></span> =
+  <span class="frac"><span>8</span><span>7.2</span></span> = <b>1.11</b>
+  <span class="tag">Eq. 8.5</span>
+</div>
+<p>The percentage of the specification band used by the process:</p>
+<div class="eq">
+  <span class="v">P</span> = <span class="frac"><span>1</span><span>Ĉ<sub>p</sub></span></span> × 100 =
+  <span class="frac"><span>1</span><span>1.111</span></span> × 100 = <b>90%</b>
+  <span class="tag">Eq. 8.6</span>
+</div>
+
+<h3>Actual capability, C<sub>pk</sub></h3>
+<p>C<sub>p</sub> ignores centering. Check C<sub>pk</sub>, the one-sided ratio for the nearer spec limit.</p>
+<div class="eq">
+  <span class="v">C<sub>pu</sub></span> = <span class="frac"><span>USL − x̄</span><span>3σ̂</span></span> =
+  <span class="frac"><span>24 − 20</span><span>3.6</span></span> = 1.11
+</div>
+<div class="eq">
+  <span class="v">C<sub>pl</sub></span> = <span class="frac"><span>x̄ − LSL</span><span>3σ̂</span></span> =
+  <span class="frac"><span>20 − 16</span><span>3.6</span></span> = 1.11
+</div>
+<div class="eq">
+  <span class="v">C<sub>pk</sub></span> = min(C<sub>pu</sub>, C<sub>pl</sub>) = <b>1.11</b>
+  <span class="tag">Eq. 8.9</span>
+</div>
+
+<div class="ans"><strong>Answer a.</strong> C<sub>p</sub> = C<sub>pk</sub> = 1.11. The two ratios match because the process is centered at m = 20. The process uses 90% of the tolerance band. A ratio above 1 means the natural spread fits inside the specs. Montgomery’s Table 8.3 recommends at least 1.33 for an existing two-sided process, so this process is capable but with a thin margin.</div>
+<p class="note">Cross-check with Table 8.2: two-sided fallout is 967 ppm at C<sub>p</sub> = 1.10 and 318 ppm at C<sub>p</sub> = 1.20. Part b gives 858 ppm at C<sub>p</sub> = 1.11, between the two rows.</p>
+
+<h2><span class="step">3</span>Part b: scrap and rework fractions</h2>
+<p>Convert each spec limit to a standard normal z value, then read the tail area.</p>
+<h3>Scrap: output below LSL</h3>
+<div class="eq">
+  <span class="v">z<sub>L</sub></span> = <span class="frac"><span>LSL − x̄</span><span>σ̂</span></span> =
+  <span class="frac"><span>16 − 20</span><span>1.2</span></span> = −3.33
+</div>
+<div class="eq">
+  P(x &lt; 16) = Φ(−3.33) = <b class="scrap">0.000429</b>
+</div>
+<h3>Rework: output above USL</h3>
+<div class="eq">
+  <span class="v">z<sub>U</sub></span> = <span class="frac"><span>USL − x̄</span><span>σ̂</span></span> =
+  <span class="frac"><span>24 − 20</span><span>1.2</span></span> = 3.33
+</div>
+<div class="eq">
+  P(x &gt; 24) = 1 − Φ(3.33) = <b class="rework">0.000429</b>
+</div>
+
+<div class="ans"><strong>Answer b.</strong> Scrap = <span class="scrap">0.0429%</span> (429 ppm). Rework = <span class="rework">0.0429%</span> (429 ppm). Total out of spec = 0.0858% (858 ppm). The two tails are equal because the process is centered.</div>
+<p class="note">A printed z table with z rounded to 3.33 gives Φ(−3.33) = 0.00043. The exact value with z = −3.3333 is 0.000429. Both round to 0.043%.</p>
+
+<h2><span class="step">4</span>Part c: the cost-based target</h2>
+<h3>Why the center is not the cheapest point</h3>
+<p>At μ = 20 both tails hold 429 ppm. One scrapped unit costs as much as four reworked units. Shift the mean up toward the USL. The scrap tail shrinks and the rework tail grows. The total out-of-spec fraction rises, yet total cost falls, as long as each unit of scrap you remove saves more than the extra rework costs.</p>
+
+<h3>Set up the cost model</h3>
+<p>Let c be the rework cost per unit. Scrap costs 4c. The expected cost per unit at mean μ:</p>
+<div class="eq">
+  C(μ) = 4c · Φ<span style="font-size:1.25em">(</span><span class="frac"><span>LSL − μ</span><span>σ</span></span><span style="font-size:1.25em">)</span>
+  + c · <span style="font-size:1.25em">[</span>1 − Φ<span style="font-size:1.25em">(</span><span class="frac"><span>USL − μ</span><span>σ</span></span><span style="font-size:1.25em">)</span><span style="font-size:1.25em">]</span>
+</div>
+
+<h3>Find the minimum</h3>
+<p>Take the derivative with respect to μ and set the result to zero. φ is the standard normal density.</p>
+<div class="eq">
+  4 φ(z<sub>L</sub>) = φ(z<sub>U</sub>)
+</div>
+<p>Write out φ(z) = e<sup>−z²/2</sup> / √(2π), take natural logs, and solve for μ:</p>
+<div class="eq">
+  z<sub>L</sub>² − z<sub>U</sub>² = 2 ln 4
+</div>
+<div class="eq">
+  μ* = <span class="frac"><span>LSL + USL</span><span>2</span></span> +
+  <span class="frac"><span>σ² ln k</span><span>USL − LSL</span></span>
+  <span class="tag">k = cost ratio = 4</span>
+</div>
+<div class="eq">
+  μ* = 20 + <span class="frac"><span>(1.2)² × ln 4</span><span>8</span></span> =
+  20 + <span class="frac"><span>1.44 × 1.386</span><span>8</span></span> = 20 + 0.2495 = <b>20.25</b>
+</div>
+
+<h3>Verify with a table</h3>
+<p>Costs are in units of c per one million parts. The highlighted row has the lowest cost.</p>
+<div class="tablewrap">
+<table>
+<thead><tr><th>Target μ</th><th>z<sub>L</sub></th><th>z<sub>U</sub></th><th>Scrap ppm</th><th>Rework ppm</th><th>Total ppm</th><th>C<sub>pk</sub></th><th>Cost per 10⁶</th></tr></thead>
+<tbody>
+<tr><td>20.00</td><td>−3.333</td><td>3.333</td><td>429.1</td><td>429.1</td><td>858.1</td><td>1.11</td><td>2145.3</td></tr>
+<tr><td>20.10</td><td>−3.417</td><td>3.250</td><td>317.0</td><td>577.0</td><td>894.0</td><td>1.08</td><td>1844.9</td></tr>
+<tr><td>20.20</td><td>−3.500</td><td>3.167</td><td>232.6</td><td>771.0</td><td>1003.6</td><td>1.06</td><td>1701.5</td></tr>
+<tr class="best"><td>20.25</td><td>−3.542</td><td>3.125</td><td>198.8</td><td>889.0</td><td>1087.8</td><td>1.04</td><td>1684.2</td></tr>
+<tr><td>20.30</td><td>−3.583</td><td>3.083</td><td>169.6</td><td>1023.5</td><td>1193.1</td><td>1.03</td><td>1702.0</td></tr>
+<tr><td>20.40</td><td>−3.667</td><td>3.000</td><td>122.9</td><td>1349.9</td><td>1472.8</td><td>1.00</td><td>1841.4</td></tr>
+<tr><td>20.50</td><td>−3.750</td><td>2.917</td><td>88.4</td><td>1769.0</td><td>1857.4</td><td>0.97</td><td>2122.6</td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="ans"><strong>Answer c.</strong> Yes. Moving the center up reduces total cost. Set the process target at <strong>μ = 20.25</strong>. Scrap drops from 429 to 199 ppm. Rework rises from 429 to 889 ppm. Expected cost falls from 2145c to 1684c per million parts, a 21.5% reduction.</div>
+<p>Note the trade-off. At μ = 20.25, C<sub>pk</sub> falls from 1.11 to 1.04 and total out-of-spec output rises by 27%. A lower C<sub>pk</sub> does not always mean a worse process in money terms. The cost structure decides the best target.</p>
+<p>Push the mean too far and cost climbs again. At μ = 20.5 the rework tail grows faster than the scrap savings, and cost returns to 2123c.</p>
+
+<h2><span class="step">5</span>Try the model</h2>
+<p>Move the target and change the cost ratio. Watch both tails and the cost curve. The tails are tiny at 3.3σ, so the plot draws them 200 times taller than the true height.</p>
+
+<div class="lab" id="lab">
+  <div class="controls">
+    <label for="mu">Process target μ <output id="muOut">20.00</output>
+      <input id="mu" type="range" min="19.6" max="20.9" step="0.01" value="20">
+    </label>
+    <label for="k">Scrap cost ÷ rework cost <output id="kOut">4.0</output>
+      <input id="k" type="range" min="1" max="10" step="0.5" value="4">
+    </label>
+  </div>
+  <div class="btns">
+    <button type="button" id="btnCenter">Center at 20</button>
+    <button type="button" id="btnOpt">Move to lowest cost</button>
+  </div>
+
+  <figure>
+    <svg id="dist" viewBox="0 0 640 250" role="img" aria-label="Normal distribution of the process output with scrap and rework tails"></svg>
+    <figcaption>Red: scrap tail below 16. Amber: rework tail above 24. Tail height × 200.</figcaption>
+  </figure>
+
+  <div class="readout">
+    <div><span>Scrap</span><b id="rScrap" class="scrap">429 ppm</b></div>
+    <div><span>Rework</span><b id="rRework" class="rework">429 ppm</b></div>
+    <div><span>Total out of spec</span><b id="rTotal">858 ppm</b></div>
+    <div><span>C<sub>pk</sub></span><b id="rCpk">1.11</b></div>
+    <div><span>Cost per 10⁶ parts</span><b id="rCost">2145c</b></div>
+    <div><span>Change vs. centered</span><b id="rDelta">0.0%</b></div>
+  </div>
+
+  <figure>
+    <svg id="cost" viewBox="0 0 640 230" role="img" aria-label="Expected cost per million parts as a function of the process target"></svg>
+    <figcaption>Expected cost per million parts across targets. The teal dot marks your target. The ring marks the lowest cost μ*.</figcaption>
+  </figure>
+</div>
+
+<h2><span class="step">6</span>Check yourself</h2>
+<details>
+  <summary>Why did part a use C<sub>p</sub> and C<sub>pk</sub>, and not C<sub>pu</sub> alone?</summary>
+  <p>The specs are two-sided. C<sub>pu</sub> and C<sub>pl</sub> each measure one side only. C<sub>pk</sub> takes the smaller one and covers both sides.</p>
+</details>
+<details>
+  <summary>If σ dropped to 1.0, what would the best target become with k = 4?</summary>
+  <p>μ* = 20 + (1.0)² × ln 4 / 8 = 20 + 0.173 = 20.17. Less variation means a smaller shift, because both tails shrink.</p>
+</details>
+<details>
+  <summary>If scrap and rework cost the same (k = 1), where is the best target?</summary>
+  <p>ln 1 = 0, so μ* = 20, the spec midpoint. Equal costs give a centered target.</p>
+</details>
+<details>
+  <summary>At μ = 20.25, what fraction of output falls out of spec?</summary>
+  <p>198.8 + 889.0 = 1087.8 ppm, or 0.109%. More parts fall out of spec than at μ = 20, yet total cost is lower.</p>
+</details>
+
+<h2><span class="step">7</span>Summary</h2>
+<div class="summary-grid">
+  <b>a</b><span>C<sub>p</sub> = C<sub>pk</sub> = 1.11. Centered process, 90% of the band used.</span>
+  <b>b</b><span>Scrap 0.0429% (429 ppm). Rework 0.0429% (429 ppm).</span>
+  <b>c</b><span>Yes. Target μ = 20.25. Cost drops 21.5%.</span>
+</div>
+
+</main>
+
+<script>
+(function(){
+  var L=16, U=24, S=1.2, MAG=200;
+  var muEl=document.getElementById('mu'), kEl=document.getElementById('k');
+  var dist=document.getElementById('dist'), cost=document.getElementById('cost');
+  var NS='http://www.w3.org/2000/svg';
+
+  function erfc(x){
+    var z=Math.abs(x), t=1/(1+0.5*z);
+    var r=t*Math.exp(-z*z-1.26551223+t*(1.00002368+t*(0.37409196+t*(0.09678418+t*(-0.18628806+t*(0.27886807+t*(-1.13520398+t*(1.48851587+t*(-0.82215223+t*0.17087277)))))))));
+    return x>=0?r:2-r;
+  }
+  function Phi(z){return 0.5*erfc(-z/Math.SQRT2);}
+  function pdf(x,mu){var z=(x-mu)/S;return Math.exp(-z*z/2)/(S*Math.sqrt(2*Math.PI));}
+  function scrap(mu){return Phi((L-mu)/S);}
+  function rework(mu){return Phi(-(U-mu)/S);}
+  function costAt(mu,k){return (k*scrap(mu)+rework(mu))*1e6;}
+  function muStar(k){return (L+U)/2 + S*S*Math.log(k)/(U-L);}
+  function css(v){return 'var(--'+v+')';}
+  function el(tag,attrs,parent){var e=document.createElementNS(NS,tag);for(var a in attrs)e.setAttribute(a,attrs[a]);if(parent)parent.appendChild(e);return e;}
+  function txt(s,attrs,parent){var e=el('text',attrs,parent);e.textContent=s;return e;}
+
+  var X0=14.6, X1=25.4, PX0=30, PX1=610, BASE=210, PEAK=150;
+  function px(x){return PX0+(x-X0)/(X1-X0)*(PX1-PX0);}
+  var yScale=PEAK/(1/(S*Math.sqrt(2*Math.PI)));
+
+  function drawDist(mu,k){
+    while(dist.firstChild)dist.removeChild(dist.firstChild);
+    var i,x,pts=[],n=260;
+    // magnified tails
+    function tailPath(a,b,color){
+      var d='M'+px(a).toFixed(1)+' '+BASE;
+      for(i=0;i<=80;i++){x=a+(b-a)*i/80;var h=Math.min(pdf(x,mu)*yScale*MAG,185);d+=' L'+px(x).toFixed(1)+' '+(BASE-h).toFixed(1);}
+      d+=' L'+px(b).toFixed(1)+' '+BASE+' Z';
+      el('path',{d:d,fill:css(color),opacity:'.28'},dist);
+      var d2='';
+      for(i=0;i<=80;i++){x=a+(b-a)*i/80;var h2=Math.min(pdf(x,mu)*yScale*MAG,185);d2+=(i?' L':'M')+px(x).toFixed(1)+' '+(BASE-h2).toFixed(1);}
+      el('path',{d:d2,fill:'none',stroke:css(color),'stroke-width':'2'},dist);
+    }
+    tailPath(X0,L,'scrap');
+    tailPath(U,X1,'rework');
+    // main curve
+    var d='';
+    for(i=0;i<=n;i++){x=X0+(X1-X0)*i/n;d+=(i?' L':'M')+px(x).toFixed(1)+' '+(BASE-pdf(x,mu)*yScale).toFixed(1);}
+    el('path',{d:d+' L'+PX1+' '+BASE+' L'+PX0+' '+BASE+' Z',fill:css('band')},dist);
+    el('path',{d:d,fill:'none',stroke:css('curve'),'stroke-width':'2.5'},dist);
+    el('line',{x1:PX0,y1:BASE,x2:PX1,y2:BASE,stroke:css('steel'),'stroke-width':'1'},dist);
+    // spec lines
+    el('line',{x1:px(L),y1:20,x2:px(L),y2:BASE,stroke:css('scrap'),'stroke-width':'2'},dist);
+    el('line',{x1:px(U),y1:20,x2:px(U),y2:BASE,stroke:css('rework'),'stroke-width':'2'},dist);
+    txt('LSL 16',{x:px(L)-6,y:16,'text-anchor':'end','font-size':'13','font-weight':'700',fill:css('scrap')},dist);
+    txt('USL 24',{x:px(U)+6,y:16,'text-anchor':'start','font-size':'13','font-weight':'700',fill:css('rework')},dist);
+    // target
+    el('line',{x1:px(mu),y1:BASE-PEAK-8,x2:px(mu),y2:BASE,stroke:css('target'),'stroke-width':'2','stroke-dasharray':'5 3'},dist);
+    txt('μ = '+mu.toFixed(2),{x:px(mu),y:BASE-PEAK-14,'text-anchor':'middle','font-size':'13','font-weight':'700',fill:css('target')},dist);
+    // ticks
+    for(x=15;x<=25;x++){
+      el('line',{x1:px(x),y1:BASE,x2:px(x),y2:BASE+5,stroke:css('steel')},dist);
+      txt(String(x),{x:px(x),y:BASE+20,'text-anchor':'middle','font-size':'12',fill:css('steel')},dist);
+    }
+    txt('scrap',{x:px(15.3),y:BASE-8,'text-anchor':'middle','font-size':'12','font-weight':'600',fill:css('scrap')},dist);
+    txt('rework',{x:px(24.7),y:BASE-8,'text-anchor':'middle','font-size':'12','font-weight':'600',fill:css('rework')},dist);
+  }
+
+  var CM0=19.6, CM1=20.9, CX0=60, CX1=610, CY0=20, CY1=180;
+  function cx(m){return CX0+(m-CM0)/(CM1-CM0)*(CX1-CX0);}
+  function drawCost(mu,k){
+    while(cost.firstChild)cost.removeChild(cost.firstChild);
+    var i,m,vals=[],n=200,maxC=0,minC=Infinity;
+    for(i=0;i<=n;i++){m=CM0+(CM1-CM0)*i/n;var c=costAt(m,k);vals.push([m,c]);if(c>maxC)maxC=c;if(c<minC)minC=c;}
+    var top=maxC*1.05, bot=0;
+    function cy(c){return CY1-(Math.min(c,top)-bot)/(top-bot)*(CY1-CY0);}
+    // grid
+    for(i=0;i<=4;i++){
+      var gv=bot+(top-bot)*i/4, gy=cy(gv);
+      el('line',{x1:CX0,y1:gy,x2:CX1,y2:gy,stroke:css('rule'),'stroke-width':'1'},cost);
+      txt(Math.round(gv).toLocaleString('en-US'),{x:CX0-8,y:gy+4,'text-anchor':'end','font-size':'11',fill:css('steel')},cost);
+    }
+    var d='';
+    vals.forEach(function(v,j){d+=(j?' L':'M')+cx(v[0]).toFixed(1)+' '+cy(v[1]).toFixed(1);});
+    el('path',{d:d,fill:'none',stroke:css('curve'),'stroke-width':'2.5'},cost);
+    for(m=19.6;m<=20.901;m+=0.2){
+      txt(m.toFixed(1),{x:cx(m),y:CY1+20,'text-anchor':'middle','font-size':'12',fill:css('steel')},cost);
+    }
+    txt('process target μ',{x:(CX0+CX1)/2,y:CY1+42,'text-anchor':'middle','font-size':'12',fill:css('steel')},cost);
+    var ms=muStar(k);
+    if(ms>=CM0&&ms<=CM1){
+      el('circle',{cx:cx(ms),cy:cy(costAt(ms,k)),r:'9',fill:'none',stroke:css('target'),'stroke-width':'2'},cost);
+      txt('μ* = '+ms.toFixed(2),{x:cx(ms),y:cy(costAt(ms,k))+28,'text-anchor':'middle','font-size':'12','font-weight':'700',fill:css('target')},cost);
+    }
+    el('circle',{cx:cx(mu),cy:cy(costAt(mu,k)),r:'5.5',fill:css('target')},cost);
+  }
+
+  function fmt(n){return Math.round(n).toLocaleString('en-US');}
+  function update(){
+    var mu=parseFloat(muEl.value), k=parseFloat(kEl.value);
+    document.getElementById('muOut').textContent=mu.toFixed(2);
+    document.getElementById('kOut').textContent=k.toFixed(1);
+    var sc=scrap(mu)*1e6, rw=rework(mu)*1e6, c=costAt(mu,k), c0=costAt(20,k);
+    document.getElementById('rScrap').textContent=fmt(sc)+' ppm';
+    document.getElementById('rRework').textContent=fmt(rw)+' ppm';
+    document.getElementById('rTotal').textContent=fmt(sc+rw)+' ppm';
+    document.getElementById('rCpk').textContent=Math.min((U-mu)/(3*S),(mu-L)/(3*S)).toFixed(2);
+    document.getElementById('rCost').textContent=fmt(c)+'c';
+    var delta=(c/c0-1)*100;
+    document.getElementById('rDelta').textContent=(delta>0?'+':'')+delta.toFixed(1)+'%';
+    drawDist(mu,k);
+    drawCost(mu,k);
+  }
+  muEl.addEventListener('input',update);
+  kEl.addEventListener('input',update);
+  document.getElementById('btnCenter').addEventListener('click',function(){muEl.value=20;update();});
+  document.getElementById('btnOpt').addEventListener('click',function(){
+    var ms=muStar(parseFloat(kEl.value));
+    muEl.value=Math.max(19.6,Math.min(20.9,Math.round(ms*100)/100));update();
+  });
+  update();
+})();
+</script>
+</body>
+</html>

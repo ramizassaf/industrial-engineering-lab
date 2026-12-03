@@ -4,7 +4,7 @@ A free, bilingual (English and Arabic) browser laboratory for learning core indu
 
 ## Run it
 
-Open `index.html` in a modern browser. No build step, server, API key, paid service, account, or backend is required. The app is static and can be hosted on GitHub Pages.
+Open `index.html` in a modern browser. The library and player pages need the `tools/` and `catalog.js` files beside it. No build step, server, API key, paid service, account, or backend is required. The app is static and can be hosted on GitHub Pages.
 
 ## Modules
 
@@ -13,6 +13,32 @@ Open `index.html` in a modern browser. No build step, server, API key, paid serv
 3. **Inventory / newsvendor:** Finds the normal-demand critical-fractile order quantity and numerically estimates expected profit for a single selling period.
 4. **M/M/1 queue:** Computes utilization, queue waiting time, system time, and mean queue length. Shows a clear warning when arrival rate is at least the service rate.
 5. **Forecasting:** Compares naïve and moving-average forecasts on editable observations and reports MAE, RMSE, and MAPE over a common evaluation window.
+
+## Library of practice tools and games
+
+The `tools/` folder holds 25 standalone pages: games, tutorials, tools and practice sets for the same topics. Open `library.html` to filter them by topic and type, or search in English or Arabic. `play.html?tool=<id>` opens one tool inside the lab with a back link and a next-in-topic button. Each module in `index.html` has a Practice and play section that links to the tools for that model, and `index.html#transport` (and the other module names) opens a module directly.
+
+| Topic | Tools |
+|---|---|
+| Linear programming | `lp-graphical-solver` (tool), `lp-special-cases` (practice), `sensitivity-analysis` (tutorial), `degeneracy` (tutorial), `big-m-two-phase` (tutorial), `simplex-sudoku` (game), `lp-blocks-graph-quest` (game), `lp-quest-build-the-model` (game), `lp-ip-quiz` (practice) |
+| Transportation and routing | `transportation-assignment` (tutorial), `bread-route` (game) |
+| Inventory and supply chain | `ddmrp-flow-master` (game) |
+| Simulation and probability | `dump-truck-dispatch` (tutorial), `monte-carlo-business` (tutorial), `probability-distributions` (tutorial) |
+| Work measurement and cost estimation | `work-sampling-lab` (tool), `shift-planner-time-study` (game), `labor-analysis-lab` (practice), `cost-detective` (game), `plant-shift-material-cost` (game), `material-cost-lab` (game), `ledger-quest` (game) |
+| Quality | `scrap-vs-rework` (tutorial) |
+| Engineering economics | `financial-decisions-lab` (game), `break-even-location` (tool) |
+
+### Add a tool
+
+1. Save the page as `tools/<id>.html`. It must run as a static page.
+2. Add an entry to `catalog.js` with the same `id`, a topic, a type, the lab modules it practices, and a title and description in English and Arabic.
+3. The library, the player, and the module panels pick it up with no other change.
+
+### Notes
+
+- Each tool keeps its progress in your browser's local storage under its own prefix (`ie-lab:<id>:`), so tools do not overwrite each other.
+- Some tools load fonts from Google Fonts. Cost Detective loads React from cdnjs. All other logic runs locally.
+- Language and theme choices are shared across the lab, the library, and the player.
 
 ## Assumptions and limitations
 
