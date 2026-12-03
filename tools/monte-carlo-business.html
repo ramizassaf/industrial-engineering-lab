@@ -1,0 +1,416 @@
+<!doctype html><html><head><script>/*ie-lab prelude*/(function(){try{var P="ie-lab:monte-carlo-business:",S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem;function mine(o){return o===window.localStorage}
+S.getItem=function(a){return mine(this)?g.call(this,P+a):g.call(this,a)};
+S.setItem=function(a,b){return mine(this)?s.call(this,P+a,b):s.call(this,a,b)};
+S.removeItem=function(a){return mine(this)?r.call(this,P+a):r.call(this,a)}}catch(e){}
+window.__ieOk=function(v){var h=2166136261,t="ie-lab:"+v;for(var i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619)}return (h>>>0)===3003473204}})();</script><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Monte Carlo for Business</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;600&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#16243b; --muted:#56657a; --navy:#1B3A6B; --steel:#e6ebf1; --paper:#f7f9fb; --card:#ffffff;
+  --yellow:#f2b705; --yellow-soft:#fff4cc; --teal:#0e7c7b; --red:#b83a2e; --green:#2a7d4f; --line:#cfd8e3;
+  --bar:#9fb0c4; --code-bg:#1d2a3d; --code-ink:#e9f0f7;
+  color-scheme: light;
+  box-sizing:border-box; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --ink:#e6edf6; --muted:#a6b3c4; --navy:#8fb3ec; --steel:#1c2635; --paper:#121a26; --card:#1a2433;
+    --yellow:#f5c431; --yellow-soft:#3a3218; --teal:#4cc1bf; --red:#ef7f73; --green:#6fcf97; --line:#2f3b4d;
+    --bar:#56677d; --code-bg:#0c121b; --code-ink:#e9f0f7; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"]{
+  --ink:#e6edf6; --muted:#a6b3c4; --navy:#8fb3ec; --steel:#1c2635; --paper:#121a26; --card:#1a2433;
+  --yellow:#f5c431; --yellow-soft:#3a3218; --teal:#4cc1bf; --red:#ef7f73; --green:#6fcf97; --line:#2f3b4d;
+  --bar:#56677d; --code-bg:#0c121b; --code-ink:#e9f0f7; color-scheme: dark;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--steel);color:var(--ink);font-family:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;overflow:hidden}
+#stage{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+#deck{width:1280px;height:720px;position:relative;transform-origin:center center}
+section.slide{position:absolute;inset:0;background:var(--paper);border-radius:6px;padding:46px 64px 60px;display:none;flex-direction:column;overflow:hidden;box-shadow:0 2px 0 var(--line)}
+section.slide.active{display:flex}
+.slide h1{font-size:44px;line-height:1.1;margin:0 0 6px;font-weight:700;color:var(--navy);letter-spacing:-0.01em}
+.slide h2{font-size:34px;line-height:1.15;margin:0 0 4px;font-weight:700;color:var(--navy)}
+.slide .lead{font-size:20px;color:var(--muted);margin:0 0 22px;max-width:62ch}
+.slide p,.slide li{font-size:20px;line-height:1.45}
+.slide ul{margin:6px 0;padding-left:24px}
+.slide li{margin:4px 0}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:28px;flex:1;min-height:0}
+.cols3{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.ex{background:var(--card);border-left:8px solid var(--yellow);border-radius:4px;padding:14px 18px;margin:0 0 12px}
+.ex .tag{font-size:14px;font-weight:600;color:var(--muted);margin-bottom:4px}
+.ex .q{font-size:19px;font-weight:600;margin:0 0 6px}
+.ex .a{font-size:18px;margin:0;color:var(--ink)}
+.ex .a b{color:var(--teal)}
+.box{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:16px 20px}
+.key{background:var(--navy);color:#fff;border-radius:6px;padding:16px 22px;font-size:21px;line-height:1.4}
+:root[data-theme="dark"] .key{color:#0c121b}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .key{color:#0c121b}}
+code,.f{font-family:"IBM Plex Mono",Consolas,monospace;font-size:17px;background:var(--code-bg);color:var(--code-ink);padding:2px 7px;border-radius:4px;white-space:nowrap}
+pre.f{display:block;white-space:pre;padding:12px 16px;font-size:16px;line-height:1.5;margin:6px 0}
+table.t{border-collapse:collapse;width:100%;font-size:17px}
+table.t th{background:var(--navy);color:#fff;text-align:left;padding:7px 10px;font-weight:600}
+:root[data-theme="dark"] table.t th{color:#0c121b}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) table.t th{color:#0c121b}}
+table.t td{padding:6px 10px;border-bottom:1px solid var(--line);background:var(--card)}
+table.t td.n{text-align:right;font-variant-numeric:tabular-nums}
+.big{font-size:64px;font-weight:700;color:var(--navy);line-height:1}
+.muted{color:var(--muted)}
+.good{color:var(--green);font-weight:600}.bad{color:var(--red);font-weight:600}
+details.ans{margin-top:6px}
+details.ans summary{cursor:pointer;font-weight:600;color:var(--teal);font-size:17px}
+details.ans div{font-size:18px;margin-top:4px}
+.title-slide{background:var(--navy)!important;color:#fff}
+.title-slide h1{color:#fff;font-size:60px;margin-top:40px}
+.title-slide .sub{font-size:24px;color:#d8e3f3;margin:10px 0 0;max-width:46ch}
+.title-slide .who{position:absolute;bottom:64px;left:64px;font-size:19px;color:#d8e3f3;line-height:1.5}
+.title-slide .stripe{position:absolute;left:0;right:0;bottom:0;height:22px;background:repeating-linear-gradient(-45deg,var(--yellow) 0 22px,#1d1d1d 22px 44px)}
+:root[data-theme="dark"] .title-slide,:root[data-theme="dark"] .title-slide h1{color:#0c121b}
+.sim{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:14px 18px;display:flex;flex-direction:column;gap:10px}
+.sim .row{display:flex;gap:12px;align-items:center;flex-wrap:wrap;font-size:18px}
+button.run{font:600 17px "IBM Plex Sans",sans-serif;background:var(--yellow);color:#1d1d1d;border:0;border-radius:4px;padding:9px 16px;cursor:pointer}
+button.run:focus-visible,details summary:focus-visible,#nav button:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.stat{font-size:28px;font-weight:700;color:var(--navy);font-variant-numeric:tabular-nums}
+.foot{position:absolute;left:64px;right:64px;bottom:18px;display:flex;justify-content:space-between;font-size:13px;color:var(--muted)}
+#nav{position:fixed;right:16px;bottom:calc(14px + env(safe-area-inset-bottom,0px));display:flex;gap:8px;z-index:5}
+#nav button{font:600 15px "IBM Plex Sans",sans-serif;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:4px;padding:7px 12px;cursor:pointer}
+#progress{position:fixed;left:0;top:env(safe-area-inset-top,0px);height:4px;background:var(--yellow);z-index:5;transition:width .25s}
+#notes{position:fixed;left:0;right:0;bottom:0;max-height:42vh;overflow:auto;background:var(--card);border-top:4px solid var(--yellow);padding:16px 24px calc(56px + env(safe-area-inset-bottom,0px));display:none;z-index:4;direction:rtl;text-align:right;font-family:"IBM Plex Sans Arabic","IBM Plex Sans",Tahoma,sans-serif;font-size:18px;line-height:1.8;white-space:pre-line}
+#notes.show{display:block}
+aside.note{display:none}
+svg text{font-family:"IBM Plex Sans",sans-serif}
+.xp{display:grid;grid-template-columns:720px 1fr;gap:22px;flex:1;min-height:0;align-items:start}
+.ctl{display:grid;grid-template-columns:150px 1fr 64px 26px;align-items:center;gap:8px;font-size:16px}
+.ctl label{font-weight:600}
+.ctl input[type=range]{width:100%;accent-color:var(--navy);height:28px}
+.ctl output{font-weight:700;font-variant-numeric:tabular-nums;color:var(--navy);text-align:right}
+.ctl .u{font-size:13px;color:var(--muted)}
+.ctl select{grid-column:2 / span 3;font:500 16px "IBM Plex Sans",sans-serif;padding:5px 6px;border:1px solid var(--line);border-radius:4px;background:var(--card);color:var(--ink)}
+.res{display:flex;justify-content:space-between;align-items:baseline;border-top:1px solid var(--line);padding-top:6px}
+.res .lbl{font-size:16px;color:var(--muted)}
+.stat.small{font-size:20px}
+code.live{display:block;white-space:normal;word-break:break-all;font-size:14px;padding:8px 10px}
+.ctl input[type=range]:focus-visible,.ctl select:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+@media (prefers-reduced-motion: reduce){#progress{transition:none}}
+
+.flow{display:flex;gap:10px;align-items:stretch;flex-wrap:wrap;margin:10px 0}
+.flow .st{flex:1;min-width:150px;background:var(--card);border:1px solid var(--line);border-top:6px solid var(--navy);border-radius:4px;padding:12px 14px;font-size:17px}
+.flow .st b{display:block;font-size:19px;color:var(--navy);margin-bottom:4px}
+.flow .ar{align-self:center;font-size:26px;color:var(--muted)}
+.kn{display:flex;gap:0;align-items:center;flex-wrap:wrap;margin:10px 0 14px}
+.kn .nd{background:var(--card);border:2px solid var(--teal);border-radius:6px;padding:8px 10px;font-size:15px;font-weight:600;text-align:center;min-width:120px;max-width:170px}
+.kn .nd small{display:block;font-weight:400;color:var(--muted);font-size:12px;margin-top:2px}
+.kn .ln{width:26px;height:2px;background:var(--teal);position:relative}
+.kn .ln:after{content:"";position:absolute;right:-1px;top:-5px;border-left:8px solid var(--teal);border-top:6px solid transparent;border-bottom:6px solid transparent}
+table.t.sm{font-size:15px} table.t.sm td,table.t.sm th{padding:5px 8px}
+.statrow{display:grid;grid-template-columns:repeat(2,1fr);gap:8px 14px}
+.statrow .lbl{font-size:14px;color:var(--muted)} .statrow .stat{font-size:22px}
+.tag2{display:inline-block;font:600 13px "IBM Plex Sans",sans-serif;padding:2px 9px;border-radius:12px;border:1px solid var(--line);color:var(--muted);margin-right:6px}
+.dotgrid{display:grid;grid-template-columns:repeat(50,1fr);gap:2px;width:100%}
+.dotgrid i{display:block;aspect-ratio:1;border-radius:50%;background:var(--bar)}
+.dotgrid i.n{background:var(--navy)}
+.legend{font-size:14px;color:var(--muted);display:flex;gap:14px;align-items:center}
+.legend span{display:inline-flex;align-items:center;gap:5px}.legend i{width:12px;height:12px;border-radius:2px;display:inline-block}
+</style></head><body><div id="progress"></div><div id="stage"><div id="deck">
+<section class="slide title-slide"><h1>Monte Carlo Simulation<br>for Business Decisions</h1><p class="sub">From dice and coins to launches, growth, market share and price wars. In Excel and in KNIME.</p><div class="who">Dr. Ramiz Assaf · An-Najah National University<br>Business Simulation and Analytics (10886412) · Weeks 12 to 14</div><div class="stripe"></div><aside class="note">الفصل الأخير: محاكاة مونت كارلو. انتقلنا من النرد والعملة إلى قرارات حقيقية في الشركة.</aside></section>
+<section class="slide "><h2>Three weeks, one goal</h2><p class="lead">By week 14 you can turn a business question with uncertain numbers into a simulation, in Excel and in KNIME.</p>
+<table class="t"><tr><th>Week</th><th>In class</th><th>You build</th></tr>
+<tr><td><b>12</b></td><td>Monte Carlo steps · random inputs · reading risk · models M1 and M2</td><td>M1 launch and M2 growth in Excel</td></tr>
+<tr><td><b>13</b></td><td>Models M3 and M4 · the same models in KNIME</td><td>M1 and M4 as KNIME workflows</td></tr>
+<tr><td><b>14</b></td><td>Exercises · forecasting project presentations · review</td><td>Exam practice</td></tr></table>
+<p style="margin-top:18px">Files: <b>Week12_MonteCarlo_Business_Models.xlsx</b> (all four models, 1,000 trials each).</p><div class="foot"><span>Week 12 · Monte Carlo Simulation for Business</span><span>Business Simulation and Analytics (10886412)</span></div><aside class="note">خطة ثلاثة أسابيع. الأسبوع 12 إكسل، الأسبوع 13 نايم، الأسبوع 14 تمارين وعروض المشروع.</aside></section>
+<section class="slide "><h2>From games to business</h2><p class="lead">You already simulated games. A business model works the same way. Only the inputs change.</p>
+<table class="t"><tr><th>Game you played</th><th>Random input</th><th>Business twin</th><th>Random input</th></tr>
+<tr><td>Roll a die</td><td>1 to 6, equally likely</td><td>Supplier delay</td><td>2 to 6 days, equally likely</td></tr>
+<tr><td>Flip a coin</td><td>Heads with p = 0.5</td><td>Win a tender</td><td>Win with p = 0.35</td></tr>
+<tr><td>Birthday paradox</td><td>365 equally likely days</td><td>Two big orders on the same day</td><td>250 working days</td></tr>
+<tr><td>Sum of two dice</td><td>Add two random values</td><td>Profit</td><td>(Price − random cost) × random demand</td></tr></table>
+<div class="key" style="margin-top:18px">Simulation = play the business year 1,000 times on a computer, then look at all the results.</div><div class="foot"><span>Week 12 · Monte Carlo Simulation for Business</span><span>Business Simulation and Analytics (10886412)</span></div><aside class="note">نفس فكرة الألعاب. الفرق فقط أن المدخلات العشوائية أصبحت طلب، تكلفة، نمو، حصة سوقية.</aside></section>
+<section class="slide "><h2>Monte Carlo in five steps</h2><p class="lead">Every model in this chapter follows the same recipe.</p>
+<div class="flow"><div class="st"><b>1 Inputs</b>Fixed numbers: price, fixed cost, capacity.</div><div class="ar">→</div>
+<div class="st"><b>2 Random inputs</b>Uncertain numbers drawn with RAND(): demand, cost, growth.</div><div class="ar">→</div>
+<div class="st"><b>3 Model</b>One business formula: profit, sales, share.</div><div class="ar">→</div>
+<div class="st"><b>4 Repeat</b>Copy the row down 1,000 times. Each row = one possible year.</div><div class="ar">→</div>
+<div class="st"><b>5 Summarize</b>Mean, P(loss), 5th and 95th percentile, histogram.</div></div>
+<p style="font-size:19px">Step 5 is the answer to the manager. Not one number: a <b>risk profile</b>.</p><div class="foot"><span>Week 12 · Monte Carlo Simulation for Business</span><span>Business Simulation and Analytics (10886412)</span></div><aside class="note">خمس خطوات ثابتة في كل نموذج. الخطوة الخامسة هي ما يهم المدير.</aside></section>
+<section class="slide "><h2>Turning RAND() into a business number</h2><p class="lead">RAND() gives a number between 0 and 1. Three formulas turn it into anything you need.</p>
+<div class="cols"><div><table class="t sm"><tr><th>You need</th><th>Excel</th></tr>
+<tr><td>Normal (demand, market size)</td><td><code>=NORM.INV(RAND(), mean, sd)</code></td></tr>
+<tr><td>Uniform (cost between a and b)</td><td><code>=a+(b-a)*RAND()</code></td></tr>
+<tr><td>Yes/no event (win, switch, react)</td><td><code>=IF(RAND()&lt;p, yes, no)</code></td></tr>
+<tr><td>Exponential (repair time)</td><td><code>=-mean*LN(RAND())</code></td></tr>
+<tr><td>Poisson (breakdowns)</td><td><code>VLOOKUP(RAND(), table, 2, TRUE)</code></td></tr></table></div>
+<div class="sim"><div class="row"><button class="run" id="drawBtn">Draw one RAND()</button><span class="stat" id="uVal">–</span></div>
+<div class="res"><span class="lbl">Demand ~ Normal(2,000, 400)</span><span class="stat small" id="uN">–</span></div>
+<div class="res"><span class="lbl">Unit cost ~ Uniform(530, 610)</span><span class="stat small" id="uU">–</span></div>
+<div class="res"><span class="lbl">Competitor matches? (p = 0.6)</span><span class="stat small" id="uB">–</span></div>
+<p class="muted" style="font-size:15px;margin:0">The same U feeds all three, so you can see the mapping. In a model, each input gets its own RAND().</p></div></div><div class="foot"><span>Week 12 · Monte Carlo Simulation for Business</span><span>Business Simulation and Analytics (10886412)</span></div><aside class="note">RAND يعطي رقما بين 0 و 1. نحوله إلى طلب أو تكلفة أو حدث. اضغط عدة مرات ولاحظ: U صغير يعطي طلب منخفض.</aside></section>
+<section class="slide "><h2>How many trials are enough?</h2><p class="lead">Each run of the simulation gives a slightly different answer. More trials, less wobble.</p>
+<div class="xp"><svg id="nChart" viewBox="0 0 720 360" role="img" aria-label="Spread of estimates by number of trials"></svg>
+<div class="sim"><div class="ctl"><label for="nTr">Trials per run</label><input type="range" id="nTr" min="1" max="4" step="1" value="2"><output id="nTrV">2</output><span class="u"></span></div><p style="font-size:16px;margin:0">Each dot = one full simulation of M1 (launch). The dot is its estimate of P(loss). True value ≈ 9%.</p>
+<button class="run" id="nRun">Run 30 simulations</button>
+<div class="res"><span class="lbl">Range of the 30 estimates</span><span class="stat small" id="nRange">–</span></div>
+<p class="muted" style="font-size:15px;margin:0">Rule: 4 times more trials halves the wobble. 1,000 trials are fine for class decisions.</p></div></div><div class="foot"><span>Week 12 · Monte Carlo Simulation for Business</span><span>Business Simulation and Analytics (10886412)</span></div><aside class="note">كل تشغيل يعطي نتيجة مختلفة قليلا. مع 10000 تجربة النتائج متقاربة جدا. ألف تجربة تكفي.</aside></section>
+<section class="slide "><h2>Reading the result: a risk profile</h2><p class="lead">A manager needs four numbers and one picture.</p>
+<table class="t"><tr><th>Number</th><th>Excel on the Profit column</th><th>What it tells the manager</th></tr>
+<tr><td>Mean</td><td><code>=AVERAGE(J5:J1004)</code></td><td>What we earn on average</td></tr>
+<tr><td>P(loss)</td><td><code>=COUNTIF(J5:J1004,"&lt;0")/1000</code></td><td>How often we lose money</td></tr>
+<tr><td>5th percentile</td><td><code>=PERCENTILE.INC(J5:J1004,0.05)</code></td><td>A bad year: 1 in 20 is worse</td></tr>
+<tr><td>95th percentile</td><td><code>=PERCENTILE.INC(J5:J1004,0.95)</code></td><td>A good year: 1 in 20 is better</td></tr>
+<tr><td>Histogram</td><td>COUNTIFS on bands + column chart</td><td>The whole shape of the risk</td></tr></table>
+<div class="key" style="margin-top:16px">Write it like this: "Expected profit $101k. 9% chance of a loss. In a bad year (1 in 20) we lose about $23k."</div><div class="foot"><span>Week 12 · Monte Carlo Simulation for Business</span><span>Business Simulation and Analytics (10886412)</span></div><aside class="note">أربعة أرقام وصورة. علموا الطلاب صياغة الجملة الإدارية في الأسفل.</aside></section>
+<section class="slide "><h2>The flaw of averages</h2><p class="lead">Plugging average inputs into the model does not give the average result.</p>
+<div class="cols"><div class="box"><p><b>Plan with averages</b></p><p>Demand 2,000 t · cost $570 · capacity 2,300 t</p><p>(750 − 570) × 2,000 − 250,000 = <b>$110,000</b></p></div>
+<div class="box"><p><b>Simulation (1,000,000 trials)</b></p><p>Mean profit = <b class="bad">$100,600</b></p><p>In 23% of years demand exceeds 2,300 t. Those sales are lost, but low-demand years still hurt in full.</p></div></div>
+<div class="key" style="margin-top:18px">Whenever the model has a MIN, MAX, IF or capacity limit, the average plan is wrong. Only simulation shows the true average.</div><div class="foot"><span>Week 12 · Monte Carlo Simulation for Business</span><span>Business Simulation and Analytics (10886412)</span></div><aside class="note">خطأ المتوسطات. الطاقة الإنتاجية تقطع الأرباح العالية ولا تقطع الخسائر. لذلك المتوسط الحقيقي أقل من الخطة.</aside></section>
+<section class="slide "><span class="tag2">M1</span><span class="tag2">Normal + Uniform + capacity</span><h2>Launching a new galvanized product</h2><p class="lead">NajahSteel plans a new coated sheet. Should it launch?</p>
+<table class="t"><tr><th>Input</th><th>Value</th><th>Type</th></tr>
+<tr><td>Demand (tons/year)</td><td>Normal, mean 2,000, sd 400</td><td>Random</td></tr>
+<tr><td>Unit cost ($/ton)</td><td>Uniform, 530 to 610</td><td>Random</td></tr>
+<tr><td>Price ($/ton)</td><td>750</td><td>Fixed</td></tr>
+<tr><td>Fixed cost ($/year)</td><td>250,000</td><td>Fixed</td></tr>
+<tr><td>Capacity (tons/year)</td><td>2,300</td><td>Fixed</td></tr></table>
+<p style="margin-top:12px"><b>Model:</b> Sold = MIN(Demand, Capacity) · Profit = (Price − Cost) × Sold − Fixed cost</p><div class="foot"><span>Week 12 · Monte Carlo Simulation for Business</span><span>Business Simulation and Analytics (10886412)</span></div><aside class="note">نموذج إطلاق منتج. الطلب طبيعي، التكلفة منتظمة، والطاقة الإنتاجية 2300 طن.</aside></section>
+<section class="slide "><h2>M1 live: move the inputs, watch the risk</h2><div class="xp"><svg id="m1Chart" viewBox="0 0 720 400" role="img" aria-label="Profit histogram"></svg>
+<div class="sim"><div class="ctl"><label for="m1D">Mean demand</label><input type="range" id="m1D" min="1500" max="2600" step="50" value="2000"><output id="m1DV">2000</output><span class="u">t</span></div><div class="ctl"><label for="m1S">Demand sd</label><input type="range" id="m1S" min="100" max="800" step="50" value="400"><output id="m1SV">400</output><span class="u">t</span></div><div class="ctl"><label for="m1P">Price</label><input type="range" id="m1P" min="650" max="850" step="10" value="750"><output id="m1PV">750</output><span class="u">$</span></div><div class="ctl"><label for="m1C">Capacity</label><input type="range" id="m1C" min="1800" max="3200" step="100" value="2300"><output id="m1CV">2300</output><span class="u">t</span></div>
+<div class="statrow"><div><div class="lbl">Plan with averages</div><div class="stat" id="m1Plan">–</div></div><div><div class="lbl">Simulated mean</div><div class="stat" id="m1Mean">–</div></div>
+<div><div class="lbl">P(loss)</div><div class="stat" id="m1Loss">–</div></div><div><div class="lbl">5th percentile</div><div class="stat" id="m1P5">–</div></div></div>
+<button class="run" id="m1Run">Run 5,000 trials again</button></div></div><div class="foot"><span>Week 12 · Monte Carlo Simulation for Business</span><span>Business Simulation and Analytics (10886412)</span></div><aside class="note">حركوا السعر والطاقة. اسألوا: كم يجب أن تكون الطاقة حتى تقل الخسارة؟ لاحظوا الفرق بين الخطة والمتوسط.</aside></section>
+<section class="slide "><h2>M1 in Excel (sheet M1_Launch)</h2><p class="lead">One row per trial. Copy row 5 down to row 1004.</p>
+<table class="t sm"><tr><th>Column</th><th>Formula in row 5</th></tr>
+<tr><td>G Demand</td><td><code>=NORM.INV(RAND(),$B$4,$B$5)</code></td></tr>
+<tr><td>H Unit cost</td><td><code>=$B$7+($B$8-$B$7)*RAND()</code></td></tr>
+<tr><td>I Sold</td><td><code>=MIN(G5,$B$10)</code></td></tr>
+<tr><td>J Profit</td><td><code>=($B$6-H5)*I5-$B$9</code></td></tr></table>
+<p style="font-size:18px;margin-top:14px">Results: AVERAGE, COUNTIF(&lt;0)/1000, PERCENTILE.INC. Press <b>F9</b> for a new set of 1,000 years.</p>
+<div class="ex"><div class="tag">Try it</div><p class="q">What capacity keeps P(loss) the same but raises the mean profit above $108,000?</p><details class="ans"><summary>Answer</summary><div>Capacity barely affects P(loss): losses happen in low-demand years. Raising capacity to 2,800 t lifts the mean to about $109k. Each extra 100 t of capacity is worth less than the one before.</div></details></div><div class="foot"><span>Week 12 · Monte Carlo Simulation for Business</span><span>Business Simulation and Analytics (10886412)</span></div><aside class="note">الدوال الأربع. شغلوا F9 أكثر من مرة وقارنوا.</aside></section>
+<section class="slide "><span class="tag2">M2</span><span class="tag2">Normal growth, 5 years</span><h2>Where will sales be in 2031?</h2><p class="lead">Sales today: $10 million. Growth each year is uncertain: mean 6%, standard deviation 8%.</p>
+<div class="cols"><div class="box"><p><b>Model</b></p><p>Sales 2031 = 10 × (1+g₁) × (1+g₂) × (1+g₃) × (1+g₄) × (1+g₅)</p><p>Each g = <code>NORM.INV(RAND(),6%,8%)</code></p></div>
+<div class="box"><p><b>Manager's questions</b></p><ul><li>What is the most likely level?</li><li>What is the chance sales are lower than today?</li><li>What is the chance we reach the $15M target?</li></ul></div></div><div class="foot"><span>Week 12 · Monte Carlo Simulation for Business</span><span>Business Simulation and Analytics (10886412)</span></div><aside class="note">نمو المبيعات خمس سنوات. كل سنة نسبة نمو عشوائية. هذا نموذج الأرباح المركبة.</aside></section>
+<section class="slide "><h2>M2 live: the fan of possible futures</h2><div class="xp"><svg id="m2Chart" viewBox="0 0 720 400" role="img" aria-label="Sales paths"></svg>
+<div class="sim"><div class="ctl"><label for="m2G">Mean growth</label><input type="range" id="m2G" min="0" max="12" step="1" value="6"><output id="m2GV">6</output><span class="u">%</span></div><div class="ctl"><label for="m2S">Growth sd</label><input type="range" id="m2S" min="0" max="20" step="1" value="8"><output id="m2SV">8</output><span class="u">%</span></div><div class="ctl"><label for="m2T">Target 2031</label><input type="range" id="m2T" min="10" max="20" step="1" value="15"><output id="m2TV">15</output><span class="u">$M</span></div>
+<div class="statrow"><div><div class="lbl">Median 2031</div><div class="stat" id="m2Med">–</div></div><div><div class="lbl">P(below today)</div><div class="stat" id="m2Low">–</div></div>
+<div><div class="lbl">P(reach target)</div><div class="stat" id="m2Hit">–</div></div><div><div class="lbl">5th to 95th pct</div><div class="stat small" id="m2Rng">–</div></div></div>
+<p class="muted" style="font-size:14px;margin:0">Grey = 40 sample paths. Navy = median. Yellow band = 5th to 95th percentile.</p>
+<button class="run" id="m2Run">Simulate again</button></div></div><div class="foot"><span>Week 12 · Monte Carlo Simulation for Business</span><span>Business Simulation and Analytics (10886412)</span></div><aside class="note">حركوا الانحراف المعياري: المتوسط لا يتغير كثيرا لكن المروحة تتسع والمخاطرة تزيد.</aside></section>
+<section class="slide "><h2>M2 in Excel (sheet M2_Growth)</h2><table class="t sm"><tr><th>Column</th><th>Formula in row 5</th></tr>
+<tr><td>G to K: growth 2027 to 2031</td><td><code>=NORM.INV(RAND(),$B$5,$B$6)</code> (5 columns)</td></tr>
+<tr><td>L Sales 2031</td><td><code>=$B$4*(1+G5)*(1+H5)*(1+I5)*(1+J5)*(1+K5)</code></td></tr></table>
+<p style="margin-top:14px">Results with 6% and 8%: median ≈ $13.2M · P(below $10M) ≈ 5% · P(reach $15M) ≈ 23% · 90% range ≈ $9.9M to $17.4M.</p>
+<div class="ex"><div class="tag">Try it</div><p class="q">The board wants at least a 50% chance of reaching $15M. What mean growth is needed (sd 8%)?</p><details class="ans"><summary>Answer</summary><div>About 9% a year. At 9% the median 2031 sales are about $15.2M and P(reach $15M) ≈ 53%. At 8% it is only 42%. Check it with the slider on the previous slide.</div></details></div><div class="foot"><span>Week 12 · Monte Carlo Simulation for Business</span><span>Business Simulation and Analytics (10886412)</span></div><aside class="note">الوسيط والاحتمالات. السؤال: كم يجب أن يكون النمو حتى يكون احتمال الهدف 50%.</aside></section>
+<section class="slide "><span class="tag2">M3</span><span class="tag2">Yes/no events, 12 months</span><h2>Market share: customers switch brands</h2><p class="lead">500 contractors buy rebar every month, from NajahSteel or the competitor. Today NajahSteel has 200 (40%).</p>
+<div class="cols"><div class="box"><p><b>Each month, for each customer</b></p><ul><li>A NajahSteel customer <b>stays</b> with p_stay = 0.85</li><li>A competitor customer <b>switches to us</b> with p_win = 0.12</li></ul><p>Excel: <code>=IF(prev="N", IF(RAND()&lt;0.85,"N","C"), IF(RAND()&lt;0.12,"N","C"))</code></p></div>
+<div class="box"><p><b>Long-run share</b></p><p>Share settles where wins = losses:</p><p>p_win ÷ (1 − p_stay + p_win) = 0.12 ÷ 0.27 = <b>44.4%</b></p><p class="muted" style="font-size:16px">This is a Markov chain. Simulation shows the path and the month-to-month noise.</p></div></div><div class="foot"><span>Week 12 · Monte Carlo Simulation for Business</span><span>Business Simulation and Analytics (10886412)</span></div><aside class="note">نموذج تبديل العلامة التجارية. كل زبون كل شهر يقرر يبقى أو ينتقل. الحصة تستقر عند 44%.</aside></section>
+<section class="slide "><h2>M3 live: 500 customers, month by month</h2><div class="xp"><div><div class="dotgrid" id="m3Grid"></div><div class="legend" style="margin-top:8px"><span><i style="background:var(--navy)"></i>NajahSteel</span><span><i style="background:var(--bar)"></i>Competitor</span><span id="m3Month">Month 0</span></div>
+<svg id="m3Chart" viewBox="0 0 720 200" role="img" aria-label="Share over time" style="margin-top:6px"></svg></div>
+<div class="sim"><div class="ctl"><label for="m3S">p_stay</label><input type="range" id="m3S" min="0.5" max="0.99" step="0.01" value="0.85"><output id="m3SV">0.85</output><span class="u"></span></div><div class="ctl"><label for="m3W">p_win</label><input type="range" id="m3W" min="0.01" max="0.4" step="0.01" value="0.12"><output id="m3WV">0.12</output><span class="u"></span></div>
+<div class="statrow"><div><div class="lbl">Simulated share now</div><div class="stat" id="m3Now">40.0%</div></div><div><div class="lbl">Long-run share</div><div class="stat" id="m3LR">–</div></div></div>
+<div class="row"><button class="run" id="m3Step">Next month</button><button class="run" id="m3Year">Run 12 months</button><button class="hintbtn" id="m3Reset" style="font:600 15px 'IBM Plex Sans';padding:8px 12px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:4px;cursor:pointer">Reset</button></div>
+<p class="muted" style="font-size:14px;margin:0">Business lever: a loyalty program raises p_stay. A sales campaign raises p_win. Which moves the long-run share more?</p></div></div><div class="foot"><span>Week 12 · Monte Carlo Simulation for Business</span><span>Business Simulation and Analytics (10886412)</span></div><aside class="note">جربوا: رفع البقاء من 0.85 إلى 0.90 مقابل رفع الكسب من 0.12 إلى 0.17. أيهما أفضل؟ الولاء غالبا أقوى.</aside></section>
+<section class="slide "><h2>M3 in Excel (sheet M3_Share)</h2><table class="t sm"><tr><th>Cells</th><th>Formula</th></tr>
+<tr><td>D12:D511 Month 0</td><td><code>=IF(ROW()-11&lt;=$B$5,"N","C")</code> (first 200 customers are ours)</td></tr>
+<tr><td>E12 Month 1 (copy right to P and down to row 511)</td><td><code>=IF(D12="N",IF(RAND()&lt;$B$6,"N","C"),IF(RAND()&lt;$B$7,"N","C"))</code></td></tr>
+<tr><td>B11:B23 Simulated share</td><td><code>=COUNTIF(D12:D511,"N")/500</code></td></tr>
+<tr><td>C12 Expected share</td><td><code>=C11*$B$6+(1-C11)*$B$7</code></td></tr></table>
+<div class="ex" style="margin-top:14px"><div class="tag">Try it</div><p class="q">Loyalty program: p_stay 0.85 → 0.90. Sales campaign: p_win 0.12 → 0.17. Which gives the higher long-run share?</p><details class="ans"><summary>Answer</summary><div>Loyalty: 0.12 ÷ (0.10 + 0.12) = 54.5%. Campaign: 0.17 ÷ (0.15 + 0.17) = 53.1%. Same 5-point change; keeping customers wins slightly. Compare the costs of the two programs before deciding.</div></details></div><div class="foot"><span>Week 12 · Monte Carlo Simulation for Business</span><span>Business Simulation and Analytics (10886412)</span></div><aside class="note">المعادلات. السؤال يقارن برنامج ولاء مع حملة مبيعات.</aside></section>
+<section class="slide "><span class="tag2">M4</span><span class="tag2">Competition game</span><h2>Cut the price 5%, or hold it?</h2><p class="lead">Market: Normal(5,000, 600) tons a month. Our cost $560/ton. Price $750 (margin $190) or $712.50 (margin $152.50).</p>
+<table class="t"><tr><th>Our move</th><th>Competitor reacts</th><th>Probability</th><th>Our share</th></tr>
+<tr><td rowspan="2"><b>HOLD</b> $750</td><td>Cuts anyway</td><td>0.30</td><td>32%</td></tr><tr><td>Does nothing</td><td>0.70</td><td>40%</td></tr>
+<tr><td rowspan="2"><b>CUT</b> $712.50</td><td>Matches our cut</td><td>0.60</td><td>40%</td></tr><tr><td>Does not match</td><td>0.40</td><td>50%</td></tr></table>
+<p style="margin-top:12px"><b>Model:</b> Monthly profit = Market × Share × Margin. Share comes from <code>IF(RAND()&lt;p, share1, share2)</code>.</p><div class="foot"><span>Week 12 · Monte Carlo Simulation for Business</span><span>Business Simulation and Analytics (10886412)</span></div><aside class="note">لعبة منافسة. المنافس يرد بشكل عشوائي. نحسب الربح الشهري لكل قرار.</aside></section>
+<section class="slide "><h2>M4 live: which move wins?</h2><div class="xp"><svg id="m4Chart" viewBox="0 0 720 400" role="img" aria-label="Profit distributions hold vs cut"></svg>
+<div class="sim"><div class="ctl"><label for="m4H">P(cuts anyway | HOLD)</label><input type="range" id="m4H" min="0" max="100" step="5" value="30"><output id="m4HV">30</output><span class="u">%</span></div><div class="ctl"><label for="m4M">P(matches | CUT)</label><input type="range" id="m4M" min="0" max="100" step="5" value="60"><output id="m4MV">60</output><span class="u">%</span></div>
+<table class="t sm"><tr><th></th><th>HOLD</th><th>CUT</th></tr><tr><td>Mean profit</td><td class="n" id="m4hm">–</td><td class="n" id="m4cm">–</td></tr>
+<tr><td>5th percentile</td><td class="n" id="m4h5">–</td><td class="n" id="m4c5">–</td></tr><tr><td>P(&lt; $300k)</td><td class="n" id="m4hr">–</td><td class="n" id="m4cr">–</td></tr></table>
+<div class="res"><span class="lbl">Better on average</span><span class="stat small" id="m4Win">–</span></div>
+<button class="run" id="m4Run">Run 5,000 months again</button></div></div><div class="foot"><span>Week 12 · Monte Carlo Simulation for Business</span><span>Business Simulation and Analytics (10886412)</span></div><aside class="note">بالقيم الأصلية: الثبات أفضل بحوالي 22 ألف دولار شهريا. حركوا احتمال أن يطابق المنافس: عند أي نسبة يصبح التخفيض أفضل؟</aside></section>
+<section class="slide "><h2>M4 in Excel (sheet M4_Price)</h2><table class="t sm"><tr><th>Column</th><th>Formula in row 5</th></tr>
+<tr><td>I Market</td><td><code>=NORM.INV(RAND(),$B$4,$B$5)</code></td></tr>
+<tr><td>J, K Hold</td><td><code>=RAND()</code> · <code>=IF(J5&lt;$B$8,$B$9,$C$9)</code></td></tr>
+<tr><td>L Profit hold</td><td><code>=I5*K5*$B$6</code></td></tr>
+<tr><td>M, N Cut</td><td><code>=RAND()</code> · <code>=IF(M5&lt;$B$10,$B$11,$C$11)</code></td></tr>
+<tr><td>O Profit cut</td><td><code>=I5*N5*$B$7</code></td></tr></table>
+<p style="margin-top:12px">Check: HOLD mean = 5,000 × 190 × (0.3×0.32 + 0.7×0.40) = <b>$357,200</b>. CUT mean = 5,000 × 152.5 × (0.6×0.40 + 0.4×0.50) = <b>$335,500</b>.</p>
+<div class="ex"><div class="tag">Try it</div><p class="q">Below what P(matches) does cutting the price beat holding?</p><details class="ans"><summary>Answer</summary><div>CUT mean = 762,500 × (0.5 − 0.1p). Set it equal to 357,200: p ≈ 0.32. If the competitor matches less than about 1 time in 3, cut the price.</div></details></div><div class="foot"><span>Week 12 · Monte Carlo Simulation for Business</span><span>Business Simulation and Analytics (10886412)</span></div><aside class="note">المعادلات وفحص بالقيمة المتوقعة. نقطة التعادل حوالي 32%.</aside></section>
+<section class="slide "><h2>Decide like a manager</h2><p class="lead">Simulation gives a risk profile. The decision also needs your attitude to risk.</p>
+<table class="t"><tr><th>Model</th><th>Mean</th><th>Risk</th><th>Decision</th></tr>
+<tr><td>M1 Launch</td><td>+$100k a year</td><td>9% chance of a loss</td><td>Launch. Check whether a $23k loss in a bad year is acceptable.</td></tr>
+<tr><td>M2 Growth</td><td>$13.2M median in 2031</td><td>5% below today</td><td>Target $15M is a stretch (23%). Set $13M as plan, $15M as stretch.</td></tr>
+<tr><td>M3 Share</td><td>Settles at 44%</td><td>±4 points month to month</td><td>Invest in loyalty before acquisition.</td></tr>
+<tr><td>M4 Price</td><td>HOLD +$21.7k a month</td><td>Similar spread</td><td>Hold the price unless the competitor rarely matches.</td></tr></table>
+<div class="key" style="margin-top:16px">Report: the decision first, then the mean, the risk (P(loss), 5th percentile), then the assumptions.</div><div class="foot"><span>Week 12 · Monte Carlo Simulation for Business</span><span>Business Simulation and Analytics (10886412)</span></div><aside class="note">ملخص القرارات الأربعة بصيغة تقرير إداري.</aside></section>
+<section class="slide "><h2>Simulation in KNIME: the building blocks</h2><p class="lead">One row = one trial, as in Excel. Six nodes do almost everything.</p>
+<table class="t sm"><tr><th>Node</th><th>Job in a simulation</th><th>Excel twin</th></tr>
+<tr><td><b>Empty Table Creator</b></td><td>Makes 1,000 empty rows (the trials)</td><td>Rows 5 to 1004</td></tr>
+<tr><td><b>Random Number Assigner (Apache)</b></td><td>Adds a random column: Gaussian, Uniform, Exponential and more</td><td>NORM.INV(RAND()), a+(b−a)RAND()</td></tr>
+<tr><td><b>Math Formula</b></td><td>The business formula: profit, sales</td><td>A formula column</td></tr>
+<tr><td><b>Rule Engine</b></td><td>Yes/no logic: loss flag, competitor reaction, MIN with capacity</td><td>IF()</td></tr>
+<tr><td><b>Statistics</b></td><td>Mean, sd, min, max, median of each column</td><td>AVERAGE, STDEV.S</td></tr>
+<tr><td><b>Histogram</b> · <b>Value Counter</b></td><td>Shape of the result · count of Loss / Profit rows</td><td>Chart · COUNTIF</td></tr></table>
+<p class="muted" style="font-size:15px;margin-top:10px">Random Number Assigner (Apache) is in the KNIME Data Generation extension. If you cannot find it in the Node Repository, install the extension from KNIME Hub.</p><div class="foot"><span>Week 12 · Monte Carlo Simulation for Business</span><span>Business Simulation and Analytics (10886412)</span></div><aside class="note">نفس الفكرة: كل صف تجربة. ست عقد تكفي. عقدة الأرقام العشوائية قد تحتاج تثبيت إضافة توليد البيانات.</aside></section>
+<section class="slide "><h2>Random Number Assigner (Apache): settings</h2><p class="lead">Choose a distribution, then two values. Their meaning depends on the distribution.</p>
+<table class="t"><tr><th>Business input</th><th>Distribution</th><th>Value 1</th><th>Value 2</th></tr>
+<tr><td>Demand, market size</td><td>Gaussian</td><td>mean (2000)</td><td>standard deviation (400)</td></tr>
+<tr><td>Unit cost between two limits</td><td>Uniform</td><td>lower limit (530)</td><td>upper limit (610)</td></tr>
+<tr><td>Repair time, time between orders</td><td>Exponential</td><td>mean (2.33)</td><td>not used</td></tr>
+<tr><td>A random number for a yes/no event</td><td>Uniform</td><td>0</td><td>1</td></tr></table>
+<p style="margin-top:14px">Name the new column (e.g. <code>Demand</code>). One node adds one column: use one node per random input.</p>
+<p class="muted" style="font-size:15px">Check the node description in KNIME for the exact parameter order of each distribution before you run.</p><div class="foot"><span>Week 12 · Monte Carlo Simulation for Business</span><span>Business Simulation and Analytics (10886412)</span></div><aside class="note">لكل توزيع قيمتان. الطبيعي: المتوسط والانحراف. المنتظم: الحد الأدنى والأعلى. عقدة لكل مدخل عشوائي.</aside></section>
+<section class="slide "><h2>KNIME workflow: M1 launch</h2>
+<div class="kn"><div class="nd">Empty Table Creator<small>1,000 rows</small></div><div class="ln"></div><div class="nd">Random Number Assigner<small>Gaussian 2000, 400 → Demand</small></div><div class="ln"></div><div class="nd">Random Number Assigner<small>Uniform 530, 610 → Cost</small></div><div class="ln"></div><div class="nd">Math Formula<small>Sold, Profit</small></div><div class="ln"></div><div class="nd">Rule Engine<small>Loss flag</small></div><div class="ln"></div><div class="nd">Statistics · Value Counter · Histogram</div></div>
+<div class="cols"><div><p><b>Math Formula</b> (one node per new column)</p><pre class="f">Sold   = min($Demand$, 2300)
+Profit = (750 - $Cost$) * $Sold$ - 250000</pre></div>
+<div><p><b>Rule Engine</b> → new column Result</p><pre class="f">$Profit$ &lt; 0 =&gt; "Loss"
+TRUE =&gt; "Profit"</pre><p style="font-size:17px">Value Counter on Result: Loss ≈ 90 of 1,000 rows → P(loss) ≈ 9%. Statistics: mean Profit ≈ $100k.</p></div></div><div class="foot"><span>Week 12 · Monte Carlo Simulation for Business</span><span>Business Simulation and Analytics (10886412)</span></div><aside class="note">نفس نموذج الإكسل خطوة بخطوة. نستخدم min في Math Formula للطاقة.</aside></section>
+<section class="slide "><h2>KNIME workflows: M2 growth and M4 price war</h2>
+<p><b>M2 growth</b></p><div class="kn"><div class="nd">Empty Table Creator<small>1,000 rows</small></div><div class="ln"></div><div class="nd">Random Number Assigner × 5<small>Gaussian 0.06, 0.08 → G1 … G5</small></div><div class="ln"></div><div class="nd">Math Formula<small>Sales2031</small></div><div class="ln"></div><div class="nd">Rule Engine<small>Below today / Target hit</small></div><div class="ln"></div><div class="nd">Statistics · Histogram</div></div>
+<pre class="f">Sales2031 = 10 * (1+$G1$) * (1+$G2$) * (1+$G3$) * (1+$G4$) * (1+$G5$)</pre>
+<p style="margin-top:10px"><b>M4 price war</b></p><div class="kn"><div class="nd">Empty Table Creator</div><div class="ln"></div><div class="nd">Random Number Assigner<small>Gaussian 5000, 600 → Market</small></div><div class="ln"></div><div class="nd">Random Number Assigner × 2<small>Uniform 0, 1 → U_hold, U_cut</small></div><div class="ln"></div><div class="nd">Rule Engine × 2<small>Share_hold, Share_cut</small></div><div class="ln"></div><div class="nd">Math Formula × 2<small>Profit_hold, Profit_cut</small></div><div class="ln"></div><div class="nd">Statistics</div></div>
+<pre class="f">$U_hold$ &lt; 0.3 =&gt; 0.32        $U_cut$ &lt; 0.6 =&gt; 0.40
+TRUE =&gt; 0.40                 TRUE =&gt; 0.50</pre><div class="foot"><span>Week 12 · Monte Carlo Simulation for Business</span><span>Business Simulation and Analytics (10886412)</span></div><aside class="note">النمو: خمس عقد عشوائية ثم معادلة واحدة. حرب الأسعار: عقدتا قواعد للحصة ثم معادلتا ربح.</aside></section>
+<section class="slide "><h2>Excel or KNIME?</h2><table class="t"><tr><th></th><th>Excel</th><th>KNIME</th></tr>
+<tr><td>Best for</td><td>Small models, what-if with a manager in the room</td><td>Large runs, repeatable workflows, models fed by real data</td></tr>
+<tr><td>New trials</td><td>Press F9</td><td>Execute the workflow again</td></tr>
+<tr><td>Months in sequence (M3)</td><td>Easy: one column per month</td><td>Harder: Recursive Loop Start / Recursive Loop End</td></tr>
+<tr><td>100,000 trials</td><td>Slow</td><td>Fast: set Empty Table Creator to 100,000</td></tr>
+<tr><td>Link to data</td><td>Copy and paste</td><td>Read the file, fit the distribution, simulate in one flow</td></tr></table>
+<div class="key" style="margin-top:16px">Week 13 lab: build M1 and M4 in KNIME. Your Statistics output must match your Excel results within about 5%.</div><div class="foot"><span>Week 12 · Monte Carlo Simulation for Business</span><span>Business Simulation and Analytics (10886412)</span></div><aside class="note">متى نستخدم كل أداة. مختبر الأسبوع 13: بناء النموذجين الأول والرابع في نايم ومقارنتهما مع إكسل.</aside></section>
+<section class="slide "><h2>In-class exercises</h2><p class="lead">Build each one in Excel (1,000 trials). Then check against the exact answer.</p>
+<div class="cols"><div>
+<div class="ex"><div class="tag">E1 · Normal</div><p class="q">Monthly demand ~ Normal(1,200, 200) t. Margin $150/t. Fixed cost $150,000. P(monthly loss)?</p><details class="ans"><summary>Answer</summary><div>Loss when demand &lt; 1,000 t: <b>≈ 15.9%</b> (NORM.DIST(1000,1200,200,TRUE)).</div></details></div>
+<div class="ex"><div class="tag">E2 · Yes/no events</div><p class="q">NajahSteel bids on 10 tenders a year. It wins each with p = 0.35: +$80,000. Each loss costs $5,000 in bid work. Expected yearly result? P(winning none)?</p><details class="ans"><summary>Answer</summary><div>10 × (0.35×80,000 − 0.65×5,000) = <b>$247,500</b>. P(no win) = 0.65¹⁰ ≈ <b>1.3%</b>.</div></details></div></div>
+<div>
+<div class="ex"><div class="tag">E3 · Growth</div><p class="q">1,000 customers today. Monthly growth ~ Normal(2%, 3%). Expected customers after 12 months?</p><details class="ans"><summary>Answer</summary><div>1,000 × 1.02¹² ≈ <b>1,268</b>. Simulation shows only about a 1% chance of ending below 1,000.</div></details></div>
+<div class="ex"><div class="tag">E4 · Market share</div><p class="q">p_stay = 0.80, p_win = 0.10. Long-run share?</p><details class="ans"><summary>Answer</summary><div>0.10 ÷ (0.20 + 0.10) = <b>33.3%</b>.</div></details></div></div></div><div class="foot"><span>Week 12 · Monte Carlo Simulation for Business</span><span>Business Simulation and Analytics (10886412)</span></div><aside class="note">أربعة تمارين للحل في الصف. كل تمرين له جواب دقيق للمقارنة مع المحاكاة.</aside></section>
+<section class="slide "><h2>Summary</h2><div class="cols"><div><ul>
+<li>Monte Carlo = play the business year 1,000 times.</li>
+<li>Random inputs: <code>NORM.INV(RAND(),m,s)</code>, <code>a+(b−a)*RAND()</code>, <code>IF(RAND()&lt;p,…)</code>.</li>
+<li>Report a risk profile: mean, P(loss), 5th and 95th percentile, histogram.</li>
+<li>Averages in, average out is wrong when the model has limits (flaw of averages).</li>
+<li>KNIME: Empty Table Creator → Random Number Assigner → Math Formula → Rule Engine → Statistics.</li></ul></div>
+<div class="box"><p><b>Before the exam, can you…</b></p><ol><li>Name the five steps?</li><li>Write the Excel formula for a Normal or Uniform input?</li><li>Compute P(loss) from 1,000 profits?</li><li>Explain why the average plan differs from the simulated mean?</li><li>Draw the KNIME node chain for a profit model?</li></ol></div></div><div class="foot"><span>Week 12 · Monte Carlo Simulation for Business</span><span>Business Simulation and Analytics (10886412)</span></div><aside class="note">الملخص وأسئلة المراجعة للامتحان.</aside></section>
+</div></div><div id="notes" aria-live="polite"></div><nav id="nav" aria-label="Slide navigation"><button id="prev" aria-label="Previous slide">‹</button><button id="count" title="Press N for notes">1</button><button id="next" aria-label="Next slide">›</button></nav>
+<script>(function(){
+const slides=[...document.querySelectorAll('section.slide')]; const N=slides.length;
+const deck=document.getElementById('deck'), notes=document.getElementById('notes'), count=document.getElementById('count'), prog=document.getElementById('progress');
+let cur=0;
+function fit(){ const s=Math.min(innerWidth/1280,(innerHeight-60)/720); deck.style.transform='scale('+s+')'; }
+function show(i){ cur=Math.max(0,Math.min(N-1,i)); slides.forEach((s,k)=>s.classList.toggle('active',k===cur));
+  const n=slides[cur].querySelector('aside.note'); notes.textContent=n?n.textContent.trim():'';
+  count.textContent=(cur+1)+' / '+N; prog.style.width=((cur+1)/N*100)+'%';
+  const h='#s'+(cur+1); if(location.hash!==h) history.replaceState(null,'',h); }
+function fromHash(){ const m=/^#s(\d+)$/.exec(location.hash); show(m?parseInt(m[1],10)-1:0); }
+document.getElementById('prev').onclick=()=>show(cur-1);
+document.getElementById('next').onclick=()=>show(cur+1);
+count.onclick=()=>notes.classList.toggle('show');
+addEventListener('keydown',e=>{ if(e.target.tagName==='INPUT') return;
+  if(['ArrowRight','PageDown',' '].includes(e.key)){e.preventDefault();show(cur+1);}
+  else if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();show(cur-1);}
+  else if(e.key==='Home') show(0); else if(e.key==='End') show(N-1);
+  else if(e.key==='n'||e.key==='N') notes.classList.toggle('show'); });
+addEventListener('hashchange',fromHash); addEventListener('resize',fit);
+
+const NS='http://www.w3.org/2000/svg';
+function el(t,a,p){const e=document.createElementNS(NS,t); for(const k in a) e.setAttribute(k,a[k]); if(p) p.appendChild(e); return e;}
+function txt(p,x,y,s,a){const e=el('text',Object.assign({x,y,'font-size':15,fill:'var(--ink)'},a||{}),p); e.textContent=s; return e;}
+function clear(s){while(s.firstChild) s.removeChild(s.firstChild);}
+function rn(){let u=0,v=0;while(u===0)u=Math.random();v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);}
+function pct(a,p){const s=a.slice().sort((x,y)=>x-y); return s[Math.min(s.length-1,Math.floor(p*s.length))];}
+const mean=a=>a.reduce((x,y)=>x+y,0)/a.length;
+const $=id=>document.getElementById(id);
+const money=v=>(v<0?'−$':'$')+Math.abs(Math.round(v/1000)).toLocaleString()+'k';
+const pc=v=>(v*100).toFixed(1)+'%';
+function bindRange(id,fmt,cb){const r=$(id),o=$(id+'V'); const f=()=>{o.textContent=fmt?fmt(+r.value):r.value; cb&&cb();}; r.addEventListener('input',f); f();}
+// histogram: values, x range, color fn
+function hist(svg,vals,lo,hi,nb,colorFn,xfmt,xlabel,extra){
+  clear(svg); const W=720,B=340,L=50,T=20,bw=(W-L-20)/nb; const h=new Array(nb).fill(0);
+  vals.forEach(v=>{let i=Math.floor((v-lo)/(hi-lo)*nb); i=Math.max(0,Math.min(nb-1,i)); h[i]++;});
+  const mx=Math.max(...h)||1;
+  h.forEach((c,i)=>{const x=L+i*bw, hh=(B-T)*c/mx, mid=lo+(i+0.5)*(hi-lo)/nb; el('rect',{x:x+1,y:B-hh,width:bw-2,height:hh,fill:colorFn(mid)},svg);});
+  el('line',{x1:L,y1:B,x2:W-20,y2:B,stroke:'var(--muted)'},svg);
+  for(let k=0;k<=4;k++){const v=lo+(hi-lo)*k/4; txt(svg,L+(W-L-20)*k/4,B+20,xfmt(v),{'text-anchor':'middle','font-size':14});}
+  txt(svg,(W+L)/2,B+44,xlabel,{'text-anchor':'middle',fill:'var(--muted)'});
+  if(extra) extra((v)=>L+(v-lo)/(hi-lo)*(W-L-20),B,T);
+}
+// s5 draw
+(function(){const b=$('drawBtn'); if(!b) return; b.onclick=()=>{const u=Math.random();
+  // inverse normal approx (Acklam) for display
+  const a=[-39.6968302866538,220.946098424521,-275.928510446969,138.357751867269,-30.6647980661472,2.50662827745924],bb=[-54.4760987982241,161.585836858041,-155.698979859887,66.8013118877197,-13.2806815528857],c=[-0.00778489400243029,-0.322396458041136,-2.40075827716184,-2.54973253934373,4.37466414146497,2.93816398269878],d=[0.00778469570904146,0.32246712907004,2.445134137143,3.75440866190742];
+  function inv(p){const pl=0.02425; let q,r; if(p<pl){q=Math.sqrt(-2*Math.log(p));return (((((c[0]*q+c[1])*q+c[2])*q+c[3])*q+c[4])*q+c[5])/((((d[0]*q+d[1])*q+d[2])*q+d[3])*q+1);} if(p>1-pl){q=Math.sqrt(-2*Math.log(1-p));return -(((((c[0]*q+c[1])*q+c[2])*q+c[3])*q+c[4])*q+c[5])/((((d[0]*q+d[1])*q+d[2])*q+d[3])*q+1);} q=p-0.5; r=q*q; return (((((a[0]*r+a[1])*r+a[2])*r+a[3])*r+a[4])*r+a[5])*q/(((((bb[0]*r+bb[1])*r+bb[2])*r+bb[3])*r+bb[4])*r+1);}
+  $('uVal').textContent=u.toFixed(4); $('uN').textContent=Math.round(2000+400*inv(u)).toLocaleString()+' t'; $('uU').textContent='$'+Math.round(530+80*u); $('uB').textContent=u<0.6?'Yes (U < 0.6)':'No (U ≥ 0.6)';};})();
+// s6 trials
+(function(){const s=$('nChart'); if(!s) return; const ns=[100,1000,10000,100000]; const res={};
+  function lossEst(n){let c=0; for(let i=0;i<n;i++){const D=2000+400*rn(), C=530+80*Math.random(); if((750-C)*Math.min(D,2300)-250000<0)c++;} return c/n;}
+  function draw(){clear(s); const W=720,B=300,L=110,T=20; const X=v=>L+(v-0.0)/(0.25)*(W-L-30);
+    el('line',{x1:X(0.092),y1:T,x2:X(0.092),y2:B,stroke:'var(--teal)','stroke-dasharray':'6 5','stroke-width':2},s); txt(s,X(0.092),T-4,'true ≈ 9.2%',{'text-anchor':'middle',fill:'var(--teal)','font-size':14});
+    ns.forEach((n,k)=>{const y=T+30+k*68; txt(s,L-12,y+5,n.toLocaleString()+' trials',{'text-anchor':'end','font-size':14}); el('line',{x1:L,y1:y,x2:W-30,y2:y,stroke:'var(--line)'},s);
+      (res[n]||[]).forEach(v=>el('circle',{cx:X(v),cy:y+(Math.random()-0.5)*16,r:5,fill:'var(--navy)','fill-opacity':0.6},s));});
+    el('line',{x1:L,y1:B,x2:W-30,y2:B,stroke:'var(--muted)'},s); [0,0.05,0.1,0.15,0.2,0.25].forEach(v=>txt(s,X(v),B+20,(v*100)+'%',{'text-anchor':'middle','font-size':14}));
+    txt(s,(W+L)/2,B+44,'Estimated P(loss) from one simulation',{'text-anchor':'middle',fill:'var(--muted)'});}
+  bindRange('nTr',v=>ns[v-1].toLocaleString());
+  $('nRun').onclick=()=>{const n=ns[+$('nTr').value-1]; res[n]=[]; for(let k=0;k<30;k++) res[n].push(lossEst(n)); const a=res[n]; $('nRange').textContent=pc(Math.min(...a))+' to '+pc(Math.max(...a)); draw();};
+  draw();})();
+// M1
+(function(){const s=$('m1Chart'); if(!s) return;
+  function run(){const md=+$('m1D').value,sd=+$('m1S').value,p=+$('m1P').value,cap=+$('m1C').value; const v=[];
+    for(let i=0;i<5000;i++){const D=md+sd*rn(),C=530+80*Math.random(); v.push((p-C)*Math.min(D,cap)-250000);}
+    $('m1Plan').textContent=money((p-570)*Math.min(md,cap)-250000); $('m1Mean').textContent=money(mean(v)); $('m1Loss').textContent=pc(v.filter(x=>x<0).length/v.length); $('m1P5').textContent=money(pct(v,0.05));
+    hist(s,v,-250000,450000,35,m=>m<0?'var(--red)':'var(--navy)',x=>money(x),'Yearly profit (5,000 trials) · red = loss',(X,B,T)=>{const mv=mean(v); el('line',{x1:X(mv),y1:T,x2:X(mv),y2:B,stroke:'var(--yellow)','stroke-width':3},s); txt(s,X(mv)+6,T+14,'mean',{'font-weight':600});});}
+  ['m1D','m1S','m1P','m1C'].forEach(id=>bindRange(id,v=>v.toLocaleString(),run)); $('m1Run').onclick=run; run();})();
+// M2
+(function(){const s=$('m2Chart'); if(!s) return;
+  function run(){const g=+$('m2G').value/100,sd=+$('m2S').value/100,tg=+$('m2T').value; const paths=[]; const fin=[];
+    for(let i=0;i<4000;i++){let x=10; const p=[x]; for(let y=0;y<5;y++){x*=1+g+sd*rn(); p.push(x);} paths.push(p); fin.push(x);}
+    clear(s); const W=720,B=340,L=60,T=20,mx=22; const X=y=>L+y/5*(W-L-30), Y=v=>B-v/mx*(B-T);
+    const band=[0,1,2,3,4,5].map(y=>{const col=paths.map(p=>p[y]); return [pct(col,0.05),pct(col,0.5),pct(col,0.95)];});
+    let d='M'+X(0)+' '+Y(band[0][2]); for(let y=1;y<=5;y++) d+=' L'+X(y)+' '+Y(band[y][2]); for(let y=5;y>=0;y--) d+=' L'+X(y)+' '+Y(band[y][0]); el('path',{d:d+' Z',fill:'var(--yellow)','fill-opacity':0.35},s);
+    for(let i=0;i<40;i++){let q=''; paths[i].forEach((v,y)=>q+=(y?' L':'M')+X(y)+' '+Y(Math.min(v,mx))); el('path',{d:q,fill:'none',stroke:'var(--bar)','stroke-width':1.2},s);}
+    let m=''; band.forEach((b,y)=>m+=(y?' L':'M')+X(y)+' '+Y(b[1])); el('path',{d:m,fill:'none',stroke:'var(--navy)','stroke-width':3.5},s);
+    el('line',{x1:L,y1:Y(tg),x2:W-30,y2:Y(tg),stroke:'var(--teal)','stroke-dasharray':'6 5','stroke-width':2},s); txt(s,W-32,Y(tg)-6,'target $'+tg+'M',{'text-anchor':'end',fill:'var(--teal)','font-size':14});
+    el('line',{x1:L,y1:B,x2:W-30,y2:B,stroke:'var(--muted)'},s); for(let y=0;y<=5;y++) txt(s,X(y),B+20,2026+y,{'text-anchor':'middle','font-size':14});
+    for(let v=0;v<=20;v+=5) txt(s,L-8,Y(v)+5,'$'+v+'M',{'text-anchor':'end','font-size':13});
+    $('m2Med').textContent='$'+pct(fin,0.5).toFixed(1)+'M'; $('m2Low').textContent=pc(fin.filter(x=>x<10).length/fin.length); $('m2Hit').textContent=pc(fin.filter(x=>x>=tg).length/fin.length); $('m2Rng').textContent='$'+pct(fin,0.05).toFixed(1)+'M to $'+pct(fin,0.95).toFixed(1)+'M';}
+  ['m2G','m2S','m2T'].forEach(id=>bindRange(id,null,run)); $('m2Run').onclick=run; run();})();
+// M3
+(function(){const g=$('m3Grid'); if(!g) return; const s=$('m3Chart'); let st=[],hist=[],month=0,timer=null;
+  for(let i=0;i<500;i++){const d=document.createElement('i'); g.appendChild(d);}
+  const dots=[...g.children];
+  function reset(){if(timer){clearInterval(timer);timer=null;} st=[]; for(let i=0;i<500;i++) st.push(i<200); month=0; hist=[0.4]; paint();}
+  function step(){const ps=+$('m3S').value,pw=+$('m3W').value; st=st.map(n=>n?Math.random()<ps:Math.random()<pw); month++; hist.push(st.filter(x=>x).length/500); paint();}
+  function paint(){dots.forEach((d,i)=>d.classList.toggle('n',st[i])); $('m3Month').textContent='Month '+month; $('m3Now').textContent=pc(hist[hist.length-1]);
+    const ps=+$('m3S').value,pw=+$('m3W').value, lr=pw/(1-ps+pw); $('m3LR').textContent=pc(lr);
+    clear(s); const W=720,B=170,L=50,T=10,mxM=Math.max(12,month); const X=m=>L+m/mxM*(W-L-20), Y=v=>B-(Math.max(0.1,Math.min(0.8,v))-0.1)/0.7*(B-T);
+    [0.1,0.3,0.5,0.7].forEach(v=>{txt(s,L-8,Y(v)+5,Math.round(v*100)+'%',{'text-anchor':'end','font-size':13}); el('line',{x1:L,y1:Y(v),x2:W-20,y2:Y(v),stroke:'var(--line)'},s);});
+    el('line',{x1:L,y1:Y(lr),x2:W-20,y2:Y(lr),stroke:'var(--teal)','stroke-dasharray':'6 5','stroke-width':2},s);
+    let e=0.4,q='M'+X(0)+' '+Y(e); for(let m=1;m<=mxM;m++){e=e*ps+(1-e)*pw; q+=' L'+X(m)+' '+Y(e);} el('path',{d:q,fill:'none',stroke:'var(--teal)','stroke-width':2},s);
+    let p=''; hist.forEach((v,m)=>p+=(m?' L':'M')+X(m)+' '+Y(v)); el('path',{d:p,fill:'none',stroke:'var(--navy)','stroke-width':3},s);
+    txt(s,W-22,Y(lr)-6,'expected / long run',{'text-anchor':'end',fill:'var(--teal)','font-size':13}); }
+  bindRange('m3S',v=>v.toFixed(2),()=>paint&&st.length&&paint()); bindRange('m3W',v=>v.toFixed(2),()=>st.length&&paint());
+  $('m3Step').onclick=step; $('m3Reset').onclick=reset;
+  $('m3Year').onclick=()=>{if(timer) return; let k=0; timer=setInterval(()=>{step(); if(++k>=12){clearInterval(timer);timer=null;}},350);};
+  reset();})();
+// M4
+(function(){const s=$('m4Chart'); if(!s) return;
+  function run(){const ph=+$('m4H').value/100, pm=+$('m4M').value/100; const H=[],C=[];
+    for(let i=0;i<5000;i++){const M=5000+600*rn(); H.push(M*190*(Math.random()<ph?0.32:0.40)); C.push(M*152.5*(Math.random()<pm?0.40:0.50));}
+    clear(s); const W=720,B=340,L=50,T=20,lo=150000,hi=600000,nb=36,bw=(W-L-20)/nb;
+    const bin=a=>{const h=new Array(nb).fill(0); a.forEach(v=>{let i=Math.floor((v-lo)/(hi-lo)*nb); i=Math.max(0,Math.min(nb-1,i)); h[i]++;}); return h;};
+    const hh=bin(H),hc=bin(C),mx=Math.max(...hh,...hc);
+    hh.forEach((c,i)=>el('rect',{x:L+i*bw+1,y:B-(B-T)*c/mx,width:bw-2,height:(B-T)*c/mx,fill:'var(--navy)','fill-opacity':0.55},s));
+    hc.forEach((c,i)=>el('rect',{x:L+i*bw+1,y:B-(B-T)*c/mx,width:bw-2,height:(B-T)*c/mx,fill:'var(--yellow)','fill-opacity':0.6},s));
+    el('line',{x1:L,y1:B,x2:W-20,y2:B,stroke:'var(--muted)'},s); for(let k=0;k<=4;k++){const v=lo+(hi-lo)*k/4; txt(s,L+(W-L-20)*k/4,B+20,money(v),{'text-anchor':'middle','font-size':14});}
+    txt(s,(W+L)/2,B+44,'Monthly profit (5,000 months)',{'text-anchor':'middle',fill:'var(--muted)'});
+    el('rect',{x:W-220,y:14,width:14,height:14,fill:'var(--navy)','fill-opacity':0.55},s); txt(s,W-200,26,'HOLD');
+    el('rect',{x:W-130,y:14,width:14,height:14,fill:'var(--yellow)','fill-opacity':0.6},s); txt(s,W-110,26,'CUT');
+    const mh=mean(H),mc=mean(C); $('m4hm').textContent=money(mh); $('m4cm').textContent=money(mc); $('m4h5').textContent=money(pct(H,0.05)); $('m4c5').textContent=money(pct(C,0.05));
+    $('m4hr').textContent=pc(H.filter(x=>x<300000).length/H.length); $('m4cr').textContent=pc(C.filter(x=>x<300000).length/C.length);
+    $('m4Win').textContent=(mh>=mc?'HOLD by ':'CUT by ')+money(Math.abs(mh-mc))+' a month';}
+  ['m4H','m4M'].forEach(id=>bindRange(id,null,run)); $('m4Run').onclick=run; run();})();
+fit(); fromHash();
+})();
+</script></body></html>
+</body></html>

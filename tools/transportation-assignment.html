@@ -1,0 +1,847 @@
+<!doctype html><html><head><script>/*ie-lab prelude*/(function(){try{var P="ie-lab:transportation-assignment:",S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem;function mine(o){return o===window.localStorage}
+S.getItem=function(a){return mine(this)?g.call(this,P+a):g.call(this,a)};
+S.setItem=function(a,b){return mine(this)?s.call(this,P+a,b):s.call(this,a,b)};
+S.removeItem=function(a){return mine(this)?r.call(this,P+a):r.call(this,a)}}catch(e){}
+window.__ieOk=function(v){var h=2166136261,t="ie-lab:"+v;for(var i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619)}return (h>>>0)===3003473204}})();</script><meta name="viewport" content="width=device-width,initial-scale=1"><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Chapter 07 · Operations Research I</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=JetBrains+Mono:wght@400;600&family=Noto+Naskh+Arabic:wght@500&display=swap">
+<style>
+/* Layout: one stage card per slide, header band like a utility control panel, tableau cells drawn as classic textbook grids with the unit cost in a corner box. */
+:root{
+  --bg:#edf2f5;--paper:#ffffff;--ink:#11263a;--mut:#4a6275;--line:#cdd9e1;--wash:#eaf1f6;
+  --accent:#12578a;--gold:#c98a12;--goldwash:#fbefd6;--pos:#1d7a4b;--poswash:#dcf2e6;--neg:#b23a2c;--negwash:#fbe3df;
+  --band:#0c355a;--bandink:#f3f8fb;
+  --display:"Bricolage Grotesque",ui-sans-serif,system-ui,sans-serif;
+  --body:"Atkinson Hyperlegible",ui-sans-serif,system-ui,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+  --arabic:"Noto Naskh Arabic","Geeza Pro",serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#08141f;--paper:#10212f;--ink:#e8f1f7;--mut:#a7bccb;--line:#2a4457;--wash:#17304a;
+  --accent:#8dcaf5;--gold:#f0b54a;--goldwash:#3a2d12;--pos:#62d29b;--poswash:#123426;--neg:#ff8e7e;--negwash:#3d1b17;
+  --band:#061c30;--bandink:#e8f1f7;color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#08141f;--paper:#10212f;--ink:#e8f1f7;--mut:#a7bccb;--line:#2a4457;--wash:#17304a;
+  --accent:#8dcaf5;--gold:#f0b54a;--goldwash:#3a2d12;--pos:#62d29b;--poswash:#123426;--neg:#ff8e7e;--negwash:#3d1b17;
+  --band:#061c30;--bandink:#e8f1f7;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{min-height:100%}
+body{background:var(--bg);color:var(--ink);font:17px/1.55 var(--body);display:flex;flex-direction:column;min-height:100vh}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--band)}
+button,select,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--band);color:var(--bandink);border-bottom:3px solid var(--gold);
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:10px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.brand{font:700 13px/1.2 var(--mono);letter-spacing:.12em;text-transform:uppercase;margin-right:auto}
+.brand b{color:var(--gold)}
+.tbtn{background:transparent;border:1px solid #ffffff40;color:var(--bandink);border-radius:999px;padding:5px 12px;font-size:14px;cursor:pointer}
+.tbtn:hover{border-color:var(--gold)}
+.tbtn[aria-pressed="true"]{background:var(--gold);color:#1b1200;border-color:var(--gold)}
+.score{font:600 13px var(--mono);padding:5px 10px;border-radius:999px;background:#ffffff18}
+.rail{display:flex;gap:3px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:8px 0;max-width:1240px;width:100%;margin:0 auto}
+.rail button{flex:1;height:6px;border:0;border-radius:3px;background:var(--line);cursor:pointer;padding:0}
+.rail button.done{background:var(--accent)}
+.rail button.here{background:var(--gold)}
+.stagewrap{flex:1;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:14px 90px}
+.stage{max-width:1240px;margin:0 auto;background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:clamp(20px,3.6vw,48px);box-shadow:0 14px 40px #0b223a14;min-height:62vh}
+.stage.enter{animation:rise .32s ease-out}
+@keyframes rise{from{transform:translateY(8px);opacity:.4}to{transform:none;opacity:1}}
+.eyebrow{font:600 12px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--accent);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.eyebrow .kind{background:var(--goldwash);color:var(--ink);padding:2px 8px;border-radius:4px;letter-spacing:.08em}
+h1{font:700 clamp(30px,4.2vw,56px)/1.06 var(--display);letter-spacing:-.025em;margin:.3em 0 .45em;text-wrap:balance}
+h2{font:700 1.15em/1.2 var(--display);margin:0 0 .4em}
+.lead{font-size:clamp(18px,1.6vw,22px);max-width:68ch}
+p{max-width:70ch;margin:.5em 0}
+.grid2{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(18px,3vw,40px);align-items:start}
+.grid2>*{min-width:0}
+@media(max-width:860px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.box{background:var(--wash);border-radius:10px;padding:14px 18px;margin:14px 0}
+.box.gold{background:var(--goldwash)}
+.formula{font:500 1.02em/1.7 var(--mono);background:var(--wash);border-radius:10px;padding:12px 16px;margin:12px 0;overflow-x:auto}
+.formula sub{font-size:.72em}
+.note{font-size:.86em;color:var(--mut)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0}
+.btn{background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:7px 13px;cursor:pointer;font-size:15px}
+.btn:hover:not(:disabled){border-color:var(--accent)}
+.btn.primary{background:var(--accent);color:var(--paper);border-color:var(--accent);font-weight:700}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+select.btn{padding-right:28px}
+.chip{display:inline-flex;align-items:center;gap:6px;font:600 13px var(--mono);padding:3px 10px;border-radius:999px;background:var(--wash)}
+.chip.ok{background:var(--poswash);color:var(--pos)}
+.chip.bad{background:var(--negwash);color:var(--neg)}
+.chip.warn{background:var(--goldwash)}
+.scroll{overflow-x:auto;max-width:100%}
+.num{font-family:var(--mono);font-variant-numeric:tabular-nums}
+/* terms */
+.term{text-decoration:underline dotted;text-underline-offset:4px;text-decoration-color:var(--accent)}
+.ar{display:none;font:500 .82em var(--arabic);color:var(--accent);background:var(--wash);border-radius:5px;padding:0 6px;margin-inline-start:6px}
+.terms-on .ar{display:inline-block}
+/* tableau */
+table.tab{border-collapse:separate;border-spacing:0;font-variant-numeric:tabular-nums;margin:6px 0}
+.tab th{font:600 13px var(--mono);color:var(--mut);padding:6px 8px;text-align:center;white-space:nowrap}
+.tab th.rh{text-align:right}
+.tab td{border:1px solid var(--line);padding:0;width:84px;height:62px;position:relative;text-align:center;vertical-align:middle;background:var(--paper);transition:background .2s}
+.tab td.tot{background:var(--wash);font:600 15px var(--mono);width:74px}
+.tab td.tot small{display:block;font-size:11px;color:var(--mut);font-weight:400}
+.tab td .k{position:absolute;top:0;right:0;font:600 12px var(--mono);padding:2px 5px;border-left:1px solid var(--line);border-bottom:1px solid var(--line);color:var(--mut);background:var(--wash);border-bottom-left-radius:4px}
+.tab td .q{font:700 20px var(--mono)}
+.tab td .rc{font:600 12px var(--mono);position:absolute;bottom:3px;left:5px}
+.tab td .sg{position:absolute;top:2px;left:5px;font:700 16px var(--mono)}
+.tab td.basic{background:var(--wash)}
+.tab td.basic .q{color:var(--accent)}
+.tab td.zero .q{color:var(--mut)}
+.tab td.click{cursor:pointer}
+.tab td.click:hover{outline:2px solid var(--accent);outline-offset:-2px}
+.tab td.neg .rc{color:var(--neg)}
+.tab td.posrc .rc{color:var(--pos)}
+.tab td.plus{background:var(--poswash)}.tab td.plus .sg{color:var(--pos)}
+.tab td.minus{background:var(--negwash)}.tab td.minus .sg{color:var(--neg)}
+.tab td.now{box-shadow:inset 0 0 0 3px var(--gold);background:var(--goldwash)}
+.tab td.hl{background:var(--goldwash)}
+.tab td.sel{box-shadow:inset 0 0 0 3px var(--accent)}
+.tab td.loopc{background:var(--negwash)}
+.tab td.dummy{background:repeating-linear-gradient(135deg,var(--paper) 0 6px,var(--wash) 6px 12px)}
+.tab td.pen,.tab th.pen{color:var(--gold);font:700 14px var(--mono);border:0;background:transparent;width:48px}
+.tab td.pen.best,.tab th.pen.best{color:var(--paper);background:var(--gold);border-radius:6px}
+.tab td.uv,.tab th.uv{font:600 13px var(--mono);color:var(--accent)}
+.tab td.done{opacity:.55}
+.tab .lbl{cursor:pointer;border-radius:6px}
+.tab .lbl:hover{background:var(--wash)}
+/* matrix (assignment) */
+table.mx{border-collapse:separate;border-spacing:4px;font-variant-numeric:tabular-nums}
+.mx th{font:600 13px var(--mono);color:var(--mut);padding:2px 8px}
+.mx td{width:64px;height:52px;text-align:center;font:600 18px var(--mono);border-radius:8px;background:var(--wash);position:relative;transition:background .2s}
+.mx td.z{color:var(--pos)}
+.mx td.click{cursor:pointer}.mx td.click:hover{outline:2px solid var(--accent)}
+.mx td.pick{background:var(--accent);color:var(--paper)}
+.mx td.blocked{opacity:.4}
+.mx td.cov{background:var(--goldwash)}
+.mx td.cov2{background:var(--gold);color:#1b1200}
+.mx td.star::after{content:"★";position:absolute;top:2px;right:5px;font-size:12px;color:var(--gold)}
+.mx td.star{box-shadow:inset 0 0 0 3px var(--gold)}
+/* quiz */
+.quiz{border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:14px 0;background:var(--paper)}
+.quiz .qh{font:600 12px var(--mono);letter-spacing:.1em;color:var(--gold);text-transform:uppercase}
+.quiz .qq{font-weight:700;margin:4px 0 10px}
+.quiz .opts{display:flex;flex-wrap:wrap;gap:8px}
+.quiz .opt{background:var(--wash);border:1px solid transparent;border-radius:8px;padding:7px 12px;cursor:pointer;text-align:left}
+.quiz .opt:hover:not(:disabled){border-color:var(--accent)}
+.quiz .opt.right{background:var(--poswash);color:var(--pos);border-color:var(--pos);font-weight:700}
+.quiz .opt.wrong{background:var(--negwash);color:var(--neg);border-color:var(--neg)}
+.quiz .fb{margin-top:10px;font-size:.95em}
+.quiz input{width:8em;border:1px solid var(--line);border-radius:8px;padding:7px 10px;background:var(--paper);font-family:var(--mono)}
+/* sliders */
+.ctl{display:grid;grid-template-columns:auto 1fr auto;gap:6px 12px;align-items:center;margin:10px 0}
+.ctl label{font-size:.92em}
+.ctl output{font:700 15px var(--mono);min-width:3ch;text-align:right}
+input[type=range]{accent-color:var(--accent);width:100%}
+/* svg */
+svg{max-width:100%;height:auto;display:block}
+.net .edge{stroke:var(--line);stroke-width:1.5}
+.net .flow{stroke:var(--gold);stroke-linecap:round;stroke-dasharray:10 8;animation:dash 1.4s linear infinite}
+@keyframes dash{to{stroke-dashoffset:-36}}
+.net .node{fill:var(--paper);stroke:var(--accent);stroke-width:2}
+.net text{fill:var(--ink);font:600 14px var(--body)}
+.net .lab{font:600 12px var(--mono);fill:var(--mut)}
+.net .flab{font:700 13px var(--mono);fill:var(--ink);paint-order:stroke;stroke:var(--paper);stroke-width:4px}
+.net .hit{stroke:transparent;stroke-width:14;cursor:pointer}
+.net g.route:hover .edge{stroke:var(--accent);stroke-width:3}
+@media (prefers-reduced-motion:reduce){.net .flow{animation:none}.stage.enter{animation:none}}
+/* history */
+.hist{font:13px/1.6 var(--mono);margin:0;padding-left:1.4em}
+.hist li.cur{font-weight:700}
+.bars{display:grid;gap:8px;margin:10px 0}
+.bar{display:grid;grid-template-columns:9em 1fr 5em;gap:10px;align-items:center;font-size:.92em}
+.bar .t{height:14px;border-radius:7px;background:var(--wash);overflow:hidden}
+.bar .t i{display:block;height:100%;background:var(--accent);border-radius:7px;transition:width .4s}
+.bar.best .t i{background:var(--pos)}
+.bar b{font-family:var(--mono);text-align:right}
+/* footer */
+.foot{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--paper);border-top:1px solid var(--line);
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-top:10px;padding-bottom:calc(10px + env(safe-area-inset-bottom,0px))}
+.foot .in{max-width:1240px;margin:0 auto;display:flex;gap:10px;align-items:center}
+.foot select{max-width:min(50vw,440px);margin-right:auto;min-width:0;flex:0 1 auto}
+.foot .btn,.foot .count{white-space:nowrap}
+.foot .count{font:600 14px var(--mono);color:var(--mut)}
+.kbd{font:12px var(--mono);border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:0 5px}
+/* overview */
+.ov{position:fixed;inset:0;z-index:50;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(4px);overflow:auto;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:calc(20px + env(safe-area-inset-top,0px)) 40px}
+.ov .in{max-width:1240px;margin:0 auto}
+.ov .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+.ov button.card{text-align:left;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:12px;cursor:pointer;min-height:96px}
+.ov button.card:hover{border-color:var(--accent)}
+.ov button.card.here{border:2px solid var(--gold)}
+.ov .card small{display:block;font:600 11px var(--mono);color:var(--accent);letter-spacing:.08em;text-transform:uppercase}
+.ov .card .tag{font:600 11px var(--mono);color:var(--gold)}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(18px,3vw,40px);align-items:center}
+.hero>*{min-width:0}
+@media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr)}}
+.map{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.map span{font:600 13px var(--mono);padding:6px 10px;border-radius:8px;background:var(--wash)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.tabs button[aria-selected="true"]{background:var(--accent);color:var(--paper);border-color:var(--accent)}
+.steps{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.steps button{font:600 12px var(--mono)}
+.steps button.on{background:var(--gold);color:#1b1200;border-color:var(--gold)}
+@media(max-width:600px){.tab td{width:62px;height:54px}.tab td .q{font-size:16px}.brand{width:100%}.foot .hint{display:none}.foot .in{gap:6px}.foot .btn{padding:7px 10px}.mx td{width:50px;height:44px;font-size:15px}.bar{grid-template-columns:6.5em 1fr 4em}}
+</style>
+
+<header class="top">
+  <div class="brand">Operations Research I <b>/</b> Chapter 07</div>
+  <span class="score" id="score" title="Checks answered correctly on the first try">Checks 0/0</span>
+  <button class="tbtn" id="btnTerms" aria-pressed="false" title="Show Arabic terms (T)">العربية · Terms</button>
+  <button class="tbtn" id="btnTheme" aria-pressed="false">Dark theme</button>
+  <button class="tbtn" id="btnOv" title="All slides (O)">All slides</button>
+  <button class="tbtn" id="btnFs" title="Full screen (F)">Full screen</button>
+</header>
+<nav class="rail" id="rail" aria-label="Slide progress"></nav>
+<div class="stagewrap"><main class="stage" id="stage"></main></div>
+<footer class="foot"><div class="in">
+  <select class="btn" id="jump" aria-label="Jump to slide"></select>
+  <span class="hint note"><span class="kbd">←</span> <span class="kbd">→</span> move · <span class="kbd">O</span> overview · <span class="kbd">T</span> terms</span>
+  <span class="count" id="count"></span>
+  <button class="btn" id="prev" aria-label="Previous slide">← Back</button>
+  <button class="btn primary" id="next" aria-label="Next slide">Next →</button>
+</div></footer>
+<div class="ov" id="ov" hidden><div class="in">
+  <div class="row" style="justify-content:space-between"><h2 style="margin:0">All slides</h2><button class="btn" id="ovClose">Close · Esc</button></div>
+  <div class="cards" id="ovCards"></div>
+</div></div>
+<script>
+/* ===== Core OR algorithms (pure functions) ===== */
+const sum=a=>a.reduce((x,y)=>x+y,0);
+const rand=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const mat=(m,n,a=2,b=15)=>Array.from({length:m},()=>Array.from({length:n},()=>rand(a,b)));
+const clone=M=>M.map(r=>r.slice());
+
+function randomBalanced(m,n){
+  const L=mat(m,n,0,14);
+  let s=L.map(r=>sum(r)),d=L[0].map((_,j)=>sum(L.map(r=>r[j])));
+  // keep every total positive
+  s=s.map(v=>v||5);d=d.map(v=>v||5);
+  const gap=sum(s)-sum(d);
+  if(gap>0)d[d.length-1]+=gap;else s[s.length-1]-=gap;
+  return {c:mat(m,n,2,16),s,d};
+}
+
+/* Starting rules: 0 northwest, 1 minimum cost, 2 Vogel.
+   Crosses out one line per step (two on the last), so the plan always has m+n-1 basic cells. */
+function startPlan(P,rule){
+  const c=P.c,s=P.s.slice(),d=P.d.slice(),m=s.length,n=d.length;
+  const R=[...Array(m).keys()],C=[...Array(n).keys()],steps=[];
+  while(R.length&&C.length){
+    const cells=[];for(const i of R)for(const j of C)cells.push({i,j,c:c[i][j]});
+    let pick,pen=null,why;
+    const cheapest=list=>list.slice().sort((a,b)=>a.c-b.c||Math.min(s[b.i],d[b.j])-Math.min(s[a.i],d[a.j]))[0];
+    if(rule===0){pick=cells[0];why='Northwest rule: take the top-left open cell.'}
+    else if(rule===1){pick=cheapest(cells);why='Minimum-cost rule: take the cheapest open cell ($'+pick.c+').'}
+    else if(R.length===1||C.length===1){pick=cheapest(cells);why='Only one '+(R.length===1?'row':'column')+' is left, so every remaining allocation is forced.'}
+    else{
+      const gap=list=>{const t=list.map(x=>x.c).sort((a,b)=>a-b);return t[1]-t[0]};
+      const lines=[];
+      R.forEach(i=>{const list=cells.filter(x=>x.i===i);lines.push({k:'r',idx:i,p:gap(list),list})});
+      C.forEach(j=>{const list=cells.filter(x=>x.j===j);lines.push({k:'c',idx:j,p:gap(list),list})});
+      const best=lines.slice().sort((a,b)=>b.p-a.p||Math.min(...a.list.map(x=>x.c))-Math.min(...b.list.map(x=>x.c)))[0];
+      pick=cheapest(best.list);
+      pen={rows:{},cols:{},best:{k:best.k,idx:best.idx}};
+      lines.forEach(l=>(l.k==='r'?pen.rows:pen.cols)[l.idx]=l.p);
+      why='Vogel rule: '+(best.k==='r'?'Plant '+(best.idx+1):'City '+(best.idx+1))+' has the largest penalty ('+best.p+'). Use its cheapest open cell ($'+pick.c+').';
+    }
+    const {i,j}=pick,v=Math.min(s[i],d[j]);
+    steps.push({i,j,v,cost:c[i][j],sBefore:s[i],dBefore:d[j],pen,why});
+    s[i]-=v;d[j]-=v;
+    if(R.length===1&&C.length===1)break;
+    if(s[i]===0&&R.length>1)R.splice(R.indexOf(i),1);else C.splice(C.indexOf(j),1);
+  }
+  return steps;
+}
+
+function planFromSteps(P,steps,k){
+  const m=P.s.length,n=P.d.length,x=Array.from({length:m},()=>Array(n).fill(0)),B=[];
+  const s=P.s.slice(),d=P.d.slice();let cost=0;
+  steps.slice(0,k).forEach(t=>{x[t.i][t.j]+=t.v;B.push([t.i,t.j]);s[t.i]-=t.v;d[t.j]-=t.v;cost+=t.v*t.cost});
+  return {x,B,s,d,cost};
+}
+
+const planCost=(c,x)=>sum(x.map((r,i)=>sum(r.map((v,j)=>v*c[i][j]))));
+const isBasic=(B,i,j)=>B.some(b=>b[0]===i&&b[1]===j);
+
+function potentials(c,B){
+  const m=c.length,n=c[0].length,u=Array(m).fill(null),v=Array(n).fill(null);u[0]=0;
+  let changed=true;
+  while(changed){changed=false;
+    for(const [i,j] of B){
+      if(u[i]!==null&&v[j]===null){v[j]=c[i][j]-u[i];changed=true}
+      else if(v[j]!==null&&u[i]===null){u[i]=c[i][j]-v[j];changed=true}
+    }}
+  return {u,v};
+}
+function reducedCosts(c,B,u,v){
+  return c.map((r,i)=>r.map((cc,j)=>isBasic(B,i,j)?null:cc-u[i]-v[j]));
+}
+/* Loop through basic cells for entering cell (ei,ej). Returns [[i,j,'+'|'-'],...] */
+function findLoop(B,ei,ej,m){
+  const adj=new Map(),add=(a,b,cell)=>{if(!adj.has(a))adj.set(a,[]);adj.get(a).push({to:b,cell})};
+  for(const [i,j] of B){add(i,m+j,[i,j]);add(m+j,i,[i,j])}
+  const start=m+ej,target=ei,prev=new Map([[start,null]]),q=[start];
+  while(q.length){const a=q.shift();if(a===target)break;
+    for(const e of adj.get(a)||[])if(!prev.has(e.to)){prev.set(e.to,{from:a,cell:e.cell});q.push(e.to)}}
+  if(!prev.has(target))return null;
+  const cells=[];let node=target;
+  while(prev.get(node)){const p=prev.get(node);cells.push(p.cell);node=p.from}
+  cells.reverse();
+  return [[ei,ej,'+'],...cells.map((cl,k)=>[cl[0],cl[1],k%2===0?'-':'+'])];
+}
+function pivot(x,B,loop){
+  const minus=loop.filter(l=>l[2]==='-');
+  const theta=Math.min(...minus.map(([i,j])=>x[i][j]));
+  const leave=minus.find(([i,j])=>x[i][j]===theta);
+  const nx=clone(x);loop.forEach(([i,j,sg])=>nx[i][j]+=sg==='+'?theta:-theta);
+  const nB=B.filter(b=>!(b[0]===leave[0]&&b[1]===leave[1]));nB.push([loop[0][0],loop[0][1]]);
+  const ties=minus.filter(([i,j])=>x[i][j]===theta).length>1;
+  return {x:nx,B:nB,theta,leave,ties};
+}
+function bestEntering(rc){
+  let best=null;
+  rc.forEach((r,i)=>r.forEach((v,j)=>{if(v!==null&&v<0&&(!best||v<best.v))best={i,j,v}}));
+  return best;
+}
+function solveFrom(c,x,B,limit=60){
+  const hist=[];
+  for(let k=0;k<limit;k++){
+    const {u,v}=potentials(c,B),rc=reducedCosts(c,B,u,v),e=bestEntering(rc);
+    if(!e)break;
+    const loop=findLoop(B,e.i,e.j,c.length),r=pivot(x,B,loop);
+    hist.push({enter:[e.i,e.j],rc:e.v,theta:r.theta,leave:r.leave});x=r.x;B=r.B;
+  }
+  return {x,B,cost:planCost(c,x),hist};
+}
+
+/* Assignment */
+function perms(n){if(n===1)return [[0]];const out=[];perms(n-1).forEach(p=>{for(let k=0;k<=p.length;k++)out.push([...p.slice(0,k),n-1,...p.slice(k)])});return out}
+function bestAssignment(C){
+  let best=null;perms(C.length).forEach(p=>{const t=sum(p.map((j,i)=>C[i][j]));if(!best||t<best.t)best={p,t}});
+  return best;
+}
+function zeroCover(M){
+  const n=M.length,matchC=Array(n).fill(-1);
+  const tryRow=(i,seen)=>{for(let j=0;j<n;j++)if(M[i][j]===0&&!seen[j]){seen[j]=1;if(matchC[j]<0||tryRow(matchC[j],seen)){matchC[j]=i;return true}}return false};
+  for(let i=0;i<n;i++)tryRow(i,Array(n).fill(0));
+  const rowTo=Array(n).fill(-1);matchC.forEach((i,j)=>{if(i>=0)rowTo[i]=j});
+  const size=rowTo.filter(j=>j>=0).length;
+  const vr=Array(n).fill(false),vc=Array(n).fill(false),q=[];
+  rowTo.forEach((j,i)=>{if(j<0){vr[i]=true;q.push(i)}});
+  while(q.length){const r=q.shift();for(let j=0;j<n;j++)if(M[r][j]===0&&!vc[j]){vc[j]=true;const r2=matchC[j];if(r2>=0&&!vr[r2]){vr[r2]=true;q.push(r2)}}}
+  return {rowTo,size,rows:vr.map(x=>!x),cols:vc};
+}
+function hungarianSteps(C){
+  const n=C.length;let M=clone(C);const S=[];
+  S.push({M:clone(M),title:'Start',note:'These are the original setup hours.'});
+  const rm=M.map(r=>Math.min(...r));M=M.map((r,i)=>r.map(x=>x-rm[i]));
+  S.push({M:clone(M),title:'Reduce rows',note:'Subtract each row minimum ('+rm.join(', ')+'). Every complete assignment drops by '+sum(rm)+' hours, so the best one stays best.',rowMins:rm});
+  const cm=M[0].map((_,j)=>Math.min(...M.map(r=>r[j])));M=M.map(r=>r.map((x,j)=>x-cm[j]));
+  S.push({M:clone(M),title:'Reduce columns',note:'Subtract each column minimum ('+cm.join(', ')+'). Total reduction so far: '+(sum(rm)+sum(cm))+' hours.',colMins:cm});
+  for(let it=0;it<12;it++){
+    const cv=zeroCover(M);
+    if(cv.size===n){S.push({M:clone(M),title:'Match',note:'A full set of independent zeros exists. Read the assignment from the starred zeros.',assign:cv.rowTo});break}
+    S.push({M:clone(M),title:'Cover zeros',note:'At most '+cv.size+' independent zeros. '+cv.size+' lines cover every zero, so a full match is not yet possible.',rows:cv.rows,cols:cv.cols});
+    let k=Infinity;M.forEach((r,i)=>r.forEach((x,j)=>{if(!cv.rows[i]&&!cv.cols[j])k=Math.min(k,x)}));
+    M=M.map((r,i)=>r.map((x,j)=>!cv.rows[i]&&!cv.cols[j]?x-k:cv.rows[i]&&cv.cols[j]?x+k:x));
+    S.push({M:clone(M),title:'Adjust',note:'The smallest uncovered value is '+k+'. Subtract '+k+' from uncovered cells. Add '+k+' where two lines cross. Leave single-covered cells alone.',rows:cv.rows,cols:cv.cols,k});
+  }
+  return S;
+}
+
+/* Hub network: factory -> hub -> market or direct */
+function hubSolve(v){
+  const via=v.a+v.b,flow=via<=v.c?Math.min(v.cap,v.n):0,direct=v.n-flow;
+  return {via,flow,direct,total:flow*via+direct*v.c};
+}
+if(typeof module!=='undefined')module.exports={startPlan,planFromSteps,solveFrom,potentials,reducedCosts,findLoop,pivot,planCost,bestAssignment,hungarianSteps,randomBalanced,mat,sum};
+/* ===== Deck UI ===== */
+const $=s=>document.querySelector(s);
+const TERMS={'transportation tableau':'جدول النقل','supply':'العرض','demand':'الطلب','decision variable':'متغير القرار','constraint':'قيد','balanced':'متوازن','dummy':'وهمي','basic feasible solution':'حل أساسي ممكن','loop':'حلقة مغلقة','penalty':'غرامة','pivot':'عملية الارتكاز','reduced cost':'التكلفة المختزلة','degenerate':'منحلّ','sensitivity analysis':'تحليل الحساسية','assignment':'التخصيص','cost matrix':'مصفوفة التكاليف','Hungarian method':'الطريقة المجرية','transshipment':'الشحن عبر نقاط وسيطة','net outflow':'صافي التدفق الخارج','northwest corner':'الركن الشمالي الغربي','minimum cost':'أقل تكلفة','Vogel':'طريقة فوجل','stepping-stone':'حجر العبور','MODI':'طريقة التوزيع المعدلة'};
+const mark=s=>s.replace(/\{([^}]+)\}/g,(_,k)=>'<span class="term">'+k+'</span><bdi lang="ar" dir="rtl" class="ar">'+(TERMS[k]||'')+'</bdi>');
+const store={get(k,d){try{const v=localStorage.getItem('or7-'+k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('or7-'+k,JSON.stringify(v))}catch(e){}}};
+const money=v=>'$'+Number(v).toLocaleString('en-US');
+const PC={c:[[8,6,10,9],[9,12,13,7],[14,9,16,5]],s:[35,50,40],d:[45,20,30,30]};
+const MC=[[14,5,8,7],[2,12,6,5],[7,8,3,9],[2,4,6,10]];
+const RULES=['Northwest corner','Minimum cost','Vogel'];
+const X=(i,j)=>'x<sub>'+i+j+'</sub>';
+const cellName=(i,j)=>'P'+(i+1)+'/C'+(j+1);
+
+/* ---------- Tableau ---------- */
+function tableau(P,o={}){
+  const m=P.s.length,n=P.d.length,rl=o.rl||(i=>'Plant '+(i+1)),cl=o.cl||(j=>'City '+(j+1));
+  let h='<div class="scroll"><table class="tab"><thead><tr><th></th>';
+  for(let j=0;j<n;j++)h+='<th'+(o.lbl?' class="lbl" tabindex="0" data-col="'+j+'"':'')+'>'+cl(j)+(o.v?'<br><span class="uv">v='+o.v[j]+'</span>':'')+'</th>';
+  h+='<th>Supply</th>'+(o.rowPen?'<th class="pen">Pen.</th>':'')+'</tr></thead><tbody>';
+  for(let i=0;i<m;i++){
+    h+='<tr><th class="rh'+(o.lbl?' lbl" tabindex="0" data-row="'+i:'')+'">'+rl(i)+(o.u?'<br><span class="uv">u='+o.u[i]+'</span>':'')+'</th>';
+    for(let j=0;j<n;j++){
+      const basic=o.B&&isBasic(o.B,i,j),q=o.x?o.x[i][j]:null,r=o.rc?o.rc[i][j]:null,sg=o.sg?o.sg(i,j):'';
+      let cls=[basic?'basic':'',basic&&q===0?'zero':'',o.click?'click':'',r!==null&&r!==undefined?(r<0?'neg':'posrc'):'',sg==='+'?'plus':sg==='-'?'minus':'',o.cls?o.cls(i,j):''].filter(Boolean).join(' ');
+      h+='<td class="'+cls+'" data-i="'+i+'" data-j="'+j+'"'+(o.click?' tabindex="0"':'')+' aria-label="'+rl(i)+' to '+cl(j)+', cost '+P.c[i][j]+(q!==null&&(basic||q)?', ships '+q:'')+'">'
+        +'<span class="k">'+(o.costLabel?o.costLabel(i,j):P.c[i][j])+'</span>'
+        +(sg?'<span class="sg">'+(sg==='-'?'−':'+')+'</span>':'')
+        +((q!==null&&(basic||q>0))?'<span class="q">'+q+'</span>':o.inner?o.inner(i,j):'')
+        +(r!==null&&r!==undefined?'<span class="rc">'+(r>0?'+':'')+String(r).replace('-','−')+'</span>':'')+'</td>';
+    }
+    h+='<td class="tot">'+(o.sLeft?o.sLeft[i]+'<small>of '+P.s[i]+'</small>':P.s[i])+'</td>';
+    if(o.rowPen)h+='<td class="pen'+(o.bestPen&&o.bestPen.k==='r'&&o.bestPen.idx===i?' best':'')+'">'+(o.rowPen[i]!==undefined?o.rowPen[i]:'')+'</td>';
+    h+='</tr>';
+  }
+  h+='<tr><th class="rh">Demand</th>';
+  for(let j=0;j<n;j++)h+='<td class="tot">'+(o.dLeft?o.dLeft[j]+'<small>of '+P.d[j]+'</small>':P.d[j])+'</td>';
+  h+='<td class="tot">'+sum(P.s)+(sum(P.s)!==sum(P.d)?'<small>vs '+sum(P.d)+'</small>':'')+'</td>'+(o.rowPen?'<td class="pen"></td>':'')+'</tr>';
+  if(o.colPen){h+='<tr><th class="rh pen">Pen.</th>';for(let j=0;j<n;j++)h+='<td class="pen'+(o.bestPen&&o.bestPen.k==='c'&&o.bestPen.idx===j?' best':'')+'">'+(o.colPen[j]!==undefined?o.colPen[j]:'')+'</td>';h+='<td class="pen"></td>'+(o.rowPen?'<td class="pen"></td>':'')+'</tr>'}
+  return h+'</tbody></table></div>';
+}
+
+/* ---------- Network SVG ---------- */
+function network(P,x,o={}){
+  const m=P.s.length,n=P.d.length,W=640,H=Math.max(m,n)*78+20;
+  const py=i=>H/2+(i-(m-1)/2)*Math.min(96,(H-60)/Math.max(1,m-1)),cy=j=>H/2+(j-(n-1)/2)*Math.min(80,(H-50)/Math.max(1,n-1));
+  const x1=150,x2=W-150;let g='';
+  for(let i=0;i<m;i++)for(let j=0;j<n;j++){
+    const f=x?x[i][j]:0,ya=py(i),yb=cy(j);
+    g+='<g class="route" data-i="'+i+'" data-j="'+j+'"><title>Plant '+(i+1)+' → City '+(j+1)+': $'+P.c[i][j]+' per unit'+(f?', ships '+f:'')+'</title><line class="edge" x1="'+x1+'" y1="'+ya+'" x2="'+x2+'" y2="'+yb+'"/>'
+      +(f>0?'<line class="flow" x1="'+x1+'" y1="'+ya+'" x2="'+x2+'" y2="'+yb+'" stroke-width="'+(2.5+f/5)+'"/>':'')
+      +'<line class="hit" x1="'+x1+'" y1="'+ya+'" x2="'+x2+'" y2="'+yb+'"/></g>';
+  }
+  let lab='';
+  if(x)for(let i=0;i<m;i++)for(let j=0;j<n;j++)if(x[i][j]>0){const t=.3+.12*j,xx=x1+(x2-x1)*t,yy=py(i)+(cy(j)-py(i))*t;lab+='<text class="flab" x="'+xx+'" y="'+(yy+4)+'" text-anchor="middle">'+x[i][j]+'</text>'}
+  let nodes='';
+  for(let i=0;i<m;i++)nodes+='<rect class="node" x="10" y="'+(py(i)-22)+'" width="140" height="44" rx="10"/><text x="80" y="'+(py(i)-2)+'" text-anchor="middle">Plant '+(i+1)+'</text><text class="lab" x="80" y="'+(py(i)+15)+'" text-anchor="middle">supply '+P.s[i]+'</text>';
+  for(let j=0;j<n;j++)nodes+='<rect class="node" x="'+(W-150)+'" y="'+(cy(j)-22)+'" width="140" height="44" rx="22"/><text x="'+(W-80)+'" y="'+(cy(j)-2)+'" text-anchor="middle">City '+(j+1)+'</text><text class="lab" x="'+(W-80)+'" y="'+(cy(j)+15)+'" text-anchor="middle">demand '+P.d[j]+'</text>';
+  return '<svg class="net" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+(o.label||'Shipping network from plants to cities')+'">'+g+lab+nodes+'</svg>';
+}
+function hookNetCaption(root,P,getX,capSel){
+  root.addEventListener('mouseover',e=>{const r=e.target.closest('g.route');if(!r)return;const i=+r.dataset.i,j=+r.dataset.j,x=getX(),f=x?x[i][j]:0;
+    const cap=root.querySelector(capSel);if(cap)cap.innerHTML='Plant '+(i+1)+' → City '+(j+1)+': <b>$'+P().c[i][j]+'</b> per million kWh'+(f?', carrying <b>'+f+'</b>':'')+'.'});
+}
+
+/* ---------- Checks (scored quizzes) ---------- */
+const Q={
+  six:{q:'What does the 6 in row Plant 1, column City 2 mean?',opts:['Plant 1 sends 6 million kWh to City 2','Sending 1 million kWh from Plant 1 to City 2 costs $6','City 2 needs 6 million kWh','Plant 1 has 6 routes'],a:1,ex:'Cells hold unit costs. Quantities come later, as decisions.'},
+  equal:{q:'Total supply equals total demand (125). At any feasible plan, what happens to the ≤ and ≥ constraints?',opts:['Both hold with equality','Only the supply rows bind','Neither binds','The model has no feasible plan'],a:0,ex:'If any plant shipped less than its capacity, the cities would receive less than 125 in total, so some city would fall short.'},
+  surplus:{q:'The plants could supply 135 while the cities need 125. What do you add?',opts:['A dummy city with demand 10 and zero costs','A dummy plant with supply 10','Nothing','Raise every demand by 2.5'],a:0,ex:'Units sent to the dummy city represent unused capacity.'},
+  basis:{type:'num',q:'A problem has 4 plants and 5 cities. How many basic cells does a basic feasible solution have?',a:8,ex:'m + n − 1 = 4 + 5 − 1 = 8.'},
+  bestStart:{q:'On Powerco, which starting rule gives the lowest starting cost?',opts:['Northwest corner','Minimum cost','Vogel'],a:2,ex:'Northwest $1,180, minimum cost $1,080, Vogel $1,020. On Powerco, Vogel lands on the optimum before any pivot.'},
+  vj:{type:'num',q:'Basic cell Plant 2 → City 1 costs $9. If u₂ = 1, what is v₁?',a:8,ex:'u₂ + v₁ = 9, so v₁ = 8.'},
+  ties:{q:'During a pivot, two minus cells reach zero together. What happens?',opts:['One leaves the basis. The other stays basic at zero.','Both leave the basis','The problem has no optimal plan','Pick a different entering cell'],a:0,ex:'The basis must keep m + n − 1 cells. The remaining zero cell makes the plan degenerate.'},
+  sens:{q:'An unused route has reduced cost +4. Its price drops by $3. What happens?',opts:['Nothing. Plan and total cost stay the same.','The route enters the basis','The plan stays, the total cost falls by $3'],a:0,ex:'Its reduced cost becomes +1, still nonnegative. The route carries no units, so total cost is unchanged.'},
+  pair:{q:'Which pairing finishes with fewer setup hours?',opts:['A → Job 1, B → Job 2','A → Job 2, B → Job 1'],a:1,ex:'A → 1, B → 2 takes 2 + 9 = 11 hours. A → 2, B → 1 takes 3 + 3 = 6 hours. Greedy choices fail. Compare complete pairings.'},
+  degen:{type:'num',q:'A 4 × 4 assignment written as a transportation model: how many basic cells does a basic solution need?',a:7,ex:'4 + 4 − 1 = 7, yet only 4 cells carry a 1. Three basic cells sit at zero, so assignment solutions are always degenerate. That is why the Hungarian method beats transportation simplex here.'},
+  hub:{type:'num',q:'A hub receives 18 units and produces 5 of its own. How many units leave?',a:23,ex:'Outflow = inflow + own supply = 18 + 5 = 23. Net outflow = 23 − 18 = 5.'},
+  r1:{q:'Three plants send electricity straight to four cities.',opts:['Transportation','Assignment','Transshipment'],a:0,ex:'Quantities on direct source → destination routes.'},
+  r2:{q:'Four machines each take a different job.',opts:['Transportation','Assignment','Transshipment'],a:1,ex:'One-to-one pairing with supplies and demands of 1.'},
+  r3:{q:'Shipments may change trucks at a regional depot.',opts:['Transportation','Assignment','Transshipment'],a:2,ex:'The depot receives and forwards units.'},
+  r4:{q:'Five swimmers fill five relay legs to minimize total time.',opts:['Transportation','Assignment','Transshipment'],a:1,ex:'Each swimmer swims one leg, each leg gets one swimmer.'},
+  r5:{q:'Mills have 200 tons more capacity than warehouses need. Routes run straight from mill to warehouse.',opts:['Transportation','Assignment','Transshipment'],a:0,ex:'Direct routes. Add a dummy warehouse with demand 200.'},
+  r6:{q:'Two refineries ship fuel to three cities through either of two pipeline terminals.',opts:['Transportation','Assignment','Transshipment'],a:2,ex:'The terminals are transfer points.'}
+};
+let QS=store.get('quiz',{});
+const firstRight=()=>Object.keys(Q).filter(k=>QS[k]&&QS[k].done&&!QS[k].miss).length;
+function updScore(){$('#score').textContent='Checks '+firstRight()+'/'+Object.keys(Q).length}
+function quiz(id,label='Check'){
+  const d=Q[id],st=QS[id]||{tried:[]},done=st.done;
+  let h='<div class="quiz" data-q="'+id+'"><div class="qh">'+label+'</div><div class="qq">'+d.q+'</div>';
+  if(d.type==='num'){
+    h+='<div class="row"><input id="in-'+id+'" inputmode="numeric" aria-label="Your answer" value="'+(st.val??'')+'"'+(done?' disabled':'')+'><button class="btn" data-check="'+id+'"'+(done?' disabled':'')+'>Check</button></div>';
+  }else{
+    h+='<div class="opts">'+d.opts.map((o,k)=>'<button class="opt'+(done&&k===d.a?' right':'')+((st.tried||[]).includes(k)?' wrong':'')+'" data-opt="'+k+'"'+(done?' disabled':'')+'>'+o+'</button>').join('')+'</div>';
+  }
+  if(done)h+='<div class="fb"><span class="chip ok">Correct'+(st.miss?' on retry':'')+'</span> '+d.ex+'</div>';
+  else if(st.miss)h+='<div class="fb"><span class="chip bad">Not quite</span> Try again.</div>';
+  return h+'</div>';
+}
+function answer(id,val){
+  const d=Q[id],st=QS[id]||(QS[id]={tried:[]});if(st.done)return;
+  const ok=d.type==='num'?Number(String(val).replace(/[$,\s]/g,''))===d.a:val===d.a;
+  if(d.type==='num')st.val=val;
+  if(ok)st.done=true;else{st.miss=true;if(d.type!=='num')st.tried=[...(st.tried||[]),val]}
+  store.set('quiz',QS);updScore();
+  const el=document.querySelector('.quiz[data-q="'+id+'"]');if(el){el.outerHTML=mark(quiz(id,el.querySelector('.qh').textContent))}
+}
+document.addEventListener('click',e=>{
+  const o=e.target.closest('.quiz [data-opt]');if(o){answer(o.closest('.quiz').dataset.q,+o.dataset.opt);return}
+  const c=e.target.closest('[data-check]');if(c){const id=c.dataset.check;answer(id,$('#in-'+id).value)}
+});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id&&e.target.id.startsWith('in-')){answer(e.target.id.slice(3),e.target.value)}});
+
+/* ---------- Slides ---------- */
+const SL=[];
+const add=(sec,title,body,mount,kind)=>SL.push({sec,title,body,mount,kind});
+
+/* 1 Overview */
+let heroShow=false;
+add('Overview','Send power at the lowest cost',()=>
+ '<div class="hero"><div><p class="lead">Powerco runs three plants and serves four cities. Every route has its own price. Which plan meets every city’s demand for the least money?</p>'
+ +'<p>You will build plans by hand, improve them with loops, then reuse the same ideas for job assignment and transfer hubs. Every table in this deck is live: click, step, and change the numbers.</p>'
+ +'<div class="map">'+[['7.1','Model',1],['7.2','Start plans',4],['7.3','Improve',6],['7.4','Sensitivity',10],['7.5','Assignment',11],['7.6','Transshipment',15],['Lab','Practice',18]].map(s=>'<button class="btn" data-go="'+s[2]+'"><b>'+s[0]+'</b> '+s[1]+'</button>').join('')+'</div>'
+ +'<p class="note">Adapted from Chapter 7 of Wayne L. Winston, <i>Operations Research: Applications and Algorithms</i>, 4th ed. (2004).</p></div>'
+ +'<div><div id="heroNet"></div><p class="note" id="heroCap">Hover a route to read its price.</p><div class="row"><button class="btn primary" id="heroBtn"></button><span id="heroCost" class="chip"></span></div></div></div>',
+ root=>{
+   const opt=solveFrom(PC.c,...(()=>{const st=startPlan(PC,2),p=planFromSteps(PC,st,st.length);return [p.x,p.B]})());
+   const draw=()=>{root.querySelector('#heroNet').innerHTML=network(PC,heroShow?opt.x:null);root.querySelector('#heroBtn').textContent=heroShow?'Hide the plan':'Preview the cheapest plan';root.querySelector('#heroCost').textContent=heroShow?'Total '+money(opt.cost):'12 routes · 125 million kWh'};
+   root.querySelector('#heroBtn').onclick=()=>{heroShow=!heroShow;draw()};
+   hookNetCaption(root,()=>PC,()=>heroShow?opt.x:null,'#heroCap');draw();
+ });
+
+/* 2 Read the table */
+add('7.1 · Transportation','Read the Powerco table',()=>
+ '<div class="grid2"><div><p>Each row is a plant and its {supply}. Each column is a city and its {demand}. In this {transportation tableau}, the small corner number is the price in dollars per million kWh.</p><div id="t2"></div><p class="note" id="t2cap">Hover or tap a cell.</p></div><div>'+quiz('six')+'<div class="box">Supply and demand both total <b class="num">125</b> million kWh.</div></div></div>',
+ root=>{
+   root.querySelector('#t2').innerHTML=tableau(PC,{click:true,inner:()=>'<span class="note">·</span>'});
+   const show=e=>{const td=e.target.closest('td[data-i]');if(!td)return;const i=+td.dataset.i,j=+td.dataset.j;
+     root.querySelectorAll('#t2 td[data-i]').forEach(c=>c.classList.toggle('hl',+c.dataset.i===i||+c.dataset.j===j));
+     root.querySelector('#t2cap').innerHTML='Plant '+(i+1)+' → City '+(j+1)+': <b>$'+PC.c[i][j]+'</b> per million kWh. Plant '+(i+1)+' has '+PC.s[i]+' to give, City '+(j+1)+' needs '+PC.d[j]+'.'};
+   root.querySelector('#t2').addEventListener('mouseover',show);root.querySelector('#t2').addEventListener('click',show);
+ },'Interactive');
+
+/* 3 Model */
+let modelSel={k:'r',i:0};
+add('7.1 · Transportation','Write the shipping model',()=>
+ '<div class="grid2"><div><p>The {decision variable} x<sub>ij</sub> is the amount sent from plant i to city j at unit cost c<sub>ij</sub>.</p><div class="formula">min Σ<sub>i</sub> Σ<sub>j</sub> c<sub>ij</sub> x<sub>ij</sub><br>Σ<sub>j</sub> x<sub>ij</sub> ≤ s<sub>i</sub> &nbsp;(each plant)<br>Σ<sub>i</sub> x<sub>ij</sub> ≥ d<sub>j</sub> &nbsp;(each city)<br>x<sub>ij</sub> ≥ 0</div><p>Click a plant or a city label in the table. Its {constraint} appears below with its cells highlighted.</p><div class="formula" id="con"></div><div class="row"><button class="btn" id="obj">Show the full objective</button></div></div><div><div id="t3"></div>'+quiz('equal')+'</div></div>',
+ root=>{
+   const draw=()=>{const s=modelSel;let terms=[],rhs,op;
+     if(s.k==='r'){terms=PC.d.map((_,j)=>X(s.i+1,j+1));rhs=PC.s[s.i];op='≤'}else if(s.k==='c'){terms=PC.s.map((_,i)=>X(i+1,s.i+1));rhs=PC.d[s.i];op='≥'}
+     root.querySelector('#con').innerHTML=s.k==='o'?'min '+PC.c.map((r,i)=>r.map((c,j)=>c+X(i+1,j+1)).join(' + ')).join(' + '):(s.k==='r'?'Plant ':'City ')+(s.i+1)+': '+terms.join(' + ')+' '+op+' '+rhs;
+     root.querySelector('#t3').innerHTML=tableau(PC,{lbl:true,inner:(i,j)=>'<span class="note">'+X(i+1,j+1)+'</span>',cls:(i,j)=>s.k==='o'||(s.k==='r'&&i===s.i)||(s.k==='c'&&j===s.i)?'hl':''});};
+   root.querySelector('#t3').addEventListener('click',e=>{const l=e.target.closest('.lbl');if(!l)return;modelSel=l.dataset.row!==undefined?{k:'r',i:+l.dataset.row}:{k:'c',i:+l.dataset.col};draw()});
+   root.querySelector('#t3').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.classList.contains('lbl'))e.target.click()});
+   root.querySelector('#obj').onclick=()=>{modelSel={k:'o'};draw()};draw();
+ },'Interactive');
+
+/* 4 Balancing */
+let bal={cap:40,pen:0};
+add('7.1 · Transportation','When totals differ',()=>
+ '<div class="grid2"><div><p>Powerco is {balanced}: 125 out, 125 in. Drag Plant 3’s capacity and watch the table rebalance itself.</p><div class="ctl"><label for="capR">Plant 3 capacity</label><input type="range" id="capR" min="15" max="65" value="'+bal.cap+'"><output id="capO"></output><label for="penR">Shortage {penalty} per unit</label><input type="range" id="penR" min="0" max="30" value="'+bal.pen+'"><output id="penO"></output></div><div id="balMsg"></div><div id="t4"></div></div><div><div class="box"><b>Surplus</b> → add a {dummy} city. Units sent there are unused capacity, at zero cost.</div><div class="box gold"><b>Shortage</b> → add a dummy plant. Its route cost is the penalty for each unit a city goes without.</div>'+quiz('surplus')+'</div></div>',
+ root=>{
+   const draw=()=>{const s=[35,50,bal.cap],S=sum(s),D=125;root.querySelector('#capO').textContent=bal.cap;root.querySelector('#penO').textContent='$'+bal.pen;
+     let P={c:PC.c.map(r=>r.slice()),s,d:PC.d.slice()},cl=j=>'City '+(j+1),rl=i=>'Plant '+(i+1),cls=()=>'';
+     if(S>D){P.c=P.c.map(r=>[...r,0]);P.d.push(S-D);cl=j=>j===4?'Dummy':'City '+(j+1);cls=(i,j)=>j===4?'dummy':''}
+     else if(S<D){P.c.push([bal.pen,bal.pen,bal.pen,bal.pen]);P.s.push(D-S);rl=i=>i===3?'Dummy':'Plant '+(i+1);cls=i=>i===3?'dummy':''}
+     root.querySelector('#balMsg').innerHTML=S===D?'<span class="chip ok">Balanced · 125 = 125</span>':S>D?'<span class="chip warn">Surplus of '+(S-D)+' · dummy city added</span>':'<span class="chip bad">Shortage of '+(D-S)+' · dummy plant added</span>';
+     const st=startPlan(P,2),p=planFromSteps(P,st,st.length),opt=solveFrom(P.c,p.x,p.B);
+     root.querySelector('#t4').innerHTML=tableau(P,{x:opt.x,B:opt.B,rl,cl,cls})+'<p class="note">Optimal plan shown. Total cost '+money(opt.cost)+(S<D?' including '+money(bal.pen*(D-S))+' in shortage penalties.':'.')+'</p>';};
+   root.querySelector('#capR').oninput=e=>{bal.cap=+e.target.value;draw()};root.querySelector('#penR').oninput=e=>{bal.pen=+e.target.value;draw()};draw();
+ },'Interactive');
+
+/* 5 Basis & loops */
+let pickB=[];
+const loopCells=B=>{let S=B.slice(),ch=true;while(ch){ch=false;S=S.filter(([i,j])=>{const keep=S.filter(b=>b[0]===i).length>1&&S.filter(b=>b[1]===j).length>1;if(!keep)ch=true;return keep})}return S};
+add('7.2 · Starting plans','Basis cells and loops',()=>
+ '<div class="grid2"><div><p>A {basic feasible solution} meets every total using a set of independent cells. One balance equation repeats the others, so a basis has <b>m + n − 1</b> cells. Powerco needs 3 + 4 − 1 = 6.</p><p>A basis never contains a {loop}: a closed path that alternates horizontal and vertical moves through chosen cells. Click cells to build a set.</p><div id="t5"></div><div class="row"><button class="btn" id="b5nw">Load the northwest basis</button><button class="btn" id="b5loop">Load a loop</button><button class="btn" id="b5clr">Clear</button></div></div><div><div id="m5"></div>'+quiz('basis')+'</div></div>',
+ root=>{
+   const draw=()=>{const L=loopCells(pickB),need=6;
+     root.querySelector('#t5').innerHTML=tableau(PC,{click:true,cls:(i,j)=>{const on=isBasic(pickB,i,j);return on?(isBasic(L,i,j)?'loopc sel':'sel'):''},inner:(i,j)=>isBasic(pickB,i,j)?'<span class="q">●</span>':''});
+     let msg='<p class="num"><b>'+pickB.length+'</b> of '+need+' cells</p>';
+     if(L.length)msg+='<span class="chip bad">Loop found</span><p>The red cells form a closed loop: '+L.map(([i,j])=>cellName(i,j)).join(', ')+'. Drop one of them.</p>';
+     else if(pickB.length===need)msg+='<span class="chip ok">Valid basis</span><p>Six cells, no loop. These cells can carry a basic feasible solution.</p>';
+     else if(pickB.length>need)msg+='<span class="chip bad">Too many</span><p>More than 6 cells always contains a loop.</p>';
+     else msg+='<span class="chip">No loop yet</span><p>Add '+(need-pickB.length)+' more independent cell'+(need-pickB.length===1?'':'s')+'.</p>';
+     root.querySelector('#m5').innerHTML=msg;};
+   root.querySelector('#t5').addEventListener('click',e=>{const td=e.target.closest('td[data-i]');if(!td)return;const i=+td.dataset.i,j=+td.dataset.j;pickB=isBasic(pickB,i,j)?pickB.filter(b=>!(b[0]===i&&b[1]===j)):[...pickB,[i,j]];draw()});
+   root.querySelector('#t5').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset.i!==undefined)e.target.click()});
+   root.querySelector('#b5nw').onclick=()=>{pickB=startPlan(PC,0).map(s=>[s.i,s.j]);draw()};
+   root.querySelector('#b5loop').onclick=()=>{pickB=[[0,0],[0,2],[1,2],[1,0]];draw()};
+   root.querySelector('#b5clr').onclick=()=>{pickB=[];draw()};draw();
+ },'Interactive');
+
+/* 6 Starting rules lab */
+let SR={P:PC,rule:0,k:0,src:'pc'};
+add('7.2 · Starting plans','Compare three starting rules',()=>
+ '<p>Each move sends the smaller of the remaining row {supply} and column {demand}, then crosses out one line. Step through {northwest corner}, {minimum cost} and {Vogel}.</p><div id="lab6"></div>'+quiz('bestStart'),
+ root=>{
+   const w=root.querySelector('#lab6');
+   const draw=()=>{const P=SR.P,steps=startPlan(P,SR.rule),k=SR.k,p=planFromSteps(P,steps,k),next=steps[k];
+     const totals=[0,1,2].map(r=>{const st=startPlan(P,r);return planFromSteps(P,st,st.length).cost}),mx=Math.max(...totals),mn=Math.min(...totals);
+     const pen=next&&next.pen;
+     w.innerHTML=mark('<div class="tabs" role="tablist">'+RULES.map((r,i)=>'<button class="btn" role="tab" aria-selected="'+(i===SR.rule)+'" data-rule="'+i+'">'+r+'</button>').join('')+'</div>'
+      +'<div class="grid2"><div>'+tableau(P,{x:p.x,B:p.B,sLeft:p.s,dLeft:p.d,cls:(i,j)=>next&&next.i===i&&next.j===j?'now':'',rowPen:SR.rule===2&&pen?pen.rows:SR.rule===2?{}:null,colPen:SR.rule===2&&pen?pen.cols:null,bestPen:pen&&pen.best})
+      +'<div class="row"><button class="btn" data-a="back"'+(k?'':' disabled')+'>← Step back</button><button class="btn primary" data-a="step"'+(next?'':' disabled')+'>Allocate next</button><button class="btn" data-a="all"'+(next?'':' disabled')+'>Run to end</button><button class="btn" data-a="reset">Restart</button></div>'
+      +'<div class="row"><button class="btn" data-a="rand">New random problem</button><button class="btn" data-a="pc"'+(SR.src==='pc'?' disabled':'')+'>Restore Powerco</button></div></div>'
+      +'<div><div class="box gold">'+(next?'<b>Next move</b><br>'+next.why+'<br><span class="num">'+cellName(next.i,next.j)+': min('+next.sBefore+', '+next.dBefore+') = '+next.v+' × $'+next.cost+' = '+money(next.v*next.cost)+'</span>'+(next.v===0?'<br>A zero allocation keeps the basis at m + n − 1 cells.':''):'<b>Done.</b> '+steps.length+' basic cells. Starting cost '+money(p.cost)+'.')+'</div>'
+      +'<p class="num">Cost so far: <b>'+money(p.cost)+'</b> · step '+k+' of '+steps.length+'</p>'
+      +'<ol class="hist">'+steps.slice(0,k).map(s=>'<li>'+cellName(s.i,s.j)+' ← '+s.v+' × $'+s.cost+'</li>').join('')+'</ol>'
+      +'<h2>Finished cost by rule</h2><div class="bars">'+totals.map((t,i)=>'<div class="bar'+(t===mn?' best':'')+'"><span>'+RULES[i]+'</span><span class="t"><i style="width:'+(100*t/mx)+'%"></i></span><b>'+money(t)+'</b></div>').join('')+'</div></div></div>');};
+   w.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+     if(b.dataset.rule){SR.rule=+b.dataset.rule;SR.k=0}
+     const a=b.dataset.a,n=startPlan(SR.P,SR.rule).length;
+     if(a==='back')SR.k--;if(a==='step')SR.k++;if(a==='all')SR.k=n;if(a==='reset')SR.k=0;
+     if(a==='rand'){SR.P=randomBalanced(3,4);SR.k=0;SR.src='rand'}if(a==='pc'){SR.P=PC;SR.k=0;SR.src='pc'}
+     draw()});
+   draw();
+ },'Lab');
+
+/* 7 Stepping stone worked example */
+const SS={c:[[8,3],[4,6]],s:[30,20],d:[20,30]};let ssK=0;
+add('7.3 · Transportation simplex','Test an unused route by hand',()=>
+ '<p>Two plants, two cities. Step through the {stepping-stone} test, then confirm it with {MODI} prices.</p><div class="steps" id="ssSteps"></div><div class="grid2"><div id="ssT"></div><div id="ssN"></div></div>',
+ root=>{
+   const x0=[[20,10],[0,20]],B0=[[0,0],[0,1],[1,1]],x1=[[0,30],[20,0]],B1=[[0,1],[1,0],[1,1]];
+   const rl=i=>'Plant '+'AB'[i],cl=j=>'City '+'XY'[j];
+   const loop=findLoop(B0,1,0,2),sg=(i,j)=>{const l=loop.find(c=>c[0]===i&&c[1]===j);return l?l[2]:''};
+   const steps=[
+     ['Current plan',()=>tableau(SS,{x:x0,B:B0,rl,cl}),'Cost = 20 × 8 + 10 × 3 + 20 × 6 = <b>$310</b>. Route B → X is unused. Would one unit there help?'],
+     ['Trace the loop',()=>tableau(SS,{x:x0,B:B0,rl,cl,sg}),'Send +1 on B → X. City X now gets too much, so −1 on A → X. Plant A now ships too little, so +1 on A → Y. City Y gets too much, so −1 on B → Y.<div class="formula">Δ = +4 − 8 + 3 − 6 = −7 per unit</div>Each unit moved around this {loop} saves $7.'],
+     ['Move θ units',()=>tableau(SS,{x:x1,B:B1,rl,cl}),'The minus cells hold 20 and 20, so θ = 20. Shift 20 around the loop.<div class="formula">New cost = 30 × 3 + 20 × 4 = $170<br>Saving = 20 × $7 = $140</div>Both minus cells hit zero. One leaves the basis, B → Y stays basic at zero: a {degenerate} plan.'],
+     ['Check with MODI',()=>{const {u,v}=potentials(SS.c,B1),rc=reducedCosts(SS.c,B1,u,v);return tableau(SS,{x:x1,B:B1,rl,cl,u,v,rc})},'Give each row a value u and each column a value v with u + v = c on every basic cell. Start with u<sub>A</sub> = 0.<div class="formula">A → Y: v<sub>Y</sub> = 3<br>B → Y: u<sub>B</sub> = 6 − 3 = 3<br>B → X: v<sub>X</sub> = 4 − 3 = 1<br>A → X {reduced cost}: 8 − 0 − 1 = +7</div>No negative reduced cost remains. $170 is optimal.']];
+   const draw=()=>{root.querySelector('#ssSteps').innerHTML=steps.map((s,k)=>'<button class="btn'+(k===ssK?' on':'')+'" data-k="'+k+'">'+(k+1)+'. '+s[0]+'</button>').join('');
+     root.querySelector('#ssT').innerHTML=steps[ssK][1]();root.querySelector('#ssN').innerHTML=mark('<div class="box">'+steps[ssK][2]+'</div>')+'<div class="row"><button class="btn primary" id="ssNext"'+(ssK===3?' disabled':'')+'>Next step</button></div>';
+     root.querySelector('#ssNext').onclick=()=>{ssK++;draw()}};
+   root.querySelector('#ssSteps').onclick=e=>{const b=e.target.closest('[data-k]');if(b){ssK=+b.dataset.k;draw()}};draw();
+ },'Walkthrough');
+
+/* 8 MODI rule */
+add('7.3 · Transportation simplex','Price every unused route at once',()=>
+ '<div class="grid2"><div><p>Tracing a loop for each unused route is slow. {MODI} prices them all together.</p><div class="formula">1. Set u<sub>1</sub> = 0<br>2. Each basic cell: u<sub>i</sub> + v<sub>j</sub> = c<sub>ij</sub><br>3. Each unused cell: r<sub>ij</sub> = c<sub>ij</sub> − u<sub>i</sub> − v<sub>j</sub><br>4. All r<sub>ij</sub> ≥ 0 → optimal<br>5. Else enter the most negative r<sub>ij</sub>, trace its loop, {pivot}</div><p>The {reduced cost} r<sub>ij</sub> equals the cost change per unit sent around that cell’s loop. MODI gives the same −7 as the hand test, without the tracing.</p></div><div>'+quiz('vj')+'<div class="box gold">On the next slide you run the full method on Powerco. Click any unused cell to see its loop.</div></div></div>');
+
+/* 9 Solver lab */
+let LS=null;
+function lsInit(P,rule,src){const st=startPlan(P,rule),p=planFromSteps(P,st,st.length);LS={P,rule,src,x:p.x,B:p.B,sel:null,hist:[{t:'Start · '+RULES[rule],c:p.cost}]}}
+add('7.3 · Transportation simplex','Run the transportation simplex',()=>
+ '<div id="lab9"></div>',
+ root=>{
+   if(!LS)lsInit(PC,0,'pc');
+   const w=root.querySelector('#lab9');
+   const draw=()=>{const {P,x,B}=LS,m=P.s.length,{u,v}=potentials(P.c,B),rc=reducedCosts(P.c,B,u,v),best=bestEntering(rc),cost=planCost(P.c,x);
+     let loop=null,info='';
+     if(LS.sel){const {i,j}=LS.sel;loop=findLoop(B,i,j,m);const r=rc[i][j],minus=loop.filter(l=>l[2]==='-'),th=Math.min(...minus.map(([a,b])=>x[a][b]));
+       info='<div class="box gold"><b>'+cellName(i,j)+'</b> · reduced cost <b class="num">'+(r>0?'+':'')+r+'</b><br><span class="num">'+loop.map(([a,b,s])=>cellName(a,b)+'('+(s==='-'?'−':'+')+')').join(' → ')+'</span><br>'
+         +(r<0?'Send θ = min('+minus.map(([a,b])=>x[a][b]).join(', ')+') = <b>'+th+'</b> units around the loop. Cost falls by '+(-r)+' × '+th+' = <b>'+money(-r*th)+'</b>.'+(th===0?' θ = 0: a {degenerate} pivot. The basis changes, the shipments do not.':''):'Each unit around this loop adds $'+r+'. Do not enter this route.')+'</div>';}
+     const sg=(i,j)=>{if(!loop)return'';const l=loop.find(c=>c[0]===i&&c[1]===j);return l?l[2]:''};
+     w.innerHTML=mark('<div class="grid2"><div><p>Basic cells are shaded. Unused cells show their {reduced cost} in the bottom corner. Row u and column v values sit in the headers.</p>'+tableau(P,{x,B,u,v,rc,sg,click:true,cls:(i,j)=>LS.sel&&LS.sel.i===i&&LS.sel.j===j?'sel':''})
+       +'<div class="row"><label class="note" for="lsRule">Start from</label><select class="btn" id="lsRule">'+RULES.map((r,i)=>'<option'+(i===LS.rule?' selected':'')+'>'+r+'</option>').join('')+'</select><button class="btn" data-a="rand">Random problem</button><button class="btn" data-a="pc"'+(LS.src==='pc'?' disabled':'')+'>Powerco</button></div></div>'
+       +'<div><div class="row">'+(best?'<span class="chip warn">'+rc.flat().filter(r=>r!==null&&r<0).length+' route(s) can cut cost</span>':'<span class="chip ok">Optimal · every reduced cost ≥ 0</span>')+'<span class="chip num">Cost '+money(cost)+'</span></div>'
+       +(info||'<div class="box">'+(best?'Click an unused cell, or pick the most negative one.':'No unused route lowers cost. This plan is optimal.')+'</div>')
+       +'<div class="row"><button class="btn" data-a="best"'+(best?'':' disabled')+'>Pick most negative</button><button class="btn primary" data-a="pivot"'+(LS.sel&&rc[LS.sel.i][LS.sel.j]<0?'':' disabled')+'>Pivot</button><button class="btn" data-a="solve"'+(best?'':' disabled')+'>Solve to optimum</button><button class="btn" data-a="reset">Reset</button></div>'
+       +'<h2>Iterations</h2><ol class="hist">'+LS.hist.map((h,k)=>'<li'+(k===LS.hist.length-1?' class="cur"':'')+'>'+h.t+' · '+money(h.c)+'</li>').join('')+'</ol></div></div>'
+       +'<div style="max-width:620px;margin:10px auto 0">'+network(P,x,{label:'Current shipping plan'})+'</div>');};
+   const doPivot=(i,j)=>{const {P}=LS,loop=findLoop(LS.B,i,j,P.s.length),r=pivot(LS.x,LS.B,loop);LS.x=r.x;LS.B=r.B;LS.sel=null;
+     LS.hist.push({t:'Enter '+cellName(i,j)+', leave '+cellName(r.leave[0],r.leave[1])+', θ = '+r.theta+(r.ties?' (tie)':''),c:planCost(P.c,r.x)})};
+   w.addEventListener('click',e=>{const td=e.target.closest('td[data-i]');
+     if(td){const i=+td.dataset.i,j=+td.dataset.j;LS.sel=isBasic(LS.B,i,j)?null:{i,j};draw();return}
+     const b=e.target.closest('button[data-a]');if(!b)return;const a=b.dataset.a;
+     const rcNow=()=>{const {u,v}=potentials(LS.P.c,LS.B);return reducedCosts(LS.P.c,LS.B,u,v)};
+     if(a==='best'){const e2=bestEntering(rcNow());if(e2)LS.sel={i:e2.i,j:e2.j}}
+     if(a==='pivot'&&LS.sel)doPivot(LS.sel.i,LS.sel.j);
+     if(a==='solve'){let g=0,e2;while((e2=bestEntering(rcNow()))&&g++<50)doPivot(e2.i,e2.j)}
+     if(a==='reset')lsInit(LS.P,LS.rule,LS.src);
+     if(a==='rand')lsInit(randomBalanced(3,4),LS.rule,'rand');
+     if(a==='pc')lsInit(PC,LS.rule,'pc');
+     draw()});
+   w.addEventListener('change',e=>{if(e.target.id==='lsRule'){lsInit(LS.P,e.target.selectedIndex,LS.src);draw()}});
+   w.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset.i!==undefined)e.target.click()});
+   draw();
+ },'Lab');
+
+/* 10 Degeneracy */
+add('7.3 · Transportation simplex','Ties and degenerate plans',()=>
+ '<div class="grid2"><div><p>When several minus cells hold the same smallest amount, all of them reach zero together. Only one may leave. The rest stay basic at zero, and the plan is {degenerate}.</p><div class="box">Next time, a loop through that zero cell gives θ = 0. The {pivot} swaps one basic cell for another and the shipments stay put. Keep pivoting: the reduced costs still tell you when to stop.</div><p>The starting-rules lab shows the same thing: when a row and a column run out together, only one line is crossed out and a later step allocates 0.</p></div><div>'+quiz('ties')+'</div></div>');
+
+/* 11 Sensitivity */
+const OPT=(()=>{const st=startPlan(PC,2),p=planFromSteps(PC,st,st.length);return solveFrom(PC.c,p.x,p.B)})();
+let SE={i:2,j:0,c:14};
+add('7.4 · Sensitivity','What if a price changes?',()=>
+ '<p>{sensitivity analysis} asks how far a price can move before the optimal plan changes. Pick a route and drag its price.</p><div id="lab11"></div>'+quiz('sens'),
+ root=>{
+   const w=root.querySelector('#lab11');
+   const range=(i,j)=>{let lo=null,hi=null;for(let k=0;k<=40;k++){const c=PC.c.map(r=>r.slice());c[i][j]=k;const {u,v}=potentials(c,OPT.B),rc=reducedCosts(c,OPT.B,u,v);if(!bestEntering(rc)){if(lo===null)lo=k;hi=k}}return {lo,hi}};
+   w.innerHTML='<div class="grid2"><div id="seTab"></div><div><div class="row"><label for="seR" class="note">Route</label><select class="btn" id="seR">'+PC.c.flatMap((r,a)=>r.map((_,b)=>'<option value="'+a+','+b+'"'+(a===SE.i&&b===SE.j?' selected':'')+'>'+cellName(a,b)+(isBasic(OPT.B,a,b)?' · basic':' · unused')+'</option>')).join('')+'</select></div><div class="ctl"><label for="seC">Price</label><input type="range" id="seC" min="0" max="30" value="'+SE.c+'"><output id="seO"></output></div><div id="seOut"></div></div></div>';
+   const draw=()=>{const {i,j}=SE,c=PC.c.map(r=>r.slice());c[i][j]=SE.c;const basic=isBasic(OPT.B,i,j);
+     const {u,v}=potentials(c,OPT.B),rc=reducedCosts(c,OPT.B,u,v),bad=bestEntering(rc),rg=range(i,j);
+     let res='',tab;
+     if(!bad){res='<span class="chip ok">Same plan stays optimal</span><p>Total cost '+money(planCost(c,OPT.x))+(basic?' (this route carries '+OPT.x[i][j]+' units, so the total moves with its price).':' (route unused, so the total does not move).')+'</p>';tab=tableau({...PC,c},{x:OPT.x,B:OPT.B,u,v,rc,cls:(a,b)=>a===i&&b===j?'sel':''})}
+     else{const s=solveFrom(c,OPT.x,OPT.B);res='<span class="chip bad">Plan changes</span><p>'+cellName(bad.i,bad.j)+' now has reduced cost '+bad.v+'. Re-solving gives a new optimum of <b>'+money(s.cost)+'</b> (old plan at new prices: '+money(planCost(c,OPT.x))+'). Changed cells are outlined in gold.</p>';
+       tab=tableau({...PC,c},{x:s.x,B:s.B,cls:(a,b)=>(a===i&&b===j?'sel ':'')+(s.x[a][b]!==OPT.x[a][b]?'now':'')})}
+     w.querySelector('#seTab').innerHTML=tab;w.querySelector('#seO').textContent='$'+SE.c;
+     w.querySelector('#seOut').innerHTML=mark('<div class="box">Original price $'+PC.c[i][j]+'. The plan stays optimal for prices <b class="num">$'+rg.lo+(rg.hi>=40?' and up':' to $'+rg.hi)+'</b>.'+(basic?' A basic route changes u and v, so every reduced cost moves.':' An unused route only changes its own reduced cost.')+'</div>'+res);};
+   w.querySelector('#seC').oninput=e=>{SE.c=+e.target.value;draw()};
+   w.querySelector('#seR').onchange=e=>{const [a,b]=e.target.value.split(',').map(Number);SE={i:a,j:b,c:PC.c[a][b]};w.querySelector('#seC').value=SE.c;draw()};
+   draw();
+ },'Lab');
+
+/* 12 Assignment intro */
+add('7.5 · Assignment','What is an assignment?',()=>
+ '<div class="grid2"><div><p>A workshop has one machine per job. Each machine takes exactly one job and each job goes to exactly one machine. The goal: minimize total setup time.</p><table class="mx"><tr><th></th><th>Job 1</th><th>Job 2</th></tr><tr><th>Machine A</th><td>2</td><td>3</td></tr><tr><th>Machine B</th><td>3</td><td>9</td></tr></table><p class="note">Setup hours.</p></div><div>'+quiz('pair')+'</div></div>');
+
+/* 13 Machineco */
+let AS={C:MC,ch:[-1,-1,-1,-1],src:'mc',show:false};
+add('7.5 · Assignment','Schedule Machineco by hand',()=>
+ '<p>Machineco’s {cost matrix} gives setup hours. Click one cell per row. A job already taken in another row moves to the row you click.</p><div id="lab13"></div>',
+ root=>{
+   const w=root.querySelector('#lab13');
+   const draw=()=>{const {C,ch}=AS,n=C.length,best=bestAssignment(C),full=ch.every(j=>j>=0),tot=full?sum(ch.map((j,i)=>C[i][j])):sum(ch.map((j,i)=>j>=0?C[i][j]:0));
+     let h='<div class="grid2"><div><div class="scroll"><table class="mx"><tr><th></th>'+C[0].map((_,j)=>'<th>Job '+(j+1)+'</th>').join('')+'</tr>'+C.map((r,i)=>'<tr><th>M'+(i+1)+'</th>'+r.map((x,j)=>'<td class="click'+(ch[i]===j?' pick':ch.includes(j)?' blocked':'')+(AS.show&&best.p[i]===j?' star':'')+'" tabindex="0" data-i="'+i+'" data-j="'+j+'">'+x+'</td>').join('')+'</tr>').join('')+'</table></div>'
+      +'<div class="row"><button class="btn" data-a="show">'+(AS.show?'Hide':'Reveal')+' an optimal schedule</button><button class="btn" data-a="clear">Clear</button><button class="btn" data-a="rand">New random problem</button><button class="btn" data-a="mc"'+(AS.src==='mc'?' disabled':'')+'>Machineco</button></div></div><div>'
+      +'<p class="num" style="font-size:1.4em"><b>'+tot+'</b> hours'+(full?'':' so far')+'</p>'
+      +(full?(tot===best.t?'<span class="chip ok">Optimal</span><p>No schedule beats '+best.t+' hours.</p>':'<span class="chip warn">'+(tot-best.t)+' hours above the best</span><p>Try swapping the jobs of two machines.</p>'):'<p>'+ch.filter(j=>j>=0).length+' of '+n+' machines assigned.</p>')
+      +(AS.show?'<div class="box">Optimal: '+best.p.map((j,i)=>'M'+(i+1)+' → J'+(j+1)).join(', ')+'. Total '+best.p.map((j,i)=>C[i][j]).join(' + ')+' = '+best.t+' hours.</div>':'')
+      +'<p class="note">There are '+n+'! = 24 possible schedules. With 10 machines there are 3,628,800, which is why you need a method.</p></div></div>';
+     w.innerHTML=h};
+   w.addEventListener('click',e=>{const td=e.target.closest('td[data-i]');
+     if(td){const i=+td.dataset.i,j=+td.dataset.j;if(AS.ch[i]===j)AS.ch[i]=-1;else{AS.ch=AS.ch.map(x=>x===j?-1:x);AS.ch[i]=j}draw();return}
+     const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
+     if(a==='show')AS.show=!AS.show;if(a==='clear')AS.ch=[-1,-1,-1,-1];
+     if(a==='rand'){AS={C:mat(4,4,1,14),ch:[-1,-1,-1,-1],src:'rand',show:false}}if(a==='mc'){AS={C:MC,ch:[-1,-1,-1,-1],src:'mc',show:false}}draw()});
+   w.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset.i!==undefined)e.target.click()});
+   draw();
+ },'Interactive');
+
+/* 14 Assignment model */
+add('7.5 · Assignment','Model one-to-one choices',()=>
+ '<div class="grid2"><div><p>An {assignment} model is a balanced transportation model where every supply and every demand equals 1.</p><div class="formula">x<sub>ij</sub> = 1 if machine i gets job j, else 0<br>min Σ<sub>i</sub> Σ<sub>j</sub> c<sub>ij</sub> x<sub>ij</sub><br>Σ<sub>j</sub> x<sub>ij</sub> = 1 &nbsp;(each machine)<br>Σ<sub>i</sub> x<sub>ij</sub> = 1 &nbsp;(each job)</div><p>Integer supplies and demands give integer basic solutions, so dropping the 0/1 requirement costs nothing.</p></div><div>'+quiz('degen')+'</div></div>');
+
+/* 15 Hungarian stepper */
+let HG={C:MC,k:0,src:'mc'};
+add('7.5 · Assignment','Run the Hungarian method',()=>
+ '<p>The {Hungarian method} subtracts row and column minimums to create zeros, then looks for one zero in every row and column. Step through it.</p><div id="lab15"></div>',
+ root=>{
+   const w=root.querySelector('#lab15');
+   const draw=()=>{const S=hungarianSteps(HG.C),k=Math.min(HG.k,S.length-1),s=S[k],n=HG.C.length;
+     let t='<div class="scroll"><table class="mx"><tr><th></th>'+s.M[0].map((_,j)=>'<th>J'+(j+1)+'</th>').join('')+(s.rowMins?'<th>row min</th>':'')+'</tr>';
+     s.M.forEach((r,i)=>{t+='<tr><th>M'+(i+1)+'</th>'+r.map((x,j)=>{const cr=s.rows&&s.rows[i],cc=s.cols&&s.cols[j];return '<td class="'+(x===0?'z ':'')+(cr&&cc?'cov2':cr||cc?'cov':'')+(s.assign&&s.assign[i]===j?' star':'')+'">'+x+'</td>'}).join('')+(s.rowMins?'<td class="z">−'+s.rowMins[i]+'</td>':'')+'</tr>'});
+     if(s.colMins)t+='<tr><th>col min</th>'+s.colMins.map(x=>'<td class="z">−'+x+'</td>').join('')+'</tr>';
+     t+='</table></div>';
+     let fin='';if(s.assign){const tot=sum(s.assign.map((j,i)=>HG.C[i][j]));fin='<div class="box">'+s.assign.map((j,i)=>'M'+(i+1)+' → J'+(j+1)+' ('+HG.C[i][j]+')').join(', ')+'<br><b class="num">Total '+tot+' hours</b> in the original matrix. '+(tot===bestAssignment(HG.C).t?'<span class="chip ok">Matches brute force</span>':'')+'</div>'}
+     w.innerHTML=mark('<div class="steps">'+S.map((x,q)=>'<button class="btn'+(q===k?' on':'')+'" data-k="'+q+'">'+(q+1)+'. '+x.title+'</button>').join('')+'</div><div class="grid2"><div>'+t+'<p class="note">Green = zero. Gold = covered by a line, darker gold = covered twice. ★ = chosen zero.</p></div><div><div class="box gold"><b>'+s.title+'</b><br>'+s.note+'</div>'+fin
+       +'<div class="row"><button class="btn" data-a="back"'+(k?'':' disabled')+'>← Back</button><button class="btn primary" data-a="next"'+(k<S.length-1?'':' disabled')+'>Next step</button></div><div class="row"><button class="btn" data-a="rand">New random 4 × 4</button><button class="btn" data-a="rand5">Random 5 × 5</button><button class="btn" data-a="mc"'+(HG.src==='mc'?' disabled':'')+'>Machineco</button></div></div></div>')};
+   w.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+     if(b.dataset.k)HG.k=+b.dataset.k;const a=b.dataset.a;
+     if(a==='back')HG.k--;if(a==='next')HG.k++;if(a==='rand')HG={C:mat(4,4,1,14),k:0,src:'r'};if(a==='rand5')HG={C:mat(5,5,1,14),k:0,src:'r'};if(a==='mc')HG={C:MC,k:0,src:'mc'};draw()});
+   draw();
+ },'Lab');
+
+/* 16 Transshipment concept */
+function hubSvg(v,f){
+  const sw=q=>q>0?2.5+q/4:0;
+  return '<svg class="net" viewBox="0 0 600 210" role="img" aria-label="Factory ships to the market directly or through the hub">'
+   +'<line class="edge" x1="120" y1="140" x2="250" y2="60"/><line class="edge" x1="350" y1="60" x2="480" y2="140"/><line class="edge" x1="120" y1="160" x2="480" y2="160"/>'
+   +(f&&f.flow?'<line class="flow" x1="120" y1="140" x2="250" y2="60" stroke-width="'+sw(f.flow)+'"/><line class="flow" x1="350" y1="60" x2="480" y2="140" stroke-width="'+sw(f.flow)+'"/>':'')
+   +(f&&f.direct?'<line class="flow" x1="120" y1="160" x2="480" y2="160" stroke-width="'+sw(f.direct)+'"/>':'')
+   +'<rect class="node" x="10" y="128" width="110" height="46" rx="10"/><text x="65" y="156" text-anchor="middle">Factory</text>'
+   +'<rect class="node" x="249" y="16" width="102" height="46" rx="10"/><text x="300" y="44" text-anchor="middle">Hub</text>'
+   +'<rect class="node" x="480" y="128" width="110" height="46" rx="23"/><text x="535" y="156" text-anchor="middle">Market</text>'
+   +'<text class="flab" x="168" y="92" text-anchor="middle">$'+v.a+(f&&f.flow?' · '+f.flow:'')+'</text><text class="flab" x="432" y="92" text-anchor="middle">$'+v.b+(f&&f.flow?' · '+f.flow:'')+'</text><text class="flab" x="300" y="194" text-anchor="middle">Direct $'+v.c+(f&&f.direct?' · '+f.direct:'')+'</text></svg>';
+}
+add('7.6 · Transshipment','Let power pass through a hub',()=>
+ '<div class="grid2"><div><p>A {transshipment} point receives units and sends them onward.</p>'+hubSvg({a:2,b:3,c:8})+'<div class="formula">Pure hub: inflow = outflow<br>Hub with its own supply s: outflow − inflow = s</div><p>The second line is the hub’s {net outflow}.</p></div><div>'+quiz('hub')+'</div></div>');
+
+/* 17 Hub lab */
+let HV={n:40,cap:25,a:2,b:3,c:8};
+add('7.6 · Transshipment','Write and solve a hub model',()=>'<div id="lab17"></div>',
+ root=>{
+   const w=root.querySelector('#lab17');
+   const F=[['n','Units to ship',10,60],['cap','Hub capacity',0,60],['a','Factory → Hub $',1,10],['b','Hub → Market $',1,10],['c','Direct $',2,20]];
+   w.innerHTML='<div class="grid2"><div><div id="hvSvg"></div><div class="ctl">'+F.map(([k,l,a,b])=>'<label for="hv-'+k+'">'+l+'</label><input type="range" id="hv-'+k+'" data-k="'+k+'" min="'+a+'" max="'+b+'" value="'+HV[k]+'"><output id="hvo-'+k+'"></output>').join('')+'</div></div><div><p>x = factory → hub, y = hub → market, z = direct.</p><div id="hvOut"></div></div></div>';
+   const draw=()=>{const v=HV,f=hubSolve(v);F.forEach(([k])=>w.querySelector('#hvo-'+k).textContent=v[k]);
+     w.querySelector('#hvSvg').innerHTML=hubSvg(v,f);
+     w.querySelector('#hvOut').innerHTML='<div class="formula">min '+v.a+'x + '+v.b+'y + '+v.c+'z<br>x + z = '+v.n+' &nbsp;(factory)<br>x − y = 0 &nbsp;(hub)<br>y + z = '+v.n+' &nbsp;(market)<br>x ≤ '+v.cap+' &nbsp;(hub capacity)<br>x, y, z ≥ 0</div>'
+       +'<div class="box gold">Via hub: $'+v.a+' + $'+v.b+' = <b>$'+f.via+'</b> per unit. Direct: <b>$'+v.c+'</b>. '+(f.via<v.c?'The hub is cheaper, so fill it to capacity.':f.via===v.c?'Tie: any split costs the same. One optimum fills the hub.':'Direct is cheaper, so skip the hub.')
+       +'<br><span class="num">x = y = '+f.flow+', z = '+f.direct+'<br>Total = '+f.flow+' × '+f.via+' + '+f.direct+' × '+v.c+' = <b>'+money(f.total)+'</b></span></div>'};
+   w.addEventListener('input',e=>{const k=e.target.dataset.k;if(!k)return;HV[k]=+e.target.value;draw()});
+   draw();
+ },'Lab');
+
+/* 18 Network to table */
+let TT={t:18};
+add('7.6 · Transshipment','Turn the network into a table',()=>
+ '<div class="grid2"><div><p>Give every source a row and every destination a column. A transfer point gets both. Add S, the total supply, to the hub’s supply and to its demand. A $0 self-route soaks up whatever does not pass through.</p><div id="t18"></div></div><div><div class="ctl"><label for="ttR">Units through the hub</label><input type="range" id="ttR" min="0" max="50" value="'+TT.t+'"><output id="ttO"></output></div><div id="m18"></div></div></div>',
+ root=>{
+   const draw=()=>{const t=TT.t,S=50,P={c:[[2,8],[0,3]],s:[50,S],d:[S,50]},x=[[t,50-t],[S-t,t]];
+     root.querySelector('#ttO').textContent=t;
+     root.querySelector('#t18').innerHTML=tableau(P,{x,B:[[0,0],[0,1],[1,0],[1,1]],rl:i=>['Factory','Hub'][i],cl:j=>['Hub','Market'][j],cls:(i,j)=>i===1&&j===0?'dummy':''});
+     root.querySelector('#m18').innerHTML='<div class="box">S = 50. Hub row supply = 0 + 50. Hub column demand = 0 + 50.<br>Hub → Hub self-route carries <b class="num">'+(S-t)+'</b>, so <b class="num">'+t+'</b> units truly pass through.</div><p class="num">Cost = 2 × '+t+' + 8 × '+(50-t)+' + 3 × '+t+' = <b>'+money(5*t+8*(50-t))+'</b></p><p class="note">Every unit through the hub saves $3 here. Without a capacity limit, the table’s optimum sends all 50 through it.</p>'};
+   root.querySelector('#ttR').oninput=e=>{TT.t=+e.target.value;draw()};draw();
+ },'Interactive');
+
+/* 19 Practice */
+let PR={tab:0,prob:null,shown:false,res:null};
+function prNew(){const t=PR.tab;PR.shown=false;PR.res=null;
+  if(t===0){const P=randomBalanced(2,3),st=startPlan(P,2),p=planFromSteps(P,st,st.length),s=solveFrom(P.c,p.x,p.B);PR.prob={P,s,ans:s.cost}}
+  else if(t===1){const C=mat(3,3,1,12),b=bestAssignment(C);PR.prob={C,b,ans:b.t}}
+  else{const v={n:rand(20,50),cap:rand(5,30),a:rand(1,6),b:rand(1,6),c:rand(4,12)},f=hubSolve(v);PR.prob={v,f,ans:f.total}}}
+add('Practice','Solve fresh problems',()=>'<div id="lab19"></div>',
+ root=>{
+   const w=root.querySelector('#lab19');if(!PR.prob)prNew();
+   const draw=()=>{const p=PR.prob,t=PR.tab;let q='',sol='';
+     if(t===0){q='<p>Find the minimum total cost.</p>'+tableau(p.P,{rl:i=>'Plant '+'AB'[i],cl:j=>'City '+'XYZ'[j]});sol=tableau(p.P,{x:p.s.x,B:p.s.B,rl:i=>'Plant '+'AB'[i],cl:j=>'City '+'XYZ'[j]})+'<p class="num">Optimal cost '+money(p.ans)+'</p>'}
+     else if(t===1){q='<p>Assign each machine a different job. Find the minimum total hours.</p><table class="mx"><tr><th></th><th>J1</th><th>J2</th><th>J3</th></tr>'+p.C.map((r,i)=>'<tr><th>M'+(i+1)+'</th>'+r.map((x,j)=>'<td'+(PR.shown&&p.b.p[i]===j?' class="star"':'')+'>'+x+'</td>').join('')+'</tr>').join('')+'</table>';
+       sol='<table class="mx"><tr><th>Schedule</th><th>Hours</th></tr>'+perms(3).map(pp=>{const s=sum(pp.map((j,i)=>p.C[i][j]));return '<tr><th class="num">'+pp.map(j=>'J'+(j+1)).join(', ')+'</th><td'+(s===p.ans?' class="star"':'')+'>'+s+'</td></tr>'}).join('')+'</table>'}
+     else{q='<p>Ship '+p.v.n+' units. The hub handles at most '+p.v.cap+'. Find the minimum total cost.</p>'+hubSvg(p.v);sol='<p class="num">Via hub $'+p.f.via+' vs direct $'+p.v.c+'. x = y = '+p.f.flow+', z = '+p.f.direct+'. Total '+money(p.ans)+'.</p>'}
+     w.innerHTML='<div class="tabs" role="tablist">'+['Transportation','Assignment','Transshipment'].map((x,i)=>'<button class="btn" role="tab" aria-selected="'+(i===t)+'" data-tab="'+i+'">'+x+'</button>').join('')+'</div><div class="grid2"><div>'+q+'</div><div><div class="quiz"><div class="qh">Your answer</div><div class="row"><input id="prIn" inputmode="numeric" aria-label="Minimum total"><button class="btn" data-a="check">Check</button></div><div class="fb" id="prFb">'+(PR.res||'')+'</div></div><div class="row"><button class="btn" data-a="show">'+(PR.shown?'Hide':'Show')+' solution</button><button class="btn primary" data-a="new">New problem</button></div>'+(PR.shown?'<div class="box">'+sol+'</div>':'')+'</div></div>'};
+   w.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+     if(b.dataset.tab){PR.tab=+b.dataset.tab;prNew()}const a=b.dataset.a;
+     if(a==='check'){const v=Number(w.querySelector('#prIn').value.replace(/[$,\s]/g,''));PR.res=v===PR.prob.ans?'<span class="chip ok">Correct</span> '+PR.prob.ans+' is the minimum.':'<span class="chip bad">Not the minimum</span> Check your plan again or show the solution.'}
+     if(a==='show')PR.shown=!PR.shown;if(a==='new')prNew();
+     const keep=a==='check'?w.querySelector('#prIn').value:'';draw();if(keep)w.querySelector('#prIn').value=keep});
+   w.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='prIn')w.querySelector('[data-a="check"]').click()});
+   draw();
+ },'Lab');
+
+/* 20 Review */
+add('Review','Choose the right model',()=>'<p>Pick the model that fits each decision.</p><div class="grid2"><div>'+['r1','r2','r3'].map(k=>quiz(k,'Scenario')).join('')+'</div><div>'+['r4','r5','r6'].map(k=>quiz(k,'Scenario')).join('')+'</div></div>',null,'Check');
+
+/* 21 Wrap */
+add('Review','What you can do now',()=>{
+ const rows=Object.keys(Q).map(k=>{const s=QS[k];return '<li>'+(s&&s.done?(s.miss?'<span class="chip warn">retry</span> ':'<span class="chip ok">first try</span> '):'<span class="chip">open</span> ')+Q[k].q+'</li>'}).join('');
+ return '<div class="grid2"><div><ul style="padding-left:1.1em;line-height:1.9"><li>Write a transportation model and balance it with a {dummy} row or column.</li><li>Build a starting plan with {northwest corner}, {minimum cost} or {Vogel}.</li><li>Price unused routes with u and v, trace a {loop}, and {pivot} to optimal.</li><li>Test whether a price change breaks the optimal plan.</li><li>Solve an {assignment} with the {Hungarian method}.</li><li>Turn a {transshipment} network into a balanced table.</li></ul><p class="num" style="font-size:1.4em">Checks right on first try: <b>'+firstRight()+' / '+Object.keys(Q).length+'</b></p><div class="row"><button class="btn" id="resetQ">Reset all checks</button></div></div><div><ol class="hist" style="font-family:var(--body);font-size:14px">'+rows+'</ol></div></div>'},
+ root=>{root.querySelector('#resetQ').onclick=()=>{QS={};store.set('quiz',QS);updScore();render()}});
+
+/* ---------- Engine ---------- */
+let idx=0;
+const stage=$('#stage');
+function render(){
+  const S=SL[idx];
+  stage.innerHTML='<div class="eyebrow"><span>'+S.sec+'</span>'+(S.kind?'<span class="kind">'+S.kind+'</span>':'')+'</div><h1>'+S.title+'</h1><div class="sbody">'+mark(S.body())+'</div>';
+  stage.classList.remove('enter');void stage.offsetWidth;stage.classList.add('enter');
+  if(S.mount)S.mount(stage.querySelector('.sbody'));
+  $('#jump').value=idx;$('#count').textContent=(idx+1)+' / '+SL.length;$('#prev').disabled=idx===0;$('#next').disabled=idx===SL.length-1;
+  [...$('#rail').children].forEach((b,i)=>{b.className=i<idx?'done':i===idx?'here':''});
+  document.title='Chapter 07 · Operations Research I';
+  updScore();
+}
+function go(i,push=true){idx=Math.max(0,Math.min(SL.length-1,i));if(push){try{history.replaceState(null,'','#slide-'+(idx+1))}catch(e){location.hash='slide-'+(idx+1)}}render();window.scrollTo({top:0})}
+SL.forEach((s,i)=>{$('#jump').add(new Option((i+1)+'. '+s.title,i));const b=document.createElement('button');b.title=(i+1)+'. '+s.title;b.setAttribute('aria-label','Slide '+(i+1)+': '+s.title);b.onclick=()=>go(i);$('#rail').appendChild(b)});
+$('#jump').onchange=e=>go(+e.target.value);$('#prev').onclick=()=>go(idx-1);$('#next').onclick=()=>go(idx+1);
+stage.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g)go(+g.dataset.go)});
+const fromHash=()=>{const m=/slide-(\d+)/.exec(location.hash);return m?+m[1]-1:0};
+window.addEventListener('hashchange',()=>{const i=fromHash();if(i!==idx)go(i,false)});
+/* overview */
+function openOv(){$('#ovCards').innerHTML=SL.map((s,i)=>'<button class="card'+(i===idx?' here':'')+'" data-i="'+i+'"><small>'+(i+1)+' · '+s.sec+'</small>'+s.title+(s.kind?'<br><span class="tag">'+s.kind+'</span>':'')+'</button>').join('');$('#ov').hidden=false;const h=$('#ovCards .here');if(h)h.focus()}
+const closeOv=()=>{$('#ov').hidden=true};
+$('#btnOv').onclick=openOv;$('#ovClose').onclick=closeOv;$('#ovCards').onclick=e=>{const c=e.target.closest('[data-i]');if(c){closeOv();go(+c.dataset.i)}};
+/* toggles */
+const setTerms=on=>{document.documentElement.classList.toggle('terms-on',on);$('#btnTerms').setAttribute('aria-pressed',on);store.set('terms',on)};
+const isDark=()=>document.documentElement.dataset.theme?document.documentElement.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;
+const setTheme=t=>{if(t)document.documentElement.dataset.theme=t;$('#btnTheme').textContent=isDark()?'Light theme':'Dark theme';$('#btnTheme').setAttribute('aria-pressed',isDark());if(t)store.set('theme',t)};
+$('#btnTerms').onclick=()=>setTerms(!document.documentElement.classList.contains('terms-on'));
+$('#btnTheme').onclick=()=>setTheme(isDark()?'light':'dark');
+const fs=()=>{try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{})}catch(e){}};
+$('#btnFs').onclick=fs;
+setTerms(!!store.get('terms',false));setTheme(store.get('theme',null));
+/* keys and swipe */
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&!$('#ov').hidden){closeOv();return}
+  if(/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)||e.metaKey||e.ctrlKey||e.altKey)return;
+  const k=e.key;
+  if(k==='ArrowRight'||k==='PageDown'){e.preventDefault();go(idx+1)}
+  else if(k==='ArrowLeft'||k==='PageUp'){e.preventDefault();go(idx-1)}
+  else if(k==='Home')go(0);else if(k==='End')go(SL.length-1);
+  else if(k==='o'||k==='O'){$('#ov').hidden?openOv():closeOv()}
+  else if(k==='t'||k==='T')$('#btnTerms').click();
+  else if(k==='f'||k==='F')fs();
+});
+let tx=null,ty=null;
+stage.addEventListener('touchstart',e=>{if(e.target.closest('.scroll,input,svg')){tx=null;return}tx=e.touches[0].clientX;ty=e.touches[0].clientY},{passive:true});
+stage.addEventListener('touchend',e=>{if(tx===null)return;const dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;if(Math.abs(dx)>70&&Math.abs(dy)<40)go(idx+(dx<0?1:-1));tx=null});
+go(fromHash(),false);
+</script>
+
+</body></html>

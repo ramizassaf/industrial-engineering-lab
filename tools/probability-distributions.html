@@ -1,0 +1,1259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><script>/*ie-lab prelude*/(function(){try{var P="ie-lab:probability-distributions:",S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem;function mine(o){return o===window.localStorage}
+S.getItem=function(a){return mine(this)?g.call(this,P+a):g.call(this,a)};
+S.setItem=function(a,b){return mine(this)?s.call(this,P+a,b):s.call(this,a,b)};
+S.removeItem=function(a){return mine(this)?r.call(this,P+a):r.call(this,a)}}catch(e){}
+window.__ieOk=function(v){var h=2166136261,t="ie-lab:"+v;for(var i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619)}return (h>>>0)===3003473204}})();</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Week 6: Probability Distributions for Business Simulation</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;600&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#16243b; --muted:#56657a; --navy:#1B3A6B; --steel:#e6ebf1; --paper:#f7f9fb; --card:#ffffff;
+  --yellow:#f2b705; --yellow-soft:#fff4cc; --teal:#0e7c7b; --red:#b83a2e; --green:#2a7d4f; --line:#cfd8e3;
+  --bar:#9fb0c4; --code-bg:#1d2a3d; --code-ink:#e9f0f7;
+  color-scheme: light;
+  box-sizing:border-box; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --ink:#e6edf6; --muted:#a6b3c4; --navy:#8fb3ec; --steel:#1c2635; --paper:#121a26; --card:#1a2433;
+    --yellow:#f5c431; --yellow-soft:#3a3218; --teal:#4cc1bf; --red:#ef7f73; --green:#6fcf97; --line:#2f3b4d;
+    --bar:#56677d; --code-bg:#0c121b; --code-ink:#e9f0f7; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"]{
+  --ink:#e6edf6; --muted:#a6b3c4; --navy:#8fb3ec; --steel:#1c2635; --paper:#121a26; --card:#1a2433;
+  --yellow:#f5c431; --yellow-soft:#3a3218; --teal:#4cc1bf; --red:#ef7f73; --green:#6fcf97; --line:#2f3b4d;
+  --bar:#56677d; --code-bg:#0c121b; --code-ink:#e9f0f7; color-scheme: dark;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--steel);color:var(--ink);font-family:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;overflow:hidden}
+#stage{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+#deck{width:1280px;height:720px;position:relative;transform-origin:center center}
+section.slide{position:absolute;inset:0;background:var(--paper);border-radius:6px;padding:46px 64px 60px;display:none;flex-direction:column;overflow:hidden;box-shadow:0 2px 0 var(--line)}
+section.slide.active{display:flex}
+.slide h1{font-size:44px;line-height:1.1;margin:0 0 6px;font-weight:700;color:var(--navy);letter-spacing:-0.01em}
+.slide h2{font-size:34px;line-height:1.15;margin:0 0 4px;font-weight:700;color:var(--navy)}
+.slide .lead{font-size:20px;color:var(--muted);margin:0 0 22px;max-width:62ch}
+.slide p,.slide li{font-size:20px;line-height:1.45}
+.slide ul{margin:6px 0;padding-left:24px}
+.slide li{margin:4px 0}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:28px;flex:1;min-height:0}
+.cols3{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.ex{background:var(--card);border-left:8px solid var(--yellow);border-radius:4px;padding:14px 18px;margin:0 0 12px}
+.ex .tag{font-size:14px;font-weight:600;color:var(--muted);margin-bottom:4px}
+.ex .q{font-size:19px;font-weight:600;margin:0 0 6px}
+.ex .a{font-size:18px;margin:0;color:var(--ink)}
+.ex .a b{color:var(--teal)}
+.box{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:16px 20px}
+.key{background:var(--navy);color:#fff;border-radius:6px;padding:16px 22px;font-size:21px;line-height:1.4}
+:root[data-theme="dark"] .key{color:#0c121b}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .key{color:#0c121b}}
+code,.f{font-family:"IBM Plex Mono",Consolas,monospace;font-size:17px;background:var(--code-bg);color:var(--code-ink);padding:2px 7px;border-radius:4px;white-space:nowrap}
+pre.f{display:block;white-space:pre;padding:12px 16px;font-size:16px;line-height:1.5;margin:6px 0}
+table.t{border-collapse:collapse;width:100%;font-size:17px}
+table.t th{background:var(--navy);color:#fff;text-align:left;padding:7px 10px;font-weight:600}
+:root[data-theme="dark"] table.t th{color:#0c121b}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) table.t th{color:#0c121b}}
+table.t td{padding:6px 10px;border-bottom:1px solid var(--line);background:var(--card)}
+table.t td.n{text-align:right;font-variant-numeric:tabular-nums}
+.big{font-size:64px;font-weight:700;color:var(--navy);line-height:1}
+.muted{color:var(--muted)}
+.good{color:var(--green);font-weight:600}.bad{color:var(--red);font-weight:600}
+details.ans{margin-top:6px}
+details.ans summary{cursor:pointer;font-weight:600;color:var(--teal);font-size:17px}
+details.ans div{font-size:18px;margin-top:4px}
+.title-slide{background:var(--navy)!important;color:#fff}
+.title-slide h1{color:#fff;font-size:60px;margin-top:40px}
+.title-slide .sub{font-size:24px;color:#d8e3f3;margin:10px 0 0;max-width:46ch}
+.title-slide .who{position:absolute;bottom:64px;left:64px;font-size:19px;color:#d8e3f3;line-height:1.5}
+.title-slide .stripe{position:absolute;left:0;right:0;bottom:0;height:22px;background:repeating-linear-gradient(-45deg,var(--yellow) 0 22px,#1d1d1d 22px 44px)}
+:root[data-theme="dark"] .title-slide,:root[data-theme="dark"] .title-slide h1{color:#0c121b}
+.sim{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:14px 18px;display:flex;flex-direction:column;gap:10px}
+.sim .row{display:flex;gap:12px;align-items:center;flex-wrap:wrap;font-size:18px}
+button.run{font:600 17px "IBM Plex Sans",sans-serif;background:var(--yellow);color:#1d1d1d;border:0;border-radius:4px;padding:9px 16px;cursor:pointer}
+button.run:focus-visible,details summary:focus-visible,#nav button:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.stat{font-size:28px;font-weight:700;color:var(--navy);font-variant-numeric:tabular-nums}
+.foot{position:absolute;left:64px;right:64px;bottom:18px;display:flex;justify-content:space-between;font-size:13px;color:var(--muted)}
+#nav{position:fixed;right:16px;bottom:calc(14px + env(safe-area-inset-bottom,0px));display:flex;gap:8px;z-index:5}
+#nav button{font:600 15px "IBM Plex Sans",sans-serif;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:4px;padding:7px 12px;cursor:pointer}
+#progress{position:fixed;left:0;top:env(safe-area-inset-top,0px);height:4px;background:var(--yellow);z-index:5;transition:width .25s}
+#notes{position:fixed;left:0;right:0;bottom:0;max-height:42vh;overflow:auto;background:var(--card);border-top:4px solid var(--yellow);padding:16px 24px calc(56px + env(safe-area-inset-bottom,0px));display:none;z-index:4;direction:rtl;text-align:right;font-family:"IBM Plex Sans Arabic","IBM Plex Sans",Tahoma,sans-serif;font-size:18px;line-height:1.8;white-space:pre-line}
+#notes.show{display:block}
+aside.note{display:none}
+svg text{font-family:"IBM Plex Sans",sans-serif}
+.xp{display:grid;grid-template-columns:720px 1fr;gap:22px;flex:1;min-height:0;align-items:start}
+.ctl{display:grid;grid-template-columns:150px 1fr 64px 26px;align-items:center;gap:8px;font-size:16px}
+.ctl label{font-weight:600}
+.ctl input[type=range]{width:100%;accent-color:var(--navy);height:28px}
+.ctl output{font-weight:700;font-variant-numeric:tabular-nums;color:var(--navy);text-align:right}
+.ctl .u{font-size:13px;color:var(--muted)}
+.ctl select{grid-column:2 / span 3;font:500 16px "IBM Plex Sans",sans-serif;padding:5px 6px;border:1px solid var(--line);border-radius:4px;background:var(--card);color:var(--ink)}
+.res{display:flex;justify-content:space-between;align-items:baseline;border-top:1px solid var(--line);padding-top:6px}
+.res .lbl{font-size:16px;color:var(--muted)}
+.stat.small{font-size:20px}
+code.live{display:block;white-space:normal;word-break:break-all;font-size:14px;padding:8px 10px}
+.ctl input[type=range]:focus-visible,.ctl select:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+@media (prefers-reduced-motion: reduce){#progress{transition:none}}
+</style>
+</head>
+<body>
+<div id="progress"></div>
+<div id="stage"><div id="deck">
+
+<!-- 1 -->
+<section class="slide title-slide" data-n="1">
+  <div style="font-size:20px;color:var(--yellow);font-weight:600">Week 6 · Evans Chapter 5</div>
+  <h1>Probability distributions:<br>the engine of business simulation</h1>
+  <p class="sub">How to describe uncertainty with a few numbers, check it against data, and turn it into random numbers that simulate a real plant.</p>
+  <div class="who">Dr. Ramiz Assaf<br>Business Simulation and Analytics (10886412) · An-Najah National University</div>
+  <div class="stripe"></div>
+  <aside class="note">الأسبوع السادس: التوزيعات الاحتمالية (الفصل الخامس من كتاب Evans).
+الفكرة الأساسية لهذا الأسبوع: المحاكاة تحتاج "محرّكاً"، وهذا المحرك هو التوزيع الاحتمالي.
+سنتعلم ثلاثة أشياء: كيف نصف عدم اليقين بأرقام قليلة، كيف نتحقق من التوزيع باستخدام البيانات، وكيف نحوله إلى أرقام عشوائية نحاكي بها المصنع.
+تذكير: الطلاب ضعاف في الإحصاء، لذلك كل فكرة يتبعها مثال من بيانات NajahSteel.
+للتنقل: الأسهم أو المسافة. لإظهار الملاحظات: حرف N.</aside>
+</section>
+
+<!-- 2 -->
+<section class="slide" data-n="2">
+  <h2>Why simulation needs probability</h2>
+  <p class="lead">Tomorrow is uncertain. A simulation replaces "we don't know" with many possible tomorrows, each drawn from the right distribution.</p>
+  <div class="cols3" style="margin-top:6px">
+    <div class="box"><div class="big">1</div><p><b>Look at the data</b><br>How many orders per day? How long does a repair take?</p></div>
+    <div class="box"><div class="big">2</div><p><b>Pick a distribution</b><br>Poisson for counts, normal for measurements, exponential for durations.</p></div>
+    <div class="box"><div class="big">3</div><p><b>Generate and decide</b><br>Excel draws random values; we repeat 1,000 times and read the risk.</p></div>
+  </div>
+  <div class="key" style="margin-top:22px">Today's question for NajahSteel: how much will machine repairs cost next month, and how sure can we be?</div>
+  <aside class="note">لماذا تحتاج المحاكاة إلى الاحتمالات؟ لأن الغد غير معروف. المحاكاة تستبدل "لا نعرف" بآلاف الاحتمالات الممكنة للغد، كل واحد منها مأخوذ من التوزيع المناسب.
+الوصفة ثلاث خطوات (هذا تسلسل فعلي لذلك نرقمه):
+1. ننظر إلى البيانات: كم طلبية في اليوم؟ كم تستغرق الصيانة؟
+2. نختار التوزيع: Poisson للعدّ، Normal للقياسات، Exponential للمدد الزمنية.
+3. نولد أرقاماً عشوائية ونقرر: نكرر 1000 مرة ونقرأ المخاطرة.
+سؤال اليوم الذي سنجيب عليه في آخر المحاضرة: كم ستكلف الصيانة الشهر القادم، وما مدى ثقتنا؟</aside>
+</section>
+
+<!-- 3 -->
+<section class="slide" data-n="3">
+  <h2>Our new dataset: NajahSteel daily operations, 2025</h2>
+  <p class="lead">File: Week06_NajahSteel_Operations_2025.xlsx. 250 working days (sheet Data) and 150 repairs (sheet Repairs).</p>
+  <table class="t">
+    <tr><th>Column</th><th>What it records</th><th>Kind of number</th></tr>
+    <tr><td>Orders</td><td>Customer orders received in a day</td><td>Count: 0, 1, 2, …</td></tr>
+    <tr><td>Breakdowns</td><td>Machine breakdowns in a day</td><td>Count</td></tr>
+    <tr><td>Defects_in_Sample_of_20</td><td>Bad coils in a daily sample of 20</td><td>Count from 0 to 20</td></tr>
+    <tr><td>Truck_Trip_min</td><td>Delivery trip time to the main customer</td><td>Measurement (minutes)</td></tr>
+    <tr><td>Coil_Weight_kg</td><td>Weight of a sampled coil (spec 1,150 to 1,250 kg)</td><td>Measurement (kg)</td></tr>
+    <tr><td>Supplier_Delay_days</td><td>Extra days a supplier arrived late</td><td>Measurement (days)</td></tr>
+    <tr><td>Repair_Hours (Repairs sheet)</td><td>How long each repair took</td><td>Duration (hours)</td></tr>
+  </table>
+  <aside class="note">مجموعة بيانات جديدة لهذا الأسبوع: عمليات NajahSteel اليومية في 2025.
+الملف فيه ورقتان: Data (250 يوم عمل من السبت إلى الخميس) و Repairs (150 عملية صيانة).
+كل عمود سنربطه بتوزيع مختلف:
+- الطلبيات والأعطال: أعداد (0، 1، 2...).
+- العيوب في عينة من 20: عدد من 0 إلى 20.
+- زمن رحلة الشاحنة ووزن اللفافة وتأخير المورد: قياسات.
+- مدة الصيانة: مدة زمنية.
+اطلب من الطلاب فتح الملف الآن ومتابعة الأمثلة معك في Excel.</aside>
+</section>
+
+<!-- 4 -->
+<section class="slide" data-n="4">
+  <h2>Probability is a number from 0 to 1</h2>
+  <p class="lead">0 means it never happens. 1 means it always happens. 0.25 means it happens about 1 time in 4.</p>
+  <svg viewBox="0 0 1150 120" width="1150" height="120" role="img" aria-label="Probability scale from 0 to 1">
+    <rect x="20" y="50" width="1100" height="14" rx="7" fill="var(--bar)"/>
+    <g font-size="17" fill="var(--ink)">
+      <circle cx="20" cy="57" r="10" fill="var(--navy)"/><text x="12" y="100" text-anchor="start">0: never</text>
+      <circle cx="61" cy="57" r="8" fill="var(--yellow)"/><text x="75" y="35" text-anchor="start">0.015: zero orders in a day</text>
+      <circle cx="516" cy="57" r="8" fill="var(--yellow)"/><text x="516" y="35" text-anchor="middle">0.456: at least one breakdown</text>
+      <circle cx="840" cy="57" r="8" fill="var(--yellow)"/><text x="840" y="100" text-anchor="middle">0.76: at most 1 defect in 20</text>
+      <circle cx="1120" cy="57" r="10" fill="var(--navy)"/><text x="1135" y="100" text-anchor="end">1: always</text>
+    </g>
+  </svg>
+  <div class="cols3" style="margin-top:14px">
+    <div class="box"><p><b>From data</b> (relative frequency)<br>days it happened ÷ all days</p></div>
+    <div class="box"><p><b>From logic</b> (classical)<br>a fair die: each face 1/6</p></div>
+    <div class="box"><p><b>From an expert</b> (subjective)<br>"I think there is a 70% chance the new client signs"</p></div>
+  </div>
+  <aside class="note">الاحتمال رقم بين صفر وواحد. صفر: لا يحدث أبداً. واحد: يحدث دائماً. 0.25: يحدث تقريباً مرة من كل 4.
+أمثلة على المسطرة من بياناتنا: يوم بدون طلبيات (0.015)، يوم فيه عطل واحد على الأقل (0.456)، عيب واحد على الأكثر في عينة من 20 (0.76).
+ثلاثة مصادر للاحتمال:
+1. من البيانات: عدد الأيام التي حدث فيها ÷ كل الأيام. هذا ما نستخدمه أكثر في الأعمال.
+2. من المنطق: حجر النرد العادل، كل وجه 1/6.
+3. من الخبير: تقدير شخصي، مثل "احتمال توقيع العميل الجديد 70%".</aside>
+</section>
+
+<!-- 5 -->
+<section class="slide" data-n="5">
+  <h2>Probabilities straight from the data</h2>
+  <p class="lead">Count the days it happened, divide by 250. In Excel: <code>=COUNTIF(range, condition)/250</code></p>
+  <div class="cols">
+    <div>
+      <div class="ex"><div class="tag">Example 1</div><p class="q">How likely is a busy day with 6 or more orders?</p><p class="a"><code>=COUNTIF(C2:C251,"&gt;=6")/250</code> = 58/250 = <b>0.232</b></p></div>
+      <div class="ex"><div class="tag">Example 2</div><p class="q">How likely is a day with zero orders?</p><p class="a">5/250 = <b>0.02</b>: rare, about 1 day in 50.</p></div>
+    </div>
+    <div>
+      <div class="ex"><div class="tag">Example 3</div><p class="q">How likely is a truck trip longer than 50 minutes?</p><p class="a"><code>=COUNTIF(F2:F251,"&gt;50")/250</code> = 47/250 = <b>0.188</b></p></div>
+      <div class="ex"><div class="tag">Example 4</div><p class="q">How likely is a supplier less than 3 days late?</p><p class="a">47/250 = <b>0.188</b>: so about 81% of deliveries are 3+ days late.</p></div>
+    </div>
+  </div>
+  <aside class="note">أسهل طريقة لحساب الاحتمال: عدّ الأيام التي حدث فيها الشيء واقسم على 250. في Excel نستخدم COUNTIF.
+المثال 1: يوم مزدحم (6 طلبيات أو أكثر): 58 يوماً من 250 = 0.232، أي تقريباً يوم من كل 4.
+المثال 2: يوم بدون طلبيات: 5 أيام فقط = 0.02، نادر جداً.
+المثال 3: رحلة شاحنة أطول من 50 دقيقة: 47 يوماً = 0.188.
+المثال 4: تأخير المورد أقل من 3 أيام: 0.188، إذن حوالي 81% من التوريدات تتأخر 3 أيام أو أكثر.
+نشاط: اطلب من الطلاب كتابة المعادلات في Excel بأنفسهم ومطابقة النتائج.</aside>
+</section>
+
+<!-- 6 -->
+<section class="slide" data-n="6">
+  <h2>Three simple rules</h2>
+  <p class="lead">From the data: 58 busy days (6+ orders), 114 days with a breakdown, 27 days with both.</p>
+  <div class="cols3">
+    <div class="ex"><div class="tag">Rule 1: not</div><p class="q">P(not A) = 1 − P(A)</p><p class="a">P(no breakdown) = 1 − 114/250 = <b>0.544</b></p></div>
+    <div class="ex"><div class="tag">Rule 2: or</div><p class="q">P(A or B) = P(A) + P(B) − P(both)</p><p class="a">(58 + 114 − 27)/250 = 145/250 = <b>0.58</b><br><span class="muted">Subtract "both" so you don't count those days twice.</span></p></div>
+    <div class="ex"><div class="tag">Rule 3: and</div><p class="q">If independent: P(A and B) = P(A) × P(B)</p><p class="a">0.232 × 0.456 = 0.106. Data: 27/250 = <b>0.108</b>. Close, so orders and breakdowns look independent.</p></div>
+  </div>
+  <div class="key" style="margin-top:18px">Simulation uses Rule 3 all the time: we draw orders and breakdowns separately because they don't affect each other.</div>
+  <aside class="note">ثلاث قواعد بسيطة فقط:
+1. "ليس": احتمال عدم حدوث الشيء = 1 ناقص احتمال حدوثه. احتمال يوم بدون عطل = 0.544.
+2. "أو": نجمع الاحتمالين ونطرح المشترك حتى لا نعد الأيام مرتين. يوم مزدحم أو فيه عطل = 145/250 = 0.58.
+3. "و" للأحداث المستقلة: نضرب الاحتمالين. 0.232 × 0.456 = 0.106، والبيانات تعطي 0.108، قريب جداً، إذن الطلبيات والأعطال تبدو مستقلة.
+الربط بالمحاكاة: لأنها مستقلة، نولد الطلبيات والأعطال كل واحد لوحده في نموذج المحاكاة.</aside>
+</section>
+
+<!-- 7 -->
+<section class="slide" data-n="7">
+  <h2>Random variables: two kinds</h2>
+  <p class="lead">A random variable is a number whose value we only learn when it happens.</p>
+  <div class="cols">
+    <div class="box">
+      <p style="font-size:24px;font-weight:700;color:var(--navy);margin:0 0 6px">Discrete: you count it</p>
+      <p>0, 1, 2, 3 … no values in between.</p>
+      <ul><li>Orders per day</li><li>Breakdowns per day</li><li>Defects in a sample of 20</li></ul>
+      <p class="muted">You can ask: P(exactly 4 orders)?</p>
+    </div>
+    <div class="box">
+      <p style="font-size:24px;font-weight:700;color:var(--teal);margin:0 0 6px">Continuous: you measure it</p>
+      <p>Any value in a range: 44.7, 44.73, 44.731 …</p>
+      <ul><li>Truck trip time</li><li>Coil weight</li><li>Repair hours, supplier delay</li></ul>
+      <p class="muted">You ask ranges: P(trip between 40 and 50 min)?</p>
+    </div>
+  </div>
+  <aside class="note">المتغير العشوائي: رقم لا نعرف قيمته إلا عندما يحدث.
+نوعان:
+- منفصل (Discrete): نعده عداً: 0، 1، 2، 3، ولا توجد قيم بينها. أمثلة: الطلبيات، الأعطال، العيوب. نسأل: ما احتمال 4 طلبيات بالضبط؟
+- متصل (Continuous): نقيسه قياساً، وقد يأخذ أي قيمة: 44.7، 44.73... أمثلة: زمن الرحلة، الوزن، مدة الصيانة، التأخير. نسأل عن مدى: ما احتمال أن تكون الرحلة بين 40 و 50 دقيقة؟
+هذا التمييز يحدد أي توزيع نختار.</aside>
+</section>
+
+<!-- 8 -->
+<section class="slide" data-n="8">
+  <h2>A distribution is a table of chances</h2>
+  <p class="lead">Count how often each value of Orders happened. Divide by 250. That table is the distribution.</p>
+  <div class="cols" style="grid-template-columns:1.35fr 1fr">
+    <svg id="ordersChart" viewBox="0 0 640 380" width="640" height="380" role="img" aria-label="Bar chart of days by number of orders"></svg>
+    <div>
+      <table class="t">
+        <tr><th>Orders</th><th>Days</th><th>Probability</th></tr>
+        <tr><td>2</td><td class="n">33</td><td class="n">0.132</td></tr>
+        <tr><td>3</td><td class="n">49</td><td class="n">0.196</td></tr>
+        <tr><td>4</td><td class="n">44</td><td class="n">0.176</td></tr>
+        <tr><td>5</td><td class="n">41</td><td class="n">0.164</td></tr>
+        <tr><td>…</td><td class="n">…</td><td class="n">…</td></tr>
+        <tr><td><b>All</b></td><td class="n"><b>250</b></td><td class="n"><b>1.000</b></td></tr>
+      </table>
+      <p style="font-size:18px">Excel: a PivotTable with Orders in rows and Count of Day in values, then "% of grand total".</p>
+    </div>
+  </div>
+  <aside class="note">التوزيع ببساطة جدول احتمالات: لكل قيمة ممكنة، ما احتمالها؟
+نعدّ كم يوماً حدثت كل قيمة للطلبيات ونقسم على 250. مثلاً: 3 طلبيات حدثت في 49 يوماً، احتمالها 0.196.
+مجموع الاحتمالات دائماً = 1.
+في Excel: جدول محوري، الطلبيات في الصفوف، وعدد الأيام في القيم، ثم "نسبة من الإجمالي".
+الرسم: معظم الأيام بين 2 و 6 طلبيات، وقليلة جداً فوق 8. هذا شكل توزيع Poisson الذي سنراه بعد قليل.</aside>
+</section>
+
+<!-- 9 -->
+<section class="slide" data-n="9">
+  <h2>Expected value: the long-run average</h2>
+  <p class="lead">Multiply each value by its probability, then add. <code>=SUMPRODUCT(values, probabilities)</code></p>
+  <div class="cols">
+    <div>
+      <div class="ex"><div class="tag">Example 1</div><p class="q">Expected orders per day</p><p class="a">0×0.020 + 1×0.080 + 2×0.132 + … = <b>4.07 orders</b>. Same as =AVERAGE(Orders).</p></div>
+      <div class="ex"><div class="tag">Example 2</div><p class="q">Expected breakdowns in a 26-day month</p><p class="a">0.6 per day × 26 days = <b>15.6 breakdowns</b></p></div>
+    </div>
+    <div>
+      <div class="ex"><div class="tag">Example 3: a business decision</div><p class="q">A rush order pays $900 if delivered on time, and costs a $300 penalty if late. Trips over 55 min are late (P = 0.04).</p><p class="a">EV = 0.96 × 900 + 0.04 × (−300) = <b>$852</b> per rush order. Accept the rush orders.</p></div>
+    </div>
+  </div>
+  <div class="key">Expected value is what one simulation run is "aiming at". A good simulation's average should land close to it.</div>
+  <aside class="note">القيمة المتوقعة: المتوسط على المدى الطويل. نضرب كل قيمة في احتمالها ثم نجمع. في Excel: SUMPRODUCT.
+المثال 1: الطلبيات المتوقعة يومياً = 4.07، وهو نفس متوسط العمود.
+المثال 2: الأعطال المتوقعة في شهر من 26 يوم عمل = 0.6 × 26 = 15.6 عطلاً.
+المثال 3 (قرار أعمال): طلبية مستعجلة تعطي 900 دولار إذا وصلت في الموعد، وغرامة 300 دولار إذا تأخرت (احتمال التأخير 4%). القيمة المتوقعة = 852 دولاراً، إذن نقبل الطلبيات المستعجلة.
+الربط بالمحاكاة: متوسط نتائج المحاكاة يجب أن يقترب من القيمة المتوقعة، وهذه طريقة للتحقق من صحة النموذج.</aside>
+</section>
+
+<!-- 10 -->
+<section class="slide" data-n="10">
+  <h2>Try it: why a simulation needs many runs</h2>
+  <p class="lead">A fair die has an expected value of 3.5. Roll it a few times and the average jumps around. Roll it 1,000 times and it settles.</p>
+  <div class="cols" style="grid-template-columns:1.4fr 1fr">
+    <svg id="dieChart" viewBox="0 0 680 330" width="680" height="330" role="img" aria-label="Running average of die rolls"></svg>
+    <div class="sim">
+      <div class="row"><button class="run" data-roll="10">Roll 10 times</button><button class="run" data-roll="100">Roll 100</button><button class="run" data-roll="1000">Roll 1,000</button></div>
+      <div class="row">Rolls so far: <span class="stat" id="dieN">0</span></div>
+      <div class="row">Average: <span class="stat" id="dieAvg">–</span></div>
+      <div class="row muted" style="font-size:16px">Each click adds more rolls to the average.</div>
+      <div class="row"><button class="run" id="dieReset" style="background:var(--steel);color:var(--ink)">Start again</button></div>
+    </div>
+  </div>
+  <aside class="note">تجربة حية: لماذا تحتاج المحاكاة إلى تشغيلات كثيرة؟
+حجر النرد العادل قيمته المتوقعة 3.5. اضغط "Roll 10": المتوسط يقفز بعيداً. اضغط "Roll 1,000" عدة مرات: المتوسط يستقر قرب 3.5.
+هذا هو قانون الأعداد الكبيرة: كلما زاد عدد التجارب اقترب المتوسط من القيمة المتوقعة.
+الرسالة للمحاكاة: تشغيل واحد لا يكفي أبداً لاتخاذ قرار. نحتاج مئات أو آلاف التشغيلات.
+اطلب من الطلاب توقع المتوسط قبل كل ضغطة.</aside>
+</section>
+
+<!-- 11 -->
+<section class="slide" data-n="11">
+  <h2>Binomial: how many "bad ones" in n tries?</h2>
+  <p class="lead">Use it when you have <b>n</b> separate tries, each is a yes or no, and each has the same chance <b>p</b>.</p>
+  <div class="cols">
+    <div>
+      <div class="box" style="margin-bottom:12px"><p style="margin:0">NajahSteel checks <b>n = 20</b> coils a day. A coil is defective with <b>p = 0.05</b> (from the data: 0.988 defects ÷ 20).</p></div>
+      <div class="ex"><div class="tag">Example 1</div><p class="q">P(no defects)</p><p class="a"><code>=BINOM.DIST(0,20,0.05,FALSE)</code> = <b>0.358</b></p></div>
+      <div class="ex"><div class="tag">Example 2</div><p class="q">P(at most 1 defect)</p><p class="a"><code>=BINOM.DIST(1,20,0.05,TRUE)</code> = <b>0.736</b></p></div>
+      <div class="ex"><div class="tag">Example 3</div><p class="q">P(3 or more defects)</p><p class="a"><code>=1-BINOM.DIST(2,20,0.05,TRUE)</code> = <b>0.075</b></p></div>
+    </div>
+    <div>
+      <table class="t">
+        <tr><th>Question</th><th>Model</th><th>Data (250 days)</th></tr>
+        <tr><td>No defects</td><td class="n">0.358</td><td class="n">0.324</td></tr>
+        <tr><td>At most 1</td><td class="n">0.736</td><td class="n">0.760</td></tr>
+        <tr><td>3 or more</td><td class="n">0.075</td><td class="n">0.064</td></tr>
+      </table>
+      <p style="font-size:18px">FALSE = exactly this number. TRUE = this number or fewer ("cumulative").</p>
+      <p class="good" style="font-size:19px">The model is close to the data: binomial is a good choice.</p>
+    </div>
+  </div>
+  <aside class="note">توزيع ذي الحدين (Binomial): كم "سيئاً" في n محاولة؟
+شروطه بالعربي البسيط: عدد محاولات ثابت n، كل محاولة نتيجتها نعم أو لا، ونفس الاحتمال p في كل مرة.
+في NajahSteel: نفحص 20 لفافة يومياً، واحتمال العيب 5% (من البيانات: متوسط العيوب 0.988 ÷ 20).
+الأمثلة:
+1. لا عيوب: BINOM.DIST(0,20,0.05,FALSE) = 0.358.
+2. عيب واحد على الأكثر: نفس الدالة مع TRUE = 0.736.
+3. ثلاثة أو أكثر: 1 ناقص احتمال 2 أو أقل = 0.075.
+FALSE تعني "بالضبط هذا العدد"، و TRUE تعني "هذا العدد أو أقل" (تراكمي). هذا أكثر خطأ شائع عند الطلاب.
+المقارنة مع البيانات: الأرقام متقاربة، إذن التوزيع مناسب.</aside>
+</section>
+
+
+<section class="slide">
+  <h2>Play with it: the binomial</h2>
+  <p class="lead">Move the sliders. Watch how the shape changes when you test more coils (n) or when the supplier gets worse (p).</p>
+  <div class="xp">
+    <svg id="bxChart" viewBox="0 0 720 400" width="720" height="400" role="img" aria-label="Play with it: the binomial"></svg>
+    <div class="sim">
+      <div class="ctl"><label for="bxN">Coils tested, n</label><input type="range" id="bxN" min="5" max="50" step="1" value="20"><output id="bxNV"></output><span class="u"></span></div>
+      <div class="ctl"><label for="bxP">Defect rate, p</label><input type="range" id="bxP" min="0" max="0.3" step="0.01" value="0.05"><output id="bxPV"></output><span class="u"></span></div>
+      <div class="ctl"><label for="bxK">k defects</label><input type="range" id="bxK" min="0" max="50" step="1" value="1"><output id="bxKV"></output><span class="u"></span></div>
+      <div class="ctl"><label for="bxM">Question</label><select id="bxM"><option value="eq">exactly k</option><option value="le" selected>k or fewer</option><option value="ge">k or more</option></select></div>
+      <div class="res"><span class="lbl">Probability</span><span class="stat" id="bxOut"></span></div>
+      <div class="res"><span class="lbl">Average defects (n × p)</span><span class="stat small" id="bxMean"></span></div>
+      <code class="live" id="bxF"></code>
+    </div>
+  </div>
+  <aside class="note">جرّب بنفسك: توزيع ذي الحدين.
+حرّك المنزلقات وراقب الشكل:
+- عندما نزيد عدد اللفائف المفحوصة n، يتحرك التوزيع لليمين ويتسع.
+- عندما يسوء المورد (p تزيد)، يتحرك التوزيع لليمين أيضاً.
+- الأعمدة الصفراء = الحالات المشمولة في السؤال (بالضبط، أو أقل، أو أكثر).
+- معادلة Excel تتغير مباشرة مع المنزلقات، اطلب من الطلاب كتابتها ومطابقة النتيجة.
+أسئلة للصف:
+1. ثبّت n = 20 و k = 1 (أو أقل)، وارفع p من 0.02 إلى 0.10. ماذا يحدث لاحتمال القبول؟ (ينخفض من 0.94 إلى 0.39).
+2. اجعل p = 0.05 وغيّر n من 10 إلى 50. أين يقع المتوسط؟ (n × p).</aside>
+</section>
+
+<!-- 12 -->
+<section class="slide" data-n="12">
+  <h2>Binomial at work: should we accept this lot?</h2>
+  <p class="lead">Rule at receiving: test 20 coils from a supplier's lot. Accept the lot if <b>1 or fewer</b> are defective.</p>
+  <table class="t" style="max-width:900px">
+    <tr><th>True defect rate of the lot</th><th>P(accept) = BINOM.DIST(1, 20, p, TRUE)</th><th>What it means</th></tr>
+    <tr><td>2% (good supplier)</td><td class="n">0.940</td><td>Good lots pass 94% of the time</td></tr>
+    <tr><td>5% (our average)</td><td class="n">0.736</td><td>About 1 in 4 average lots is rejected</td></tr>
+    <tr><td>10% (bad supplier)</td><td class="n">0.392</td><td class="bad">A bad lot still passes 39% of the time</td></tr>
+  </table>
+  <div class="cols" style="margin-top:18px">
+    <div class="ex"><div class="tag">Your turn</div><p class="q">What if we accept only with 0 defects? Find P(accept) for a 10% lot.</p><details class="ans"><summary>Show answer</summary><div><code>=BINOM.DIST(0,20,0.1,FALSE)</code> = 0.122. Stricter rule, fewer bad lots pass, but more good lots fail too.</div></details></div>
+    <div class="key">One formula answers a real quality question: how risky is our sampling rule?</div>
+  </div>
+  <aside class="note">تطبيق عملي: خطة قبول الدفعات (Acceptance Sampling).
+القاعدة: نفحص 20 لفافة من دفعة المورد، ونقبل الدفعة إذا كان فيها عيب واحد أو أقل.
+النتائج:
+- مورد جيد (2% عيوب): تُقبل 94% من الوقت.
+- متوسط (5%): تُرفض حوالي دفعة من كل 4.
+- مورد سيئ (10%): الدفعة السيئة تمر 39% من الوقت! هذه مخاطرة كبيرة.
+سؤال للطلاب: ماذا لو قبلنا فقط بصفر عيوب؟ الجواب 0.122 لدفعة 10%. القاعدة الأشد تقلل مرور الدفعات السيئة، لكنها ترفض دفعات جيدة أكثر. هذا توازن بين مخاطرة المنتج والمستهلك.</aside>
+</section>
+
+
+<section class="slide">
+  <h2>Play with it: how strict should our sampling rule be?</h2>
+  <p class="lead">Each curve point is P(accept the lot) for a supplier with that defect rate. A good rule passes good lots (left) and stops bad lots (right).</p>
+  <div class="xp">
+    <svg id="ocChart" viewBox="0 0 720 400" width="720" height="400" role="img" aria-label="Play with it: how strict should our sampling rule be?"></svg>
+    <div class="sim">
+      <div class="ctl"><label for="ocN">Coils tested, n</label><input type="range" id="ocN" min="5" max="100" step="1" value="20"><output id="ocNV"></output><span class="u"></span></div>
+      <div class="ctl"><label for="ocC">Accept if defects ≤ c</label><input type="range" id="ocC" min="0" max="5" step="1" value="1"><output id="ocCV"></output><span class="u"></span></div>
+      <div class="res"><span class="lbl">Good lot (2%) passes</span><span class="stat" id="ocGood"></span></div>
+      <div class="res"><span class="lbl">Bad lot (10%) passes</span><span class="stat" id="ocBad"></span></div>
+      <code class="live" id="ocF"></code>
+    </div>
+  </div>
+  <aside class="note">خطة القبول: ما مدى صرامة قاعدة الفحص؟
+المنحنى يسمى منحنى خصائص التشغيل (OC curve): لكل نسبة عيوب في الدفعة، ما احتمال قبولها؟
+القاعدة الجيدة: تقبل الدفعات الجيدة (يسار المنحنى، نسبة عيوب 2%) وترفض الدفعات السيئة (يمين المنحنى، 10%).
+جرّب:
+- زيادة n (فحص لفائف أكثر): المنحنى يصبح أكثر انحداراً، أي تمييز أفضل بين الجيد والسيئ، لكن الفحص أغلى.
+- تقليل c إلى 0: الدفعات السيئة تمر أقل، لكن الدفعات الجيدة ترفض أكثر.
+سؤال للصف: جد خطة تمرر الدفعة الجيدة 90% على الأقل وتوقف الدفعة السيئة (تمر أقل من 10%). الحل: n = 70 و c = 3 (الجيدة تمر 95%، والسيئة 7%). مع n = 60 و c = 2 الجيدة تمر 88% فقط.</aside>
+</section>
+
+<!-- 13 -->
+<section class="slide" data-n="13">
+  <h2>Poisson: how many events in a period?</h2>
+  <p class="lead">Use it for counts of things that arrive randomly: orders per day, breakdowns per day, calls per hour. One number describes it: <b>λ (lambda) = the average</b>.</p>
+  <div class="cols">
+    <div>
+      <div class="box" style="margin-bottom:12px"><p style="margin:0">Orders: λ = <code>=AVERAGE(C2:C251)</code> = 4.07, use <b>4.1</b>.</p></div>
+      <div class="ex"><div class="tag">Example 1</div><p class="q">P(exactly 4 orders)</p><p class="a"><code>=POISSON.DIST(4,4.1,FALSE)</code> = <b>0.195</b> (data 0.176)</p></div>
+      <div class="ex"><div class="tag">Example 2</div><p class="q">P(2 or fewer orders: a slow day)</p><p class="a"><code>=POISSON.DIST(2,4.1,TRUE)</code> = <b>0.224</b> (data 0.232)</p></div>
+      <div class="ex"><div class="tag">Example 3</div><p class="q">P(no breakdown today), λ = 0.6</p><p class="a"><code>=POISSON.DIST(0,0.6,FALSE)</code> = <b>0.549</b> (data 0.544)</p></div>
+    </div>
+    <div>
+      <p style="font-size:19px;margin-top:0">Quick check that Poisson fits: the mean and the variance should be about equal.</p>
+      <table class="t"><tr><th>Orders</th><th>Value</th></tr><tr><td>Mean</td><td class="n">4.07</td></tr><tr><td>Variance (=VAR.S)</td><td class="n">4.26</td></tr></table>
+      <p class="good" style="font-size:19px">4.07 ≈ 4.26: Poisson is a good choice.</p>
+      <div class="ex" style="margin-top:10px"><div class="tag">Your turn</div><p class="q">P(2 or more breakdowns in a day)?</p><details class="ans"><summary>Show answer</summary><div><code>=1-POISSON.DIST(1,0.6,TRUE)</code> = 0.122, about 3 days a month.</div></details></div>
+    </div>
+  </div>
+  <aside class="note">توزيع Poisson: كم حدثاً في فترة زمنية؟
+نستخدمه للأعداد التي تصل عشوائياً: طلبيات في اليوم، أعطال في اليوم، مكالمات في الساعة.
+رقم واحد يكفي لوصفه: λ (لامدا) = المتوسط. من البيانات: متوسط الطلبيات 4.07، نستخدم 4.1.
+الأمثلة:
+1. 4 طلبيات بالضبط: 0.195 (البيانات 0.176).
+2. يوم هادئ (طلبيتان أو أقل): 0.224 (البيانات 0.232).
+3. لا أعطال اليوم (λ = 0.6): 0.549 (البيانات 0.544).
+اختبار سريع لملاءمة Poisson: المتوسط والتباين يجب أن يكونا متقاربين: 4.07 و 4.26، متقاربان.
+تمرين: احتمال عطلين أو أكثر في يوم = 0.122، أي حوالي 3 أيام في الشهر.</aside>
+</section>
+
+
+<section class="slide">
+  <h2>Play with it: the Poisson</h2>
+  <p class="lead">One slider controls everything: λ, the average count. Watch the peak move and the shape spread as λ grows.</p>
+  <div class="xp">
+    <svg id="pxChart" viewBox="0 0 720 400" width="720" height="400" role="img" aria-label="Play with it: the Poisson"></svg>
+    <div class="sim">
+      <div class="ctl"><label for="pxL">Average per day, λ</label><input type="range" id="pxL" min="0.2" max="15" step="0.1" value="4.1"><output id="pxLV"></output><span class="u"></span></div>
+      <div class="ctl"><label for="pxK">k events</label><input type="range" id="pxK" min="0" max="30" step="1" value="6"><output id="pxKV"></output><span class="u"></span></div>
+      <div class="ctl"><label for="pxM">Question</label><select id="pxM"><option value="eq">exactly k</option><option value="le" selected>k or fewer</option><option value="ge">k or more</option></select></div>
+      <div class="res"><span class="lbl">Probability</span><span class="stat" id="pxOut"></span></div>
+      <div class="res"><span class="lbl">Mean = variance</span><span class="stat small" id="pxMean"></span></div>
+      <code class="live" id="pxF"></code>
+    </div>
+  </div>
+  <aside class="note">جرّب بنفسك: توزيع Poisson.
+منزلق واحد يتحكم بكل شيء: λ (المتوسط).
+- λ صغيرة (مثل الأعطال 0.6): معظم الأيام صفر أو واحد، والشكل مائل بقوة.
+- λ كبيرة (مثل 12): الشكل يقترب من الجرس ويتسع.
+- المتوسط = التباين = λ دائماً في Poisson.
+أسئلة للصف:
+1. λ = 0.6 و "k أو أقل" و k = 0: احتمال يوم بدون أعطال = 0.549.
+2. λ = 4.1 و "k أو أكثر" و k = 6: احتمال يوم مزدحم = 0.231.
+3. ماذا يحدث لاحتمال "6 أو أكثر" إذا زاد المتوسط إلى 5 طلبيات يومياً بعد حملة تسويقية؟ (يرتفع إلى 0.38).</aside>
+</section>
+
+<!-- 14 -->
+<section class="slide" data-n="14">
+  <h2>Poisson at work: how much capacity do we need?</h2>
+  <p class="lead">The order desk can process 5 orders a day. Extra orders are lost to competitors.</p>
+  <div class="cols">
+    <div>
+      <table class="t">
+        <tr><th>Daily capacity</th><th>P(more orders than capacity)</th><th>Days per year (250)</th></tr>
+        <tr><td>5</td><td class="n">0.231</td><td class="n">58</td></tr>
+        <tr><td>6</td><td class="n">0.121</td><td class="n">30</td></tr>
+        <tr><td>7</td><td class="n">0.057</td><td class="n">14</td></tr>
+        <tr><td>8</td><td class="n">0.025</td><td class="n">6</td></tr>
+      </table>
+      <p style="font-size:18px">Formula for capacity c: <code>=1-POISSON.DIST(c,4.1,TRUE)</code></p>
+    </div>
+    <div>
+      <div class="ex"><div class="tag">Decision</div><p class="q">Management wants overflow on fewer than 5% of days.</p><p class="a">Capacity 7 gives 5.7%: not enough. Capacity <b>8</b> gives 2.5%: meets the target.</p></div>
+      <div class="ex"><div class="tag">Expected lost orders at capacity 5</div><p class="q">On average, how many orders do we lose per day?</p><p class="a"><b>0.45 orders a day</b>, about 112 a year. The order-desk simulator later in the deck shows this happening.</p></div>
+    </div>
+  </div>
+  <aside class="note">تطبيق: تخطيط الطاقة الاستيعابية.
+قسم الطلبيات يعالج 5 طلبيات يومياً، والطلبيات الزائدة تذهب للمنافسين.
+الجدول: احتمال تجاوز الطاقة لكل مستوى:
+- 5: 23% من الأيام (58 يوماً في السنة).
+- 6: 12%.
+- 7: 5.7%.
+- 8: 2.5%.
+القرار: الإدارة تريد أقل من 5% من الأيام. الطاقة 7 لا تكفي (5.7%)، والطاقة 8 تحقق الهدف.
+الطلبيات المفقودة المتوقعة بطاقة 5: حوالي 0.45 طلبية يومياً، أي 112 طلبية في السنة. سنرى ذلك يحدث في محاكي قسم الطلبيات لاحقاً.</aside>
+</section>
+
+
+<section class="slide">
+  <h2>Play with it: capacity versus demand</h2>
+  <p class="lead">Red bars are orders above capacity: lost sales. Raise demand or lower capacity and watch the risk grow.</p>
+  <div class="xp">
+    <svg id="cxChart" viewBox="0 0 720 400" width="720" height="400" role="img" aria-label="Play with it: capacity versus demand"></svg>
+    <div class="sim">
+      <div class="ctl"><label for="cxL">Average orders per day, λ</label><input type="range" id="cxL" min="1" max="10" step="0.1" value="4.1"><output id="cxLV"></output><span class="u"></span></div>
+      <div class="ctl"><label for="cxC">Daily capacity</label><input type="range" id="cxC" min="1" max="15" step="1" value="5"><output id="cxCV"></output><span class="u"></span></div>
+      <div class="res"><span class="lbl">Days with overflow</span><span class="stat" id="cxP"></span></div>
+      <div class="res"><span class="lbl">Per year (250 days)</span><span class="stat small" id="cxY"></span></div>
+      <div class="res"><span class="lbl">Lost orders per day</span><span class="stat small" id="cxL2"></span></div>
+      <code class="live" id="cxF"></code>
+    </div>
+  </div>
+  <aside class="note">تجربة إدارية: الطاقة الاستيعابية مقابل الطلب.
+الأعمدة الحمراء: الطلبيات الزائدة عن الطاقة، أي مبيعات ضائعة.
+المخرجات: نسبة الأيام التي يتجاوز فيها الطلب الطاقة، عدد هذه الأيام في السنة، ومتوسط الطلبيات المفقودة يومياً.
+أسئلة للصف:
+1. الطلب 4.1 والطاقة 5: 23% من الأيام، وحوالي 0.45 طلبية مفقودة يومياً.
+2. حملة تسويقية رفعت الطلب إلى 6 يومياً: ما الطاقة اللازمة ليبقى التجاوز تحت 5%؟ (حوالي 10).
+3. ناقش: كل طلبية تربح 500 دولار وكل موظف إضافي يكلف 60 دولار يومياً ويضيف طلبية واحدة للطاقة. هل يستحق؟
+هذا هو منطق المحاكاة: نغير المدخلات ونرى أثرها على المخاطرة.</aside>
+</section>
+
+<!-- 15 -->
+<section class="slide" data-n="15">
+  <h2>Continuous variables: probability is an area</h2>
+  <p class="lead">For measurements we never ask "exactly 45.000 minutes" (that probability is 0). We ask for a range, and the answer is the area under the curve.</p>
+  <svg id="areaChart" viewBox="0 0 1150 330" width="1150" height="330" role="img" aria-label="Normal curve with the area between 40 and 50 minutes shaded"></svg>
+  <p style="font-size:20px;margin:6px 0 0">Shaded area: P(truck trip between 40 and 50 minutes) = <b>0.595</b>. In the data: 150 of 250 trips = <b>0.600</b>.</p>
+  <aside class="note">المتغيرات المتصلة: الاحتمال مساحة.
+للقياسات لا نسأل "45.000 دقيقة بالضبط"، فاحتمالها صفر لأن هناك قيماً لا نهائية. نسأل عن مدى، والجواب هو المساحة تحت المنحنى.
+الرسم: منحنى زمن رحلة الشاحنة، والمساحة المظللة بين 40 و 50 دقيقة = 0.595. في البيانات: 150 رحلة من 250 = 0.60. تطابق ممتاز.
+الطلاب الضعاف: ركز على فكرة "المساحة = الاحتمال" ومجموع المساحة كلها = 1.</aside>
+</section>
+
+<!-- 16 -->
+<section class="slide" data-n="16">
+  <h2>Uniform: every value in a range is equally likely</h2>
+  <p class="lead">Use it when you only know the minimum and maximum, and nothing is more likely than anything else.</p>
+  <div class="cols">
+    <div>
+      <svg viewBox="0 0 560 260" width="560" height="260" role="img" aria-label="Uniform distribution from 2 to 6 days with the part above 5 shaded">
+        <line x1="40" y1="210" x2="540" y2="210" stroke="var(--muted)"/>
+        <rect x="90" y="80" width="400" height="130" fill="var(--bar)"/>
+        <rect x="390" y="80" width="100" height="130" fill="var(--yellow)"/>
+        <g font-size="16" fill="var(--ink)"><text x="90" y="234" text-anchor="middle">2</text><text x="190" y="234" text-anchor="middle">3</text><text x="290" y="234" text-anchor="middle">4</text><text x="390" y="234" text-anchor="middle">5</text><text x="490" y="234" text-anchor="middle">6 days</text><text x="440" y="70" text-anchor="middle">P = 1/4</text></g>
+      </svg>
+      <p style="font-size:18px">Supplier delay: from 2 to 6 days (min and max of the data).</p>
+    </div>
+    <div>
+      <div class="ex"><div class="tag">Example 1</div><p class="q">P(delay more than 5 days)</p><p class="a">(6 − 5) ÷ (6 − 2) = <b>0.25</b>. Data: 0.276</p></div>
+      <div class="ex"><div class="tag">Example 2</div><p class="q">Average delay</p><p class="a">(2 + 6) ÷ 2 = <b>4 days</b>. Data: 4.15</p></div>
+      <div class="ex"><div class="tag">For simulation</div><p class="q">One random delay</p><p class="a"><code>=2+(6-2)*RAND()</code></p></div>
+    </div>
+  </div>
+  <aside class="note">التوزيع المنتظم (Uniform): كل قيمة في المدى لها نفس الفرصة.
+نستخدمه عندما نعرف الحد الأدنى والأعلى فقط، ولا قيمة أرجح من غيرها.
+تأخير المورد: بين 2 و 6 أيام.
+1. احتمال تأخير أكثر من 5 أيام = (6 − 5) ÷ (6 − 2) = 0.25، والبيانات 0.276.
+2. متوسط التأخير = (2 + 6) ÷ 2 = 4 أيام، والبيانات 4.15.
+3. للمحاكاة: تأخير عشوائي واحد = 2 + 4 × RAND().
+RAND() يعطي رقماً عشوائياً بين 0 و 1، وهو أساس كل المحاكاة في Excel.</aside>
+</section>
+
+<!-- 17 -->
+<section class="slide" data-n="17">
+  <h2>Normal: the bell curve for measurements</h2>
+  <p class="lead">Most values near the average, fewer far away, symmetric. Two numbers describe it: the mean μ and the standard deviation σ.</p>
+  <div class="cols">
+    <div>
+      <div class="box" style="margin-bottom:12px"><p style="margin:0">Truck trip: μ = <code>=AVERAGE</code> = 44.7 min, σ = <code>=STDEV.S</code> = 6.0 min</p></div>
+      <div class="ex"><div class="tag">Example 1: probability of a value range</div><p class="q">P(trip longer than 55 min, so the delivery is late)</p><p class="a"><code>=1-NORM.DIST(55,44.7,6,TRUE)</code> = <b>0.043</b> (data 0.036)</p></div>
+      <div class="ex"><div class="tag">Example 2: value for a probability</div><p class="q">What trip time do 95% of trips beat? (a promise to the customer)</p><p class="a"><code>=NORM.INV(0.95,44.7,6)</code> = <b>54.6 min</b>. Promise "within 55 minutes".</p></div>
+    </div>
+    <div>
+      <table class="t"><tr><th>You know…</th><th>You want…</th><th>Function</th></tr>
+      <tr><td>a value (55 min)</td><td>a probability</td><td><code>NORM.DIST</code></td></tr>
+      <tr><td>a probability (95%)</td><td>a value</td><td><code>NORM.INV</code></td></tr></table>
+      <div class="ex" style="margin-top:14px"><div class="tag">Your turn</div><p class="q">P(trip shorter than 38 min)?</p><details class="ans"><summary>Show answer</summary><div><code>=NORM.DIST(38,44.7,6,TRUE)</code> = 0.132. Data: 0.124.</div></details></div>
+    </div>
+  </div>
+  <aside class="note">التوزيع الطبيعي: منحنى الجرس للقياسات.
+معظم القيم قرب المتوسط، والقليل بعيد عنه، ومتماثل. يصفه رقمان: المتوسط μ والانحراف المعياري σ.
+رحلة الشاحنة: متوسط 44.7 دقيقة وانحراف 6 دقائق.
+1. احتمال أن تزيد الرحلة عن 55 دقيقة (تأخر التسليم): 1 − NORM.DIST = 0.043. البيانات 0.036.
+2. ما الزمن الذي تنتهي قبله 95% من الرحلات؟ NORM.INV(0.95, 44.7, 6) = 54.6 دقيقة. نعد العميل "خلال 55 دقيقة".
+القاعدة الذهبية للطلاب:
+- أعرف القيمة وأريد الاحتمال ← NORM.DIST.
+- أعرف الاحتمال وأريد القيمة ← NORM.INV.
+تمرين: رحلة أقصر من 38 دقيقة = 0.132.</aside>
+</section>
+
+
+<section class="slide">
+  <h2>Play with it: the normal curve</h2>
+  <p class="lead">Change the average and the spread of truck trips, then move the range. The yellow area is the probability.</p>
+  <div class="xp">
+    <svg id="nxChart" viewBox="0 0 720 400" width="720" height="400" role="img" aria-label="Play with it: the normal curve"></svg>
+    <div class="sim">
+      <div class="ctl"><label for="nxM">Average trip, μ</label><input type="range" id="nxM" min="30" max="60" step="0.1" value="44.7"><output id="nxMV"></output><span class="u">min</span></div>
+      <div class="ctl"><label for="nxS">Spread, σ</label><input type="range" id="nxS" min="1" max="15" step="0.5" value="6"><output id="nxSV"></output><span class="u">min</span></div>
+      <div class="ctl"><label for="nxA">From</label><input type="range" id="nxA" min="15" max="75" step="1" value="40"><output id="nxAV"></output><span class="u">min</span></div>
+      <div class="ctl"><label for="nxB">To</label><input type="range" id="nxB" min="15" max="75" step="1" value="50"><output id="nxBV"></output><span class="u">min</span></div>
+      <div class="res"><span class="lbl">P(between)</span><span class="stat" id="nxOut"></span></div>
+      <div class="res"><span class="lbl">95% of trips under</span><span class="stat small" id="nxP95"></span></div>
+      <code class="live" id="nxF"></code>
+    </div>
+  </div>
+  <aside class="note">جرّب بنفسك: التوزيع الطبيعي.
+- المتوسط μ يحرك الجرس يميناً ويساراً دون تغيير شكله.
+- الانحراف σ يجعل الجرس أعرض وأقصر (تباين أكبر) أو أضيق وأطول.
+- المساحة الصفراء بين "From" و "To" هي الاحتمال.
+- "95% من الرحلات أقل من" = NORM.INV(0.95, μ, σ)، وهي الوعد الذي نعطيه للعميل.
+أسئلة للصف:
+1. μ = 44.7 و σ = 6، المدى 40 إلى 50: الاحتمال 0.595.
+2. لو قلّلنا التباين إلى σ = 3 (طريق أفضل)، ماذا يحدث لنفس المدى؟ (يرتفع إلى حوالي 0.90)، ولوعد الـ 95%؟ (ينخفض إلى حوالي 49.6 دقيقة).
+الرسالة: تقليل التباين يحسن الخدمة حتى لو لم يتغير المتوسط.</aside>
+</section>
+
+<!-- 18 -->
+<section class="slide" data-n="18">
+  <h2>Normal at work: coil weight and the specification</h2>
+  <p class="lead">Spec: 1,150 to 1,250 kg. From the data: μ = 1,200 kg, σ = 28.4 kg.</p>
+  <div class="cols">
+    <div>
+      <div class="ex"><div class="tag">Example 1</div><p class="q">P(coil too light, under 1,150 kg)</p><p class="a"><code>=NORM.DIST(1150,1200,28.4,TRUE)</code> = <b>0.039</b></p></div>
+      <div class="ex"><div class="tag">Example 2</div><p class="q">P(coil out of spec on either side)</p><p class="a">2 × 0.039 = <b>0.078</b>, about 8 coils in 100.</p></div>
+      <div class="ex"><div class="tag">Example 3</div><p class="q">The data show only 5.6% out of spec. Who is right?</p><p class="a">Both are estimates. The model is a little cautious here: fine for planning, but say so in your report.</p></div>
+    </div>
+    <div>
+      <div class="ex"><div class="tag">Your turn</div><p class="q">A customer wants coils of at least 1,180 kg. What share of coils fail that?</p><details class="ans"><summary>Show answer</summary><div><code>=NORM.DIST(1180,1200,28.4,TRUE)</code> = 0.241, about 1 coil in 4.</div></details></div>
+      <div class="key" style="margin-top:12px">Model and data never match perfectly. If they are close, use the model; it lets you ask "what if" questions the data can't answer.</div>
+    </div>
+  </div>
+  <aside class="note">تطبيق: وزن اللفافة والمواصفة (1150 إلى 1250 كغم). من البيانات: المتوسط 1200 والانحراف 28.4.
+1. احتمال لفافة أخف من 1150: 0.039.
+2. احتمال خارج المواصفة من الجهتين: ضعف ذلك = 0.078، حوالي 8 لفافات من 100 (لأن المنحنى متماثل).
+3. البيانات تظهر 5.6% فقط. من على حق؟ كلاهما تقدير. النموذج متحفظ قليلاً هنا، مناسب للتخطيط، لكن نذكر ذلك في التقرير.
+تمرين: عميل يريد لفائف 1180 كغم على الأقل: 24% لا تحقق الطلب.
+الرسالة: النموذج والبيانات لا يتطابقان تماماً. إذا كانا متقاربين نستخدم النموذج لأنه يسمح بأسئلة "ماذا لو".</aside>
+</section>
+
+
+<section class="slide">
+  <h2>Play with it: is the coil process on spec?</h2>
+  <p class="lead">Spec: 1,150 to 1,250 kg (dashed lines). Red tails are coils out of spec. Move the process center and its spread.</p>
+  <div class="xp">
+    <svg id="sxChart" viewBox="0 0 720 400" width="720" height="400" role="img" aria-label="Play with it: is the coil process on spec?"></svg>
+    <div class="sim">
+      <div class="ctl"><label for="sxM">Process average, μ</label><input type="range" id="sxM" min="1150" max="1250" step="1" value="1200"><output id="sxMV"></output><span class="u">kg</span></div>
+      <div class="ctl"><label for="sxS">Spread, σ</label><input type="range" id="sxS" min="5" max="60" step="0.1" value="28.4"><output id="sxSV"></output><span class="u">kg</span></div>
+      <div class="res"><span class="lbl">Out of spec</span><span class="stat" id="sxOut"></span></div>
+      <div class="res"><span class="lbl">Per 1,000 coils</span><span class="stat small" id="sxK"></span></div>
+      <div class="res"><span class="lbl">Cp = 100 ÷ (6σ)</span><span class="stat small" id="sxCp"></span></div>
+      <code class="live" id="sxF"></code>
+    </div>
+  </div>
+  <aside class="note">تجربة جودة: هل عملية إنتاج اللفائف ضمن المواصفة؟
+المواصفة 1150 إلى 1250 كغم (الخطوط المتقطعة). الذيول الحمراء = لفائف خارج المواصفة.
+- حرك المتوسط بعيداً عن المركز 1200: تزيد العيوب من جهة واحدة.
+- قلل التباين σ: العيوب تختفي تقريباً، و Cp يرتفع (الهدف 1.33 أو أكثر).
+أسئلة للصف:
+1. الوضع الحالي: μ = 1200 و σ = 28.4: حوالي 7.8% خارج المواصفة، و Cp = 0.59.
+2. ما قيمة σ اللازمة لتصبح العيوب أقل من 1 في الألف؟ (حوالي 15 كغم، و Cp حوالي 1.1).
+3. إذا انحرف المتوسط إلى 1220 مع σ = 15، كم العيوب؟ (حوالي 2.3%). ناقش أهمية التمركز.
+ربط بالفصل الرابع: مؤشر Cp.</aside>
+</section>
+
+<!-- 19 -->
+<section class="slide" data-n="19">
+  <h2>Exponential: how long until it's done?</h2>
+  <p class="lead">Use it for durations and waiting times: repair time, time between arrivals. Many short ones, a few very long ones. One number: the mean.</p>
+  <div class="cols">
+    <div>
+      <svg id="expChart" viewBox="0 0 560 280" width="560" height="280" role="img" aria-label="Exponential curve of repair hours with the part above 4 hours shaded"></svg>
+      <p style="font-size:18px">Repairs sheet: mean = <code>=AVERAGE</code> = <b>2.33 hours</b></p>
+    </div>
+    <div>
+      <div class="ex"><div class="tag">Example 1</div><p class="q">P(repair longer than 4 hours)</p><p class="a"><code>=1-EXPON.DIST(4,1/2.33,TRUE)</code> = <b>0.180</b> (data 0.160)</p></div>
+      <div class="ex"><div class="tag">Example 2</div><p class="q">P(quick fix, under 1 hour)</p><p class="a"><code>=EXPON.DIST(1,1/2.33,TRUE)</code> = <b>0.349</b> (data 0.360)</p></div>
+      <div class="ex"><div class="tag">Watch out</div><p class="q">EXPON.DIST wants the rate, not the mean</p><p class="a">rate = 1 ÷ mean = 1 ÷ 2.33 = 0.429 per hour</p></div>
+    </div>
+  </div>
+  <aside class="note">التوزيع الأسي (Exponential): كم يستغرق حتى ينتهي؟
+نستخدمه للمدد وأوقات الانتظار: زمن الصيانة، الوقت بين وصول زبونين. كثير من المدد القصيرة وقليل من الطويلة جداً.
+رقم واحد يكفي: المتوسط. من ورقة Repairs: 2.33 ساعة.
+1. صيانة أطول من 4 ساعات: 0.18 (البيانات 0.16).
+2. إصلاح سريع أقل من ساعة: 0.349 (البيانات 0.36).
+تنبيه مهم: دالة EXPON.DIST تطلب المعدل (rate) وليس المتوسط. المعدل = 1 ÷ المتوسط = 0.429 في الساعة. خطأ شائع جداً.</aside>
+</section>
+
+
+<section class="slide">
+  <h2>Play with it: the exponential</h2>
+  <p class="lead">Change the average repair time. Watch how often a repair runs longer than x hours.</p>
+  <div class="xp">
+    <svg id="exChart" viewBox="0 0 720 400" width="720" height="400" role="img" aria-label="Play with it: the exponential"></svg>
+    <div class="sim">
+      <div class="ctl"><label for="exM">Average repair, mean</label><input type="range" id="exM" min="0.5" max="6" step="0.01" value="2.33"><output id="exMV"></output><span class="u">h</span></div>
+      <div class="ctl"><label for="exX">x</label><input type="range" id="exX" min="0" max="12" step="0.1" value="4"><output id="exXV"></output><span class="u">h</span></div>
+      <div class="res"><span class="lbl">P(longer than x)</span><span class="stat" id="exOut"></span></div>
+      <div class="res"><span class="lbl">P(x or less)</span><span class="stat small" id="exIn"></span></div>
+      <div class="res"><span class="lbl">Half of repairs under</span><span class="stat small" id="exMed"></span></div>
+      <code class="live" id="exF"></code>
+    </div>
+  </div>
+  <aside class="note">جرّب بنفسك: التوزيع الأسي.
+- المتوسط يحدد كل شيء. كلما زاد المتوسط أصبح المنحنى أكثر تسطحاً وزادت المدد الطويلة.
+- المساحة الصفراء: احتمال أن تستغرق الصيانة أكثر من x ساعات.
+- "نصف الصيانات أقل من" = الوسيط = المتوسط × 0.693، وهو دائماً أقل من المتوسط لأن التوزيع ملتوٍ لليمين.
+أسئلة للصف:
+1. المتوسط 2.33 و x = 4: الاحتمال 0.18.
+2. فريق صيانة جديد خفّض المتوسط إلى 1.5 ساعة: ما احتمال تجاوز 4 ساعات الآن؟ (0.07).
+3. لماذا الوسيط (1.6 ساعة) أقل من المتوسط (2.33)؟ بسبب الصيانات الطويلة القليلة.</aside>
+</section>
+
+<!-- 20 -->
+<section class="slide" data-n="20">
+  <h2>Triangular: when all you have is an expert's guess</h2>
+  <p class="lead">New products have no data. Ask the sales manager three numbers: the lowest, the most likely, and the highest.</p>
+  <div class="cols">
+    <div>
+      <svg viewBox="0 0 560 270" width="560" height="270" role="img" aria-label="Triangular distribution from 20 to 60 with peak at 35">
+        <line x1="40" y1="220" x2="540" y2="220" stroke="var(--muted)"/>
+        <polygon points="70,220 257,50 520,220" fill="var(--bar)"/>
+        <polygon points="70,220 195,107 195,220" fill="var(--yellow)"/>
+        <g font-size="16" fill="var(--ink)"><text x="70" y="244" text-anchor="middle">20 low</text><text x="257" y="40" text-anchor="middle">35 most likely</text><text x="520" y="244" text-anchor="middle">60 high</text><text x="195" y="244" text-anchor="middle">30</text></g>
+      </svg>
+      <p style="font-size:18px">Daily demand for a new galvanized sheet (units).</p>
+    </div>
+    <div>
+      <div class="ex"><div class="tag">Example 1</div><p class="q">Average demand</p><p class="a">(20 + 35 + 60) ÷ 3 = <b>38.3 units</b>, a bit above "most likely" because the high side is long.</p></div>
+      <div class="ex"><div class="tag">Example 2</div><p class="q">P(demand 30 or less)</p><p class="a">(30 − 20)² ÷ ((60 − 20)(35 − 20)) = 100 ÷ 600 = <b>0.167</b></p></div>
+      <div class="ex"><div class="tag">For simulation</div><p class="q">Excel has no TRIANGULAR function</p><p class="a">Use a short formula from the lab sheet, or Analytic Solver's PsiTriangular.</p></div>
+    </div>
+  </div>
+  <aside class="note">التوزيع المثلثي (Triangular): عندما لا يتوفر إلا تخمين خبير.
+المنتجات الجديدة ليس لها بيانات. نسأل مدير المبيعات ثلاثة أرقام: الأقل، الأرجح، والأعلى.
+مثال: الطلب اليومي على لوح مجلفن جديد: 20، 35، 60.
+1. المتوسط = (20 + 35 + 60) ÷ 3 = 38.3، أعلى قليلاً من الأرجح لأن الجهة العليا أطول.
+2. احتمال طلب 30 أو أقل = 0.167 (المعادلة للجزء الأيسر من المثلث).
+3. للمحاكاة: لا توجد دالة جاهزة في Excel، نستخدم معادلة قصيرة (في ورقة المختبر) أو PsiTriangular في Analytic Solver.
+هذا التوزيع شائع جداً في محاكاة المشاريع والمنتجات الجديدة.</aside>
+</section>
+
+
+<section class="slide">
+  <h2>Play with it: uniform and triangular</h2>
+  <p class="lead">Pick a shape. Set the lowest, most likely, and highest values. The yellow area is P(value ≤ x).</p>
+  <div class="xp">
+    <svg id="txChart" viewBox="0 0 720 400" width="720" height="400" role="img" aria-label="Uniform and triangular explorer"></svg>
+    <div class="sim">
+      <div class="ctl"><label for="txT">Shape</label><select id="txT"><option value="tri" selected>Triangular (expert guess)</option><option value="uni">Uniform (no favorite)</option></select></div>
+      <div class="ctl"><label for="txA">Lowest</label><input type="range" id="txA" min="0" max="100" step="1" value="20"><output id="txAV"></output></div>
+      <div class="ctl" id="txMrow"><label for="txM">Most likely</label><input type="range" id="txM" min="0" max="100" step="1" value="35"><output id="txMV"></output></div>
+      <div class="ctl"><label for="txB">Highest</label><input type="range" id="txB" min="0" max="100" step="1" value="60"><output id="txBV"></output></div>
+      <div class="ctl"><label for="txX">x</label><input type="range" id="txX" min="0" max="100" step="1" value="30"><output id="txXV"></output></div>
+      <div class="res"><span class="lbl">P(value ≤ x)</span><span class="stat" id="txOut"></span></div>
+      <div class="res"><span class="lbl">Average</span><span class="stat small" id="txMean"></span></div>
+    </div>
+  </div>
+  <aside class="note">جرّب بنفسك: التوزيع المنتظم والمثلثي.
+اختر الشكل، ثم حدد الأدنى والأرجح والأعلى. المساحة الصفراء = احتمال أن تكون القيمة x أو أقل.
+- المنتظم: المستطيل، كل القيم متساوية الفرصة، المتوسط في المنتصف.
+- المثلثي: القمة عند "الأرجح". إذا كانت القمة قريبة من الأدنى والجهة العليا طويلة، يصبح المتوسط أعلى من الأرجح.
+أسئلة للصف:
+1. المثلثي 20، 35، 60 و x = 30: الاحتمال 0.167، والمتوسط 38.3.
+2. حرّك "الأرجح" إلى 50: ماذا يحدث للمتوسط؟ (يرتفع إلى 43.3).
+3. حوّل إلى المنتظم بين 2 و 6 (تأخير المورد) و x = 5: الاحتمال 0.75، أي احتمال التأخير أكثر من 5 أيام = 0.25.</aside>
+</section>
+
+<!-- 21 -->
+<section class="slide" data-n="21">
+  <h2>Which distribution should I use?</h2>
+  <p class="lead">Ask what kind of number it is. Then check the shape of the histogram.</p>
+  <table class="t">
+    <tr><th>If the variable is…</th><th>Try</th><th>Describe it with</th><th>Our dataset</th></tr>
+    <tr><td>a count of yes/no results out of n tries</td><td><b>Binomial</b></td><td>n and p</td><td>Defects in a sample of 20</td></tr>
+    <tr><td>a count of random events in a period</td><td><b>Poisson</b></td><td>λ (the mean)</td><td>Orders, breakdowns per day</td></tr>
+    <tr><td>a measurement, symmetric, bell-shaped</td><td><b>Normal</b></td><td>μ and σ</td><td>Trip time, coil weight</td></tr>
+    <tr><td>a duration, many short and few long</td><td><b>Exponential</b></td><td>the mean</td><td>Repair hours</td></tr>
+    <tr><td>a range with no favorite value</td><td><b>Uniform</b></td><td>min and max</td><td>Supplier delay</td></tr>
+    <tr><td>no data, only an expert's estimate</td><td><b>Triangular</b></td><td>min, most likely, max</td><td>New product demand</td></tr>
+  </table>
+  <aside class="note">أي توزيع أستخدم؟ الجدول الأهم في المحاضرة، اطلب من الطلاب تصويره.
+نسأل أولاً: ما نوع الرقم؟ ثم ننظر لشكل المدرج التكراري.
+- عدد نجاحات/فشل من n محاولة ← Binomial (n و p): العيوب في عينة من 20.
+- عدد أحداث عشوائية في فترة ← Poisson (λ): الطلبيات والأعطال.
+- قياس متماثل جرسي ← Normal (μ و σ): زمن الرحلة ووزن اللفافة.
+- مدة زمنية، كثير قصير وقليل طويل ← Exponential (المتوسط): مدة الصيانة.
+- مدى بدون قيمة مفضلة ← Uniform (الأدنى والأعلى): تأخير المورد.
+- لا بيانات، فقط تقدير خبير ← Triangular (الأدنى، الأرجح، الأعلى): طلب منتج جديد.</aside>
+</section>
+
+<!-- 22 -->
+<section class="slide" data-n="22">
+  <h2>Checking the fit: data versus model</h2>
+  <p class="lead">Put the real counts next to what the model expects (250 × probability). If the bars match roughly, the model is good enough to simulate with.</p>
+  <svg id="fitChart" viewBox="0 0 1150 330" width="1150" height="330" role="img" aria-label="Observed days versus Poisson expected days for each number of orders"></svg>
+  <p style="font-size:19px;margin:4px 0 0">Expected days for 4 orders: <code>=250*POISSON.DIST(4,4.1,FALSE)</code> = 48.8. Observed: 44. Close enough.</p>
+  <aside class="note">التحقق من ملاءمة التوزيع: البيانات مقابل النموذج.
+نضع الأعداد الحقيقية بجانب ما يتوقعه النموذج: 250 × الاحتمال.
+مثال: الأيام المتوقعة بـ 4 طلبيات = 250 × POISSON.DIST(4,4.1,FALSE) = 48.8 يوماً، والمشاهد 44 يوماً.
+الأعمدة الرمادية: البيانات. الأعمدة الصفراء: النموذج. التطابق جيد في كل القيم تقريباً.
+في الكتاب: الملاءمة الرسمية تتم بأداة Analytic Solver، أو باختبار مربع كاي (الفصل السابع). لهذا المستوى، المقارنة البصرية كافية.</aside>
+</section>
+
+<!-- 23 -->
+<section class="slide" data-n="23">
+  <h2>From distribution to random numbers in Excel</h2>
+  <p class="lead">Every simulation starts with <code>=RAND()</code>: a random number between 0 and 1. Press F9 and it changes.</p>
+  <table class="t">
+    <tr><th>Distribution</th><th>One random value in Excel</th><th>NajahSteel example</th></tr>
+    <tr><td>Uniform (a to b)</td><td><code>=a+(b-a)*RAND()</code></td><td><code>=2+4*RAND()</code> delay days</td></tr>
+    <tr><td>Normal (μ, σ)</td><td><code>=NORM.INV(RAND(),μ,σ)</code></td><td><code>=NORM.INV(RAND(),44.7,6)</code> trip min</td></tr>
+    <tr><td>Exponential (mean)</td><td><code>=-mean*LN(RAND())</code></td><td><code>=-2.33*LN(RAND())</code> repair hours</td></tr>
+    <tr><td>Binomial (n, p)</td><td><code>=BINOM.INV(n,p,RAND())</code></td><td><code>=BINOM.INV(20,0.05,RAND())</code> defects</td></tr>
+    <tr><td>Poisson (λ)</td><td>lookup table (next slide)</td><td>orders, breakdowns</td></tr>
+  </table>
+  <div class="key" style="margin-top:16px">Tip for labs: fix the numbers so the class matches. Copy the column, then Paste Special → Values.</div>
+  <aside class="note">من التوزيع إلى أرقام عشوائية في Excel. هذه أهم شريحة لمساق المحاكاة.
+كل محاكاة تبدأ بـ RAND(): رقم عشوائي بين 0 و 1، يتغير عند الضغط على F9.
+- المنتظم: a + (b − a) × RAND().
+- الطبيعي: NORM.INV(RAND(), μ, σ). الفكرة: RAND يعطي احتمالاً عشوائياً، و NORM.INV يحوله إلى قيمة.
+- الأسي: −المتوسط × LN(RAND()).
+- ذو الحدين: BINOM.INV(n, p, RAND()).
+- Poisson: لا توجد دالة عكسية في Excel، نستخدم جدول بحث (الشريحة التالية).
+نصيحة للمختبر: حتى تتطابق أرقام الطلاب، ننسخ العمود ونلصقه كقيم (Paste Special → Values)، أو نستخدم أداة Random Number Generation مع بذرة (Seed) من الفصل الرابع.</aside>
+</section>
+
+<!-- 24 -->
+<section class="slide" data-n="24">
+  <h2>Random orders: the lookup-table method</h2>
+  <p class="lead">Build the cumulative table once. Then <code>=VLOOKUP(RAND(),table,2,TRUE)</code> gives one random day of orders.</p>
+  <div class="cols" style="grid-template-columns:1fr 1.2fr">
+    <table class="t">
+      <tr><th>From (cumulative start)</th><th>Orders</th></tr>
+      <tr><td class="n">0.000</td><td class="n">0</td></tr><tr><td class="n">0.017</td><td class="n">1</td></tr><tr><td class="n">0.085</td><td class="n">2</td></tr><tr><td class="n">0.224</td><td class="n">3</td></tr><tr><td class="n">0.414</td><td class="n">4</td></tr><tr><td class="n">0.609</td><td class="n">5</td></tr><tr><td class="n">0.769</td><td class="n">6</td></tr><tr><td class="n">0.879</td><td class="n">7</td></tr><tr><td class="n">0.943</td><td class="n">8</td></tr><tr><td class="n">0.976</td><td class="n">9</td></tr><tr><td class="n">0.991</td><td class="n">10+</td></tr>
+    </table>
+    <div>
+      <p style="margin-top:0">"From" for k orders = <code>=POISSON.DIST(k-1,4.1,TRUE)</code>, and 0 for the first row.</p>
+      <div class="ex"><div class="tag">How it works</div><p class="q">RAND() gives 0.50</p><p class="a">0.50 is between 0.414 and 0.609, so VLOOKUP returns <b>4 orders</b>.</p></div>
+      <div class="ex"><div class="tag">Your turn</div><p class="q">RAND() gives 0.95. How many orders?</p><details class="ans"><summary>Show answer</summary><div>0.95 falls in the row starting at 0.943, so <b>8 orders</b>: a busy day.</div></details></div>
+      <p style="font-size:18px">The same table works with your own data: use the cumulative relative frequencies from slide 8 instead of POISSON.DIST.</p>
+    </div>
+  </div>
+  <aside class="note">طريقة جدول البحث لتوليد الطلبيات العشوائية.
+نبني جدولاً تراكمياً مرة واحدة: العمود الأول بداية كل فئة (الاحتمال التراكمي حتى القيمة السابقة)، والثاني عدد الطلبيات.
+ثم VLOOKUP(RAND(), الجدول, 2, TRUE) يعطي يوماً عشوائياً واحداً.
+مثال: RAND = 0.50 يقع بين 0.414 و 0.609 فتكون النتيجة 4 طلبيات.
+تمرين: RAND = 0.95 يقع في الصف الذي يبدأ بـ 0.943 فتكون النتيجة 8 طلبيات.
+ميزة كبيرة: نفس الطريقة تعمل مع بياناتنا مباشرة (التوزيع التجريبي) بدل Poisson، باستخدام التكرار النسبي التراكمي.
+تأكد أن العمود الأول مرتب تصاعدياً وأن آخر وسيط في VLOOKUP هو TRUE.</aside>
+</section>
+
+<!-- 25 -->
+<section class="slide" data-n="25">
+  <h2>Simulation 1: a month at the order desk</h2>
+  <p class="lead">Each day draws a random number of orders (Poisson, λ = 4.1). The desk handles up to its capacity; the rest are lost.</p>
+  <div class="cols" style="grid-template-columns:1.45fr 1fr">
+    <svg id="deskChart" viewBox="0 0 700 330" width="700" height="330" role="img" aria-label="Simulated orders per day for 26 days with lost orders highlighted"></svg>
+    <div class="sim">
+      <div class="row"><label for="cap">Daily capacity:</label> <input id="cap" type="range" min="4" max="9" value="5" aria-label="Daily capacity"> <span class="stat" id="capV">5</span></div>
+      <div class="row"><button class="run" id="deskRun">Simulate 1 month</button><button class="run" id="desk1000">Simulate 1,000 months</button></div>
+      <div class="row">Lost orders this month: <span class="stat" id="deskLost">–</span></div>
+      <div class="row">Days with overflow: <span class="stat" id="deskDays">–</span></div>
+      <div class="row" id="deskAvgRow" style="font-size:17px">Average over 1,000 months: <span class="stat" id="deskAvg" style="font-size:22px">–</span></div>
+    </div>
+  </div>
+  <aside class="note">المحاكاة 1: شهر في قسم الطلبيات (26 يوم عمل).
+كل يوم نولد عدداً عشوائياً من الطلبيات (Poisson بمتوسط 4.1). القسم يعالج حتى طاقته، والباقي يضيع.
+الأعمدة الحمراء: الطلبيات المفقودة.
+اضغط "Simulate 1 month" عدة مرات: النتيجة تتغير كل مرة، شهر واحد لا يكفي للحكم.
+ثم "Simulate 1,000 months": المتوسط يستقر قرب 0.45 × 26 ≈ 11.7 طلبية مفقودة شهرياً بطاقة 5.
+غيّر الطاقة إلى 8: الفقد يصبح قليلاً جداً. هذا ربط مباشر مع الحساب النظري في شريحة الطاقة الاستيعابية.
+سؤال للطلاب: هل يستحق توظيف موظف إضافي لرفع الطاقة؟ يعتمد على ربح الطلبية مقارنة بتكلفة الموظف.</aside>
+</section>
+
+<!-- 26 -->
+<section class="slide" data-n="26">
+  <h2>Simulation 2: next month's repair bill</h2>
+  <p class="lead">Breakdowns per day ~ Poisson. Each repair ~ Exponential. Cost per breakdown = $150 call-out + cost per hour × hours. Move the sliders, then run.</p>
+  <div class="cols" style="grid-template-columns:1.45fr 1fr">
+    <div><svg id="mcChart" viewBox="0 0 700 330" width="700" height="330" role="img" aria-label="Histogram of simulated monthly repair cost"></svg><p style="font-size:18px;margin:8px 0 0"><b>At the default settings</b> (10,000 runs): average $9,556, 90% of months below $13,546, P(over $12,000) = 0.20. Budget about $9,600 and keep a reserve.</p></div>
+    <div class="sim" style="gap:6px">
+      <div class="ctl"><label for="mcL">Breakdowns / day</label><input type="range" id="mcL" min="0.2" max="1.5" step="0.05" value="0.6"><output id="mcLV"></output><span class="u"></span></div>
+      <div class="ctl"><label for="mcH">Avg repair hours</label><input type="range" id="mcH" min="0.5" max="5" step="0.01" value="2.33"><output id="mcHV"></output><span class="u">h</span></div>
+      <div class="ctl"><label for="mcCph">Cost per hour</label><input type="range" id="mcCph" min="100" max="400" step="10" value="200"><output id="mcCphV"></output><span class="u"></span></div>
+      <div class="ctl"><label for="mcBud">Monthly budget</label><input type="range" id="mcBud" min="5000" max="25000" step="500" value="12000"><output id="mcBudV"></output><span class="u"></span></div>
+      <div class="row"><button class="run" id="mcRun">Run 1,000 months</button></div>
+      <div class="res"><span class="lbl">Expected (formula)</span><span class="stat small" id="mcExp"></span></div>
+      <div class="res"><span class="lbl">Simulated average</span><span class="stat small" id="mcMean">–</span></div>
+      <div class="res"><span class="lbl">90% of months below</span><span class="stat small" id="mcP90">–</span></div>
+      <div class="res"><span class="lbl">P(over budget)</span><span class="stat small" id="mcRisk">–</span></div>
+    </div>
+  </div>
+  <aside class="note">المحاكاة 2: فاتورة الصيانة للشهر القادم. هذه إجابة سؤال المحاضرة.
+النموذج: عدد الأعطال يومياً Poisson(0.6)، ومدة كل صيانة Exponential بمتوسط 2.33 ساعة، والتكلفة = 150 دولار استدعاء + 200 دولار لكل ساعة.
+اضغط "Run 1,000 months": يظهر مدرج تكراري للتكلفة الشهرية، والأعمدة الحمراء أشهر تجاوزت الميزانية.
+المنزلقات: معدل الأعطال، متوسط مدة الصيانة، تكلفة الساعة، والميزانية. "Expected (formula)" يتغير فوراً، والمحاكاة تحتاج إعادة تشغيل.
+أسئلة للصف: ماذا يحدث للمخاطرة إذا خفضت الصيانة الوقائية الأعطال إلى 0.4 يومياً؟ وإذا خفض فريق أفضل المدة إلى 1.5 ساعة؟ أي تحسين يوفر أكثر؟
+النتائج (من 10,000 تشغيلة): المتوسط حوالي 9,556 دولار، و90% من الأشهر أقل من 13,546، واحتمال تجاوز 12,000 حوالي 20%.
+التحقق: القيمة المتوقعة النظرية = 15.6 × (150 + 200 × 2.33) = 9,610 دولار، قريبة جداً من نتيجة المحاكاة. هذا يثبت أن النموذج يعمل.
+الرسالة الإدارية: لا نضع ميزانية بالمتوسط فقط. نضع 9,600 كميزانية أساسية ونحتفظ باحتياطي، لأن شهراً من كل خمسة سيتجاوز 12,000.
+هذا هو الفرق بين المحاكاة والحساب البسيط: المحاكاة تعطي المخاطرة وليس المتوسط فقط.</aside>
+</section>
+
+
+<section class="slide">
+  <h2>More examples around the plant (1 of 2)</h2>
+  <p class="lead">For each one: name the distribution, write the Excel formula, then open the answer.</p>
+  <div class="cols">
+    <div>
+      <div class="ex"><div class="tag">Maintenance · binomial</div><p class="q">3 forklifts, each available 90% of the time, independently. P(at least 2 are available)?</p><details class="ans"><summary>Show answer</summary><div><code>=1-BINOM.DIST(1,3,0.9,TRUE)</code> = <b>0.972</b>. All three available: 0.9³ = 0.729.</div></details></div>
+      <div class="ex"><div class="tag">Sales desk · Poisson</div><p class="q">Calls arrive at 12 per hour on average. P(more than 15 calls in an hour, so one agent is not enough)?</p><details class="ans"><summary>Show answer</summary><div><code>=1-POISSON.DIST(15,12,TRUE)</code> = <b>0.156</b>, about 1 hour in 6.</div></details></div>
+    </div>
+    <div>
+      <div class="ex"><div class="tag">Quality · normal</div><p class="q">Weld strength: μ = 420 MPa, σ = 12. The minimum is 400 MPa. What share of welds fail?</p><details class="ans"><summary>Show answer</summary><div><code>=NORM.DIST(400,420,12,TRUE)</code> = <b>0.048</b>, about 1 weld in 21.</div></details></div>
+      <div class="ex"><div class="tag">Finance · uniform</div><p class="q">Customers pay between 30 and 60 days after invoice, any day equally likely. P(paid within 40 days)?</p><details class="ans"><summary>Show answer</summary><div><code>=(40-30)/(60-30)</code> = <b>0.333</b>. Cash planning must expect 2 in 3 invoices after day 40.</div></details></div>
+    </div>
+  </div>
+  <aside class="note">أمثلة إضافية من أقسام مختلفة في المصنع. لكل مثال: سمِّ التوزيع، اكتب معادلة Excel، ثم افتح الجواب.
+1. الرافعات الشوكية (ذو الحدين): 3 رافعات، كل واحدة متاحة 90% من الوقت. احتمال توفر اثنتين على الأقل = 0.972، وتوفر الثلاث = 0.729.
+2. مكتب المبيعات (Poisson): 12 مكالمة في الساعة. احتمال أكثر من 15 مكالمة = 0.156، أي ساعة من كل 6 تحتاج موظفاً إضافياً.
+3. الجودة (طبيعي): قوة اللحام متوسط 420 وانحراف 12، والحد الأدنى 400. نسبة الفشل = 0.048.
+4. المالية (منتظم): الدفع بين 30 و 60 يوماً. احتمال الدفع خلال 40 يوماً = 1/3. تخطيط السيولة يجب أن يتوقع تأخر ثلثي الفواتير بعد اليوم 40.</aside>
+</section>
+
+<section class="slide">
+  <h2>More examples around the plant (2 of 2)</h2>
+  <p class="lead">Same steps. These four feed straight into simulation models.</p>
+  <div class="cols">
+    <div>
+      <div class="ex"><div class="tag">Logistics · exponential</div><p class="q">Trucks arrive at the gate every 20 minutes on average. P(the next truck arrives within 10 minutes)?</p><details class="ans"><summary>Show answer</summary><div><code>=EXPON.DIST(10,1/20,TRUE)</code> = <b>0.393</b>. For simulation: <code>=-20*LN(RAND())</code></div></details></div>
+      <div class="ex"><div class="tag">Budget · normal, value from probability</div><p class="q">Monthly electricity cost: μ = $18,000, σ = $1,500. What budget covers 90% of months?</p><details class="ans"><summary>Show answer</summary><div><code>=NORM.INV(0.9,18000,1500)</code> = <b>$19,922</b>. Budget about $20,000.</div></details></div>
+    </div>
+    <div>
+      <div class="ex"><div class="tag">Projects · triangular</div><p class="q">A new line takes 10 weeks at best, 14 most likely, 24 at worst. P(done within 16 weeks)?</p><details class="ans"><summary>Show answer</summary><div><code>=1-(24-16)^2/((24-10)*(24-14))</code> = <b>0.543</b>. Only a coin flip: promising 16 weeks is risky.</div></details></div>
+      <div class="ex"><div class="tag">Marketing · binomial</div><p class="q">30% of customers prefer the new packaging. In a survey of 50, P(20 or more prefer it)?</p><details class="ans"><summary>Show answer</summary><div><code>=1-BINOM.DIST(19,50,0.3,TRUE)</code> = <b>0.085</b>. Expected: 50 × 0.3 = 15.</div></details></div>
+    </div>
+  </div>
+  <aside class="note">أمثلة إضافية (2):
+5. اللوجستيات (أسي): شاحنة كل 20 دقيقة في المتوسط. احتمال وصول الشاحنة التالية خلال 10 دقائق = 0.393. للمحاكاة: −20 × LN(RAND()).
+6. الميزانية (طبيعي، قيمة من احتمال): تكلفة الكهرباء متوسط 18,000 وانحراف 1,500. الميزانية التي تغطي 90% من الأشهر = NORM.INV = 19,922 دولار.
+7. المشاريع (مثلثي): خط جديد يحتاج 10 أسابيع في أفضل حال، 14 الأرجح، 24 في أسوأ حال. احتمال الإنجاز خلال 16 أسبوعاً = 0.543. وعد الـ 16 أسبوعاً خطير لأنه مثل رمي عملة.
+   ملاحظة للمدرس: 16 أكبر من الأرجح (14)، لذلك نستخدم معادلة الجهة اليمنى: 1 − (الأعلى − x)² ÷ ((الأعلى − الأدنى)(الأعلى − الأرجح)).
+8. التسويق (ذو الحدين): 30% يفضلون العبوة الجديدة. في استبيان من 50، احتمال 20 أو أكثر = 0.085، والمتوقع 15.</aside>
+</section>
+
+<!-- 27 -->
+<section class="slide" data-n="27">
+  <h2>Practice in class (15 minutes)</h2>
+  <p class="lead">Use Week06_NajahSteel_Operations_2025.xlsx. Write the Excel formula, then check your answer.</p>
+  <div class="cols">
+    <div>
+      <div class="ex"><p class="q">1. From the data: what share of days had 3 or more breakdowns?</p><details class="ans"><summary>Show answer</summary><div><code>=COUNTIF(D2:D251,"&gt;=3")/250</code>. Compare with the model: <code>=1-POISSON.DIST(2,0.6,TRUE)</code> = 0.023.</div></details></div>
+      <div class="ex"><p class="q">2. Which distribution fits Coil_Weight_kg, and with which numbers?</p><details class="ans"><summary>Show answer</summary><div>Normal, μ = 1,200 kg, σ = 28.4 kg (AVERAGE and STDEV.S).</div></details></div>
+      <div class="ex"><p class="q">3. P(repair takes between 1 and 3 hours)?</p><details class="ans"><summary>Show answer</summary><div><code>=EXPON.DIST(3,1/2.33,TRUE)-EXPON.DIST(1,1/2.33,TRUE)</code> = 0.375.</div></details></div>
+    </div>
+    <div>
+      <div class="ex"><p class="q">4. In a sample of 20 coils, P(exactly 2 defective)?</p><details class="ans"><summary>Show answer</summary><div><code>=BINOM.DIST(2,20,0.05,FALSE)</code> = 0.189. Data: 44/250 = 0.176.</div></details></div>
+      <div class="ex"><p class="q">5. Write one random truck trip time and one random repair time.</p><details class="ans"><summary>Show answer</summary><div><code>=NORM.INV(RAND(),44.7,6)</code> and <code>=-2.33*LN(RAND())</code></div></details></div>
+      <div class="ex"><p class="q">6. Simulate 26 days of breakdowns with a lookup table (λ = 0.6). Sum them. Repeat with F9. What changes?</p><details class="ans"><summary>Show answer</summary><div>The monthly total changes every time, around 15.6. That spread is exactly what Simulation 2 measures.</div></details></div>
+    </div>
+  </div>
+  <aside class="note">تمرين صفي لمدة 15 دقيقة على ملف البيانات.
+1. نسبة الأيام بثلاثة أعطال أو أكثر من البيانات، ومقارنتها مع النموذج 0.023.
+2. وزن اللفافة: توزيع طبيعي، متوسط 1200 وانحراف 28.4.
+3. صيانة بين ساعة و3 ساعات: 0.375 (طرح احتمالين تراكميين).
+4. عيبان بالضبط في عينة 20: 0.189، والبيانات 0.176.
+5. رحلة عشوائية: NORM.INV(RAND(),44.7,6)، وصيانة عشوائية: −2.33 × LN(RAND()).
+6. محاكاة 26 يوماً من الأعطال بجدول بحث، والمجموع يتغير مع كل F9 حول 15.6.
+اطلب من الطلاب المحاولة أولاً قبل الضغط على "Show answer".</aside>
+</section>
+
+<!-- 28 -->
+<section class="slide" data-n="28">
+  <h2>Cheat sheet</h2>
+  <div class="cols">
+    <table class="t">
+      <tr><th>Question</th><th>Excel</th></tr>
+      <tr><td>Probability from data</td><td><code>=COUNTIF(range,cond)/n</code></td></tr>
+      <tr><td>Binomial: exactly k / k or fewer</td><td><code>=BINOM.DIST(k,n,p,FALSE/TRUE)</code></td></tr>
+      <tr><td>Poisson: exactly k / k or fewer</td><td><code>=POISSON.DIST(k,λ,FALSE/TRUE)</code></td></tr>
+      <tr><td>Normal: value → probability</td><td><code>=NORM.DIST(x,μ,σ,TRUE)</code></td></tr>
+      <tr><td>Normal: probability → value</td><td><code>=NORM.INV(p,μ,σ)</code></td></tr>
+      <tr><td>Exponential: P(X ≤ x)</td><td><code>=EXPON.DIST(x,1/mean,TRUE)</code></td></tr>
+      <tr><td>"More than" anything</td><td><code>=1-(… ,TRUE)</code></td></tr>
+    </table>
+    <div>
+      <div class="box">
+        <p style="margin-top:0"><b>Remember</b></p>
+        <ul><li>TRUE = "this many or fewer"; FALSE = "exactly".</li><li>Continuous: ask for ranges, never exact values.</li><li>Pick the distribution by the kind of number, then check it against the data.</li><li>One simulation run is a story; 1,000 runs are evidence.</li></ul>
+      </div>
+      <div class="key" style="margin-top:16px">Next week (Ch. 6): sampling and estimation. How sure are we about μ = 44.7 when it came from only 250 days?</div>
+    </div>
+  </div>
+  <aside class="note">ورقة الملخص: الدوال الأساسية في Excel، اطلب من الطلاب حفظها أو تصويرها.
+أهم أربع ملاحظات:
+1. TRUE = هذا العدد أو أقل، و FALSE = بالضبط.
+2. المتغيرات المتصلة: نسأل عن مدى وليس قيمة بالضبط.
+3. نختار التوزيع حسب نوع الرقم ثم نتحقق منه بالبيانات.
+4. تشغيلة محاكاة واحدة مجرد قصة، و1000 تشغيلة دليل.
+الأسبوع القادم (الفصل السادس): المعاينة والتقدير. ما مدى ثقتنا في المتوسط 44.7 وقد جاء من 250 يوماً فقط؟</aside>
+</section>
+
+</div></div>
+
+<div id="notes" aria-live="polite"></div>
+<nav id="nav" aria-label="Slide navigation">
+  <button id="prev" aria-label="Previous slide">Back</button>
+  <button id="count" aria-label="Show Arabic notes">1 / 28</button>
+  <button id="next" aria-label="Next slide">Next</button>
+</nav>
+
+<script>
+(function(){
+const slides=[...document.querySelectorAll('section.slide')]; const N=slides.length;
+const deck=document.getElementById('deck'), notes=document.getElementById('notes'), count=document.getElementById('count'), prog=document.getElementById('progress');
+let cur=0;
+function fit(){ const s=Math.min(innerWidth/1280,(innerHeight-60)/720); deck.style.transform='scale('+s+')'; }
+function show(i){ cur=Math.max(0,Math.min(N-1,i)); slides.forEach((s,k)=>s.classList.toggle('active',k===cur));
+  const n=slides[cur].querySelector('aside.note'); notes.textContent=n?n.textContent.trim():'';
+  count.textContent=(cur+1)+' / '+N; prog.style.width=((cur+1)/N*100)+'%';
+  const h='#s'+(cur+1); if(location.hash!==h) history.replaceState(null,'',h); }
+function fromHash(){ const m=/^#s(\d+)$/.exec(location.hash); show(m?parseInt(m[1],10)-1:0); }
+document.getElementById('prev').onclick=()=>show(cur-1);
+document.getElementById('next').onclick=()=>show(cur+1);
+count.onclick=()=>notes.classList.toggle('show');
+addEventListener('keydown',e=>{ if(e.target.tagName==='INPUT') return;
+  if(['ArrowRight','PageDown',' '].includes(e.key)){e.preventDefault();show(cur+1);}
+  else if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();show(cur-1);}
+  else if(e.key==='Home') show(0); else if(e.key==='End') show(N-1);
+  else if(e.key==='n'||e.key==='N') notes.classList.toggle('show'); });
+addEventListener('hashchange',fromHash); addEventListener('resize',fit); fit(); fromHash();
+
+const NS='http://www.w3.org/2000/svg';
+const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+function el(t,a,p){const e=document.createElementNS(NS,t); for(const k in a) e.setAttribute(k,a[k]); if(p) p.appendChild(e); return e;}
+function txt(p,x,y,s,a){const e=el('text',Object.assign({x,y,'font-size':15,fill:'var(--ink)'},a||{}),p); e.textContent=s; return e;}
+function clear(s){while(s.firstChild) s.removeChild(s.firstChild);}
+// orders chart
+(function(){ const s=document.getElementById('ordersChart'); const d=[5,20,33,49,44,41,29,11,12,5,0,1];
+  const W=640,H=380,L=50,B=330,T=20,mx=55,bw=(W-L-20)/d.length;
+  el('line',{x1:L,y1:B,x2:W-10,y2:B,stroke:'var(--muted)'},s);
+  d.forEach((v,i)=>{ const h=(B-T)*v/mx, x=L+i*bw+4; el('rect',{x,y:B-h,width:bw-8,height:h,fill:(i>=2&&i<=6)?'var(--navy)':'var(--bar)'},s); txt(s,x+(bw-8)/2,B-h-6,v,{'text-anchor':'middle'}); txt(s,x+(bw-8)/2,B+20,i,{'text-anchor':'middle'}); });
+  txt(s,L+(W-L)/2,B+44,'Orders in a day (days out of 250)',{'text-anchor':'middle','font-size':15,fill:'var(--muted)'}); })();
+// area chart normal 44.7,6
+function npdf(x,m,s){return Math.exp(-0.5*((x-m)/s)**2)/(s*Math.sqrt(2*Math.PI));}
+(function(){ const s=document.getElementById('areaChart'); const W=1150,H=330,L=40,B=280,m=44.7,sd=6,x0=25,x1=65,ymax=npdf(m,m,sd)*1.1;
+  const X=v=>L+(v-x0)/(x1-x0)*(W-2*L), Y=v=>B-v/ymax*(B-20);
+  let path='M'+X(40)+' '+B; for(let v=40;v<=50;v+=0.1) path+=' L'+X(v)+' '+Y(npdf(v,m,sd)); path+=' L'+X(50)+' '+B+' Z'; el('path',{d:path,fill:'var(--yellow)'},s);
+  let c=''; for(let v=x0;v<=x1;v+=0.2) c+=(c?' L':'M')+X(v)+' '+Y(npdf(v,m,sd)); el('path',{d:c,fill:'none',stroke:'var(--navy)','stroke-width':3},s);
+  el('line',{x1:L,y1:B,x2:W-L,y2:B,stroke:'var(--muted)'},s);
+  for(let v=25;v<=65;v+=5) txt(s,X(v),B+22,v,{'text-anchor':'middle'});
+  txt(s,X(45),Y(npdf(45,m,sd)*0.45),'0.595',{'text-anchor':'middle','font-size':26,'font-weight':700,fill:'#1d1d1d'});
+  txt(s,W/2,B+46,'Truck trip time (minutes)',{'text-anchor':'middle',fill:'var(--muted)'}); })();
+// exponential chart
+(function(){ const s=document.getElementById('expChart'); const W=560,B=230,L=40,m=2.33,xm=10;
+  const X=v=>L+v/xm*(W-60), Y=v=>B-v/(1/m)*180;
+  let a='M'+X(4)+' '+B; for(let v=4;v<=xm;v+=0.05) a+=' L'+X(v)+' '+Y(Math.exp(-v/m)/m); a+=' L'+X(xm)+' '+B+' Z'; el('path',{d:a,fill:'var(--yellow)'},s);
+  let c=''; for(let v=0;v<=xm;v+=0.05) c+=(c?' L':'M')+X(v)+' '+Y(Math.exp(-v/m)/m); el('path',{d:c,fill:'none',stroke:'var(--navy)','stroke-width':3},s);
+  el('line',{x1:L,y1:B,x2:W-10,y2:B,stroke:'var(--muted)'},s);
+  for(let v=0;v<=10;v+=2) txt(s,X(v),B+20,v,{'text-anchor':'middle'});
+  txt(s,X(5.6),Y(0.06)-18,'P(> 4 h) = 0.18',{'text-anchor':'middle','font-size':17,'font-weight':600});
+  txt(s,(W)/2,B+42,'Repair time (hours)',{'text-anchor':'middle',fill:'var(--muted)'}); })();
+// fit chart
+(function(){ const s=document.getElementById('fitChart'); const o=[5,20,33,49,44,41,29,11,12,5,0,1], e=[4.1,17.0,34.8,47.6,48.8,40.0,27.3,16.0,8.2,3.7,1.5,0.6];
+  const W=1150,B=270,L=50,T=30,mx=55,gw=(W-L-30)/o.length;
+  el('line',{x1:L,y1:B,x2:W-20,y2:B,stroke:'var(--muted)'},s);
+  o.forEach((v,i)=>{ const x=L+i*gw+8, bw=(gw-16)/2; const h1=(B-T)*v/mx, h2=(B-T)*e[i]/mx;
+    el('rect',{x,y:B-h1,width:bw,height:h1,fill:'var(--bar)'},s); el('rect',{x:x+bw,y:B-h2,width:bw,height:h2,fill:'var(--yellow)'},s);
+    txt(s,x+bw,B+20,i,{'text-anchor':'middle'}); });
+  el('rect',{x:W-330,y:10,width:16,height:16,fill:'var(--bar)'},s); txt(s,W-308,23,'Observed days');
+  el('rect',{x:W-180,y:10,width:16,height:16,fill:'var(--yellow)'},s); txt(s,W-158,23,'Poisson expects');
+  txt(s,W/2,B+44,'Orders in a day',{'text-anchor':'middle',fill:'var(--muted)'}); })();
+// random helpers
+function pois(l){ const Lm=Math.exp(-l); let k=0,p=1; do{k++; p*=Math.random();}while(p>Lm); return k-1; }
+// die
+(function(){ const s=document.getElementById('dieChart'); let rolls=0,sum=0,trace=[];
+  function draw(){ clear(s); const W=680,H=330,L=50,B=290,T=20;
+    const Y=v=>B-(v-1)/5*(B-T); el('line',{x1:L,y1:B,x2:W-10,y2:B,stroke:'var(--muted)'},s);
+    [1,2,3,3.5,4,5,6].forEach(v=>{ txt(s,L-10,Y(v)+5,v,{'text-anchor':'end'}); });
+    el('line',{x1:L,y1:Y(3.5),x2:W-10,y2:Y(3.5),stroke:'var(--teal)','stroke-dasharray':'6 5','stroke-width':2},s);
+    txt(s,W-12,Y(3.5)-8,'expected 3.5',{'text-anchor':'end',fill:'var(--teal)'});
+    if(trace.length>1){ let d=''; trace.forEach((v,i)=>{ const x=L+i/(trace.length-1)*(W-L-10); d+=(i?' L':'M')+x+' '+Y(v); }); el('path',{d,fill:'none',stroke:'var(--navy)','stroke-width':2.5},s); }
+    txt(s,(W+L)/2,B+30,trace.length?('Running average over '+rolls.toLocaleString()+' rolls'):'Click a button to roll',{'text-anchor':'middle',fill:'var(--muted)'}); }
+  document.querySelectorAll('button[data-roll]').forEach(b=>b.onclick=()=>{ const k=+b.dataset.roll; for(let i=0;i<k;i++){ sum+=1+Math.floor(Math.random()*6); rolls++; if(rolls<=50||rolls%Math.max(1,Math.floor(rolls/300))===0) trace.push(sum/rolls);} trace.push(sum/rolls);
+    document.getElementById('dieN').textContent=rolls.toLocaleString(); document.getElementById('dieAvg').textContent=(sum/rolls).toFixed(3); draw(); });
+  document.getElementById('dieReset').onclick=()=>{rolls=0;sum=0;trace=[];document.getElementById('dieN').textContent='0';document.getElementById('dieAvg').textContent='–';draw();};
+  draw(); })();
+// order desk
+(function(){ const s=document.getElementById('deskChart'), cap=document.getElementById('cap'), capV=document.getElementById('capV');
+  function draw(days,c){ clear(s); const W=700,B=280,L=40,T=20,mx=12,bw=(W-L-10)/26;
+    const Y=v=>B-v/mx*(B-T); el('line',{x1:L,y1:B,x2:W-10,y2:B,stroke:'var(--muted)'},s);
+    for(let v=0;v<=12;v+=3) txt(s,L-8,Y(v)+5,v,{'text-anchor':'end'});
+    if(days) days.forEach((o,i)=>{ const x=L+i*bw+2, h=Math.min(o,c); el('rect',{x,y:Y(h),width:bw-4,height:B-Y(h),fill:'var(--navy)'},s); if(o>c) el('rect',{x,y:Y(o),width:bw-4,height:Y(c)-Y(o),fill:'var(--red)'},s); });
+    el('line',{x1:L,y1:Y(c),x2:W-10,y2:Y(c),stroke:'var(--yellow)','stroke-width':3},s); txt(s,L+6,Y(c)-8,'capacity '+c,{'text-anchor':'start','font-weight':600});
+    txt(s,(W+L)/2,B+30,days?'Working days 1 to 26 · red = lost orders':'Click "Simulate 1 month"',{'text-anchor':'middle',fill:'var(--muted)'}); }
+  function month(c){ const d=[]; let lost=0,over=0; for(let i=0;i<26;i++){const o=pois(4.1); d.push(o); if(o>c){lost+=o-c;over++;}} return {d,lost,over}; }
+  cap.oninput=()=>{capV.textContent=cap.value; draw(null,+cap.value); document.getElementById('deskAvg').textContent='–';};
+  document.getElementById('deskRun').onclick=()=>{ const m=month(+cap.value); draw(m.d,+cap.value); document.getElementById('deskLost').textContent=m.lost; document.getElementById('deskDays').textContent=m.over+' of 26'; };
+  document.getElementById('desk1000').onclick=()=>{ let t=0; for(let k=0;k<1000;k++) t+=month(+cap.value).lost; document.getElementById('deskAvg').textContent=(t/1000).toFixed(1)+' orders'; };
+  draw(null,5); })();
+// monte carlo repair cost (slider-driven)
+(function(){ const s=document.getElementById('mcChart'); const g=id=>+document.getElementById(id).value;
+  function draw(c,bud){ clear(s); const W=700,B=280,L=50,T=20;
+    el('line',{x1:L,y1:B,x2:W-10,y2:B,stroke:'var(--muted)'},s);
+    if(!c){ txt(s,(W+L)/2,B/2,'Set the sliders, then click "Run 1,000 months"',{'text-anchor':'middle',fill:'var(--muted)','font-size':18}); return; }
+    const srt=c.slice().sort((a,b)=>a-b); const hi=Math.max(bud*1.15,srt[Math.floor(0.995*srt.length)]); const nb=28,w=hi/nb,h=new Array(nb).fill(0); c.forEach(v=>{const i=Math.min(nb-1,Math.floor(v/w)); h[i]++;});
+    const mx=Math.max(...h), bw=(W-L-10)/nb;
+    h.forEach((v,i)=>{ const x=L+i*bw+1, hh=(B-T)*v/mx; el('rect',{x,y:B-hh,width:bw-2,height:hh,fill:(i*w)>=bud?'var(--red)':'var(--navy)'},s); });
+    const bx=L+bud/hi*(W-L-10); el('line',{x1:bx,y1:T,x2:bx,y2:B,stroke:'var(--yellow)','stroke-width':3},s); txt(s,bx+6,T+14,'budget',{'font-weight':600});
+    for(let k=0;k<=4;k++){ const v=hi*k/4; txt(s,L+v/hi*(W-L-10),B+20,'$'+(v/1000).toFixed(1)+'k',{'text-anchor':'middle'}); }
+    txt(s,(W+L)/2,B+44,'Monthly repair cost · red = over budget',{'text-anchor':'middle',fill:'var(--muted)'}); }
+  function run(){ const l=g('mcL'),mh=g('mcH'),cph=g('mcCph'),bud=g('mcBud'); const c=[];
+    for(let k=0;k<1000;k++){ const n=pois(l*26); let cost=0; for(let j=0;j<n;j++) cost+=150+cph*(-mh*Math.log(1-Math.random())); c.push(cost); }
+    const sorted=c.slice().sort((a,b)=>a-b), mean=c.reduce((a,b)=>a+b,0)/c.length, p90=sorted[Math.floor(0.9*c.length)], risk=c.filter(v=>v>bud).length/c.length;
+    document.getElementById('mcMean').textContent='$'+Math.round(mean).toLocaleString(); document.getElementById('mcP90').textContent='$'+Math.round(p90).toLocaleString(); document.getElementById('mcRisk').textContent=risk.toFixed(2); draw(c,bud); }
+  document.getElementById('mcRun').onclick=run; draw(null,12000); })();
+})();
+</script>
+<script>
+// ===== EXPLORERS =====
+(function(){
+const NS='http://www.w3.org/2000/svg';
+function el(t,a,p){const e=document.createElementNS(NS,t); for(const k in a) e.setAttribute(k,a[k]); if(p) p.appendChild(e); return e;}
+function tx(p,x,y,s,a){const e=el('text',Object.assign({x,y,'font-size':15,fill:'var(--ink)'},a||{}),p); e.textContent=s; return e;}
+function clr(s){while(s.firstChild) s.removeChild(s.firstChild);}
+const $=id=>document.getElementById(id);
+function lg(z){const g=[676.5203681218851,-1259.1392167224028,771.3234287776531,-176.6150291621406,12.507343278686905,-0.13857109526572012,9.984369578019572e-6,1.5056327351493116e-7];
+  if(z<0.5) return Math.log(Math.PI/Math.sin(Math.PI*z))-lg(1-z); z-=1; let x=0.9999999999998099; for(let i=0;i<8;i++) x+=g[i]/(z+i+1); const t=z+7.5; return 0.5*Math.log(2*Math.PI)+(z+0.5)*Math.log(t)-t+Math.log(x);}
+function bpmf(k,n,p){ if(k<0||k>n) return 0; if(p<=0) return k===0?1:0; if(p>=1) return k===n?1:0; return Math.exp(lg(n+1)-lg(k+1)-lg(n-k+1)+k*Math.log(p)+(n-k)*Math.log(1-p)); }
+function ppmf(k,l){ return k<0?0:Math.exp(-l+k*Math.log(l)-lg(k+1)); }
+function erf(x){const s=Math.sign(x); x=Math.abs(x); const t=1/(1+0.3275911*x); const y=1-(((((1.061405429*t-1.453152027)*t)+1.421413741)*t-0.284496736)*t+0.254829592)*t*Math.exp(-x*x); return s*y;}
+function ncdf(x,m,s){return 0.5*(1+erf((x-m)/(s*Math.SQRT2)));}
+function npdf(x,m,s){return Math.exp(-0.5*((x-m)/s)**2)/(s*Math.sqrt(2*Math.PI));}
+function ninv(p){const a=[-39.69683028665376,220.9460984245205,-275.9285104469687,138.357751867269,-30.66479806614716,2.506628277459239],b=[-54.47609879822406,161.5858368580409,-155.6989798598866,66.80131188771972,-13.28068155288572],c=[-0.007784894002430293,-0.3223964580411365,-2.400758277161838,-2.549732539343734,4.374664141464968,2.938163982698783],d=[0.007784695709041462,0.3224671290700398,2.445134137142996,3.754408661907416];
+  const pl=0.02425; let q,r; if(p<pl){q=Math.sqrt(-2*Math.log(p)); return (((((c[0]*q+c[1])*q+c[2])*q+c[3])*q+c[4])*q+c[5])/((((d[0]*q+d[1])*q+d[2])*q+d[3])*q+1);}
+  if(p>1-pl){q=Math.sqrt(-2*Math.log(1-p)); return -(((((c[0]*q+c[1])*q+c[2])*q+c[3])*q+c[4])*q+c[5])/((((d[0]*q+d[1])*q+d[2])*q+d[3])*q+1);}
+  q=p-0.5; r=q*q; return (((((a[0]*r+a[1])*r+a[2])*r+a[3])*r+a[4])*r+a[5])*q/(((((b[0]*r+b[1])*r+b[2])*r+b[3])*r+b[4])*r+1);}
+const f3=v=>v.toFixed(3), pct=v=>(v*100).toFixed(1)+'%';
+function wire(ids,fn){ ids.forEach(i=>{ const e=$(i); if(e) e.addEventListener('input',fn); }); fn(); }
+function setOut(id,v){ const o=$(id+'V'); if(o) o.textContent=v; }
+// generic discrete bar chart
+function bars(svg,probs,inc,opt){ clr(svg); const W=720,H=400,L=55,B=340,T=30; const n=probs.length; const mx=Math.max(...probs,1e-9)*1.12; const bw=(W-L-15)/n;
+  el('line',{x1:L,y1:B,x2:W-10,y2:B,stroke:'var(--muted)'},svg);
+  for(let g=0;g<=4;g++){ const v=mx*g/4; const y=B-(B-T)*g/4; tx(svg,L-8,y+5,v.toFixed(2),{'text-anchor':'end','font-size':12,fill:'var(--muted)'}); }
+  const step=Math.ceil(n/25);
+  probs.forEach((p,i)=>{ const h=(B-T)*p/mx; el('rect',{x:L+i*bw+1,y:B-h,width:Math.max(1,bw-2),height:h,fill:(opt&&opt.red&&opt.red(i))?'var(--red)':(inc(i)?'var(--yellow)':'var(--bar)')},svg); if(i%step===0) tx(svg,L+i*bw+bw/2,B+18,i,{'text-anchor':'middle','font-size':13}); });
+  tx(svg,(W+L)/2,B+42,opt&&opt.xl||'',{'text-anchor':'middle',fill:'var(--muted)'}); }
+function rule(m,k){ return m==='eq'?(i=>i===k):m==='le'?(i=>i<=k):(i=>i>=k); }
+// ---- binomial explorer
+if($('bxChart')) wire(['bxN','bxP','bxK','bxM'],()=>{ const n=+$('bxN').value,p=+$('bxP').value; const kE=$('bxK'); kE.max=n; let k=Math.min(+kE.value,n); kE.value=k; const m=$('bxM').value;
+  setOut('bxN',n); setOut('bxP',p.toFixed(2)); setOut('bxK',k);
+  const pr=[...Array(n+1)].map((_,i)=>bpmf(i,n,p)); const inc=rule(m,k); const P=pr.reduce((s,v,i)=>s+(inc(i)?v:0),0);
+  $('bxOut').textContent=f3(P); $('bxMean').textContent=(n*p).toFixed(2);
+  $('bxF').textContent=m==='eq'?`=BINOM.DIST(${k},${n},${p.toFixed(2)},FALSE)`:m==='le'?`=BINOM.DIST(${k},${n},${p.toFixed(2)},TRUE)`:`=1-BINOM.DIST(${k-1},${n},${p.toFixed(2)},TRUE)`;
+  bars($('bxChart'),pr,inc,{xl:'Defective coils in the sample'}); });
+// ---- OC curve
+if($('ocChart')) wire(['ocN','ocC'],()=>{ const n=+$('ocN').value,c=+$('ocC').value; setOut('ocN',n); setOut('ocC',c);
+  const acc=p=>{let s=0; for(let k=0;k<=c;k++) s+=bpmf(k,n,p); return s;}; const s=$('ocChart'); clr(s);
+  const W=720,L=60,B=340,T=30,X=p=>L+p/0.2*(W-L-20),Y=v=>B-v*(B-T);
+  el('line',{x1:L,y1:B,x2:W-10,y2:B,stroke:'var(--muted)'},s); el('line',{x1:L,y1:T,x2:L,y2:B,stroke:'var(--muted)'},s);
+  [0,0.25,0.5,0.75,1].forEach(v=>tx(s,L-8,Y(v)+5,v.toFixed(2),{'text-anchor':'end','font-size':12,fill:'var(--muted)'}));
+  [0,0.05,0.10,0.15,0.20].forEach(v=>tx(s,X(v),B+18,(v*100)+'%',{'text-anchor':'middle','font-size':13}));
+  let d=''; for(let p=0;p<=0.2001;p+=0.002) d+=(d?' L':'M')+X(p)+' '+Y(acc(p)); el('path',{d,fill:'none',stroke:'var(--navy)','stroke-width':3},s);
+  [[0.02,'var(--green)','good 2%'],[0.10,'var(--red)','bad 10%']].forEach(([p,col,l])=>{ el('line',{x1:X(p),y1:B,x2:X(p),y2:Y(acc(p)),stroke:col,'stroke-dasharray':'5 4','stroke-width':2},s); el('circle',{cx:X(p),cy:Y(acc(p)),r:7,fill:col},s); tx(s,X(p)+10,Y(acc(p))-10,l+': '+f3(acc(p)),{'font-weight':600,fill:col}); });
+  tx(s,(W+L)/2,B+42,'Defect rate of the supplier\'s lot',{'text-anchor':'middle',fill:'var(--muted)'}); tx(s,L+6,T-8,'P(accept the lot)',{fill:'var(--muted)'});
+  $('ocGood').textContent=f3(acc(0.02)); $('ocBad').textContent=f3(acc(0.10)); $('ocF').textContent=`=BINOM.DIST(${c},${n},p,TRUE)`; });
+// ---- Poisson explorer
+if($('pxChart')) wire(['pxL','pxK','pxM'],()=>{ const l=+$('pxL').value,k=+$('pxK').value,m=$('pxM').value; setOut('pxL',l.toFixed(1)); setOut('pxK',k);
+  const N=Math.max(12,Math.min(31,Math.ceil(l+4*Math.sqrt(l)+3))); const pr=[...Array(N)].map((_,i)=>ppmf(i,l)); const inc=rule(m,k);
+  let P=0; if(m==='eq') P=ppmf(k,l); else { let cdf=0; for(let i=0;i<=(m==='le'?k:k-1);i++) cdf+=ppmf(i,l); P=m==='le'?cdf:1-cdf; }
+  $('pxOut').textContent=f3(P); $('pxMean').textContent=l.toFixed(1);
+  $('pxF').textContent=m==='eq'?`=POISSON.DIST(${k},${l.toFixed(1)},FALSE)`:m==='le'?`=POISSON.DIST(${k},${l.toFixed(1)},TRUE)`:`=1-POISSON.DIST(${k-1},${l.toFixed(1)},TRUE)`;
+  bars($('pxChart'),pr,inc,{xl:'Events in a day'}); });
+// ---- capacity explorer
+if($('cxChart')) wire(['cxL','cxC'],()=>{ const l=+$('cxL').value,c=+$('cxC').value; setOut('cxL',l.toFixed(1)); setOut('cxC',c);
+  const N=Math.max(16,Math.min(31,Math.ceil(l+4*Math.sqrt(l)+4))); const pr=[...Array(N)].map((_,i)=>ppmf(i,l));
+  let cdf=0; for(let i=0;i<=c;i++) cdf+=ppmf(i,l); const P=1-cdf; let lost=0; for(let i=c+1;i<80;i++) lost+=(i-c)*ppmf(i,l);
+  $('cxP').textContent=pct(P); $('cxY').textContent=Math.round(P*250)+' days'; $('cxL2').textContent=lost.toFixed(2);
+  $('cxF').textContent=`=1-POISSON.DIST(${c},${l.toFixed(1)},TRUE)`;
+  bars($('cxChart'),pr,i=>i<=c,{xl:'Orders in a day (red = above capacity)',red:i=>i>c}); });
+// ---- normal explorer
+if($('nxChart')) wire(['nxM','nxS','nxA','nxB'],()=>{ const m=+$('nxM').value,sd=+$('nxS').value; let a=+$('nxA').value,b=+$('nxB').value; if(a>b){const t=a;a=b;b=t;}
+  setOut('nxM',m); setOut('nxS',sd); setOut('nxA',$('nxA').value); setOut('nxB',$('nxB').value);
+  const s=$('nxChart'); clr(s); const W=720,L=30,B=340,T=30,x0=15,x1=75,ym=0.14;
+  const X=v=>L+(v-x0)/(x1-x0)*(W-2*L), Y=v=>B-Math.min(v,ym)/ym*(B-T);
+  let ar='M'+X(a)+' '+B; for(let v=a;v<=b;v+=0.1) ar+=' L'+X(v)+' '+Y(npdf(v,m,sd)); ar+=' L'+X(b)+' '+B+' Z'; el('path',{d:ar,fill:'var(--yellow)'},s);
+  let d=''; for(let v=x0;v<=x1;v+=0.15) d+=(d?' L':'M')+X(v)+' '+Y(Math.min(npdf(v,m,sd),ym*1.4)); el('path',{d,fill:'none',stroke:'var(--navy)','stroke-width':3},s);
+  el('line',{x1:L,y1:B,x2:W-L,y2:B,stroke:'var(--muted)'},s); for(let v=15;v<=75;v+=5) tx(s,X(v),B+18,v,{'text-anchor':'middle','font-size':13});
+  tx(s,W/2,B+42,'Truck trip time (minutes)',{'text-anchor':'middle',fill:'var(--muted)'});
+  const P=ncdf(b,m,sd)-ncdf(a,m,sd); $('nxOut').textContent=f3(P); $('nxP95').textContent=(m+1.6449*sd).toFixed(1)+' min';
+  $('nxF').textContent=`=NORM.DIST(${b},${m},${sd},TRUE)-NORM.DIST(${a},${m},${sd},TRUE)`; });
+// ---- spec explorer
+if($('sxChart')) wire(['sxM','sxS'],()=>{ const m=+$('sxM').value,sd=+$('sxS').value; setOut('sxM',m); setOut('sxS',sd.toFixed(1));
+  const s=$('sxChart'); clr(s); const W=720,L=30,B=340,T=30,x0=1050,x1=1350,lsl=1150,usl=1250,ym=npdf(0,0,10)*1.02;
+  const X=v=>L+(v-x0)/(x1-x0)*(W-2*L), Y=v=>B-Math.min(v,ym)/ym*(B-T);
+  const area=(a,b,col)=>{ let p='M'+X(a)+' '+B; for(let v=a;v<=b;v+=0.5) p+=' L'+X(v)+' '+Y(npdf(v,m,sd)); p+=' L'+X(b)+' '+B+' Z'; el('path',{d:p,fill:col},s); };
+  area(x0,lsl,'var(--red)'); area(usl,x1,'var(--red)'); area(lsl,usl,'var(--bar)');
+  let d=''; for(let v=x0;v<=x1;v+=0.5) d+=(d?' L':'M')+X(v)+' '+Y(npdf(v,m,sd)); el('path',{d,fill:'none',stroke:'var(--navy)','stroke-width':3},s);
+  [lsl,usl].forEach(v=>{ el('line',{x1:X(v),y1:T,x2:X(v),y2:B,stroke:'var(--ink)','stroke-dasharray':'6 5','stroke-width':2},s); });
+  tx(s,X(lsl),T-8,'1,150 min',{'text-anchor':'middle','font-size':13}); tx(s,X(usl),T-8,'1,250 max',{'text-anchor':'middle','font-size':13});
+  el('line',{x1:L,y1:B,x2:W-L,y2:B,stroke:'var(--muted)'},s); for(let v=1050;v<=1350;v+=50) tx(s,X(v),B+18,v.toLocaleString(),{'text-anchor':'middle','font-size':13});
+  tx(s,W/2,B+42,'Coil weight (kg)',{'text-anchor':'middle',fill:'var(--muted)'});
+  const out=ncdf(lsl,m,sd)+1-ncdf(usl,m,sd); $('sxOut').textContent=pct(out); $('sxK').textContent=(out*1000).toFixed(out*1000<10?1:0); $('sxCp').textContent=(100/(6*sd)).toFixed(2);
+  $('sxF').textContent=`=NORM.DIST(1150,${m},${sd},TRUE)+1-NORM.DIST(1250,${m},${sd},TRUE)`; });
+// ---- exponential explorer
+if($('exChart')) wire(['exM','exX'],()=>{ const mu=+$('exM').value,x=+$('exX').value; setOut('exM',mu.toFixed(2)); setOut('exX',x.toFixed(1));
+  const s=$('exChart'); clr(s); const W=720,L=40,B=340,T=30,xm=12,ym=0.9; const X=v=>L+v/xm*(W-L-20), Y=v=>B-Math.min(v,ym)/ym*(B-T);
+  let ar='M'+X(x)+' '+B; for(let v=x;v<=xm;v+=0.05) ar+=' L'+X(v)+' '+Y(Math.exp(-v/mu)/mu); ar+=' L'+X(xm)+' '+B+' Z'; el('path',{d:ar,fill:'var(--yellow)'},s);
+  let d=''; for(let v=0;v<=xm;v+=0.05) d+=(d?' L':'M')+X(v)+' '+Y(Math.exp(-v/mu)/mu); el('path',{d,fill:'none',stroke:'var(--navy)','stroke-width':3},s);
+  el('line',{x1:L,y1:B,x2:W-10,y2:B,stroke:'var(--muted)'},s); for(let v=0;v<=12;v+=2) tx(s,X(v),B+18,v,{'text-anchor':'middle','font-size':13});
+  el('line',{x1:X(mu),y1:B,x2:X(mu),y2:T+20,stroke:'var(--teal)','stroke-dasharray':'5 4'},s); tx(s,X(mu)+6,T+30,'mean '+mu.toFixed(2)+' h',{fill:'var(--teal)','font-weight':600});
+  tx(s,(W+L)/2,B+42,'Repair time (hours)',{'text-anchor':'middle',fill:'var(--muted)'});
+  const Pg=Math.exp(-x/mu); $('exOut').textContent=f3(Pg); $('exIn').textContent=f3(1-Pg); $('exMed').textContent=(mu*Math.LN2).toFixed(2)+' h';
+  $('exF').textContent=`=1-EXPON.DIST(${x.toFixed(1)},1/${mu.toFixed(2)},TRUE)`; });
+// ---- uniform / triangular explorer
+if($('txChart')) wire(['txT','txA','txM','txB','txX'],()=>{ const type=$('txT').value; let a=+$('txA').value,c=+$('txM').value,b=+$('txB').value,x=+$('txX').value;
+  if(b<=a){b=a+1;$('txB').value=b;} if(c<a){c=a;$('txM').value=c;} if(c>b){c=b;$('txM').value=c;}
+  $('txMrow').style.display=type==='tri'?'':'none';
+  setOut('txA',a); setOut('txM',c); setOut('txB',b); setOut('txX',x);
+  const pdf=v=> v<a||v>b?0: type==='uni'?1/(b-a): (v<=c? (c===a?2/(b-a):2*(v-a)/((b-a)*(c-a))) : (b===c?2/(b-a):2*(b-v)/((b-a)*(b-c))));
+  const cdf=v=> v<=a?0: v>=b?1: type==='uni'?(v-a)/(b-a): (v<=c?((v-a)**2)/((b-a)*(c-a)):1-((b-v)**2)/((b-a)*(b-c)));
+  const s=$('txChart'); clr(s); const W=720,L=30,B=340,T=40,ym=Math.max(2/(b-a),1/(b-a))*1.1; const X=v=>L+v/100*(W-2*L), Y=v=>B-v/ym*(B-T);
+  const xs=Math.max(a,Math.min(x,b)); let ar='M'+X(a)+' '+B; for(let v=a;v<=xs;v+=0.25) ar+=' L'+X(v)+' '+Y(pdf(v)); ar+=' L'+X(xs)+' '+Y(pdf(xs))+' L'+X(xs)+' '+B+' Z'; if(x>a) el('path',{d:ar,fill:'var(--yellow)'},s);
+  let d='M'+X(a)+' '+B; for(let v=a;v<=b;v+=0.25) d+=' L'+X(v)+' '+Y(pdf(v)); d+=' L'+X(b)+' '+B; el('path',{d,fill:'none',stroke:'var(--navy)','stroke-width':3},s);
+  el('line',{x1:X(x),y1:T,x2:X(x),y2:B,stroke:'var(--teal)','stroke-dasharray':'5 4','stroke-width':2},s); tx(s,X(x)+6,T+6,'x = '+x,{fill:'var(--teal)','font-weight':600});
+  el('line',{x1:L,y1:B,x2:W-L,y2:B,stroke:'var(--muted)'},s); for(let v=0;v<=100;v+=10) tx(s,X(v),B+18,v,{'text-anchor':'middle','font-size':13});
+  $('txOut').textContent=f3(cdf(x)); $('txMean').textContent=(type==='uni'?(a+b)/2:(a+b+c)/3).toFixed(1); });
+// ---- Monte Carlo with sliders
+if($('mcChart')){
+  const upd=()=>{ setOut('mcL',(+$('mcL').value).toFixed(2)); setOut('mcH',(+$('mcH').value).toFixed(2)); setOut('mcCph','$'+$('mcCph').value); setOut('mcBud','$'+(+$('mcBud').value).toLocaleString());
+    const l=+$('mcL').value,h=+$('mcH').value,cph=+$('mcCph').value; $('mcExp').textContent='$'+Math.round(26*l*(150+cph*h)).toLocaleString(); };
+  ['mcL','mcH','mcCph','mcBud'].forEach(i=>$(i).addEventListener('input',upd)); upd(); }
+})();
+
+</script>
+</body>
+</html>

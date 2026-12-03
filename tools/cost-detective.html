@@ -1,0 +1,675 @@
+<!doctype html><html><head><script>/*ie-lab prelude*/(function(){try{var P="ie-lab:cost-detective:",S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem;function mine(o){return o===window.localStorage}
+S.getItem=function(a){return mine(this)?g.call(this,P+a):g.call(this,a)};
+S.setItem=function(a,b){return mine(this)?s.call(this,P+a,b):s.call(this,a,b)};
+S.removeItem=function(a){return mine(this)?r.call(this,P+a):r.call(this,a)}}catch(e){}
+window.__ieOk=function(v){var h=2166136261,t="ie-lab:"+v;for(var i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619)}return (h>>>0)===3003473204}})();</script><meta name="viewport" content="width=device-width,initial-scale=1"><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1"><style>:root{color-scheme:light}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Cost Detective</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=DM+Sans:wght@400;500;600&display=swap">
+<style>
+  :root {
+    --ground: #0c1824;
+    --surface: #152232;
+    --surface-hi: #1c2d42;
+    --text: #dfe6ed;
+    --text-dim: #7a8fa3;
+    --amber: #f0a030;
+    --amber-dim: rgba(240,160,48,0.15);
+    --correct: #00c48c;
+    --correct-dim: rgba(0,196,140,0.12);
+    --miss: #ff6464;
+    --miss-dim: rgba(255,100,100,0.12);
+    --border: rgba(255,255,255,0.06);
+    --radius: 12px;
+    --font-display: 'Sora', sans-serif;
+    --font-body: 'DM Sans', sans-serif;
+  }
+  @media (prefers-color-scheme: light) {
+    :root:not([data-theme="dark"]) {
+      --ground: #f2efe9; --surface: #ffffff; --surface-hi: #f8f6f2;
+      --text: #1a2634; --text-dim: #6b7a8a;
+      --amber: #d48a10; --amber-dim: rgba(212,138,16,0.10);
+      --correct: #0a9e6e; --correct-dim: rgba(10,158,110,0.10);
+      --miss: #d94040; --miss-dim: rgba(217,64,64,0.08);
+      --border: rgba(0,0,0,0.08);
+    }
+  }
+  :root[data-theme="dark"] {
+    --ground: #0c1824; --surface: #152232; --surface-hi: #1c2d42;
+    --text: #dfe6ed; --text-dim: #7a8fa3;
+    --amber: #f0a030; --amber-dim: rgba(240,160,48,0.15);
+    --correct: #00c48c; --correct-dim: rgba(0,196,140,0.12);
+    --miss: #ff6464; --miss-dim: rgba(255,100,100,0.12);
+    --border: rgba(255,255,255,0.06);
+  }
+
+  body { background: var(--ground); color: var(--text); font-family: var(--font-body); min-height: 100vh; padding: 0 24px; }
+  #root { max-width: 1000px; margin: 0 auto; padding-block: 24px 48px; }
+  h1, h2, h3 { font-family: var(--font-display); margin: 0; }
+
+  .app-header { text-align: center; margin-bottom: 24px; }
+  .app-header .eyebrow { font-family: var(--font-display); font-size: 11px; font-weight: 700; letter-spacing: 3px; text-transform: uppercase; color: var(--amber); margin-bottom: 6px; }
+  .app-header h1 { font-size: clamp(26px, 5vw, 40px); font-weight: 800; line-height: 1.1; text-wrap: balance; }
+  .app-header .sub { color: var(--text-dim); font-size: 14px; margin-top: 6px; }
+
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 24px; }
+
+  input[type="text"], input[type="number"] {
+    font-family: var(--font-body); font-size: 16px; background: var(--ground); color: var(--text);
+    border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px; outline: none;
+    transition: border-color 0.15s; width: 100%; box-sizing: border-box;
+  }
+  input:focus { border-color: var(--amber); }
+  input[type="number"] {
+    font-family: var(--font-display); font-weight: 700; font-size: 16px;
+    text-align: center; font-variant-numeric: tabular-nums; -moz-appearance: textfield;
+  }
+  input[type="number"]::-webkit-inner-spin-button,
+  input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; }
+
+  .btn { font-family: var(--font-display); font-size: 14px; font-weight: 700; padding: 12px 28px; border-radius: 8px; border: none; cursor: pointer; transition: all 0.15s; letter-spacing: 0.5px; }
+  .btn-primary { background: var(--amber); color: #0c1824; }
+  .btn-primary:hover { filter: brightness(1.1); }
+  .btn-primary:disabled { opacity: 0.4; cursor: not-allowed; filter: none; }
+  .btn-ghost { background: transparent; color: var(--text-dim); border: 1px solid var(--border); }
+  .btn-ghost:hover { border-color: var(--text-dim); color: var(--text); }
+  .btn-sm { font-size: 12px; padding: 8px 16px; }
+
+  /* Setup */
+  .setup-card { max-width: 520px; margin: 0 auto; text-align: center; }
+  .setup-card h2 { font-size: 20px; font-weight: 700; margin-bottom: 4px; }
+  .setup-card .hint { font-size: 13px; color: var(--text-dim); margin-bottom: 20px; }
+  .add-row { display: flex; gap: 10px; margin-bottom: 16px; }
+  .add-row input { flex: 1; }
+  .team-list { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-bottom: 20px; }
+  .team-chip { display: inline-flex; align-items: center; gap: 6px; font-family: var(--font-display); font-size: 13px; font-weight: 600; padding: 6px 14px; border-radius: 20px; background: var(--surface-hi); border: 1px solid var(--border); }
+  .team-chip .x { background: none; border: none; color: var(--text-dim); cursor: pointer; font-size: 14px; padding: 0 0 0 4px; line-height: 1; }
+  .team-chip .x:hover { color: var(--miss); }
+
+  /* Worksheet */
+  .worksheet { max-width: 640px; margin: 0 auto; }
+  .worksheet h2 { text-align: center; font-size: 20px; margin-bottom: 4px; }
+  .worksheet .hint { text-align: center; font-size: 13px; color: var(--text-dim); margin-bottom: 20px; }
+  .ws-product { display: flex; align-items: center; gap: 14px; padding: 12px 16px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); margin-bottom: 8px; }
+  .ws-num { font-family: var(--font-display); font-size: 18px; font-weight: 800; color: var(--amber); width: 28px; text-align: center; flex-shrink: 0; }
+  .ws-emoji { font-size: 24px; flex-shrink: 0; }
+  .ws-info { flex: 1; }
+  .ws-name { font-family: var(--font-display); font-size: 15px; font-weight: 700; }
+  .ws-type { font-size: 12px; color: var(--text-dim); }
+  .ws-blanks { font-family: var(--font-display); font-size: 11px; color: var(--text-dim); letter-spacing: 0.5px; flex-shrink: 0; text-align: right; }
+
+  /* Entry */
+  .entry-section { margin-bottom: 24px; }
+  .team-tab-bar { display: flex; gap: 6px; margin-bottom: 16px; flex-wrap: wrap; justify-content: center; }
+  .team-tab { font-family: var(--font-display); font-size: 13px; font-weight: 600; padding: 8px 18px; border-radius: 20px; border: 1px solid var(--border); background: transparent; color: var(--text-dim); cursor: pointer; transition: all 0.15s; position: relative; }
+  .team-tab.active { background: var(--amber); color: #0c1824; border-color: var(--amber); }
+  .team-tab.complete { border-color: var(--correct); }
+  .team-tab.complete::after { content: '✓'; position: absolute; top: -4px; right: -4px; font-size: 10px; background: var(--correct); color: #fff; width: 16px; height: 16px; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+
+  .entry-grid { display: flex; flex-direction: column; gap: 8px; }
+  .entry-row { display: flex; align-items: center; gap: 10px; padding: 10px 14px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); }
+  .entry-row .er-num { font-family: var(--font-display); font-size: 14px; font-weight: 800; color: var(--amber); width: 24px; text-align: center; flex-shrink: 0; }
+  .entry-row .er-emoji { font-size: 20px; flex-shrink: 0; }
+  .entry-row .er-name { font-family: var(--font-display); font-size: 13px; font-weight: 700; flex: 1; min-width: 80px; }
+  .entry-inputs { display: flex; gap: 6px; flex-shrink: 0; align-items: center; }
+  .entry-inputs .ei-group { display: flex; align-items: center; gap: 3px; }
+  .entry-inputs .ei-label { font-size: 9px; font-weight: 700; color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.5px; width: 22px; }
+  .entry-inputs input[type="number"] { width: 52px; padding: 5px 4px; font-size: 14px; }
+  .entry-inputs .ei-pct { font-size: 11px; color: var(--text-dim); font-weight: 600; }
+  .er-total { font-family: var(--font-display); font-size: 11px; font-weight: 700; width: 40px; text-align: right; flex-shrink: 0; font-variant-numeric: tabular-nums; }
+  .er-total.ok { color: var(--correct); }
+  .er-total.warn { color: var(--miss); }
+
+  .bottom-bar { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 12px; margin-top: 20px; }
+
+  /* Results */
+  .results-product { margin-bottom: 28px; }
+  .rp-header { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+  .rp-num { font-family: var(--font-display); font-size: 16px; font-weight: 800; color: var(--amber); width: 24px; }
+  .rp-emoji { font-size: 22px; }
+  .rp-name { font-family: var(--font-display); font-size: 16px; font-weight: 700; flex: 1; }
+  .rp-actual { display: flex; gap: 10px; flex-shrink: 0; }
+  .rp-actual-val { font-family: var(--font-display); font-size: 13px; font-weight: 700; color: var(--amber); }
+  .rp-actual-lbl { font-size: 9px; color: var(--text-dim); font-weight: 600; text-transform: uppercase; }
+
+  .rp-teams { display: flex; flex-direction: column; gap: 4px; }
+  .rp-team-row { display: flex; align-items: center; gap: 10px; padding: 6px 12px; border-radius: 8px; background: var(--surface); font-size: 13px; }
+  .rp-team-name { font-family: var(--font-display); font-weight: 600; width: 100px; flex-shrink: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .rp-team-guesses { display: flex; gap: 4px; flex: 1; }
+  .rp-chip { font-family: var(--font-display); font-size: 11px; font-weight: 600; padding: 2px 7px; border-radius: 5px; font-variant-numeric: tabular-nums; }
+  .rp-chip.close { background: var(--correct-dim); color: var(--correct); }
+  .rp-chip.far { background: var(--miss-dim); color: var(--miss); }
+  .rp-team-score { font-family: var(--font-display); font-size: 14px; font-weight: 800; width: 36px; text-align: right; flex-shrink: 0; }
+
+  /* Final leaderboard */
+  .leaderboard { margin-top: 16px; display: flex; flex-direction: column; gap: 8px; }
+  .lb-row { display: flex; align-items: center; gap: 12px; padding: 14px 18px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); opacity: 0; transform: translateY(12px); animation: slideUp 0.4s ease forwards; }
+  .lb-row.first { border-color: var(--amber); background: var(--amber-dim); }
+  @keyframes slideUp { to { opacity: 1; transform: translateY(0); } }
+  .lb-rank { font-family: var(--font-display); font-size: 24px; font-weight: 800; width: 36px; text-align: center; flex-shrink: 0; }
+  .lb-row.first .lb-rank { color: var(--amber); }
+  .lb-name { font-family: var(--font-display); font-weight: 700; font-size: 16px; flex: 1; min-width: 0; }
+  .lb-bar-track { flex: 1; min-width: 60px; max-width: 200px; height: 8px; background: var(--border); border-radius: 4px; overflow: hidden; }
+  .lb-bar-fill { height: 100%; border-radius: 4px; background: var(--correct); transition: width 0.8s cubic-bezier(0.25,1,0.5,1); }
+  .lb-row.first .lb-bar-fill { background: var(--amber); }
+  .lb-score-wrap { display: flex; flex-direction: column; align-items: flex-end; flex-shrink: 0; }
+  .lb-score { font-family: var(--font-display); font-size: 22px; font-weight: 800; font-variant-numeric: tabular-nums; }
+  .lb-score-label { font-size: 9px; color: var(--text-dim); font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
+
+  .winner-banner { text-align: center; margin-top: 24px; opacity: 0; animation: fadeUp 0.6s 1.2s ease forwards; }
+  @keyframes fadeUp { to { opacity: 1; } }
+  .winner-banner .crown { font-size: 40px; display: block; margin-bottom: 4px; }
+  .winner-banner .winner-text { font-family: var(--font-display); font-size: 20px; font-weight: 700; color: var(--amber); }
+
+  .actions-row { display: flex; justify-content: center; gap: 12px; margin-top: 24px; flex-wrap: wrap; }
+
+  /* Per-round breakdown table */
+  .final-table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+  .final-table th, .final-table td { padding: 8px 8px; text-align: center; font-family: var(--font-display); font-size: 13px; border-bottom: 1px solid var(--border); }
+  .final-table th { font-size: 10px; font-weight: 700; color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.5px; }
+  .final-table td:first-child { text-align: left; font-weight: 700; }
+  .final-table .best { color: var(--correct); font-weight: 800; }
+  .final-table .worst { color: var(--miss); }
+
+  .reveal-source { font-size: 11px; color: var(--text-dim); font-style: italic; margin-top: 2px; }
+
+  /* Welcome page */
+  .welcome { max-width: 680px; margin: 0 auto; }
+  .welcome-intro { font-size: 15px; line-height: 1.7; color: var(--text); margin-bottom: 28px; text-align: center; }
+
+  .cost-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 28px; }
+  .cost-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px 16px; text-align: center; }
+  .cost-card .cc-icon { font-size: 28px; margin-bottom: 8px; }
+  .cost-card .cc-title { font-family: var(--font-display); font-size: 14px; font-weight: 700; margin-bottom: 6px; }
+  .cost-card .cc-desc { font-size: 12px; color: var(--text-dim); line-height: 1.5; }
+
+  .example-section { margin-bottom: 20px; }
+  .example-section h3 { font-family: var(--font-display); font-size: 16px; font-weight: 700; margin-bottom: 14px; text-align: center; }
+  .example-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px 20px; margin-bottom: 12px; }
+  .example-header { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+  .example-emoji { font-size: 28px; }
+  .example-name { font-family: var(--font-display); font-size: 16px; font-weight: 700; }
+  .example-type { font-size: 11px; color: var(--text-dim); }
+  .example-bars { display: flex; flex-direction: column; gap: 8px; }
+  .example-bar-row { display: flex; align-items: center; gap: 10px; }
+  .example-bar-label { font-family: var(--font-display); font-size: 11px; font-weight: 700; color: var(--text-dim); width: 70px; flex-shrink: 0; text-transform: uppercase; letter-spacing: 0.5px; }
+  .example-bar-track { flex: 1; height: 22px; background: var(--ground); border-radius: 6px; overflow: hidden; position: relative; }
+  .example-bar-fill { height: 100%; border-radius: 6px; display: flex; align-items: center; justify-content: flex-end; padding-right: 8px; font-family: var(--font-display); font-size: 11px; font-weight: 700; color: #0c1824; transition: width 0.6s ease; }
+  .example-bar-fill.mat { background: var(--amber); }
+  .example-bar-fill.ovh { background: var(--correct); }
+  .example-bar-fill.lab { background: #7c8cf5; }
+  .example-bar-pct { font-family: var(--font-display); font-size: 13px; font-weight: 800; width: 40px; text-align: right; flex-shrink: 0; font-variant-numeric: tabular-nums; }
+  .example-detail { font-size: 12px; color: var(--text-dim); line-height: 1.5; margin-top: 10px; font-style: italic; }
+
+  .welcome-rule { font-size: 13px; color: var(--text-dim); text-align: center; margin-bottom: 24px; line-height: 1.6; }
+  .welcome-rule strong { color: var(--text); font-weight: 700; }
+
+  /* Section toggle */
+  .section-toggle { cursor: pointer; user-select: none; display: flex; align-items: center; gap: 8px; padding: 12px 0; }
+  .section-toggle h3 { font-size: 16px; font-weight: 700; }
+  .toggle-arrow { font-size: 12px; color: var(--text-dim); transition: transform 0.2s; }
+  .toggle-arrow.open { transform: rotate(90deg); }
+
+  @media (max-width: 600px) {
+    .cost-cards { grid-template-columns: 1fr; }
+    .entry-row { flex-wrap: wrap; }
+    .entry-inputs { width: 100%; justify-content: space-between; }
+    .rp-actual { flex-wrap: wrap; gap: 6px; }
+    .rp-team-name { width: 70px; }
+    .add-row { flex-direction: column; }
+    .ws-blanks { display: none; }
+    .lb-bar-track { display: none; }
+  }
+</style>
+
+<div id="root"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
+<script>
+const e = React.createElement;
+const { useState, useRef, useCallback } = React;
+
+const PRODUCTS = [
+  { name: 'Ballpoint Pen',        type: 'Simple Product',         emoji: '\u{1F58A}️', material: 55, overhead: 25, labor: 20, source: 'High-volume injection molding. Ink, brass tip, and plastic body drive material cost.' },
+  { name: 'Cotton T-Shirt',       type: 'Garment',                emoji: '\u{1F455}',       material: 42, overhead: 25, labor: 33, source: 'Fabric ~42% of production cost. Sewing labor is intensive in garment manufacturing.' },
+  { name: 'Smartphone',           type: 'Electronics Assembly',    emoji: '\u{1F4F1}',       material: 75, overhead: 20, labor: 5,  source: 'Components (display, chipset, camera) dominate. Assembly is highly automated.' },
+  { name: 'Automobile',           type: 'Complex Manufacturing',   emoji: '\u{1F697}',       material: 47, overhead: 32, labor: 21, source: 'Steel and parts ~47%. R&D, tooling, and plant costs form large overhead.' },
+  { name: 'Wooden Furniture',     type: 'Craft Manufacturing',     emoji: '\u{1FA91}',       material: 40, overhead: 20, labor: 40, source: 'Custom woodwork splits evenly between lumber and skilled joinery labor.' },
+  { name: 'Bottled Water',        type: 'Packaging-Heavy Product', emoji: '\u{1F4A7}',       material: 30, overhead: 55, labor: 15, source: 'Water itself is almost free. The bottle, distribution, and marketing dominate.' },
+  { name: 'Restaurant Meal',      type: 'Food Service',            emoji: '\u{1F37D}️', material: 35, overhead: 35, labor: 30, source: 'Food cost ~35% of revenue. Rent, utilities, and staffing split the rest.' },
+  { name: 'Haircut',              type: 'Personal Service',        emoji: '\u{1F487}',       material: 10, overhead: 30, labor: 60, source: 'Supplies are minimal. The barber\'s time is the product.' },
+  { name: 'Residential Building', type: 'Construction',            emoji: '\u{1F3E0}',       material: 50, overhead: 15, labor: 35, source: 'Lumber, concrete, and fixtures ~50%. On-site trades are labor-intensive.' },
+  { name: 'Software Application', type: 'Knowledge Service',       emoji: '\u{1F4BB}',       material: 5,  overhead: 25, labor: 70, source: 'Near-zero physical materials. Developer salaries are the primary cost.' },
+];
+
+function App() {
+  // phases: welcome, teams, worksheet, entry, results
+  const [phase, setPhase] = useState('welcome');
+  const [teams, setTeams] = useState([]);
+  const [newTeam, setNewTeam] = useState('');
+  const [activeTeamIdx, setActiveTeamIdx] = useState(0);
+  // guesses[teamIdx][productIdx] = { material, overhead, labor }
+  const [guesses, setGuesses] = useState([]);
+  const [showDetails, setShowDetails] = useState(true);
+  const inputRef = useRef(null);
+
+  const addTeam = useCallback(() => {
+    const name = newTeam.trim();
+    if (!name || teams.includes(name)) return;
+    setTeams(prev => [...prev, name]);
+    setNewTeam('');
+    setTimeout(() => inputRef.current?.focus(), 50);
+  }, [newTeam, teams]);
+
+  const removeTeam = useCallback((name) => {
+    setTeams(prev => prev.filter(t => t !== name));
+  }, []);
+
+  const startWorksheet = () => {
+    setPhase('worksheet');
+  };
+
+  const startEntry = () => {
+    // Initialize guesses: one array per team, each with 10 product entries
+    const g = teams.map(() => PRODUCTS.map(() => ({ material: '', overhead: '', labor: '' })));
+    setGuesses(g);
+    setActiveTeamIdx(0);
+    setPhase('entry');
+  };
+
+  const updateGuess = (teamIdx, prodIdx, field, val) => {
+    setGuesses(prev => {
+      const next = prev.map(t => t.map(p => ({...p})));
+      next[teamIdx][prodIdx][field] = val;
+      return next;
+    });
+  };
+
+  // Check if a team has all 10 products filled
+  const isTeamComplete = (teamIdx) => {
+    if (!guesses[teamIdx]) return false;
+    return guesses[teamIdx].every(g => g.material !== '' && g.overhead !== '' && g.labor !== '');
+  };
+
+  const allComplete = teams.length >= 2 && teams.every((_, i) => isTeamComplete(i));
+
+  // Score everything
+  const computeResults = () => {
+    return teams.map((teamName, ti) => {
+      const rounds = PRODUCTS.map((p, pi) => {
+        const g = guesses[ti][pi];
+        const dm = Math.abs(Number(g.material) - p.material);
+        const dov = Math.abs(Number(g.overhead) - p.overhead);
+        const dl = Math.abs(Number(g.labor) - p.labor);
+        return {
+          material: Number(g.material), overhead: Number(g.overhead), labor: Number(g.labor),
+          dm, dov, dl,
+          score: Math.max(0, Math.round(100 - (dm + dov + dl)))
+        };
+      });
+      const total = rounds.reduce((s, r) => s + r.score, 0);
+      return { name: teamName, rounds, total };
+    });
+  };
+
+  const results = (phase === 'results') ? computeResults() : [];
+  const sortedResults = [...results].sort((a, b) => b.total - a.total);
+  const maxPossible = PRODUCTS.length * 100;
+
+  return e('div', null,
+    // Header
+    e('div', { className: 'app-header' },
+      e('div', { className: 'eyebrow' }, 'Chapter 1 Activity'),
+      e('h1', null, 'Cost Detective'),
+      (phase === 'welcome' || phase === 'teams') && e('div', { className: 'sub' }, '10 products and services. Guess Material / Overhead / Labor splits.')
+    ),
+
+    // ===== WELCOME =====
+    phase === 'welcome' && e('div', { className: 'welcome' },
+      e('div', { className: 'welcome-intro' },
+        'Every product or service has a production cost. That cost breaks down into three categories:'
+      ),
+
+      // Three cost category cards
+      e('div', { className: 'cost-cards' },
+        e('div', { className: 'cost-card' },
+          e('div', { className: 'cc-icon' }, '\u{1F9F1}'),
+          e('div', { className: 'cc-title' }, 'Material'),
+          e('div', { className: 'cc-desc' }, 'Raw materials, parts, and components that become part of the finished product.')
+        ),
+        e('div', { className: 'cost-card' },
+          e('div', { className: 'cc-icon' }, '\u{1F3ED}'),
+          e('div', { className: 'cc-title' }, 'Overhead'),
+          e('div', { className: 'cc-desc' }, 'Indirect costs: rent, utilities, equipment, insurance, marketing, and administration.')
+        ),
+        e('div', { className: 'cost-card' },
+          e('div', { className: 'cc-icon' }, '\u{1F477}'),
+          e('div', { className: 'cc-title' }, 'Labor'),
+          e('div', { className: 'cc-desc' }, 'Wages and benefits paid to workers who directly produce the product or deliver the service.')
+        )
+      ),
+
+      // Two worked examples
+      e('div', { className: 'example-section' },
+        e('h3', null, 'Two Examples'),
+
+        // Example 1: Cup of Coffee
+        e('div', { className: 'example-card' },
+          e('div', { className: 'example-header' },
+            e('div', { className: 'example-emoji' }, '☕'),
+            e('div', null,
+              e('div', { className: 'example-name' }, 'Cup of Coffee (Cafe)'),
+              e('div', { className: 'example-type' }, 'Food & Beverage Service')
+            )
+          ),
+          e('div', { className: 'example-bars' },
+            e('div', { className: 'example-bar-row' },
+              e('div', { className: 'example-bar-label' }, 'Material'),
+              e('div', { className: 'example-bar-track' },
+                e('div', { className: 'example-bar-fill mat', style: { width: '25%' } }, '25%')
+              ),
+              e('div', { className: 'example-bar-pct' }, '25%')
+            ),
+            e('div', { className: 'example-bar-row' },
+              e('div', { className: 'example-bar-label' }, 'Overhead'),
+              e('div', { className: 'example-bar-track' },
+                e('div', { className: 'example-bar-fill ovh', style: { width: '45%' } }, '45%')
+              ),
+              e('div', { className: 'example-bar-pct' }, '45%')
+            ),
+            e('div', { className: 'example-bar-row' },
+              e('div', { className: 'example-bar-label' }, 'Labor'),
+              e('div', { className: 'example-bar-track' },
+                e('div', { className: 'example-bar-fill lab', style: { width: '30%' } }, '30%')
+              ),
+              e('div', { className: 'example-bar-pct' }, '30%')
+            )
+          ),
+          e('div', { className: 'example-detail' },
+            'Coffee beans and milk are cheap. The big costs are rent for the shop location, equipment, and the barista preparing your drink.'
+          )
+        ),
+
+        // Example 2: Bicycle
+        e('div', { className: 'example-card' },
+          e('div', { className: 'example-header' },
+            e('div', { className: 'example-emoji' }, '\u{1F6B2}'),
+            e('div', null,
+              e('div', { className: 'example-name' }, 'Bicycle'),
+              e('div', { className: 'example-type' }, 'Consumer Product')
+            )
+          ),
+          e('div', { className: 'example-bars' },
+            e('div', { className: 'example-bar-row' },
+              e('div', { className: 'example-bar-label' }, 'Material'),
+              e('div', { className: 'example-bar-track' },
+                e('div', { className: 'example-bar-fill mat', style: { width: '60%' } }, '60%')
+              ),
+              e('div', { className: 'example-bar-pct' }, '60%')
+            ),
+            e('div', { className: 'example-bar-row' },
+              e('div', { className: 'example-bar-label' }, 'Overhead'),
+              e('div', { className: 'example-bar-track' },
+                e('div', { className: 'example-bar-fill ovh', style: { width: '25%' } }, '25%')
+              ),
+              e('div', { className: 'example-bar-pct' }, '25%')
+            ),
+            e('div', { className: 'example-bar-row' },
+              e('div', { className: 'example-bar-label' }, 'Labor'),
+              e('div', { className: 'example-bar-track' },
+                e('div', { className: 'example-bar-fill lab', style: { width: '15%' } }, '15%')
+              ),
+              e('div', { className: 'example-bar-pct' }, '15%')
+            )
+          ),
+          e('div', { className: 'example-detail' },
+            'Aluminum frame, gears, tires, and brakes account for most of the cost. Assembly is semi-automated with moderate factory overhead.'
+          )
+        )
+      ),
+
+      e('div', { className: 'welcome-rule' },
+        e('strong', null, 'The three percentages always add up to 100%.'),
+        ' Your team\'s goal: guess the split for each product as closely as possible.'
+      ),
+
+      e('div', { className: 'actions-row' },
+        e('button', { className: 'btn btn-primary', onClick: () => setPhase('teams') }, 'Start Game')
+      )
+    ),
+
+    // ===== TEAMS =====
+    phase === 'teams' && e('div', { className: 'card setup-card' },
+      e('h2', null, 'Set Up Teams'),
+      e('div', { className: 'hint' }, 'Add at least 2 teams. Each team will estimate cost breakdowns for 10 items.'),
+      e('div', { className: 'add-row' },
+        e('input', {
+          ref: inputRef, type: 'text',
+          placeholder: 'Team name (e.g., Team Alpha)',
+          value: newTeam,
+          onChange: ev => setNewTeam(ev.target.value),
+          onKeyDown: ev => { if (ev.key === 'Enter') addTeam(); }
+        }),
+        e('button', { className: 'btn btn-primary', onClick: addTeam, disabled: !newTeam.trim() }, 'Add')
+      ),
+      teams.length > 0 && e('div', { className: 'team-list' },
+        teams.map(t => e('span', { key: t, className: 'team-chip' },
+          t,
+          e('button', { className: 'x', onClick: () => removeTeam(t) }, '×')
+        ))
+      ),
+      e('button', {
+        className: 'btn btn-primary',
+        disabled: teams.length < 2,
+        onClick: startWorksheet,
+        style: { marginTop: 8 }
+      }, 'Next: Show Products (' + teams.length + ' teams)')
+    ),
+
+    // ===== WORKSHEET =====
+    phase === 'worksheet' && e('div', { className: 'worksheet' },
+      e('h2', null, 'The 10 Products'),
+      e('div', { className: 'hint' }, 'Each team writes their guesses on paper: Material %, Overhead %, Labor % (must total 100%). When all teams are done, click "Enter Answers" below.'),
+      PRODUCTS.map((p, i) =>
+        e('div', { key: i, className: 'ws-product' },
+          e('div', { className: 'ws-num' }, i + 1),
+          e('div', { className: 'ws-emoji' }, p.emoji),
+          e('div', { className: 'ws-info' },
+            e('div', { className: 'ws-name' }, p.name),
+            e('div', { className: 'ws-type' }, p.type)
+          ),
+          e('div', { className: 'ws-blanks' }, 'M__% O__% L__%')
+        )
+      ),
+      e('div', { className: 'actions-row', style: { marginTop: 20 } },
+        e('button', { className: 'btn btn-ghost', onClick: () => setPhase('teams') }, 'Back'),
+        e('button', { className: 'btn btn-primary', onClick: startEntry }, 'Enter Answers')
+      )
+    ),
+
+    // ===== ENTRY =====
+    phase === 'entry' && e('div', null,
+      e('div', { style: { textAlign: 'center', marginBottom: 16 } },
+        e('h2', { style: { fontFamily: 'var(--font-display)', fontSize: 20, fontWeight: 700 } }, 'Enter Team Guesses'),
+        e('div', { style: { color: 'var(--text-dim)', fontSize: 13, marginTop: 4 } },
+          'Select a team tab, then enter their guesses for all 10 products.'
+        )
+      ),
+
+      // Team tabs
+      e('div', { className: 'team-tab-bar' },
+        teams.map((t, i) =>
+          e('button', {
+            key: t,
+            className: 'team-tab' + (i === activeTeamIdx ? ' active' : '') + (isTeamComplete(i) ? ' complete' : ''),
+            onClick: () => setActiveTeamIdx(i)
+          }, t)
+        )
+      ),
+
+      // Entry grid for active team
+      e('div', { className: 'entry-grid' },
+        PRODUCTS.map((p, pi) => {
+          const g = guesses[activeTeamIdx] ? guesses[activeTeamIdx][pi] : { material: '', overhead: '', labor: '' };
+          const total = (Number(g.material) || 0) + (Number(g.overhead) || 0) + (Number(g.labor) || 0);
+          const filled = g.material !== '' && g.overhead !== '' && g.labor !== '';
+          return e('div', { key: pi, className: 'entry-row' },
+            e('div', { className: 'er-num' }, pi + 1),
+            e('div', { className: 'er-emoji' }, p.emoji),
+            e('div', { className: 'er-name' }, p.name),
+            e('div', { className: 'entry-inputs' },
+              ['material', 'overhead', 'labor'].map(f =>
+                e('div', { key: f, className: 'ei-group' },
+                  e('span', { className: 'ei-label' }, f.charAt(0).toUpperCase()),
+                  e('input', {
+                    type: 'number', min: 0, max: 100, placeholder: '?',
+                    value: g[f],
+                    onChange: ev => updateGuess(activeTeamIdx, pi, f, ev.target.value === '' ? '' : Math.max(0, Math.min(100, Number(ev.target.value))))
+                  })
+                )
+              )
+            ),
+            e('div', { className: 'er-total' + (filled ? (total === 100 ? ' ok' : ' warn') : '') },
+              filled ? total + '%' : '')
+          );
+        })
+      ),
+
+      e('div', { className: 'bottom-bar' },
+        e('button', { className: 'btn btn-ghost', onClick: () => setPhase('worksheet') }, 'Back'),
+        e('span', { style: { color: 'var(--text-dim)', fontSize: 12 } },
+          teams.filter((_, i) => isTeamComplete(i)).length + '/' + teams.length + ' teams complete'
+        ),
+        e('button', {
+          className: 'btn btn-primary',
+          disabled: !allComplete,
+          onClick: () => setPhase('results')
+        }, 'Show Results')
+      )
+    ),
+
+    // ===== RESULTS =====
+    phase === 'results' && e('div', null,
+      e('div', { style: { textAlign: 'center', marginBottom: 20 } },
+        e('h2', { style: { fontFamily: 'var(--font-display)', fontSize: 26, fontWeight: 800 } }, 'Final Standings'),
+        e('div', { style: { color: 'var(--text-dim)', fontSize: 13, marginTop: 4 } },
+          PRODUCTS.length + ' products scored. Maximum possible: ' + maxPossible + ' pts.'
+        )
+      ),
+
+      // Leaderboard
+      e('div', { className: 'leaderboard' },
+        sortedResults.map((r, i) => {
+          var isFirst = i === 0;
+          var pct = Math.round((r.total / maxPossible) * 100);
+          return e('div', {
+            key: r.name,
+            className: 'lb-row' + (isFirst ? ' first' : ''),
+            style: { animationDelay: (0.15 + i * 0.12) + 's' }
+          },
+            e('div', { className: 'lb-rank' }, i + 1),
+            e('div', { className: 'lb-name' }, r.name),
+            e('div', { className: 'lb-bar-track' },
+              e('div', { className: 'lb-bar-fill', style: { width: pct + '%' } })
+            ),
+            e('div', { className: 'lb-score-wrap' },
+              e('div', { className: 'lb-score' }, r.total),
+              e('div', { className: 'lb-score-label' }, '/ ' + maxPossible)
+            )
+          );
+        })
+      ),
+
+      sortedResults.length > 0 && e('div', { className: 'winner-banner' },
+        e('span', { className: 'crown' }, '\u{1F3C6}'),
+        e('div', { className: 'winner-text' }, sortedResults[0].name + ' wins with ' + sortedResults[0].total + ' points!')
+      ),
+
+      // Per-round breakdown table
+      e('div', { style: { overflowX: 'auto', marginTop: 28 } },
+        e('table', { className: 'final-table' },
+          e('thead', null,
+            e('tr', null,
+              e('th', null, 'Team'),
+              PRODUCTS.map((p, i) => e('th', { key: i, title: p.name }, p.emoji)),
+              e('th', null, 'Total')
+            )
+          ),
+          e('tbody', null,
+            sortedResults.map(r =>
+              e('tr', { key: r.name },
+                e('td', null, r.name),
+                r.rounds.map((rd, i) => {
+                  var best = Math.max(...results.map(x => x.rounds[i].score));
+                  var worst = Math.min(...results.map(x => x.rounds[i].score));
+                  var cls = '';
+                  if (rd.score === best && best > 0) cls = 'best';
+                  else if (rd.score === worst && results.length > 1) cls = 'worst';
+                  return e('td', { key: i, className: cls }, rd.score);
+                }),
+                e('td', { style: { fontWeight: 800, fontSize: 15 } }, r.total)
+              )
+            )
+          )
+        )
+      ),
+
+      // Detailed product-by-product breakdown (collapsible)
+      e('div', { style: { marginTop: 28 } },
+        e('div', { className: 'section-toggle', onClick: () => setShowDetails(!showDetails) },
+          e('span', { className: 'toggle-arrow' + (showDetails ? ' open' : '') }, '▶'),
+          e('h3', null, 'Product-by-Product Breakdown')
+        ),
+        showDetails && PRODUCTS.map((p, pi) =>
+          e('div', { key: pi, className: 'results-product' },
+            e('div', { className: 'rp-header' },
+              e('div', { className: 'rp-num' }, pi + 1),
+              e('div', { className: 'rp-emoji' }, p.emoji),
+              e('div', { className: 'rp-name' }, p.name),
+              e('div', { className: 'rp-actual' },
+                e('div', null, e('div', { className: 'rp-actual-val' }, 'M ' + p.material + '%'), e('div', { className: 'rp-actual-lbl' }, 'Material')),
+                e('div', null, e('div', { className: 'rp-actual-val' }, 'O ' + p.overhead + '%'), e('div', { className: 'rp-actual-lbl' }, 'Overhead')),
+                e('div', null, e('div', { className: 'rp-actual-val' }, 'L ' + p.labor + '%'),    e('div', { className: 'rp-actual-lbl' }, 'Labor'))
+              )
+            ),
+            e('div', { className: 'reveal-source' }, p.source),
+            e('div', { className: 'rp-teams', style: { marginTop: 8 } },
+              [...results].sort((a, b) => b.rounds[pi].score - a.rounds[pi].score).map(r => {
+                var rd = r.rounds[pi];
+                return e('div', { key: r.name, className: 'rp-team-row' },
+                  e('div', { className: 'rp-team-name' }, r.name),
+                  e('div', { className: 'rp-team-guesses' },
+                    [
+                      { label: 'M', val: rd.material, diff: rd.dm },
+                      { label: 'O', val: rd.overhead, diff: rd.dov },
+                      { label: 'L', val: rd.labor,    diff: rd.dl },
+                    ].map(c =>
+                      e('span', {
+                        key: c.label,
+                        className: 'rp-chip ' + (c.diff <= 5 ? 'close' : 'far'),
+                        title: 'Off by ' + c.diff
+                      }, c.label + ' ' + c.val + '%')
+                    )
+                  ),
+                  e('div', { className: 'rp-team-score' }, rd.score)
+                );
+              })
+            )
+          )
+        )
+      ),
+
+      e('div', { className: 'actions-row' },
+        e('button', { className: 'btn btn-primary', onClick: () => {
+          setPhase('teams'); setTeams([]); setGuesses([]); setNewTeam('');
+          setActiveTeamIdx(0); setShowDetails(true);
+        }}, 'New Game')
+      )
+    )
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(e(App));
+</script>
+
+</body></html>

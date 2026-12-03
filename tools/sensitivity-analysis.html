@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><script>/*ie-lab prelude*/(function(){try{var P="ie-lab:sensitivity-analysis:",S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem;function mine(o){return o===window.localStorage}
+S.getItem=function(a){return mine(this)?g.call(this,P+a):g.call(this,a)};
+S.setItem=function(a,b){return mine(this)?s.call(this,P+a,b):s.call(this,a,b)};
+S.removeItem=function(a){return mine(this)?r.call(this,P+a):r.call(this,a)}}catch(e){}
+window.__ieOk=function(v){var h=2166136261,t="ie-lab:"+v;for(var i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619)}return (h>>>0)===3003473204}})();</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sensitivity analysis, graphical approach</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#E9ECEF; --paper:#FAFAF7; --ink:#14213D; --muted:#5C6575; --rule:#D3D8DF; --soft:#EEF1F4;
+  --teal:#0F766E; --teal-soft:#CDEBE7; --amber:#E39B12; --amber-soft:#FCEBC4; --coral:#D2492A; --coral-soft:#FBDCD2; --green:#1E7A4C; --green-soft:#D3F0DE; --violet:#6D4AB8; --violet-soft:#E8E0F7; --blue:#2563A8; --blue-soft:#D6E6F7;
+  --region:rgba(15,118,110,.15);
+  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0C1017; --paper:#141A24; --ink:#E7ECF3; --muted:#9AA5B6; --rule:#2B3545; --soft:#1C2431;
+  --teal:#3CC2B2; --teal-soft:#123A37; --amber:#F2B134; --amber-soft:#4A3A12; --coral:#FF7A55; --coral-soft:#4A2219; --green:#5FD39A; --green-soft:#173A27; --violet:#B39BFF; --violet-soft:#2E2550; --blue:#6EA8F0; --blue-soft:#1B3552;
+  --region:rgba(60,194,178,.17);}}
+:root[data-theme="dark"]{
+  --bg:#0C1017; --paper:#141A24; --ink:#E7ECF3; --muted:#9AA5B6; --rule:#2B3545; --soft:#1C2431;
+  --teal:#3CC2B2; --teal-soft:#123A37; --amber:#F2B134; --amber-soft:#4A3A12; --coral:#FF7A55; --coral-soft:#4A2219; --green:#5FD39A; --green-soft:#173A27; --violet:#B39BFF; --violet-soft:#2E2550; --blue:#6EA8F0; --blue-soft:#1B3552;
+  --region:rgba(60,194,178,.17);}
+*,*::before,*::after{box-sizing:inherit}
+html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
+body{height:100%;margin:0;background:var(--bg);color:var(--ink);overflow:hidden;font-family:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
+#vp{position:relative;width:100%;height:100%}
+#stage{position:absolute;left:50%;top:50%;width:1280px;height:760px;transform-origin:center;background:var(--paper);border-radius:8px;overflow:hidden;box-shadow:0 0 0 1px var(--rule)}
+.slide{position:absolute;inset:0 0 58px 0;padding:34px 56px 16px;display:none}
+.slide.on{display:block;animation:enter .45s cubic-bezier(.2,.7,.2,1)}
+.slide.scroll{overflow-y:auto}
+@keyframes enter{from{opacity:0;transform:translateX(24px)}to{opacity:1;transform:none}}
+h1,h2,h3{font-family:"Bricolage Grotesque","IBM Plex Sans",system-ui,sans-serif;margin:0;line-height:1.08;letter-spacing:-.01em}
+h1{font-size:72px;font-weight:800}
+h2{font-size:36px;font-weight:800;margin-bottom:16px}
+h3{font-size:22px;font-weight:800;margin-bottom:8px}
+.kicker{font-size:14px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--teal);margin-bottom:8px}
+.kicker .lvl{display:inline-block;background:var(--teal);color:#fff;border-radius:4px;padding:1px 8px;margin-right:8px;letter-spacing:.04em}
+p,li{font-size:19px;line-height:1.45}
+p{margin:0 0 10px}
+ul,ol{margin:0 0 10px;padding-left:22px}
+.muted{color:var(--muted)}
+.row{display:flex;gap:30px;align-items:flex-start}
+.eq{font-family:"Bricolage Grotesque",system-ui,sans-serif;font-size:25px;line-height:1.55;font-weight:600}
+sub{font-size:.68em}
+.card{background:var(--soft);border-radius:8px;padding:14px 18px;border:1px solid var(--rule)}
+.call{border-left:5px solid var(--teal);background:var(--teal-soft);padding:10px 14px;border-radius:4px;font-size:18px;line-height:1.4;margin-bottom:10px}
+.call.a{border-color:var(--amber);background:var(--amber-soft)}
+.call.c{border-color:var(--coral);background:var(--coral-soft)}
+.call.v{border-color:var(--violet);background:var(--violet-soft)}
+.big{font-family:"Bricolage Grotesque",system-ui,sans-serif;font-weight:800;font-size:30px;color:var(--teal)}
+[data-f]{opacity:0;transform:translateY(10px);transition:opacity .45s ease,transform .45s ease}
+[data-f].show{opacity:1;transform:none}
+svg [data-f]{transform:none}
+.draw{stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 1s ease .1s,opacity .2s}
+.draw.show{stroke-dashoffset:0;opacity:1}
+@media (prefers-reduced-motion:reduce){.slide.on{animation:none}[data-f],.draw{transition:none}}
+table.t{border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:18px}
+table.t th,table.t td{padding:8px 12px;border-bottom:1px solid var(--rule);text-align:left}
+table.t th{border-bottom:2px solid var(--ink)}
+/* widgets */
+.wid{display:flex;gap:16px;align-items:flex-start}
+.wid .ctl{display:flex;flex-direction:column;gap:10px;min-width:250px}
+.wid label{font-size:15px;font-weight:600;color:var(--muted)}
+.wid input[type=range]{width:100%;accent-color:var(--teal)}
+.wid .val{font-family:"Bricolage Grotesque",system-ui,sans-serif;font-size:28px;font-weight:800}
+.wid .ro{font-size:16px;line-height:1.55;font-variant-numeric:tabular-nums;background:var(--soft);border:1px solid var(--rule);border-radius:8px;padding:10px 12px}
+.wid .ro b{font-weight:700}
+.st{display:inline-block;border-radius:4px;padding:2px 8px;font-weight:700;font-size:14px}
+.st.in{background:var(--green-soft);color:var(--green)}
+.st.out{background:var(--coral-soft);color:var(--coral)}
+.btn{font:inherit;font-weight:700;font-size:15px;border-radius:6px;padding:7px 14px;cursor:pointer;border:1px solid var(--rule);background:var(--soft);color:var(--ink)}
+.btn.p{background:var(--teal);border-color:var(--teal);color:#fff}
+.btn:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.gbox{background:var(--soft);border-radius:8px;border:1px solid var(--rule)}
+/* nav */
+#nav{position:absolute;left:0;right:0;bottom:0;height:58px;border-top:1px solid var(--rule);display:flex;align-items:center;gap:14px;padding:0 22px;background:var(--paper)}
+#nav button{font:inherit;font-weight:600;font-size:16px;color:var(--ink);background:var(--soft);border:1px solid var(--rule);border-radius:6px;padding:7px 16px;cursor:pointer}
+#nav button#next{background:var(--teal);border-color:var(--teal);color:#fff}
+#nav button:disabled{opacity:.4;cursor:default}
+#nav button:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+#bar{flex:1;height:6px;background:var(--soft);border-radius:3px;overflow:hidden}
+#fill{height:100%;background:var(--teal);width:0;transition:width .4s ease}
+#count{font-size:15px;color:var(--muted);font-variant-numeric:tabular-nums;min-width:110px;text-align:right}
+svg text{font-family:"IBM Plex Sans",system-ui,sans-serif}
+/* practice */
+.pq{border:1px solid var(--rule);border-radius:8px;padding:10px 14px;margin-bottom:10px;background:var(--paper)}
+.pq .q{font-size:17px;font-weight:600;margin-bottom:6px}
+.pq input,.pq select{font:inherit;font-size:16px;padding:5px 8px;border:1px solid var(--rule);border-radius:6px;background:var(--paper);color:var(--ink);width:110px}
+.pq select{width:auto}
+.pq .mark{font-weight:800;margin-left:8px}
+.pq .sol{display:none;font-size:15px;color:var(--muted);margin-top:6px;line-height:1.45}
+.pq.ok{border-color:var(--green);background:var(--green-soft)}
+.pq.no{border-color:var(--coral);background:var(--coral-soft)}
+.pq.done .sol{display:block}
+.pq.done .sol{color:var(--ink)}
+</style>
+</head>
+<body>
+<div id="vp"><div id="stage">
+<div id="slides"></div>
+<div id="nav"><button id="prev">Back</button><div id="bar"><div id="fill"></div></div><span id="count"></span><button id="next">Next</button></div>
+</div></div>
+<script>
+/* ===== 2-variable LP + sensitivity (all constraints a·x <= b, x >= 0) ===== */
+const EPS=1e-9;
+function corners(P){const L=[...P.cons.map((c,i)=>({a:c.a,b:c.b,i})),{a:[-1,0],b:0,i:'n1'},{a:[0,-1],b:0,i:'n2'}];const V=[];
+  for(let p=0;p<L.length;p++)for(let q=p+1;q<L.length;q++){const A=L[p],B=L[q],D=A.a[0]*B.a[1]-A.a[1]*B.a[0];if(Math.abs(D)<EPS)continue;
+    const x=[(A.b*B.a[1]-A.a[1]*B.b)/D,(A.a[0]*B.b-A.b*B.a[0])/D];
+    if(L.every(c=>c.a[0]*x[0]+c.a[1]*x[1]<=c.b+1e-7)&&!V.some(v=>Math.abs(v[0]-x[0])<1e-7&&Math.abs(v[1]-x[1])<1e-7))V.push(x)}return V}
+function solve(P){const V=corners(P);if(!V.length)return null;let best=null,bz=-Infinity;
+  V.forEach(x=>{const z=P.c[0]*x[0]+P.c[1]*x[1];if(z>bz+1e-9){bz=z;best=x}});
+  const ties=V.filter(x=>Math.abs(P.c[0]*x[0]+P.c[1]*x[1]-bz)<1e-7);
+  const bind=P.cons.map((c,i)=>i).filter(i=>Math.abs(P.cons[i].a[0]*best[0]+P.cons[i].a[1]*best[1]-P.cons[i].b)<1e-7);
+  const nnb=[0,1].filter(j=>Math.abs(best[j])<1e-7);
+  return{x:best,z:bz,bind,nnb,ties:ties.length,V}}
+function inv2(M){const D=M[0][0]*M[1][1]-M[0][1]*M[1][0];return[[M[1][1]/D,-M[0][1]/D],[-M[1][0]/D,M[0][0]/D]]}
+function sens(P){
+  const s=solve(P);if(!s||s.bind.length!==2||s.nnb.length||s.ties>1)return null;
+  const [i,j]=s.bind,B=[P.cons[i].a,P.cons[j].a],Bi=inv2(B);
+  // y: y_i a_i + y_j a_j = c  ->  B^T y = c
+  const BT=[[B[0][0],B[1][0]],[B[0][1],B[1][1]]],BTi=inv2(BT);
+  const yv=[BTi[0][0]*P.c[0]+BTi[0][1]*P.c[1],BTi[1][0]*P.c[0]+BTi[1][1]*P.c[1]];
+  const y=P.cons.map(()=>0);y[i]=yv[0];y[j]=yv[1];
+  const usage=P.cons.map(c=>c.a[0]*s.x[0]+c.a[1]*s.x[1]);
+  const feas=P.cons.map((c,k)=>{
+    if(k!==i&&k!==j)return[usage[k],Infinity];
+    const col=k===i?0:1,d=[Bi[0][col],Bi[1][col]];let lo=-Infinity,hi=Infinity;
+    const others=[...P.cons.map((cc,m)=>({a:cc.a,b:cc.b,m})).filter(o=>o.m!==i&&o.m!==j),{a:[-1,0],b:0},{a:[0,-1],b:0}];
+    others.forEach(o=>{const ad=o.a[0]*d[0]+o.a[1]*d[1],sl=o.b-(o.a[0]*s.x[0]+o.a[1]*s.x[1]);
+      if(ad>EPS)hi=Math.min(hi,sl/ad);else if(ad<-EPS)lo=Math.max(lo,sl/ad)});
+    return[c.b+lo,c.b+hi]});
+  // optimality: y>=0 as c_k varies
+  const opt=[0,1].map(k=>{let lo=-Infinity,hi=Infinity;const g=[BTi[0][k],BTi[1][k]];
+    [0,1].forEach(r=>{if(g[r]>EPS)lo=Math.max(lo,P.c[k]-yv[r]/g[r]);else if(g[r]<-EPS)hi=Math.min(hi,P.c[k]-yv[r]/g[r])});return[lo,hi]});
+  const ratio=[B[0],B[1]].map(a=>a[1]===0?Infinity:a[0]/a[1]).sort((a,b)=>a-b);
+  return{...s,i,j,y,usage,feas,opt,ratio};
+}
+function frac(v){if(v===Infinity)return '∞';if(v===-Infinity)return '−∞';if(Math.abs(v-Math.round(v))<1e-7)return String(Math.round(v)).replace('-','−');
+  for(let d=2;d<=60;d++){const k=v*d;if(Math.abs(k-Math.round(k))<1e-6)return (k<0?'−':'')+Math.abs(Math.round(k))+'/'+d}return v.toFixed(2).replace('-','−')}
+function dec(v,n=2){if(!isFinite(v))return frac(v);return String(+v.toFixed(n)).replace('-','−')}
+const both=v=>{const f=frac(v),d=dec(v);return f.includes('/')?`${f} ≈ ${d}`:f};
+
+
+/* ===== practice problem generator ===== */
+const rI=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pk=a=>a[Math.floor(Math.random()*a.length)];
+const half=v=>Math.abs(v*2-Math.round(v*2))<1e-7;
+function genProblem(level){
+  for(let t=0;t<4000;t++){
+    const a1=[rI(1,5),rI(1,5)],a2=[rI(1,5),rI(1,5)];
+    if(Math.abs(a1[0]*a2[1]-a1[1]*a2[0])<1e-9)continue;
+    const cons=[{a:a1,b:rI(4,24)},{a:a2,b:rI(4,24)}];
+    if(level===2){const k=rI(1,2),kinds=['x1','x2','diff'].sort(()=>Math.random()-.5);for(let q=0;q<k;q++){const f=kinds[q];
+      if(f==='x1')cons.push({a:[1,0],b:rI(2,8)});else if(f==='x2')cons.push({a:[0,1],b:rI(2,8)});else cons.push({a:[-1,1],b:rI(1,4)})}}
+    const P={c:[rI(1,9)*(level===2?pk([1,1,2]):1),rI(1,9)],cons};
+    const s=sens(P);if(!s)continue;
+    if(!s.x.every(v=>half(v)&&v>0))continue;
+    if(!half(s.z*2))continue;
+    if(s.y.some((v,k)=>(k===s.i||k===s.j)&&(v<=1e-9||!half(v*2))))continue;
+    if(s.feas.some(r=>!isFinite(r[0])))continue;
+    const fb=[s.i,s.j].every(k=>isFinite(s.feas[k][1]));
+    if(level===1&&!fb)continue;
+    if(level===2){const s0=sens({c:P.c,cons:cons.slice(0,2)});if(s0&&s0.feas.every((r,k)=>Math.abs(r[0]-s.feas[k][0])<1e-9&&Math.abs(r[1]-s.feas[k][1])<1e-9)&&Math.random()<.85)continue}
+    if(level===2&&cons.length>2&&(s.i>=2||s.j>=2))continue; // keep the two main resources binding
+    if(s.opt.some(r=>!isFinite(r[0])||!isFinite(r[1])))continue;
+    if(s.opt.some(r=>r[0]<=1e-9))continue;
+    return P;
+  }
+}
+function solveAt(P,k,b){const Q={c:P.c,cons:P.cons.map((c,i)=>i===k?{a:c.a,b}:c)};return solve(Q)}
+
+
+const S=[];
+const sb=s=>s.replace(/([a-z])(\d)/g,'$1<sub>$2</sub>');
+/* ---------- plotting ---------- */
+function plot(P,o={}){
+  const V=o.V||10,W=o.W||420,pad=36,Sc=(W-pad-14)/V,X=x=>pad+x*Sc,Y=y=>W-pad-y*Sc;
+  const step=V<=10?1:(V<=20?2:5);
+  let g=`<svg viewBox="0 0 ${W} ${W}" width="${o.size||W}" role="img" aria-label="${o.aria||'Graph'}">`;
+  for(let i=step;i<=V;i+=step)g+=`<line x1="${X(i)}" y1="${Y(0)}" x2="${X(i)}" y2="${Y(V)}" stroke="var(--rule)"/><line x1="${X(0)}" y1="${Y(i)}" x2="${X(V)}" y2="${Y(i)}" stroke="var(--rule)"/><text x="${X(i)}" y="${Y(0)+16}" font-size="11" text-anchor="middle" fill="var(--muted)">${i}</text><text x="${X(0)-7}" y="${Y(i)+4}" font-size="11" text-anchor="end" fill="var(--muted)">${i}</text>`;
+  let poly=[[0,0],[V,0],[V,V],[0,V]];P.cons.forEach(c=>{poly=clipP(poly,c)});
+  if(poly.length>2)g+=`<polygon points="${poly.map(p=>X(p[0])+','+Y(p[1])).join(' ')}" fill="var(--region)" stroke="var(--teal)" stroke-width="1.5"/>`;
+  g+=`<line x1="${X(0)}" y1="${Y(0)}" x2="${X(V)}" y2="${Y(0)}" stroke="var(--ink)" stroke-width="1.6"/><line x1="${X(0)}" y1="${Y(0)}" x2="${X(0)}" y2="${Y(V)}" stroke="var(--ink)" stroke-width="1.6"/><text x="${X(V)-2}" y="${Y(0)-7}" font-size="13" text-anchor="end" fill="var(--ink)">x₁</text><text x="${X(0)+7}" y="${Y(V)+12}" font-size="13" fill="var(--ink)">x₂</text>`;
+  if(o.path){const[a,b]=o.path;g+=`<line x1="${X(a[0])}" y1="${Y(a[1])}" x2="${X(b[0])}" y2="${Y(b[1])}" stroke="var(--amber)" stroke-width="7" stroke-linecap="round" opacity=".55"/>`}
+  P.cons.forEach((c,i)=>{const s=seg(c,V);if(!s)return;const hl=o.hl===i;
+    g+=`<line ${o.drawAt?`class="draw" pathLength="1" data-f="${o.drawAt[i]}"`:''} x1="${X(s[0][0])}" y1="${Y(s[0][1])}" x2="${X(s[1][0])}" y2="${Y(s[1][1])}" stroke="${hl?'var(--blue)':'var(--ink)'}" stroke-width="${hl?3.5:2}"/>`;
+    if(o.names){const f=o.lp?o.lp[i]:0.25,q=[s[0][0]+f*(s[1][0]-s[0][0]),s[0][1]+f*(s[1][1]-s[0][1])];
+      g+=`<text ${o.drawAt?`data-f="${o.drawAt[i]}"`:''} x="${X(q[0])+6}" y="${Y(q[1])-6}" font-size="13" font-weight="700" fill="${hl?'var(--blue)':'var(--ink)'}" paint-order="stroke" stroke="var(--paper)" stroke-width="4">${o.names[i]}</text>`}});
+  const s=solve(P);
+  if(s&&o.zline!==false){const zl=seg({a:P.c,b:s.z},V);if(zl)g+=`<line ${o.zAt!=null?`data-f="${o.zAt}"`:''} x1="${X(zl[0][0])}" y1="${Y(zl[0][1])}" x2="${X(zl[1][0])}" y2="${Y(zl[1][1])}" stroke="var(--violet)" stroke-width="2.5" stroke-dasharray="7 5"/>`}
+  (o.pts||[]).forEach(([x,y,l,dx,dy])=>{g+=`<circle cx="${X(x)}" cy="${Y(y)}" r="4.5" fill="var(--ink)"/><text x="${X(x)+(dx||6)}" y="${Y(y)+(dy||-8)}" font-size="12.5" font-weight="700" fill="var(--ink)" paint-order="stroke" stroke="var(--paper)" stroke-width="4">${l}</text>`});
+  if(s&&o.opt!==false){g+=`<g ${o.zAt!=null?`data-f="${o.zAt}"`:''}><circle cx="${X(s.x[0])}" cy="${Y(s.x[1])}" r="8" fill="var(--amber)" stroke="var(--ink)" stroke-width="2"/>`+
+    (o.optLabel!==false?`<text x="${Math.min(X(s.x[0])+11,W-110)}" y="${Math.max(Y(s.x[1])-11,30)}" font-size="13" font-weight="800" fill="var(--ink)" paint-order="stroke" stroke="var(--paper)" stroke-width="4">(${dec(s.x[0])}, ${dec(s.x[1])})</text>`:'')+`</g>`;
+    g+=`<text ${o.zAt!=null?`data-f="${o.zAt}"`:''} x="${W-8}" y="20" text-anchor="end" font-size="17" font-weight="800" fill="var(--violet)">z = ${dec(s.z)}</text>`}
+  if(!s)g+=`<text x="${W/2}" y="24" text-anchor="middle" font-size="15" font-weight="800" fill="var(--coral)">infeasible</text>`;
+  return g+'</svg>';
+}
+function clipP(poly,c){const out=[];for(let i=0;i<poly.length;i++){const p=poly[i],q=poly[(i+1)%poly.length];const fp=c.a[0]*p[0]+c.a[1]*p[1]-c.b,fq=c.a[0]*q[0]+c.a[1]*q[1]-c.b;
+  const ip=fp<=1e-9,iq=fq<=1e-9;if(ip)out.push(p);if(ip!==iq){const t=fp/(fp-fq);out.push([p[0]+t*(q[0]-p[0]),p[1]+t*(q[1]-p[1])])}}return out}
+function seg(c,V){const pts=[],[a,b]=c.a;if(Math.abs(b)>1e-9)[0,V].forEach(x=>{const y=(c.b-a*x)/b;if(y>=-1e-9&&y<=V+1e-9)pts.push([x,y])});
+  if(Math.abs(a)>1e-9)[0,V].forEach(y=>{const x=(c.b-b*y)/a;if(x>=-1e-9&&x<=V+1e-9)pts.push([x,y])});
+  if(pts.length<2)return null;let best=[pts[0],pts[1]],dm=-1;for(const p of pts)for(const q of pts){const d=(p[0]-q[0])**2+(p[1]-q[1])**2;if(d>dm){dm=d;best=[p,q]}}return best}
+const withB=(P,k,b)=>({c:P.c,cons:P.cons.map((c,i)=>i===k?{a:c.a,b}:c)});
+const withC=(P,j,v)=>({c:P.c.map((c,i)=>i===j?v:c),cons:P.cons});
+/* ---------- widgets ---------- */
+const WID={};
+function rhsWidget(id,o){WID[id]=el=>{
+  const base=sens(o.P),rng=base.feas[o.k];
+  el.innerHTML=`<div class="wid"><div class="gbox g"></div><div class="ctl">
+   <label for="${id}s">${o.label}</label><div class="val" id="${id}v"></div>
+   <input type="range" id="${id}s" min="${o.min}" max="${o.max}" step="${o.step||0.1}" value="${o.P.cons[o.k].b}">
+   <div style="display:flex;gap:8px"><button class="btn p" id="${id}p">▶ Play</button><button class="btn" id="${id}r">Reset</button></div>
+   <div class="ro" id="${id}o"></div><div class="gbox ch"></div></div></div>`;
+  const sl=el.querySelector('input'),g=el.querySelector('.g'),ch=el.querySelector('.ch'),ro=el.querySelector('#'+id+'o'),vv=el.querySelector('#'+id+'v');
+  // z(R) curve
+  const N=160,pts=[];for(let q=0;q<=N;q++){const R=o.min+(o.max-o.min)*q/N,s=solve(withB(o.P,o.k,R));if(s)pts.push([R,s.z])}
+  const zmax=Math.max(...pts.map(p=>p[1]))*1.1||1,CW=250,CH=150,cx=R=>30+(R-o.min)/(o.max-o.min)*(CW-40),cy=z=>CH-22-z/zmax*(CH-36);
+  function chart(R,z){let s=`<svg viewBox="0 0 ${CW} ${CH}" width="${CW}" role="img" aria-label="z as a function of the right-hand side">`;
+    if(isFinite(rng[0]))s+=`<rect x="${cx(Math.max(rng[0],o.min))}" y="8" width="${cx(Math.min(isFinite(rng[1])?rng[1]:o.max,o.max))-cx(Math.max(rng[0],o.min))}" height="${CH-30}" fill="var(--green-soft)"/>`;
+    s+=`<polyline points="${pts.map(p=>cx(p[0])+','+cy(p[1])).join(' ')}" fill="none" stroke="var(--teal)" stroke-width="2.5"/>`;
+    s+=`<line x1="30" y1="${CH-22}" x2="${CW-8}" y2="${CH-22}" stroke="var(--ink)"/><text x="${CW-8}" y="${CH-6}" text-anchor="end" font-size="11" fill="var(--muted)">${o.short}</text><text x="32" y="16" font-size="11" fill="var(--muted)">z</text>`;
+    if(z!=null)s+=`<circle cx="${cx(R)}" cy="${cy(z)}" r="5" fill="var(--amber)" stroke="var(--ink)"/>`;
+    s+=`<text x="${(cx(Math.max(rng[0],o.min))+cx(Math.min(isFinite(rng[1])?rng[1]:o.max,o.max)))/2}" y="${CH-26}" text-anchor="middle" font-size="10.5" fill="var(--green)" font-weight="700">feasibility range</text>`;
+    return s+'</svg>'}
+  function upd(){const R=+sl.value,Q=withB(o.P,o.k,R),s=solve(Q);
+    const inR=R>=rng[0]-1e-9&&R<=rng[1]+1e-9;
+    g.innerHTML=plot(Q,{V:o.V,names:o.names,hl:o.k,path:o.path,pts:o.pts,lp:o.lp,size:470});
+    vv.textContent=`${o.short} = ${dec(R)}`;
+    ro.innerHTML=s?`Optimum (${dec(s.x[0])}, ${dec(s.x[1])})<br>z = <b>${dec(s.z)}</b><br><span class="st ${inR?'in':'out'}">${inR?'inside':'outside'} the range ${frac(rng[0])} ≤ ${o.short} ≤ ${frac(rng[1])}</span>${inR&&o.formula?`<br>z = ${o.formula}`:''}`:'Infeasible';
+    ch.innerHTML=chart(R,s?s.z:null)}
+  sl.oninput=upd;let anim=null;
+  el.querySelector('#'+id+'r').onclick=()=>{cancelAnimationFrame(anim);anim=null;sl.value=o.P.cons[o.k].b;upd()};
+  el.querySelector('#'+id+'p').onclick=()=>{if(anim){cancelAnimationFrame(anim);anim=null;return}
+    const t0=performance.now(),dur=6000;const f=t=>{const u=((t-t0)%dur)/dur,w=u<.5?u*2:2-u*2;sl.value=o.min+(o.max-o.min)*w;upd();anim=requestAnimationFrame(f)};
+    if(matchMedia('(prefers-reduced-motion: reduce)').matches){sl.value=o.max;upd();return}anim=requestAnimationFrame(f)};
+  upd();el._stop=()=>{cancelAnimationFrame(anim);anim=null}}}
+function objWidget(id,o){WID[id]=el=>{
+  const base=sens(o.P),rng=base.opt[o.j],cn=o.j===0?'c₁':'c₂';
+  el.innerHTML=`<div class="wid"><div class="gbox g"></div><div class="ctl">
+   <label for="${id}s">${o.label}</label><div class="val" id="${id}v"></div>
+   <input type="range" id="${id}s" min="${o.min}" max="${o.max}" step="${o.step||0.1}" value="${o.P.c[o.j]}">
+   <div style="display:flex;gap:8px"><button class="btn p" id="${id}p">▶ Play</button><button class="btn" id="${id}r">Reset</button></div>
+   <div class="ro" id="${id}o"></div></div></div>`;
+  const sl=el.querySelector('input'),g=el.querySelector('.g'),ro=el.querySelector('#'+id+'o'),vv=el.querySelector('#'+id+'v');
+  function upd(){const v=+sl.value,Q=withC(o.P,o.j,v),s=solve(Q),inR=v>=rng[0]-1e-9&&v<=rng[1]+1e-9;
+    g.innerHTML=plot(Q,{V:o.V,names:o.names,pts:o.pts,lp:o.lp,size:470});
+    vv.textContent=`${cn} = ${dec(v)}`;
+    const r=Q.c[0]/Q.c[1];
+    ro.innerHTML=`c₁/c₂ = ${dec(r,3)}<br>Optimum (${dec(s.x[0])}, ${dec(s.x[1])}), z = <b>${dec(s.z)}</b><br><span class="st ${inR?'in':'out'}">${inR?'same optimum':'optimum moved'}</span><br><span class="muted">Optimality range: ${frac(rng[0])} ≤ ${cn} ≤ ${frac(rng[1])}</span>`}
+  sl.oninput=upd;let anim=null;
+  el.querySelector('#'+id+'r').onclick=()=>{cancelAnimationFrame(anim);anim=null;sl.value=o.P.c[o.j];upd()};
+  el.querySelector('#'+id+'p').onclick=()=>{if(anim){cancelAnimationFrame(anim);anim=null;return}
+    const t0=performance.now(),dur=7000;const f=t=>{const u=((t-t0)%dur)/dur,w=u<.5?u*2:2-u*2;sl.value=o.min+(o.max-o.min)*w;upd();anim=requestAnimationFrame(f)};
+    if(matchMedia('(prefers-reduced-motion: reduce)').matches){sl.value=o.max;upd();return}anim=requestAnimationFrame(f)};
+  upd();el._stop=()=>{cancelAnimationFrame(anim);anim=null}}}
+
+/* ---------- problems ---------- */
+const E1={c:[3,2],cons:[{a:[1,0],b:4},{a:[0,1],b:6}]};
+const JB={c:[30,20],cons:[{a:[2,1],b:8},{a:[1,3],b:8}]};
+const RM={c:[5,4],cons:[{a:[6,4],b:24},{a:[1,2],b:6},{a:[-1,1],b:1},{a:[0,1],b:2}]};
+const lvl=(n,t)=>`<div class="kicker"><span class="lvl">${n}</span>${t}</div>`;
+
+/* 1 title */
+S.push(`<div style="display:flex;flex-direction:column;justify-content:center;height:100%">
+<div class="kicker">Linear programming · Graphical sensitivity analysis (Taha)</div>
+<h1>What if the numbers change?</h1>
+<p class="muted" style="font-size:23px;margin-top:20px;max-width:820px">An optimal solution is built on estimates: hours available, profit per unit. Sensitivity analysis tells you how far those estimates can move before the answer changes.</p>
+<div class="row" style="margin-top:26px;gap:10px;flex-wrap:wrap">${['Level 1: one resource at a time','Level 2: two binding resources (JOBCO)','Level 3: four constraints (Reddy Mikks)','Practice with new numbers'].map((t,i)=>`<span class="card" data-f="${i+1}" style="padding:8px 14px;font-weight:600;font-size:16px">${t}</span>`).join('')}</div></div>`);
+/* 2 two questions */
+S.push(`<div class="kicker">The two questions</div><h2>Two kinds of change, three tools</h2>
+<div class="row"><div class="card" style="flex:1" data-f="1"><h3>1. Change in the right-hand side</h3>
+<p>How many hours, units of material, or demand are available.</p>
+<p data-f="2"><b>Unit worth of a resource</b> (dual price): the change in z per one extra unit of the resource.</p>
+<p data-f="3"><b>Feasibility range:</b> the interval of the right-hand side where the unit worth stays valid. Inside it, the same constraints stay binding.</p>
+<p class="muted" data-f="3">Graph: the constraint line moves <b>parallel</b> to itself.</p></div>
+<div class="card" style="flex:1" data-f="4"><h3>2. Change in an objective coefficient</h3>
+<p>Profit or cost per unit of a product.</p>
+<p data-f="5"><b>Optimality range:</b> the interval of c<sub>1</sub> (or c<sub>2</sub>) where the current optimal point stays optimal. z changes, the point does not.</p>
+<p class="muted" data-f="5">Graph: the z line <b>rotates</b> around the optimum.</p></div></div>
+<p class="call" data-f="6">Taha's approach for 2 variables: read all three answers from the graph, then confirm with simple algebra on the binding constraints.</p>`);
+
+/* ---- Level 1 ---- */
+S.push(`${lvl('Level 1','A very simple start')}<h2>One product line per machine</h2>
+<div class="row"><div style="width:520px">
+<div class="card eq">max z = 3x<sub>1</sub> + 2x<sub>2</sub><br>s.t.&nbsp; x<sub>1</sub> ≤ 4 &nbsp;<span class="muted" style="font-size:17px">(machine A)</span><br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; x<sub>2</sub> ≤ 6 &nbsp;<span class="muted" style="font-size:17px">(machine B)</span><br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; x<sub>1</sub>, x<sub>2</sub> ≥ 0</div>
+<p data-f="2" style="margin-top:14px">The feasible region is a rectangle. Optimum at the corner (4, 6), z = 3(4) + 2(6) = 24.</p>
+<p data-f="3">Both constraints are binding: machine A and machine B are fully used.</p></div>
+<div>${plot(E1,{V:8,names:['A: x₁ = 4','B: x₂ = 6'],lp:[0.85,0.12],drawAt:[1,1],zAt:2,size:440})}</div></div>`);
+S.push(`${lvl('Level 1','Change in the right-hand side')}<h2>Give machine A one more hour</h2>
+<div class="row" style="gap:22px"><div style="width:360px">
+<p>Move the slider. The line x<sub>1</sub> = R<sub>A</sub> moves parallel, and the optimal corner moves with it.</p>
+<p data-f="1">At the corner, x<sub>1</sub> = R<sub>A</sub> and x<sub>2</sub> = 6, so z = 3R<sub>A</sub> + 12.</p>
+<div class="call" data-f="2"><b>Unit worth of machine A = 3.</b> Each extra hour adds 3 to z.</div>
+<div class="call a" data-f="3"><b>Feasibility range: R<sub>A</sub> ≥ 0.</b> For every R<sub>A</sub> ≥ 0 the same two lines form the optimal corner.</div>
+<p class="muted" data-f="4">Same logic for B: unit worth 2, range R<sub>B</sub> ≥ 0.</p></div>
+<div class="w" data-w="w1"></div></div>`);
+rhsWidget('w1',{P:E1,k:0,min:0,max:8,step:0.1,V:8,names:['A','B'],lp:[0.85,0.55],label:'Hours on machine A',short:'R(A)',formula:'3·R(A) + 12'});
+S.push(`${lvl('Level 1','Change in an objective coefficient')}<h2>Change the profit of product 1</h2>
+<div class="row" style="gap:22px"><div style="width:360px">
+<p>Move the slider for c<sub>1</sub>. The dashed z line rotates around the corner (4, 6).</p>
+<p data-f="1">The optimum never moves: any positive c<sub>1</sub> keeps (4, 6) optimal.</p>
+<div class="call a" data-f="2"><b>Optimality range: c<sub>1</sub> ≥ 0.</b> z changes (z = 4c<sub>1</sub> + 12), the optimal point does not.</div>
+<p class="muted" data-f="3">Why so wide: the two binding lines are vertical and horizontal. The z line can tilt all the way between them.</p></div>
+<div class="w" data-w="w2"></div></div>`);
+objWidget('w2',{P:E1,j:0,min:0.2,max:10,step:0.1,V:8,names:['A','B'],lp:[0.85,0.55],label:'Profit per unit of product 1'});
+
+/* ---- Level 2: JOBCO ---- */
+S.push(`${lvl('Level 2','Taha\'s JOBCO example')}<h2>Two products, two machines</h2>
+<div class="row"><div style="width:540px">
+<p>JOBCO makes two products on two machines. Product 1 earns $30, product 2 earns $20.</p>
+<div class="card eq">max z = 30x<sub>1</sub> + 20x<sub>2</sub><br>
+<span data-f="1">2x<sub>1</sub> + x<sub>2</sub> ≤ 8 &nbsp;<span class="muted" style="font-size:16px">(machine 1, hours)</span></span><br>
+<span data-f="2">x<sub>1</sub> + 3x<sub>2</sub> ≤ 8 &nbsp;<span class="muted" style="font-size:16px">(machine 2, hours)</span></span><br>x<sub>1</sub>, x<sub>2</sub> ≥ 0</div>
+<p data-f="3" style="margin-top:12px">Optimum at C = (3.2, 1.6), z = 30(3.2) + 20(1.6) = 128. Both machines binding.</p>
+<p class="muted" data-f="3">Solve 2x<sub>1</sub> + x<sub>2</sub> = 8 and x<sub>1</sub> + 3x<sub>2</sub> = 8 together.</p></div>
+<div>${plot(JB,{V:9,names:['M1','M2'],lp:[0.15,0.2],drawAt:[1,2],zAt:3,size:440,pts:[[4,0,'A',4,-8],[0,8/3,'B',8,-6]]})}</div></div>`);
+S.push(`${lvl('Level 2','Change in RHS: machine 1')}<h2>Unit worth and feasibility range of machine 1</h2>
+<div class="row" style="gap:22px"><div style="width:360px">
+<p>Machine 1's line moves parallel. The optimum slides along machine 2's line (amber) from B = (0, 2.67) to G = (8, 0).</p>
+<p data-f="1">At B: R<sub>1</sub> = 2(0) + 2.67 = 2.67, z = 53.33.<br>At G: R<sub>1</sub> = 2(8) + 0 = 16, z = 240.</p>
+<div class="call" data-f="2"><b>Unit worth</b> = (240 − 53.33) / (16 − 2.67) = <b>14 $/hr</b></div>
+<div class="call a" data-f="3"><b>Feasibility range: 2.67 ≤ R<sub>1</sub> ≤ 16</b></div>
+<p class="muted" data-f="4">Above 16, machine 1 has idle hours: extra hours add nothing.</p></div>
+<div class="w" data-w="w3"></div></div>`);
+rhsWidget('w3',{P:JB,k:0,min:1,max:20,step:0.05,V:10,names:['M1','M2'],lp:[0.12,0.15],path:[[0,8/3],[8,0]],pts:[[0,8/3,'B',8,-6],[8,0,'G',-14,-8]],label:'Hours on machine 1',short:'R₁',formula:'14·R₁ + 16'});
+S.push(`${lvl('Level 2','Change in RHS: machine 2')}<h2>Unit worth and feasibility range of machine 2</h2>
+<div class="row" style="gap:22px"><div style="width:360px">
+<p>Now machine 2's line moves. The optimum slides along machine 1's line from D = (4, 0) to E = (0, 8).</p>
+<p data-f="1">At D: R<sub>2</sub> = 4 + 3(0) = 4, z = 120.<br>At E: R<sub>2</sub> = 0 + 3(8) = 24, z = 160.</p>
+<div class="call" data-f="2"><b>Unit worth</b> = (160 − 120) / (24 − 4) = <b>2 $/hr</b></div>
+<div class="call a" data-f="3"><b>Feasibility range: 4 ≤ R<sub>2</sub> ≤ 24</b></div></div>
+<div class="w" data-w="w4"></div></div>`);
+rhsWidget('w4',{P:JB,k:1,min:1,max:28,step:0.1,V:10,names:['M1','M2'],lp:[0.12,0.15],path:[[4,0],[0,8]],pts:[[4,0,'D',6,-8],[0,8,'E',8,4]],label:'Hours on machine 2',short:'R₂',formula:'2·R₂ + 112'});
+S.push(`${lvl('Level 2','Using the results')}<h2>Answer management questions without re-solving</h2>
+<div class="row" style="align-items:stretch">
+<div style="flex:1">
+<p class="card" data-f="1"><b>Q1.</b> Extra hours are possible on one machine. Which one first?<br><span data-f="2" style="color:var(--teal);font-weight:600">Machine 1: unit worth 14 > 2.</span></p>
+<p class="card" data-f="3"><b>Q2.</b> Extra machine 1 time costs $10/hr. Worth it?<br><span data-f="4" style="color:var(--teal);font-weight:600">Yes: each hour returns 14, net gain 4 per hour.</span></p>
+<p class="card" data-f="5"><b>Q3.</b> Machine 1 grows from 8 to 13 hours. New z?<br><span data-f="6" style="color:var(--teal);font-weight:600">13 is inside 2.67 to 16: z = 128 + 14(13 − 8) = 198.</span></p></div>
+<div style="flex:1">
+<p class="card" data-f="7"><b>Q4.</b> Machine 1 grows from 8 to 20 hours. New z?<br><span data-f="8" style="color:var(--coral);font-weight:600">20 is above 16. Only 8 hours (up to 16) earn 14 each: z = 128 + 14(8) = 240. The last 4 hours sit idle.</span></p>
+<p class="card" data-f="9"><b>Q5.</b> Machine 2 drops from 8 to 5 hours. New z?<br><span data-f="10" style="color:var(--teal);font-weight:600">5 is inside 4 to 24: z = 128 + 2(5 − 8) = 122.</span></p>
+<div class="call c" data-f="11">Rule: unit worth × change works only inside the feasibility range. Outside it, re-solve.</div></div></div>`);
+S.push(`${lvl('Level 2','Change in the objective')}<h2>Optimality range: the z line rotates</h2>
+<div class="row" style="gap:22px"><div style="width:360px">
+<p>Change c<sub>1</sub> with c<sub>2</sub> = 20 fixed. C stays optimal while the z line lies between the two binding lines.</p>
+<p data-f="1">Too flat (c<sub>1</sub> small): the optimum jumps to B = (0, 2.67).<br>Too steep (c<sub>1</sub> large): it jumps to A = (4, 0).</p>
+<div class="call a" data-f="2"><b>Optimality range: 6.67 ≤ c<sub>1</sub> ≤ 40</b> (with c<sub>2</sub> = 20)</div></div>
+<div class="w" data-w="w5"></div></div>`);
+objWidget('w5',{P:JB,j:0,min:2,max:60,step:0.2,V:9,names:['M1','M2'],lp:[0.12,0.15],pts:[[4,0,'A',4,-8],[0,8/3,'B',8,-6]],label:'Profit of product 1'});
+S.push(`${lvl('Level 2','Optimality range: the algebra')}<h2>Compare the ratio c<sub>1</sub>/c<sub>2</sub> with the slopes</h2>
+<div class="row"><div style="flex:1">
+<p data-f="1">Write each binding constraint as a<sub>1</sub>x<sub>1</sub> + a<sub>2</sub>x<sub>2</sub> and take a<sub>1</sub>/a<sub>2</sub>:</p>
+<p class="card" data-f="1">Machine 1: 2x<sub>1</sub> + x<sub>2</sub> → 2/1 = <b>2</b><br>Machine 2: x<sub>1</sub> + 3x<sub>2</sub> → 1/3 = <b>0.333</b></p>
+<div class="call" data-f="2"><b>C stays optimal while 1/3 ≤ c<sub>1</sub>/c<sub>2</sub> ≤ 2</b></div>
+<p data-f="3">Fix c<sub>2</sub> = 20: 1/3 ≤ c<sub>1</sub>/20 ≤ 2 → <b>6.67 ≤ c<sub>1</sub> ≤ 40</b></p>
+<p data-f="4">Fix c<sub>1</sub> = 30: 1/3 ≤ 30/c<sub>2</sub> ≤ 2 → <b>15 ≤ c<sub>2</sub> ≤ 90</b></p></div>
+<div style="flex:1">
+<p class="card" data-f="5"><b>Q.</b> c<sub>1</sub> rises to 35 (c<sub>2</sub> = 20). Same optimum?<br><span data-f="6" style="color:var(--teal);font-weight:600">35/20 = 1.75, inside [1/3, 2]. Yes. z = 35(3.2) + 20(1.6) = 144.</span></p>
+<p class="card" data-f="7"><b>Q.</b> c<sub>1</sub> = 45, c<sub>2</sub> = 20?<br><span data-f="8" style="color:var(--coral);font-weight:600">45/20 = 2.25 > 2. The optimum moves to A = (4, 0), z = 180.</span></p>
+<p class="card" data-f="9"><b>Q.</b> Both change: c<sub>1</sub> = 25, c<sub>2</sub> = 50?<br><span data-f="10" style="color:var(--teal);font-weight:600">Ratio 0.5, inside [1/3, 2]. Same optimum, z = 25(3.2) + 50(1.6) = 160.</span></p></div></div>`);
+
+/* ---- Level 3: Reddy Mikks ---- */
+S.push(`${lvl('Level 3','Taha\'s Reddy Mikks example')}<h2>Four constraints: some binding, some not</h2>
+<div class="row"><div style="width:540px">
+<div class="card eq" style="font-size:22px">max z = 5x<sub>1</sub> + 4x<sub>2</sub> &nbsp;<span class="muted" style="font-size:15px">($1000 per ton)</span><br>
+<span data-f="1">6x<sub>1</sub> + 4x<sub>2</sub> ≤ 24 &nbsp;<span class="muted" style="font-size:15px">(raw material M1)</span></span><br>
+<span data-f="2">x<sub>1</sub> + 2x<sub>2</sub> ≤ 6 &nbsp;<span class="muted" style="font-size:15px">(raw material M2)</span></span><br>
+<span data-f="3">−x<sub>1</sub> + x<sub>2</sub> ≤ 1 &nbsp;<span class="muted" style="font-size:15px">(market limit)</span></span><br>
+<span data-f="4">x<sub>2</sub> ≤ 2 &nbsp;<span class="muted" style="font-size:15px">(demand)</span></span></div>
+<p data-f="5" style="margin-top:12px">Optimum (3, 1.5), z = 21. M1 and M2 binding (scarce). Market limit and demand not binding (abundant).</p></div>
+<div>${plot(RM,{V:6,names:['M1','M2','Market','Demand'],lp:[0.2,0.75,0.4,0.85],drawAt:[1,2,3,4],zAt:5,size:440})}</div></div>`);
+S.push(`${lvl('Level 3','Change in RHS: raw material M1')}<h2>Another constraint sets the limit</h2>
+<div class="row" style="gap:22px"><div style="width:360px">
+<p>M1 moves parallel; the optimum slides along M2. This time the lower limit comes from the <b>demand</b> line, not an axis.</p>
+<p data-f="1">At (2, 2): R<sub>1</sub> = 6(2) + 4(2) = 20, z = 18.<br>At (6, 0): R<sub>1</sub> = 6(6) = 36, z = 30.</p>
+<div class="call" data-f="2"><b>Unit worth</b> = (30 − 18) / (36 − 20) = <b>0.75</b> ($750 per ton)</div>
+<div class="call a" data-f="3"><b>Feasibility range: 20 ≤ R<sub>1</sub> ≤ 36</b></div>
+<p class="muted" data-f="4">Below 20, demand becomes binding and M1's unit worth changes.</p></div>
+<div class="w" data-w="w6"></div></div>`);
+rhsWidget('w6',{P:RM,k:0,min:14,max:40,step:0.1,V:7,names:['M1','M2','Market','Demand'],lp:[0.2,0.75,0.4,0.85],path:[[2,2],[6,0]],pts:[[2,2,'',0,0],[6,0,'',0,0]],label:'Tons of M1',short:'R₁',formula:'0.75·R₁ + 3'});
+S.push(`${lvl('Level 3','Change in RHS: raw material M2')}<h2>A narrow range</h2>
+<div class="row" style="gap:22px"><div style="width:360px">
+<p>M2 moves; the optimum slides along M1 from (4, 0) up to the demand line at (8/3, 2).</p>
+<p data-f="1">At (4, 0): R<sub>2</sub> = 4, z = 20.<br>At (8/3, 2): R<sub>2</sub> = 8/3 + 4 = 20/3, z = 64/3.</p>
+<div class="call" data-f="2"><b>Unit worth</b> = (64/3 − 20) / (20/3 − 4) = <b>0.5</b> ($500 per ton)</div>
+<div class="call a" data-f="3"><b>Feasibility range: 4 ≤ R<sub>2</sub> ≤ 6.67</b></div>
+<p class="muted" data-f="4">A narrow range warns you: the unit worth holds only for small changes.</p></div>
+<div class="w" data-w="w7"></div></div>`);
+rhsWidget('w7',{P:RM,k:1,min:2,max:9,step:0.05,V:7,names:['M1','M2','Market','Demand'],lp:[0.2,0.75,0.4,0.85],path:[[4,0],[8/3,2]],label:'Tons of M2',short:'R₂',formula:'0.5·R₂ + 18'});
+S.push(`${lvl('Level 3','Nonbinding constraints')}<h2>Abundant resources are worth 0</h2>
+<div class="row"><div style="flex:1">
+<p data-f="1">At the optimum (3, 1.5):</p>
+<table class="t" data-f="1"><thead><tr><th>Constraint</th><th>Used</th><th>Available</th><th>Slack</th></tr></thead><tbody>
+<tr><td>Market −x<sub>1</sub> + x<sub>2</sub></td><td>−1.5</td><td>1</td><td>2.5</td></tr><tr><td>Demand x<sub>2</sub></td><td>1.5</td><td>2</td><td>0.5</td></tr></tbody></table>
+<div class="call" data-f="2" style="margin-top:14px"><b>Unit worth = 0.</b> Extra units of an abundant resource change nothing.</div>
+<div class="call a" data-f="3"><b>Feasibility range:</b> the RHS can drop to the amount used, and rise without limit.<br>Market: R<sub>3</sub> ≥ −1.5 &nbsp;·&nbsp; Demand: R<sub>4</sub> ≥ 1.5</div></div>
+<div style="flex:1">
+<p data-f="4">Why: until the line touches the optimal point, the optimum and z stay the same.</p>
+<p class="call c" data-f="5">Demand below 1.5: the demand line cuts off (3, 1.5). Demand becomes binding, and the solution changes.</p>
+<p class="muted" data-f="6">In the simplex tableau: binding constraint → slack nonbasic, unit worth = its z-row coefficient. Nonbinding → slack basic, unit worth 0.</p></div></div>`);
+S.push(`${lvl('Level 3','Change in the objective')}<h2>Optimality range for Reddy Mikks</h2>
+<div class="row" style="gap:22px"><div style="width:360px">
+<p class="card">M1: 6x<sub>1</sub> + 4x<sub>2</sub> → 6/4 = 1.5<br>M2: x<sub>1</sub> + 2x<sub>2</sub> → 1/2 = 0.5</p>
+<div class="call" data-f="1"><b>0.5 ≤ c<sub>1</sub>/c<sub>2</sub> ≤ 1.5</b></div>
+<p data-f="2">c<sub>2</sub> = 4 fixed: <b>2 ≤ c<sub>1</sub> ≤ 6</b></p>
+<p data-f="3">c<sub>1</sub> = 5 fixed: 0.5 ≤ 5/c<sub>2</sub> ≤ 1.5 → <b>3.33 ≤ c<sub>2</sub> ≤ 10</b></p>
+<p class="muted" data-f="4">Only binding constraints set the range. Market and demand do not enter the ratio test.</p></div>
+<div class="w" data-w="w8"></div></div>`);
+objWidget('w8',{P:RM,j:0,min:0.5,max:9,step:0.05,V:6,names:['M1','M2','Market','Demand'],lp:[0.2,0.75,0.4,0.85],label:'Profit of exterior paint (c₁)'});
+S.push(`${lvl('Level 3','Summary')}<h2>The full sensitivity report</h2>
+<div class="row"><div style="flex:1.2">
+<table class="t" data-f="1"><thead><tr><th>Resource</th><th>Status</th><th>Unit worth</th><th>Feasibility range</th></tr></thead><tbody>
+<tr><td>M1</td><td>scarce</td><td>0.75</td><td>20 ≤ R<sub>1</sub> ≤ 36</td></tr>
+<tr><td>M2</td><td>scarce</td><td>0.5</td><td>4 ≤ R<sub>2</sub> ≤ 6.67</td></tr>
+<tr><td>Market</td><td>abundant</td><td>0</td><td>R<sub>3</sub> ≥ −1.5</td></tr>
+<tr><td>Demand</td><td>abundant</td><td>0</td><td>R<sub>4</sub> ≥ 1.5</td></tr></tbody></table>
+<table class="t" data-f="2" style="margin-top:16px"><thead><tr><th>Objective</th><th>Optimality range</th></tr></thead><tbody>
+<tr><td>c<sub>1</sub> (c<sub>2</sub> = 4)</td><td>2 ≤ c<sub>1</sub> ≤ 6</td></tr><tr><td>c<sub>2</sub> (c<sub>1</sub> = 5)</td><td>3.33 ≤ c<sub>2</sub> ≤ 10</td></tr><tr><td>Ratio</td><td>0.5 ≤ c<sub>1</sub>/c<sub>2</sub> ≤ 1.5</td></tr></tbody></table></div>
+<div style="flex:1">
+<p class="call" data-f="3"><b>RHS change inside its range:</b> new z = old z + unit worth × change.</p>
+<p class="call a" data-f="4"><b>Objective change inside its range:</b> same optimal point, new z from the new coefficients.</p>
+<p class="call c" data-f="5"><b>Outside a range:</b> the binding constraints change. Re-solve.</p></div></div>`);
+
+/* ---- Practice ---- */
+S.push(`<div class="kicker">Practice · new numbers every time</div>
+<div class="row" style="align-items:center;margin-bottom:10px"><h2 style="margin:0;flex:1">Your turn</h2>
+<label style="font-size:15px;color:var(--muted)">Level <select id="plv" class="btn" style="font-weight:600"><option value="1">2 constraints</option><option value="2">3 to 4 constraints</option></select></label>
+<button class="btn p" id="pnew">New numbers</button><button class="btn" id="pchk">Check all</button><button class="btn" id="psol">Show solutions</button></div>
+<div class="row"><div style="flex:1;min-width:0"><div class="card eq" id="pmodel" style="font-size:21px"></div>
+<p id="pscore" class="muted" style="margin:8px 0 0;font-size:15px"></p>
+<div class="gbox" id="pgraph" style="margin-top:8px;display:flex;justify-content:center"></div></div>
+<div style="flex:1.25;min-width:0;max-height:610px;overflow-y:auto;padding-right:4px" id="pqs"></div></div>`);
+
+/* ---------- practice engine ---------- */
+let PP,PS,PQ=[];
+const lin=a=>{let s='';a.forEach((c,i)=>{if(!c)return;const m=Math.abs(c)===1?'':Math.abs(c);s+=s===''?(c<0?'−':'')+m+`x<sub>${i+1}</sub>`:(c<0?' − ':' + ')+m+`x<sub>${i+1}</sub>`});return s};
+function parseNum(s){s=String(s).trim().replace('−','-').replace(',','.');if(!s)return NaN;if(/^(inf|∞|infinity)$/i.test(s))return Infinity;
+  if(s.includes('/')){const[a,b]=s.split('/').map(Number);return a/b}return Number(s)}
+const close=(u,v)=>(!isFinite(v)&&u===v)||Math.abs(u-v)<=Math.max(0.011,Math.abs(v)*0.005);
+function limiter(P,k,R){const s=solve(withB(P,k,R));if(!s)return'';const names=[];
+  P.cons.forEach((c,i)=>{if(i!==PS.i&&i!==PS.j&&Math.abs(c.a[0]*s.x[0]+c.a[1]*s.x[1]-c.b)<1e-7)names.push(`resource ${i+1}`)});
+  if(Math.abs(s.x[0])<1e-7)names.push('x<sub>1</sub> = 0');if(Math.abs(s.x[1])<1e-7)names.push('x<sub>2</sub> = 0');
+  return `(${dec(s.x[0])}, ${dec(s.x[1])}), where ${names.join(' and ')||'another line'} also passes`}
+function buildQs(){
+  const P=PP,s=PS,m=P.cons.length,bind=[s.i,s.j],non=P.cons.map((_,k)=>k).filter(k=>!bind.includes(k));
+  const Q=[],rk=k=>`resource ${k+1}`;
+  const kb=pk(bind),ko=bind.find(x=>x!==kb);
+  Q.push({t:`Unit worth of ${rk(kb)}?`,ans:[s.y[kb]],sol:`Resource ${kb+1} is binding. Solve the two binding lines with R<sub>${kb+1}</sub> = ${P.cons[kb].b + 1}: z changes from ${dec(s.z)} to ${dec(solve(withB(P,kb,P.cons[kb].b+1)).z)}. Unit worth = <b>${both(s.y[kb])}</b>.`});
+  const fr=s.feas[ko];
+  Q.push({t:`Feasibility range of ${rk(ko)}: lower and upper limit of R<sub>${ko+1}</sub>?`,ans:fr,two:true,sol:`Move line ${ko+1} parallel. The optimum slides along line ${kb+1}.<br>Lower end ${limiter(P,ko,fr[0])}: R = <b>${both(fr[0])}</b>.<br>Upper end ${isFinite(fr[1])?limiter(P,ko,fr[1])+': R = <b>'+both(fr[1])+'</b>':'none: <b>∞</b>'}.`});
+  const j=pk([0,1]),cn=j===0?'c<sub>1</sub>':'c<sub>2</sub>',on=j===0?'c<sub>2</sub>':'c<sub>1</sub>',or=s.opt[j];
+  const r1=P.cons[s.i].a,r2=P.cons[s.j].a,rt=[r1,r2].map(a=>a[1]===0?Infinity:a[0]/a[1]).sort((a,b)=>a-b);
+  Q.push({t:`Optimality range of ${cn} (keep ${on} = ${P.c[1-j]}): lower and upper limit?`,ans:or,two:true,sol:`Binding lines: ${lin(r1)} → ${frac(r1[0])}/${frac(r1[1])} and ${lin(r2)} → ${frac(r2[0])}/${frac(r2[1])}. Keep ${frac(rt[0])} ≤ c<sub>1</sub>/c<sub>2</sub> ≤ ${frac(rt[1])}. With ${on} = ${P.c[1-j]}: <b>${both(or[0])} ≤ ${cn} ≤ ${both(or[1])}</b>.`});
+  // new z within range
+  const kz=pk(bind),fz=s.feas[kz];let nb=null;for(let q=0;q<50;q++){const c=Math.round((fz[0]+Math.random()*((isFinite(fz[1])?fz[1]:fz[0]+12)-fz[0]))*2)/2;if(c>fz[0]+0.4&&c<(isFinite(fz[1])?fz[1]:1e9)-0.4&&c!==P.cons[kz].b){nb=c;break}}
+  if(nb!=null){const nz=s.z+s.y[kz]*(nb-P.cons[kz].b);Q.push({t:`R<sub>${kz+1}</sub> changes from ${P.cons[kz].b} to ${nb}. New optimal z?`,ans:[nz],sol:`${nb} lies inside the feasibility range ${frac(fz[0])} to ${frac(fz[1])}. New z = ${dec(s.z)} + ${frac(s.y[kz])} × (${nb} − ${P.cons[kz].b}) = <b>${dec(nz)}</b>.`})}
+  // stays optimal?
+  const inside=Math.random()<.5;let v;const oj=s.opt[0];
+  if(inside)v=Math.round((oj[0]+Math.random()*(oj[1]-oj[0]))*2)/2;else v=Math.random()<.5&&oj[0]>1?Math.max(0.5,Math.floor(oj[0]-1-Math.random()*2)):Math.ceil(oj[1]+1+Math.random()*3);
+  if(v===P.c[0])v+=0.5;const yes=v>=oj[0]-1e-9&&v<=oj[1]+1e-9;
+  Q.push({t:`c<sub>1</sub> changes from ${P.c[0]} to ${v} (c<sub>2</sub> = ${P.c[1]}). Does the current optimal point stay optimal?`,sel:['yes','no'],ans:yes?'yes':'no',
+    sol:`c<sub>1</sub>/c<sub>2</sub> = ${v}/${P.c[1]} = ${dec(v/P.c[1],3)}. Range: ${frac(rt[0])} to ${frac(rt[1])}. <b>${yes?'Yes':'No'}</b>.${yes?` New z = ${v}(${dec(s.x[0])}) + ${P.c[1]}(${dec(s.x[1])}) = ${dec(v*s.x[0]+P.c[1]*s.x[1])}.`:' The optimum moves to another corner.'}`});
+  if(Math.abs(s.y[s.i]-s.y[s.j])>1e-9){const best=s.y[s.i]>s.y[s.j]?s.i:s.j;
+    Q.push({t:'Extra capacity is available for one binding resource. Which one first?',sel:bind.map(k=>rk(k)),ans:rk(best),sol:`Compare unit worths: resource ${s.i+1} = ${frac(s.y[s.i])}, resource ${s.j+1} = ${frac(s.y[s.j])}. Choose <b>${rk(best)}</b>.`})}
+  non.forEach(k=>Q.push({t:`Unit worth of ${rk(k)}, and the lowest R<sub>${k+1}</sub> before the solution changes?`,ans:[0,s.usage[k]],two:true,labels:['worth','lowest R'],sol:`Resource ${k+1} is not binding: used ${dec(s.usage[k])} of ${P.cons[k].b}. Unit worth <b>0</b>. R<sub>${k+1}</sub> can fall to <b>${both(s.usage[k])}</b> (the amount used) and rise without limit.`}));
+  return Q;
+}
+function renderPractice(){
+  const lv=+document.getElementById('plv').value;PP=genProblem(lv);PS=sens(PP);PQ=buildQs();
+  document.getElementById('pmodel').innerHTML=`max z = ${lin(PP.c)}<br>`+PP.cons.map((c,i)=>`<span class="muted" style="font-size:15px">(${i+1})</span> ${lin(c.a)} ≤ ${c.b}`).join('<br>')+'<br>x<sub>1</sub>, x<sub>2</sub> ≥ 0';
+  document.getElementById('pgraph').innerHTML='<p class="muted" style="padding:16px;font-size:15px;margin:0">Solve graphically first. The graph appears with the solutions.</p>';
+  document.getElementById('pscore').textContent='Enter numbers like 2.5 or 8/3. Type inf for no upper limit.';
+  document.getElementById('pqs').innerHTML=PQ.map((q,n)=>`<div class="pq" id="pq${n}"><div class="q">${n+1}. ${q.t}</div><div>${
+    q.sel?`<select aria-label="Answer ${n+1}"><option value="">choose</option>${q.sel.map(o=>`<option>${o}</option>`).join('')}</select>`:
+    q.two?`<input aria-label="${(q.labels||['lower'])[0]} for question ${n+1}" placeholder="${(q.labels||['lower'])[0]}"> &nbsp; <input aria-label="${(q.labels||[,'upper'])[1]} for question ${n+1}" placeholder="${(q.labels||[,'upper'])[1]}">`:
+    `<input aria-label="Answer ${n+1}" placeholder="answer">`}<span class="mark"></span></div><div class="sol">${q.sol}</div></div>`).join('');
+}
+function checkPractice(reveal){let ok=0;
+  PQ.forEach((q,n)=>{const box=document.getElementById('pq'+n);let right;
+    if(q.sel)right=box.querySelector('select').value===q.ans;
+    else{const ins=[...box.querySelectorAll('input')].map(i=>parseNum(i.value));right=q.ans.every((a,k)=>close(ins[k],a))}
+    if(right)ok++;box.classList.remove('ok','no');box.classList.add(right?'ok':'no','done');box.querySelector('.mark').textContent=right?'✓':'✗'});
+  document.getElementById('pscore').textContent=`${ok} of ${PQ.length} correct.`;
+  const V=Math.ceil(Math.max(...PS.V.flat())*1.25);
+  document.getElementById('pgraph').innerHTML=plot(PP,{V:Math.max(V,4),names:PP.cons.map((_,i)=>'('+(i+1)+')'),lp:PP.cons.map((_,i)=>0.15+0.22*i),size:400});
+}
+
+/* ---------- engine ---------- */
+const host=document.getElementById('slides');
+S.forEach((h,i)=>{const d=document.createElement('section');d.className='slide'+(i===S.length-1?' scroll':'');d.innerHTML=h;d.setAttribute('aria-label','Slide '+(i+1));host.appendChild(d)});
+const slides=[...host.children];
+slides.forEach(s=>s.querySelectorAll('.w').forEach(w=>{WID[w.dataset.w](w)}));
+const nF=slides.map(s=>{let m=0;s.querySelectorAll('[data-f]').forEach(e=>m=Math.max(m,+e.dataset.f));return m});
+const total=nF.reduce((a,b)=>a+b+1,0);let cs=0,cf=0;
+function apply(){
+  slides.forEach((s,i)=>{const on=i===cs;if(!on&&s.classList.contains('on'))s.querySelectorAll('.w').forEach(w=>w._stop&&w._stop());s.classList.toggle('on',on)});
+  slides[cs].querySelectorAll('[data-f]').forEach(e=>e.classList.toggle('show',+e.dataset.f<=cf));
+  const done=nF.slice(0,cs).reduce((a,b)=>a+b+1,0)+cf+1;
+  document.getElementById('fill').style.width=(100*done/total)+'%';
+  document.getElementById('count').textContent=`Slide ${cs+1} / ${S.length}`;
+  document.getElementById('prev').disabled=cs===0&&cf===0;document.getElementById('next').disabled=cs===S.length-1&&cf===nF[cs];
+  try{history.replaceState(null,'','#'+(cs+1))}catch(e){}
+}
+function next(){if(cf<nF[cs])cf++;else if(cs<S.length-1){cs++;cf=0}apply()}
+function prev(){if(cf>0)cf--;else if(cs>0){cs--;cf=nF[cs]}apply()}
+function goSlide(i,full){cs=Math.max(0,Math.min(S.length-1,i));cf=full?nF[cs]:0;apply()}
+document.getElementById('next').onclick=next;document.getElementById('prev').onclick=prev;
+document.addEventListener('keydown',e=>{const tg=e.target.tagName;if(tg==='INPUT'||tg==='SELECT'||tg==='TEXTAREA')return;
+  if(['ArrowRight',' ','PageDown'].includes(e.key)){e.preventDefault();next()}else if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();prev()}
+  else if(e.key==='ArrowDown'){e.preventDefault();goSlide(cs+1)}else if(e.key==='ArrowUp'){e.preventDefault();goSlide(cs-1)}});
+let tx=null;document.addEventListener('touchstart',e=>{tx=e.target.closest('input,select,.wid,#pqs')?null:e.touches[0].clientX},{passive:true});
+document.addEventListener('touchend',e=>{if(tx===null)return;const d=e.changedTouches[0].clientX-tx;if(Math.abs(d)>60)(d<0?next:prev)();tx=null},{passive:true});
+function fit(){const v=document.getElementById('vp');const k=Math.min(v.clientWidth/1300,v.clientHeight/780);document.getElementById('stage').style.transform=`translate(-50%,-50%) scale(${k})`}
+addEventListener('resize',fit);fit();
+document.getElementById('pnew').onclick=renderPractice;document.getElementById('plv').onchange=renderPractice;
+document.getElementById('pchk').onclick=()=>checkPractice();document.getElementById('psol').onclick=()=>checkPractice(true);
+renderPractice();
+const h0=parseInt(location.hash.slice(1));goSlide(isNaN(h0)?0:h0-1);
+</script>
+</body>
+</html>

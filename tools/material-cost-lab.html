@@ -1,0 +1,954 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><script>/*ie-lab prelude*/(function(){try{var P="ie-lab:material-cost-lab:",S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem;function mine(o){return o===window.localStorage}
+S.getItem=function(a){return mine(this)?g.call(this,P+a):g.call(this,a)};
+S.setItem=function(a,b){return mine(this)?s.call(this,P+a,b):s.call(this,a,b)};
+S.removeItem=function(a){return mine(this)?r.call(this,P+a):r.call(this,a)}}catch(e){}
+window.__ieOk=function(v){var h=2166136261,t="ie-lab:"+v;for(var i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619)}return (h>>>0)===3003473204}})();</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MCSS Statistics: Material Cost Lab</title>
+<style>
+:root{
+  --chrome:#F0F0F0; --chrome2:#E4E4E4; --line:#A9A9A9; --grid:#D6D6D6; --cell:#FFFFFF;
+  --head:#ECECEC; --ink:#1B1B1B; --muted:#5C5C5C; --sel:#CCE8FF; --selline:#99D1FF;
+  --accent:#B3202D; --ok:#2E7D32; --okbg:#E6F2E7; --bad:#C62828; --badbg:#FBE9E9;
+  --link:#0B57A4; --pane:#FFFFFF; --syntax:#F7F7FA; --warn:#8A5A00; --warnbg:#FFF4D6;
+  box-sizing:border-box; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --chrome:#2B2D30; --chrome2:#232427; --line:#55585D; --grid:#3E4146; --cell:#1D1E20;
+    --head:#303236; --ink:#E7E7E7; --muted:#A7A9AD; --sel:#1F3B57; --selline:#2E5D8A;
+    --accent:#E0515E; --ok:#6CC070; --okbg:#1F3321; --bad:#F07070; --badbg:#3A2020;
+    --link:#7DB7F0; --pane:#1A1B1D; --syntax:#202227; --warn:#E5B85C; --warnbg:#3A3020;
+  }
+}
+:root[data-theme="dark"]{
+  --chrome:#2B2D30; --chrome2:#232427; --line:#55585D; --grid:#3E4146; --cell:#1D1E20;
+  --head:#303236; --ink:#E7E7E7; --muted:#A7A9AD; --sel:#1F3B57; --selline:#2E5D8A;
+  --accent:#E0515E; --ok:#6CC070; --okbg:#1F3321; --bad:#F07070; --badbg:#3A2020;
+  --link:#7DB7F0; --pane:#1A1B1D; --syntax:#202227; --warn:#E5B85C; --warnbg:#3A3020;
+}
+*{box-sizing:border-box}
+html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;height:100%;background:var(--chrome);color:var(--ink);
+  font-family:"Segoe UI",Tahoma,"Helvetica Neue",Arial,sans-serif;font-size:13px;line-height:1.4}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--link);outline-offset:1px}
+.app{display:flex;flex-direction:column;height:100%;min-height:0}
+
+/* title + menus */
+.titlebar{display:flex;align-items:center;gap:8px;padding:5px 10px;background:var(--pane);border-bottom:1px solid var(--line)}
+.appicon{width:18px;height:18px;flex:none}
+.titlebar .t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.titlebar .t b{font-weight:600}
+.menubar{display:flex;gap:0;background:var(--chrome);border-bottom:1px solid var(--grid);overflow-x:auto;position:relative;z-index:30}
+.menu{position:relative}
+.menu>button{background:none;border:0;padding:4px 10px;cursor:pointer;white-space:nowrap}
+.menu>button:hover,.menu.open>button{background:var(--sel)}
+.drop{display:none;position:fixed;min-width:240px;background:var(--pane);border:1px solid var(--line);box-shadow:2px 3px 6px rgba(0,0,0,.25);padding:3px 0;z-index:50}
+.menu.open .drop{display:block}
+.drop button{display:flex;justify-content:space-between;gap:16px;width:100%;text-align:left;background:none;border:0;padding:5px 22px;cursor:pointer}
+.drop button:hover{background:var(--sel)}
+.drop button[disabled]{color:var(--muted);cursor:default;background:none}
+.drop hr{border:0;border-top:1px solid var(--grid);margin:3px 0}
+.drop .k{color:var(--muted)}
+
+.toolbar{display:flex;align-items:center;gap:2px;padding:4px 8px;background:var(--chrome);border-bottom:1px solid var(--line);flex-wrap:wrap}
+.tb{width:30px;height:28px;display:grid;place-items:center;border:1px solid transparent;background:none;border-radius:2px;cursor:pointer}
+.tb:hover{border-color:var(--selline);background:var(--sel)}
+.tb svg{width:18px;height:18px}
+.sep{width:1px;height:22px;background:var(--line);margin:0 5px}
+.secpick{margin-left:6px;display:flex;align-items:center;gap:6px}
+.secpick select{background:var(--cell);border:1px solid var(--line);padding:3px 4px;border-radius:2px;max-width:260px}
+.scorebox{margin-left:auto;display:flex;gap:14px;align-items:center;padding-right:4px;white-space:nowrap}
+.scorebox b{font-variant-numeric:tabular-nums}
+
+/* main */
+.main{flex:1;display:flex;min-height:0}
+.editor{flex:1.15;display:flex;flex-direction:column;min-width:0;border-right:4px solid var(--chrome2)}
+.viewer{flex:1;display:flex;flex-direction:column;min-width:0;background:var(--pane)}
+.cellbar{display:flex;gap:8px;align-items:center;padding:4px 8px;border-bottom:1px solid var(--grid);background:var(--chrome)}
+.cellbar .ref{min-width:72px;padding:2px 6px;background:var(--cell);border:1px solid var(--line)}
+.cellbar .val{flex:1;padding:2px 6px;background:var(--cell);border:1px solid var(--line);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gridwrap{flex:1;overflow:auto;background:var(--cell)}
+table.grid{border-collapse:collapse;width:100%;min-width:600px;font-variant-numeric:tabular-nums}
+.grid th,.grid td{border:1px solid var(--grid);padding:4px 7px;white-space:nowrap;text-align:left}
+.grid thead th{background:var(--head);font-weight:600;position:sticky;top:0;z-index:2}
+.grid tbody th{background:var(--head);font-weight:400;text-align:right;width:40px;color:var(--muted)}
+.grid tbody tr{cursor:pointer}
+.grid tbody tr:hover td{background:var(--sel)}
+.grid tbody tr.locked{cursor:not-allowed;color:var(--muted)}
+.grid tbody tr.locked:hover td{background:none}
+.grid tbody tr.cur td{background:var(--sel)}
+.grid td.num{text-align:right}
+.lvl{display:inline-flex;gap:1px;vertical-align:middle}
+.lvl i{width:4px;height:10px;background:var(--grid)}
+.lvl i.on{background:var(--accent)}
+.st{display:inline-block;min-width:66px}
+.st.correct{color:var(--ok);font-weight:600}
+.st.partial{color:var(--warn);font-weight:600}
+.st.wrong{color:var(--bad);font-weight:600}
+.st.open{color:var(--link)}
+.tabs{display:flex;background:var(--chrome);border-top:1px solid var(--line)}
+.tabs button{border:0;border-right:1px solid var(--line);background:var(--chrome2);padding:4px 16px;cursor:pointer}
+.tabs button.on{background:var(--cell);font-weight:600;border-top:2px solid var(--accent)}
+
+.viewhead{display:flex;align-items:center;justify-content:space-between;padding:4px 8px;background:var(--chrome);border-bottom:1px solid var(--grid)}
+.viewbody{flex:1;display:flex;min-height:0}
+.outline{width:180px;flex:none;overflow:auto;border-right:1px solid var(--grid);padding:6px 4px;background:var(--pane);font-size:12px}
+.outline div{padding:2px 4px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.outline div:hover{background:var(--sel)}
+.outline .lv1{font-weight:600}
+.outline .lv2{padding-left:16px}
+.out{flex:1;overflow:auto;padding:12px 16px}
+.oblock{margin:0 0 22px}
+.oblock h3{margin:0 0 6px;font-size:15px;font-weight:600}
+.oblock h4{margin:10px 0 4px;font-size:13px;font-weight:600;text-align:center}
+table.piv{border-collapse:collapse;margin:0 auto;min-width:300px;font-variant-numeric:tabular-nums}
+.piv th,.piv td{padding:3px 10px;border-top:1px solid var(--grid);border-bottom:1px solid var(--grid)}
+.piv thead th{background:var(--head);font-weight:600;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.piv tbody th{text-align:left;font-weight:400;background:var(--head);white-space:nowrap}
+.piv td{text-align:right}
+.piv td.l{text-align:left}
+.res-ok{color:var(--ok);font-weight:600}
+.res-bad{color:var(--bad);font-weight:600}
+.res-part{color:var(--warn);font-weight:600}
+pre.syn{background:var(--syntax);border:1px solid var(--grid);padding:8px 10px;margin:8px 0 0;font-family:Consolas,"Courier New",monospace;font-size:12px;white-space:pre-wrap;overflow-x:auto}
+pre.syn .kw{color:#1F4FB5;font-weight:600}
+:root[data-theme="dark"] pre.syn .kw{color:#7FA8FF}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) pre.syn .kw{color:#7FA8FF}}
+.note{font-size:12px;color:var(--muted);margin-top:6px;max-width:72ch}
+.empty{color:var(--muted);max-width:52ch}
+.empty p{margin:0 0 8px}
+
+.statusbar{display:flex;gap:18px;padding:3px 10px;background:var(--chrome);border-top:1px solid var(--line);font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden}
+.statusbar span:first-child{flex:1;overflow:hidden;text-overflow:ellipsis}
+
+/* dialog */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.28);display:none;align-items:center;justify-content:center;z-index:80;padding:12px}
+.overlay.show{display:flex}
+.dlg{width:min(820px,100%);max-height:100%;display:flex;flex-direction:column;background:var(--chrome);border:1px solid var(--line);box-shadow:0 8px 28px rgba(0,0,0,.35)}
+.dlg .dt{display:flex;align-items:center;gap:8px;padding:6px 8px;background:var(--pane);border-bottom:1px solid var(--line)}
+.dlg .dt .x{margin-left:auto;border:0;background:none;width:28px;height:24px;cursor:pointer;font-size:16px}
+.dlg .dt .x:hover{background:var(--bad);color:#fff}
+.dbody{display:flex;gap:12px;padding:12px;overflow:auto;min-height:0}
+.vars{width:250px;flex:none;display:flex;flex-direction:column;gap:4px}
+.vars label{font-size:12px}
+.listbox{background:var(--cell);border:1px solid var(--line);padding:3px;overflow:auto;max-height:340px}
+.listbox div{display:flex;gap:6px;padding:3px 4px;align-items:flex-start}
+.listbox div:hover{background:var(--sel)}
+.listbox svg{width:14px;height:14px;flex:none;margin-top:2px}
+.listbox small{display:block;color:var(--muted)}
+.qside{flex:1;min-width:0;display:flex;flex-direction:column;gap:10px}
+.fac{font-size:12px;color:var(--muted)}
+.qtext{font-size:14px;max-width:68ch}
+.field{display:flex;flex-direction:column;gap:3px}
+.field input[type=text]{background:var(--cell);border:1px solid var(--line);padding:6px 8px;font-size:14px;max-width:280px;font-variant-numeric:tabular-nums}
+.unit{color:var(--muted);font-size:12px}
+.radios{display:flex;flex-direction:column;gap:2px;background:var(--cell);border:1px solid var(--line);padding:6px}
+.radios label{display:flex;gap:8px;align-items:flex-start;padding:4px 6px;cursor:pointer}
+.radios label:hover{background:var(--sel)}
+.radios input{margin-top:3px}
+.feedback{padding:7px 10px;border:1px solid;display:none;max-width:68ch}
+.feedback.ok{display:block;background:var(--okbg);border-color:var(--ok)}
+.feedback.bad{display:block;background:var(--badbg);border-color:var(--bad)}
+.feedback.hint{display:block;background:var(--warnbg);border-color:var(--warn)}
+.steps{display:flex;flex-direction:column;gap:6px}
+.step{border:1px solid var(--grid);background:var(--cell);padding:8px 10px}
+.step.done{border-color:var(--ok)}
+.step.cur{border-color:var(--link);box-shadow:inset 3px 0 0 var(--link)}
+.step.todo{opacity:.55}
+.step .sh{display:flex;gap:8px;align-items:baseline}
+.step .sn{font-weight:600;color:var(--link);min-width:46px}
+.step.done .sn{color:var(--ok)}
+.step .row{display:flex;gap:8px;align-items:center;margin-top:6px;flex-wrap:wrap}
+.step .row input[type=text]{background:var(--cell);border:1px solid var(--line);padding:5px 7px;width:150px}
+.step .got{color:var(--ok);font-weight:600}
+.dbtns{display:flex;justify-content:center;gap:8px;padding:10px;border-top:1px solid var(--grid);flex-wrap:wrap}
+.btn{min-width:78px;padding:4px 14px;background:var(--chrome2);border:1px solid var(--line);border-radius:2px;cursor:pointer}
+.btn:hover{background:var(--sel);border-color:var(--selline)}
+.btn.def{border:2px solid var(--link)}
+.btn[disabled]{opacity:.5;cursor:default}
+.btn.teach{border-color:var(--accent);color:var(--accent)}
+.solution{display:none;border:1px dashed var(--line);padding:8px 10px;background:var(--syntax)}
+.solution.show{display:block}
+
+/* glossary popover */
+.term{text-decoration:underline dotted var(--link);text-underline-offset:3px;cursor:help;color:inherit;background:none;border:0;padding:0;font:inherit}
+.pop{position:fixed;z-index:120;max-width:280px;background:var(--pane);border:1px solid var(--line);box-shadow:0 4px 14px rgba(0,0,0,.25);padding:8px 10px;display:none}
+.pop.show{display:block}
+.pop .ar{font-size:17px;direction:rtl;text-align:right;font-family:"Segoe UI",Tahoma,Arial,sans-serif;margin-bottom:3px}
+.pop .en{font-size:12px;color:var(--muted)}
+
+/* simple modals */
+.mbody{padding:14px 18px;overflow:auto;max-width:72ch}
+.mbody h3{margin:12px 0 4px;font-size:14px}
+.mbody p,.mbody li{margin:0 0 6px}
+.mbody a{color:var(--link)}
+.codein{display:flex;gap:8px;align-items:center;margin-top:8px}
+.codein input{background:var(--cell);border:1px solid var(--line);padding:5px 8px;width:120px}
+
+@media (max-width:900px){
+  .main{flex-direction:column}
+  .editor{flex:none;height:46%;border-right:0;border-bottom:4px solid var(--chrome2)}
+  .viewer{flex:1}
+  .outline{display:none}
+  .dbody{flex-direction:column}
+  .vars{width:auto}
+  .listbox{max-height:170px}
+  .scorebox{margin-left:0;width:100%;justify-content:flex-start}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="titlebar">
+    <svg class="appicon" viewBox="0 0 18 18" aria-hidden="true"><rect x="1" y="1" width="16" height="16" rx="2" fill="#B3202D"/><rect x="4" y="9" width="2.4" height="5" fill="#fff"/><rect x="7.8" y="6" width="2.4" height="8" fill="#fff"/><rect x="11.6" y="3.5" width="2.4" height="10.5" fill="#fff"/></svg>
+    <div class="t"><b id="fileName">Chapter3_Material_Cost.sav</b> [DataSet1] &nbsp;MCSS Statistics Data Editor</div>
+  </div>
+
+  <nav class="menubar" id="menubar" aria-label="Menu">
+    <div class="menu"><button>File</button><div class="drop">
+      <button data-act="resetSection">Retry current section<span class="k">Ctrl+R</span></button>
+      <button data-act="resetAll">New game (clear all progress)</button>
+    </div></div>
+    <div class="menu"><button>Edit</button><div class="drop">
+      <button data-act="openNext">Go to next case<span class="k">Ctrl+G</span></button>
+    </div></div>
+    <div class="menu"><button>View</button><div class="drop">
+      <button data-act="toggleSound" id="mSound">Sound: on</button>
+      <button data-act="toggleTheme">Switch light / dark</button>
+    </div></div>
+    <div class="menu"><button>Data</button><div class="drop">
+      <button data-act="dataView">Data View (questions)</button>
+      <button data-act="varView">Variable View (glossary)</button>
+    </div></div>
+    <div class="menu"><button>Analyze</button><div class="drop" id="analyzeMenu"></div></div>
+    <div class="menu"><button>Graphs</button><div class="drop">
+      <button data-act="chart">Bar chart of section points</button>
+    </div></div>
+    <div class="menu"><button>Utilities</button><div class="drop">
+      <button data-act="teacher">Instructor mode...</button>
+    </div></div>
+    <div class="menu"><button>Help</button><div class="drop">
+      <button data-act="howto">How to play</button>
+      <button data-act="about">About the factories and data</button>
+    </div></div>
+  </nav>
+
+  <div class="toolbar">
+    <button class="tb" title="Run next case (open next question)" data-act="openNext"><svg viewBox="0 0 18 18"><path d="M5 3l10 6-10 6z" fill="#2E8B3E"/></svg></button>
+    <button class="tb" title="Variable View: glossary" data-act="varView"><svg viewBox="0 0 18 18"><rect x="2" y="3" width="14" height="12" fill="none" stroke="currentColor"/><path d="M2 7h14M2 11h14M7 3v12" stroke="currentColor"/></svg></button>
+    <button class="tb" title="Bar chart of points" data-act="chart"><svg viewBox="0 0 18 18"><rect x="3" y="9" width="3" height="6" fill="#B3202D"/><rect x="7.5" y="5" width="3" height="10" fill="#1F4FB5"/><rect x="12" y="2" width="3" height="13" fill="#2E8B3E"/></svg></button>
+    <button class="tb" title="Frequencies: section summary" data-act="summary"><svg viewBox="0 0 18 18"><path d="M2 15h14" stroke="currentColor"/><path d="M3 14c2-9 4-9 6-4s4 4 6-2" fill="none" stroke="#B3202D" stroke-width="1.6"/></svg></button>
+    <span class="sep"></span>
+    <button class="tb" title="Sound on / off" data-act="toggleSound"><svg viewBox="0 0 18 18"><path d="M3 7h3l4-3v10l-4-3H3z" fill="currentColor"/><path d="M12.5 6.5c1.2 1.5 1.2 3.5 0 5" fill="none" stroke="currentColor"/></svg></button>
+    <button class="tb" title="How to play" data-act="howto"><svg viewBox="0 0 18 18"><circle cx="9" cy="9" r="7" fill="none" stroke="currentColor"/><text x="9" y="13" font-size="10" text-anchor="middle" fill="currentColor" font-family="Arial">?</text></svg></button>
+    <div class="secpick"><label for="secSel">Dataset:</label><select id="secSel"></select></div>
+    <div class="scorebox"><span>Section <b id="secScore">0</b>/100</span><span>Total <b id="totScore">0</b>/500</span><span>Pass mark 85</span></div>
+  </div>
+
+  <div class="main">
+    <section class="editor" aria-label="Data Editor">
+      <div class="cellbar"><span class="ref" id="cellRef">1 : topic</span><span class="val" id="cellVal">Select a case to open its question</span></div>
+      <div class="gridwrap" id="gridWrap"></div>
+      <div class="tabs"><button id="tabData" class="on" data-act="dataView">Data View</button><button id="tabVar" data-act="varView">Variable View</button></div>
+    </section>
+    <section class="viewer" aria-label="Output Viewer">
+      <div class="viewhead"><b>Output1 [Document1]: MCSS Statistics Viewer</b><button class="btn" data-act="clearOut">Clear output</button></div>
+      <div class="viewbody">
+        <div class="outline" id="outline"></div>
+        <div class="out" id="out"></div>
+      </div>
+    </section>
+  </div>
+
+  <div class="statusbar"><span id="status">MCSS Statistics Processor is ready</span><span>Unicode: ON</span><span id="stMode">Student mode</span></div>
+</div>
+
+<div class="overlay" id="ov"><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="dlgTitle">
+  <div class="dt"><svg class="appicon" viewBox="0 0 18 18" aria-hidden="true"><rect x="1" y="1" width="16" height="16" rx="2" fill="#B3202D"/><path d="M5 9h8M9 5v8" stroke="#fff" stroke-width="2"/></svg><span id="dlgTitle">Compute Variable</span><button class="x" data-act="closeDlg" aria-label="Close">×</button></div>
+  <div id="dlgInner" style="display:flex;flex-direction:column;min-height:0;flex:1"></div>
+</div></div>
+
+<div class="pop" id="pop" role="tooltip"><div class="ar" id="popAr"></div><div class="en" id="popEn"></div></div>
+
+<script>
+"use strict";
+/* ---------------- Glossary (Arabic tap-to-see) ---------------- */
+const GL = {
+  "material":["The substance a plant buys and changes","مادة"],
+  "direct material":["Ends up inside the product","مواد مباشرة"],
+  "indirect material":["Used in the process, not in the product; charged to overhead","مواد غير مباشرة"],
+  "raw material":["Bought material that receives labor to change its shape","مادة خام"],
+  "component":["Bought ready to assemble, not converted","مكوّن جاهز"],
+  "subcontract":["Made by a supplier to your own design","تعاقد من الباطن"],
+  "interdivisional transfer":["Moved between plants of the same owner, usually at cost","تحويل بين الأقسام"],
+  "bill of materials":["List of parts, quantities and units for a design","قائمة المواد"],
+  "specification":["Exact grade, size and tolerance of an item","مواصفات"],
+  "quotation":["Written price offer from a supplier","عرض سعر"],
+  "waste":["Planned loss from design and process (L1)","هدر"],
+  "scrap":["Bad parts from mistakes or machine faults (L2)","قطع تالفة"],
+  "shrinkage":["Loss from drying, decay, rust or theft (L3)","فاقد التخزين"],
+  "yield":["Share of bought material that ends up in the part","مردود"],
+  "salvage":["Value recovered from waste and scrap","قيمة الخردة المستردة"],
+  "kerf":["Width of material lost in a saw cut","عرض القطع"],
+  "billet":["Solid aluminium log fed to the extrusion press","كتلة ألمنيوم"],
+  "profile":["Long aluminium section made by extrusion","مقطع ألمنيوم"],
+  "cullet":["Broken glass used as raw material","كسر الزجاج"],
+  "allowance":["Extra amount added to cover a loss","سماحية"],
+  "gating":["Sprue, runners and risers that feed a mold","نظام الصب"],
+  "sprue":["Channel where molten metal enters the mold","قناة الصب"],
+  "consolidate":["Combine several orders into one","دمج"],
+  "inventory":["Stock of material kept in the store","مخزون"],
+  "lot":["One batch bought at one time and price","دفعة"],
+  "forecast":["Predicted future value","تنبؤ"],
+  "replacement":["Buying new stock to replace used stock","استبدال"],
+  "allocate":["Share a cost among products","توزيع التكلفة"],
+  "joint cost":["Cost shared before products separate","تكلفة مشتركة"],
+  "split point":["Where one material becomes separate products","نقطة الانفصال"],
+  "haul":["Carry away by truck","نقل"],
+  "lye":["Alkaline sodium compound used in soap","الصودا الكاوية"],
+  "gasket":["Rubber seal fitted in a window frame","جوان مطاطي"],
+  "trim":["Cut off extra material at an edge","تشذيب"],
+  "dressing":["Cutting a face flat and square","تسوية"],
+  "slab":["Thick flat sheet of stone","لوح حجر"],
+  "overhead":["Indirect costs shared by all products","تكاليف غير مباشرة"],
+  "estimate":["Calculated value before the real cost is known","تقدير"],
+  "punty":["Iron rod that holds hot glass during shaping","قضيب التشكيل"],
+  "density":["Mass per unit volume","الكثافة"],
+  "commodity":["Standard item sold by many suppliers","سلعة نمطية"],
+  "sludge":["Wet stone powder from cutting","حمأة"]
+};
+function md(s){
+  return s.replace(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g,(m,w,k)=>{
+    const key=(k||w).toLowerCase();
+    return GL[key]?`<button type="button" class="term" data-k="${key}">${w}</button>`:w;
+  });
+}
+
+/* ---------------- Question bank ---------------- */
+const SECTIONS = [
+{ name:"Material and the BOM", short:"Material & BOM", qs:[
+ {f:"Tuqan Soap Factory, Nablus",t:"Direct material cost of a batch",type:"guided",
+  text:"One soap batch uses the items in the variable list. Work through the four steps.",
+  given:[["Virgin olive oil","1,000 kg at ₪28/kg"],["Sodium compound ([[lye]])","140 kg at ₪6/kg"],["Wrapping paper (ships with each bar)","400 m² at ₪1.5/m²"],["Furnace fuel","₪900 per batch"],["Batch output","6,000 bars"]],
+  steps:[
+   {q:"How do you classify the olive oil?",type:"mcq",o:["[[Direct material]] (raw)","[[Indirect material]]","[[Component]]","[[Interdivisional transfer]]"],c:0,hint:"Does the oil end up inside the soap bar?"},
+   {q:"How do you classify the furnace fuel?",type:"mcq",o:["Direct raw material","Indirect material, charged to [[overhead]]","Component","[[Subcontract]] item"],c:1,hint:"The fuel burns. Is any of it inside the bar?"},
+   {q:"Direct material cost of one batch",type:"num",a:29440,tol:1,u:"₪",hint:"Oil + lye + paper. Leave the fuel out: 28,000 + 840 + 600."},
+   {q:"Direct material cost per bar",type:"num",a:4.91,tol:0.01,u:"₪ per bar",hint:"Divide the batch cost by 6,000 bars."}],
+  sol:"Oil, lye and paper end up in the delivered bar, so they are direct. Fuel is indirect. Batch: 1,000 × 28 + 140 × 6 + 400 × 1.5 = ₪29,440. Per bar: 29,440 ÷ 6,000 = ₪4.91.",
+  syn:"COMPUTE DM_batch = 1000*28 + 140*6 + 400*1.5.\nCOMPUTE DM_bar = DM_batch / 6000.\nEXECUTE."},
+ {f:"Hebron Glass (Natsheh family)",t:"Classify furnace fuel",type:"mcq",
+  text:"Hebron Glass melts recycled glass bottles to make vases. The furnace burns repurposed motor oil from local garages. How do you classify the motor oil?",
+  o:["Direct raw material","[[Indirect material]]","[[Component]]","Subcontract item"],c:1,
+  hint:"Ask: is the oil inside the finished vase?",
+  sol:"The motor oil is consumed as fuel. It is needed for the process but does not end up in the vase, so it is indirect material and goes to overhead. The recycled bottles are the direct raw material.",
+  syn:"RECODE motor_oil ('fuel'='Indirect').\nEXECUTE."},
+ {f:"NAPCO, Nablus",t:"Product or material?",type:"mcq",
+  text:"NAPCO in Nablus extrudes aluminium [[profiles|profile]]. A window workshop in Ramallah buys these profiles and cuts them into frames. For the workshop, the profiles are:",
+  o:["Direct [[raw material]]","Indirect material","A finished product","An interdivisional transfer"],c:0,
+  hint:"A product for one plant becomes material for the next plant.",
+  sol:"For NAPCO the profiles are a finished product. The Ramallah workshop buys them and applies labor (cutting, drilling, assembly), so for the workshop they are direct raw material.",
+  syn:"RECODE profiles ('NAPCO'='Product') ('Workshop'='Raw material').\nEXECUTE."},
+ {f:"Al-Tayf Dairy, Tulkarm",t:"Classify custom cups",type:"mcq",
+  text:"Al-Tayf orders printed yogurt cups made to its own design by an outside printing house. No other company buys these cups. They are:",
+  o:["[[Subcontract]] items","Components","Indirect material","Raw material"],c:0,
+  hint:"Who owns the design, and is the item in any catalog?",
+  sol:"Items made by a supplier to the buyer's own design, not sold to anyone else and not in a catalog, are subcontract items.",
+  syn:"RECODE cups ('custom design'='Subcontract').\nEXECUTE."},
+ {f:"Window workshop, Nablus",t:"Classify standard gaskets",type:"mcq",
+  text:"A Nablus window maker buys standard rubber [[gaskets|gasket]] from a catalog and fits them into frames as received. They are:",
+  o:["Raw material","[[Component]]","Subcontract items","Indirect material"],c:1,
+  hint:"Are the gaskets converted, or used as bought?",
+  sol:"Standard catalog items used as purchased in assembly are components.",
+  syn:"RECODE gasket ('catalog, as bought'='Component').\nEXECUTE."},
+ {f:"Window workshop, Nablus",t:"Material share of cost",type:"num",
+  text:"In most plants, purchased material is about 50% of product cost. The material in one aluminium window costs ₪180. Estimate the total product cost.",
+  a:360,tol:2,u:"₪",hint:"If material is half the cost, total cost = material ÷ 0.50.",
+  sol:"Total ≈ 180 ÷ 0.50 = ₪360. This rule of thumb shows why a material error moves the whole estimate.",
+  syn:"COMPUTE total_cost = 180 / 0.50.\nEXECUTE."},
+ {f:"General",t:"Which document?",type:"mcq",
+  text:"Which document lists part numbers, descriptions, quantities and units for a design?",
+  o:["[[Specification]]","[[Bill of materials]]","[[Quotation]]","Purchase invoice"],c:1,
+  hint:"It is the parts list that comes with the drawing.",
+  sol:"The bill of materials (BOM) is the itemized parts list. The specification gives exact grade and tolerance; a quotation gives a price.",
+  syn:"GET FILE='BOM.sav'.\nLIST VARIABLES=part_no description qty unit."},
+ {f:"Window workshop, Nablus",t:"Price a BOM",type:"num",
+  text:"Price this BOM for one sliding window. Do not price small hardware (screws, clips) one by one: add it as 3% of all other items. Find the total direct material cost.",
+  given:[["Frame profile","5.6 m at ₪24/m"],["Sash profile","6.0 m at ₪19/m"],["Glass pane","1.44 m² at ₪55/m²"],["Rubber gasket","11 m at ₪2.5/m"],["Rollers","4 Ea at ₪6"],["Small hardware","3% of the above"]],
+  a:390.47,tol:0.5,u:"₪",hint:"Main items: 134.4 + 114 + 79.2 + 27.5 + 24. Then multiply by 1.03.",
+  sol:"Main items = 134.40 + 114.00 + 79.20 + 27.50 + 24.00 = ₪379.10. With 3% hardware: 379.10 × 1.03 = ₪390.47.",
+  syn:"COMPUTE main = 5.6*24 + 6.0*19 + 1.44*55 + 11*2.5 + 4*6.\nCOMPUTE DM = main * 1.03.\nEXECUTE."},
+ {f:"Al-Tayf Dairy, Tulkarm",t:"Classify sister-plant cream",type:"mcq",
+  text:"Al-Tayf ships cream from its Tulkarm plant to a sister plant with the same owner, at cost. For the sister plant, this cream is:",
+  o:["A commodity","A subcontract item","An [[interdivisional transfer]]","Indirect material"],c:2,
+  hint:"Same owner, different plant.",
+  sol:"Material moved between plants or divisions under common ownership, usually at cost, is an interdivisional transfer.",
+  syn:"RECODE cream ('sister plant'='Interdivisional').\nEXECUTE."},
+ {f:"Hebron Glass (Natsheh family)",t:"Consolidate orders",type:"num",
+  text:"Hebron Glass buys colour oxide for blue glass. Three jobs need 18 kg, 15 kg and 20 kg. How much do you save by buying all 53 kg in one [[consolidated|consolidate]] order instead of three separate orders?",
+  given:[["1 to 24 kg","₪95/kg"],["25 to 49 kg","₪82/kg"],["50 kg or more","₪74/kg"]],
+  a:1113,tol:1,u:"₪",hint:"Each separate order is under 25 kg, so each pays ₪95/kg. One order of 53 kg pays ₪74/kg.",
+  sol:"Separate: (18 + 15 + 20) × 95 = ₪5,035. One order: 53 × 74 = ₪3,922. Saving = ₪1,113. Quantity price breaks reward consolidation.",
+  syn:"COMPUTE separate = 53*95.\nCOMPUTE single = 53*74.\nCOMPUTE saving = separate - single.\nEXECUTE."}
+]},
+{ name:"Shape and losses (additive processes)", short:"Shape: additive", qs:[
+ {f:"Hebron Glass (Natsheh family)",t:"Starting glass for a vase",type:"guided",
+  text:"Use Ss = (Sf + L1) × (1 + L2 + L3) for a hand-blown vase.",
+  given:[["Sf: final vase","450 g"],["L1: glass on the [[punty]] and trimmed neck","90 g"],["L2: breakage [[scrap]]","10%"],["L3: loss in the melt","4%"],["Recycled [[cullet]] price","₪1.20/kg"]],
+  steps:[
+   {q:"Sf + L1",type:"num",a:540,tol:0.5,u:"g",hint:"450 + 90."},
+   {q:"(1 + L2 + L3)",type:"num",a:1.14,tol:0.001,u:"factor",hint:"1 + 0.10 + 0.04."},
+   {q:"Starting glass Ss",type:"num",a:615.6,tol:0.5,u:"g",hint:"540 × 1.14."},
+   {q:"Shape yield Es = Sf ÷ Ss × 100",type:"num",a:73.1,tol:0.2,u:"%",hint:"450 ÷ 615.6 × 100."},
+   {q:"Glass cost per vase",type:"num",a:0.74,tol:0.01,u:"₪",hint:"Convert to kg first: 0.6156 kg × ₪1.20."}],
+  sol:"Ss = (450 + 90) × 1.14 = 615.6 g. Es = 73.1%. Cost = 0.6156 × 1.20 = ₪0.74.",
+  syn:"COMPUTE Ss = (450 + 90) * (1 + 0.10 + 0.04).\nCOMPUTE Es = 450 / Ss * 100.\nCOMPUTE cost = Ss/1000 * 1.20.\nEXECUTE."},
+ {f:"Tuqan Soap Factory, Nablus",t:"Name the loss: drying",type:"mcq",
+  text:"Nablus soap cubes dry for three months to a year and lose water mass. This loss is:",
+  o:["[[Waste]] (L1)","[[Scrap]] (L2)","[[Shrinkage]] (L3)","[[Salvage]]"],c:2,
+  hint:"Loss from physical change over time in storage.",
+  sol:"Loss caused by drying, decay or other physical change in storage is shrinkage. The word first described lumber losing volume as it dried.",
+  syn:"RECODE drying_loss ('physical'='L3 shrinkage').\nEXECUTE."},
+ {f:"NAPCO, Nablus",t:"Name the loss: wrong hole",type:"mcq",
+  text:"A worker drills a hole in the wrong place and a profile is rejected. The loss is:",
+  o:["Waste (L1)","Scrap (L2)","Shrinkage (L3)","Kerf"],c:1,
+  hint:"Human mistake or machine fault.",
+  sol:"Faulty parts from mistakes or machine faults are scrap. Estimate it as a percentage from past records.",
+  syn:"RECODE reject ('mistake'='L2 scrap').\nEXECUTE."},
+ {f:"Foundry casting",t:"Name the loss: gating",type:"mcq",
+  text:"In a casting, metal that fills the [[sprue]], runners and risers is:",
+  o:["Waste (L1), added as an amount","Scrap (L2), added as a %","Shrinkage (L3), added as a %","Not part of Ss"],c:0,
+  hint:"It is planned by the design of the mold.",
+  sol:"Gating metal is planned waste, L1. It is an amount in the same unit as Sf, added before the percentages.",
+  syn:"COMPUTE L1 = gating_volume.\nEXECUTE."},
+ {f:"Hebron Glass (Natsheh family)",t:"Starting glass for a plate",type:"num",
+  text:"A glass plate has Sf = 800 g. There is no trim (L1 = 0). Breakage scrap is 5% and melt loss is 3%. Find Ss.",
+  a:864,tol:1,u:"g",hint:"Ss = (800 + 0) × (1 + 0.05 + 0.03).",
+  sol:"Ss = 800 × 1.08 = 864 g.",syn:"COMPUTE Ss = (800 + 0) * (1 + 0.05 + 0.03).\nEXECUTE."},
+ {f:"Foundry, Hebron industrial zone (teaching case)",t:"Iron for a manhole cover",type:"num",
+  text:"A gray iron manhole cover has a CAD volume of 6,000 cm³. [[Gating]] needs 900 cm³. Scrap is 6% and shrinkage is 2%. [[Density]] is 7.2 g/cm³. How much iron must you melt?",
+  a:53.65,tol:0.1,u:"kg",hint:"Ss = (6,000 + 900) × 1.08 cm³. Then × 7.2 g/cm³, then ÷ 1,000.",
+  sol:"Ss = 6,900 × 1.08 = 7,452 cm³. Mass = 7,452 × 7.2 = 53,654 g = 53.65 kg.",
+  syn:"COMPUTE Ss_cm3 = (6000 + 900) * (1 + 0.06 + 0.02).\nCOMPUTE Ss_kg = Ss_cm3 * 7.2 / 1000.\nEXECUTE."},
+ {f:"Foundry, Hebron industrial zone (teaching case)",t:"Cost of a manhole cover",type:"num",
+  text:"Same cover: CAD volume 6,000 cm³, gating 900 cm³, scrap 6%, shrinkage 2%, density 7.2 g/cm³. Iron costs ₪4.50/kg. Find the material cost per cover.",
+  a:241.44,tol:0.5,u:"₪",hint:"Mass to melt is 53.65 kg. Multiply by the price.",
+  sol:"53.654 kg × ₪4.50 = ₪241.44 per cover.",syn:"COMPUTE cost = 53.654 * 4.50.\nEXECUTE."},
+ {f:"Tuqan Soap Factory, Nablus",t:"Fresh soap for a batch",type:"num",
+  text:"A batch must deliver 6,000 bars of 160 g dry soap. Edge [[trim]] (L1) is 40 kg. Scrap is 3%. Drying loss (L3) is 12%. How much fresh soap must the batch produce?",
+  a:1150,tol:1,u:"kg",hint:"Sf = 6,000 × 0.160 kg = 960 kg. Ss = (960 + 40) × (1 + 0.03 + 0.12).",
+  sol:"Sf = 960 kg. Ss = 1,000 × 1.15 = 1,150 kg of fresh soap.",
+  syn:"COMPUTE Sf = 6000 * 0.160.\nCOMPUTE Ss = (Sf + 40) * (1 + 0.03 + 0.12).\nEXECUTE."},
+ {f:"Tuqan Soap Factory, Nablus",t:"Yield of the soap batch",type:"num",
+  text:"For the batch above (Sf = 960 kg, Ss = 1,150 kg), find the shape [[yield]].",
+  a:83.5,tol:0.2,u:"%",hint:"Es = Sf ÷ Ss × 100.",
+  sol:"Es = 960 ÷ 1,150 × 100 = 83.5%.",syn:"COMPUTE Es = 960 / 1150 * 100.\nEXECUTE."},
+ {f:"Hebron Glass (Natsheh family)",t:"Cups from one shift",type:"num",
+  text:"One shift has 50 kg of cullet. Each cup has Sf = 220 g, trim L1 = 30 g, breakage 8% and melt loss 2%. What is the largest whole number of cups the shift can start?",
+  a:181,tol:0,u:"cups",hint:"Ss per cup = (220 + 30) × 1.10 g. Divide 50,000 g by Ss and round down.",
+  sol:"Ss per cup = 250 × 1.10 = 275 g. 50,000 ÷ 275 = 181.8, so 181 cups. You cannot start a part of a cup.",
+  syn:"COMPUTE Ss_cup = (220 + 30) * (1 + 0.08 + 0.02).\nCOMPUTE cups = TRUNC(50000 / Ss_cup).\nEXECUTE."}
+]},
+{ name:"Subtractive processes, layout and yield", short:"Shape: subtractive", qs:[
+ {f:"NAPCO, Nablus",t:"Window parts from a profile",type:"guided",
+  text:"Cut window parts from aluminium profiles. Follow the subtractive steps.",
+  given:[["Profile length","6,000 mm"],["Part length","1,180 mm"],["Saw [[kerf]]","4 mm per cut"],["End [[trim]] (one end)","20 mm"],["Scrap","2%"],["Profile mass","1.25 kg/m"],["Price","₪16/kg"]],
+  steps:[
+   {q:"Usable length of one profile",type:"num",a:5980,tol:0.5,u:"mm",hint:"6,000 − 20."},
+   {q:"Length used per part (part + kerf)",type:"num",a:1184,tol:0.5,u:"mm",hint:"1,180 + 4."},
+   {q:"Parts per profile (whole number)",type:"num",a:5,tol:0,u:"parts",hint:"5,980 ÷ 1,184 = 5.05. Round down."},
+   {q:"Stock per part, with 2% scrap",type:"num",a:1224,tol:0.5,u:"mm",hint:"6,000 ÷ 5 × 1.02."},
+   {q:"Material cost per part",type:"num",a:24.48,tol:0.02,u:"₪",hint:"1.224 m × 1.25 kg/m × ₪16/kg."},
+   {q:"Shape yield by length",type:"num",a:96.4,tol:0.2,u:"%",hint:"1,180 ÷ 1,224 × 100."}],
+  sol:"Usable 5,980 mm. Each part uses 1,184 mm, so 5 parts per profile. Stock per part = 1,200 × 1.02 = 1,224 mm. Cost = 1.224 × 1.25 × 16 = ₪24.48. Yield = 96.4%.",
+  syn:"COMPUTE n = TRUNC((6000 - 20) / (1180 + 4)).\nCOMPUTE stock = 6000 / n * 1.02.\nCOMPUTE cost = stock/1000 * 1.25 * 16.\nCOMPUTE Es = 1180 / stock * 100.\nEXECUTE."},
+ {f:"General",t:"Rounding parts per bar",type:"mcq",
+  text:"Parts per bar = usable length ÷ length per part. You round this number:",
+  o:["Up","Down","To the nearest whole number","Not at all"],c:1,
+  hint:"Can you sell 0.05 of a part?",
+  sol:"Round down. A fraction of a part is waste left on the bar.",syn:"COMPUTE n = TRUNC(usable / per_part).\nEXECUTE."},
+ {f:"General",t:"Rounding bars to buy",type:"mcq",
+  text:"Bars to buy = parts needed ÷ parts per bar. You round this number:",
+  o:["Up","Down","To the nearest whole number","Not at all"],c:0,
+  hint:"Suppliers sell whole bars.",
+  sol:"Round up. You must buy enough whole bars to make every part.",syn:"COMPUTE bars = RND(parts / n + 0.4999).\nEXECUTE."},
+ {f:"Nassar Stone, Al-Khader (Bethlehem)",t:"Yield of a stone block",type:"num",
+  text:"A limestone block of 3.0 m³ gives 2.1 m³ of finished [[slabs|slab]]. Find the shape yield.",
+  a:70,tol:0.2,u:"%",hint:"Es = Sf ÷ Ss × 100.",
+  sol:"Es = 2.1 ÷ 3.0 × 100 = 70%. An NNU study of Palestinian stone factories reports losses from 15% to 85% of extracted stone.",
+  syn:"COMPUTE Es = 2.1 / 3.0 * 100.\nEXECUTE."},
+ {f:"Nassar Stone, Al-Khader (Bethlehem)",t:"Slabs per block",type:"num",
+  text:"A gang saw cuts a block 1,500 mm high into 20 mm slabs. Each cut loses a 5 mm [[kerf]]. Top and bottom [[dressing]] removes 50 mm in total. How many slabs per block?",
+  a:58,tol:0,u:"slabs",hint:"Usable height 1,450 mm. Each slab uses 20 + 5 = 25 mm.",
+  sol:"(1,500 − 50) ÷ 25 = 58 slabs.",syn:"COMPUTE slabs = TRUNC((1500 - 50) / (20 + 5)).\nEXECUTE."},
+ {f:"Nassar Stone, Al-Khader (Bethlehem)",t:"Yield by thickness",type:"num",
+  text:"The block above (1,500 mm high) gives 58 slabs of 20 mm. Find the shape yield by thickness.",
+  a:77.3,tol:0.2,u:"%",hint:"58 × 20 ÷ 1,500 × 100.",
+  sol:"58 × 20 = 1,160 mm of slab from 1,500 mm. Es = 77.3%. Kerf and dressing take the rest.",
+  syn:"COMPUTE Es = 58*20 / 1500 * 100.\nEXECUTE."},
+ {f:"Nassar Stone, Al-Khader (Bethlehem)",t:"Best tile layout",type:"num",
+  text:"Cut 400 × 600 mm tiles from a 1,800 × 2,900 mm slab. Ignore kerf. Test both orientations. What is the maximum number of tiles per slab?",
+  a:21,tol:0,u:"tiles",hint:"Layout A: 600 across 1,800 and 400 along 2,900. Layout B: 400 across 1,800 and 600 along 2,900.",
+  sol:"A: 3 × 7 = 21 tiles. B: 4 × 4 = 16 tiles. Choose layout A.",
+  syn:"COMPUTE A = TRUNC(1800/600) * TRUNC(2900/400).\nCOMPUTE B = TRUNC(1800/400) * TRUNC(2900/600).\nEXECUTE."},
+ {f:"Nassar Stone, Al-Khader (Bethlehem)",t:"Yield of best layout",type:"num",
+  text:"Layout A gives 21 tiles of 400 × 600 mm from a 1,800 × 2,900 mm slab. Find the shape yield by area.",
+  a:96.6,tol:0.2,u:"%",hint:"Tile area 0.24 m². Slab area 1.8 × 2.9 m².",
+  sol:"21 × 0.24 = 5.04 m² from 5.22 m². Es = 96.6%.",syn:"COMPUTE Es = 21*0.24 / (1.8*2.9) * 100.\nEXECUTE."},
+ {f:"Tuqan Soap Factory, Nablus",t:"Cubes from a soap floor",type:"num",
+  text:"Fresh soap is spread on a floor frame 3,000 × 4,000 mm, then cut into cubes with a 60 × 60 mm top face. [[Trim]] 30 mm from every edge. How many cubes do you get?",
+  a:3185,tol:0,u:"cubes",hint:"Usable area 2,940 × 3,940 mm. Divide each side by 60 and round down.",
+  sol:"2,940 ÷ 60 = 49. 3,940 ÷ 60 = 65.7, so 65. Cubes = 49 × 65 = 3,185.",
+  syn:"COMPUTE cubes = TRUNC(2940/60) * TRUNC(3940/60).\nEXECUTE."},
+ {f:"NAPCO, Nablus",t:"Purchase cost of an order",type:"num",
+  text:"Use the guided case: 5 parts per 6 m profile, profile mass 1.25 kg/m, price ₪16/kg. An order needs 230 good parts. Allow 2% scrap on starts. What is the material purchase cost?",
+  a:5640,tol:1,u:"₪",hint:"Starts = 230 × 1.02 = 234.6, round up. Profiles = starts ÷ 5, round up. One profile = 6 × 1.25 × 16.",
+  sol:"Starts = 235. Profiles = 235 ÷ 5 = 47. One profile costs 6 × 1.25 × 16 = ₪120. Total = 47 × 120 = ₪5,640.",
+  syn:"COMPUTE starts = 235.\nCOMPUTE profiles = starts / 5.\nCOMPUTE cost = profiles * 6 * 1.25 * 16.\nEXECUTE."}
+]},
+{ name:"Material cost and salvage", short:"Cost & salvage", qs:[
+ {f:"NAPCO, Nablus",t:"Door profile set with salvage",type:"guided",
+  text:"Find the direct material cost of a door profile set when scrap aluminium is sold back.",
+  given:[["Sf: aluminium in the door set","8.4 kg"],["Ss: aluminium bought","9.6 kg"],["Cms: purchase price","₪16/kg"],["Cs: [[salvage]] price","₪6/kg"]],
+  steps:[
+   {q:"Waste and scrap (Ss − Sf)",type:"num",a:1.2,tol:0.01,u:"kg",hint:"9.6 − 8.4."},
+   {q:"Salvage value Vs = (Ss − Sf) × Cs",type:"num",a:7.2,tol:0.01,u:"₪",hint:"1.2 × 6."},
+   {q:"Purchase cost Ss × Cms",type:"num",a:153.6,tol:0.05,u:"₪",hint:"9.6 × 16."},
+   {q:"Direct material cost Cdm = Ss × Cms − Vs",type:"num",a:146.4,tol:0.05,u:"₪",hint:"153.6 − 7.2."},
+   {q:"Shape yield",type:"num",a:87.5,tol:0.2,u:"%",hint:"8.4 ÷ 9.6 × 100."}],
+  sol:"Vs = 1.2 × 6 = ₪7.20. Cdm = 9.6 × 16 − 7.20 = ₪146.40. Es = 87.5%.",
+  syn:"COMPUTE Vs = (9.6 - 8.4) * 6.\nCOMPUTE Cdm = 9.6*16 - Vs.\nCOMPUTE Es = 8.4/9.6*100.\nEXECUTE."},
+ {f:"General",t:"Sign of Cs",type:"mcq",
+  text:"A factory must pay a truck to [[haul]] its waste away. In Vs = (Ss − Sf) × Cs, the value of Cs is:",
+  o:["Positive","Zero","Negative","Equal to Cms"],c:2,
+  hint:"Paying to remove waste adds cost.",
+  sol:"Cs is negative. Vs becomes negative, and subtracting a negative Vs raises Cdm.",syn:"COMPUTE Cs = -haul_cost.\nEXECUTE."},
+ {f:"Nassar Stone, Al-Khader (Bethlehem)",t:"Block cost with haul-away",type:"num",
+  text:"A 2.9 t block costs ₪600/t. It gives 2.1 t of finished slabs. Offcuts and [[sludge]] cost ₪20/t to haul away. Find Cdm per block.",
+  a:1756,tol:1,u:"₪",hint:"Cs = −20. Vs = (2.9 − 2.1) × (−20) = −16. Cdm = 2.9 × 600 − (−16).",
+  sol:"Purchase = 2.9 × 600 = ₪1,740. Vs = 0.8 × (−20) = −₪16. Cdm = 1,740 + 16 = ₪1,756.",
+  syn:"COMPUTE Vs = (2.9 - 2.1) * (-20).\nCOMPUTE Cdm = 2.9*600 - Vs.\nEXECUTE."},
+ {f:"General",t:"What do you pay for?",type:"mcq",
+  text:"Which statement is true?",
+  o:["You pay for Sf only","You pay for Ss, then recover salvage","Salvage always raises material cost","Shape yield can exceed 100%"],c:1,
+  hint:"Ss is what you buy.",
+  sol:"You buy and pay for Ss. Salvage, if sold, recovers part of that money.",syn:"COMPUTE Cdm = Ss*Cms - Vs.\nEXECUTE."},
+ {f:"NAPCO, Nablus",t:"Billets for a profile order",type:"num",
+  text:"An order needs 5,000 kg of profiles (Sf). Extrusion butt and trims are 12%, scrap 1.5% and [[shrinkage]] 0.5%, all as % of Sf. [[Billets|billet]] cost ₪10/kg and scrap aluminium sells for ₪7/kg. Find Cdm for the order.",
+  a:52100,tol:5,u:"₪",hint:"Ss = 5,000 × (1 + 0.12 + 0.015 + 0.005). Vs = (Ss − 5,000) × 7.",
+  sol:"Ss = 5,000 × 1.14 = 5,700 kg. Vs = 700 × 7 = ₪4,900. Cdm = 5,700 × 10 − 4,900 = ₪52,100.",
+  syn:"COMPUTE Ss = 5000 * (1 + 0.12 + 0.015 + 0.005).\nCOMPUTE Vs = (Ss - 5000) * 7.\nCOMPUTE Cdm = Ss*10 - Vs.\nEXECUTE."},
+ {f:"NAPCO, Nablus",t:"Cost per kg of profile",type:"num",
+  text:"The order above has Cdm = ₪52,100 for 5,000 kg of finished profiles. What is the direct material cost per kg of profile?",
+  a:10.42,tol:0.01,u:"₪/kg",hint:"Cdm ÷ Sf.",
+  sol:"52,100 ÷ 5,000 = ₪10.42/kg, above the ₪10/kg billet price because of the losses.",syn:"COMPUTE per_kg = 52100 / 5000.\nEXECUTE."},
+ {f:"NAPCO, Nablus",t:"One window part with salvage",type:"num",
+  text:"From the subtractive case: stock per part 1.224 m, part length 1.180 m, profile mass 1.25 kg/m, price ₪16/kg. Offcuts sell for ₪6/kg. Find Cdm per part.",
+  a:24.15,tol:0.02,u:"₪",hint:"Ss = 1.224 × 1.25 kg. Waste = (1.224 − 1.180) × 1.25 kg.",
+  sol:"Ss = 1.53 kg, cost ₪24.48. Waste = 0.055 kg, Vs = ₪0.33. Cdm = 24.48 − 0.33 = ₪24.15.",
+  syn:"COMPUTE Vs = (1.224 - 1.180) * 1.25 * 6.\nCOMPUTE Cdm = 1.224*1.25*16 - Vs.\nEXECUTE."},
+ {f:"NAPCO, Nablus",t:"Choose the salvage price",type:"mcq",
+  text:"NAPCO can sell aluminium scrap at ₪6/kg, or remelt it in-house into billet worth ₪9/kg at a remelting cost of ₪2/kg. Which Cs should the estimate use?",
+  o:["₪6/kg","₪7/kg (remelt: 9 − 2)","₪9/kg","₪2/kg"],c:1,
+  hint:"Use the best net value the plant actually recovers.",
+  sol:"Remelting recovers 9 − 2 = ₪7/kg, more than selling at ₪6/kg. Use Cs = ₪7/kg.",
+  syn:"COMPUTE Cs = MAX(6, 9 - 2).\nEXECUTE."},
+ {f:"Nassar Stone, Al-Khader (Bethlehem)",t:"Haul or sell the sludge?",type:"num",
+  text:"Each block leaves 0.8 t of waste. Option A: haul it away at ₪20/t. Option B: sell it to a brick maker at ₪5/t, but drying first costs ₪10/t. How much does option B save per block?",
+  a:12,tol:0.1,u:"₪",hint:"Net Cs for B = 5 − 10 = −5. Compare 0.8 × (−5) with 0.8 × (−20).",
+  sol:"A: Vs = 0.8 × (−20) = −₪16. B: Vs = 0.8 × (−5) = −₪4. B saves ₪12 per block.",
+  syn:"COMPUTE VsA = 0.8 * (-20).\nCOMPUTE VsB = 0.8 * (5 - 10).\nCOMPUTE saving = VsB - VsA.\nEXECUTE."},
+ {f:"Hebron Glass (Natsheh family)",t:"Cost per cup with remelt",type:"num",
+  text:"A shift buys 50 kg of cullet at ₪1.20/kg and makes 181 cups of 220 g. Broken and trimmed glass is remelted next shift, so value it at Cs = ₪1.20/kg. Find Cdm per cup.",
+  a:0.26,tol:0.01,u:"₪",hint:"Sf = 181 × 0.22 kg. Vs = (50 − Sf) × 1.20. Cdm = 50 × 1.20 − Vs, then ÷ 181.",
+  sol:"Sf = 39.82 kg. Vs = 10.18 × 1.20 = ₪12.22. Cdm = 60 − 12.22 = ₪47.78. Per cup = ₪0.26.",
+  syn:"COMPUTE Sf = 181 * 0.22.\nCOMPUTE Vs = (50 - Sf) * 1.20.\nCOMPUTE per_cup = (50*1.20 - Vs) / 181.\nEXECUTE."}
+]},
+{ name:"Pricing policies and joint cost", short:"Policies & joint", qs:[
+ {f:"Tuqan Soap Factory, Nablus",t:"Price olive oil from inventory",type:"guided",
+  text:"Olive oil prices change by season. Price a job of 4,000 kg issued at t = 2. Stores issue the oldest oil first: 3,000 kg from lot A and 1,000 kg from lot B.",
+  given:[["Lot A, bought t = −4","3,000 kg at ₪26/kg"],["Lot B, bought t = −2","2,000 kg at ₪29/kg"],["Price today (E, t = 0)","₪31/kg"],["Replacement lot arrives t = 2","₪33/kg"],["[[Forecast]] at delivery (D, t = 6)","₪35/kg"]],
+  steps:[
+   {q:"Original cost (FIFO) unit price",type:"num",a:26,tol:0.01,u:"₪/kg",hint:"Oldest [[lot]] still in stock."},
+   {q:"Last cost (LIFO) unit price",type:"num",a:29,tol:0.01,u:"₪/kg",hint:"Newest lot in stock."},
+   {q:"Current cost unit price",type:"num",a:31,tol:0.01,u:"₪/kg",hint:"Price at the moment of the [[estimate]], t = 0."},
+   {q:"MOOP unit price (weighted by kg used)",type:"num",a:26.75,tol:0.01,u:"₪/kg",hint:"(3,000 × 26 + 1,000 × 29) ÷ 4,000."},
+   {q:"MOOP material cost of the job",type:"num",a:107000,tol:5,u:"₪",hint:"26.75 × 4,000."}],
+  sol:"FIFO ₪26, LIFO ₪29, Current ₪31. MOOP = (78,000 + 29,000) ÷ 4,000 = ₪26.75/kg, job cost ₪107,000.",
+  syn:"COMPUTE moop = (3000*26 + 1000*29) / 4000.\nCOMPUTE job = moop * 4000.\nEXECUTE."},
+ {f:"Tuqan Soap Factory, Nablus",t:"Lead-time replacement price",type:"mcq",
+  text:"Same olive oil data. Under the lead-time [[replacement]] (NIFO) policy, the unit price is:",
+  o:["₪26/kg","₪29/kg","₪31/kg","₪33/kg"],c:3,
+  hint:"Price of the next lot ordered after the job is won.",
+  sol:"NIFO uses the price of the replacement lot when it arrives: ₪33/kg.",syn:"COMPUTE nifo = 33.\nEXECUTE."},
+ {f:"Tuqan Soap Factory, Nablus",t:"Delivery policy job cost",type:"num",
+  text:"Same olive oil job of 4,000 kg. Find the job material cost under the delivery policy.",
+  a:140000,tol:5,u:"₪",hint:"Use the forecast price at delivery, t = 6.",
+  sol:"4,000 × ₪35 = ₪140,000.",syn:"COMPUTE job_D = 4000 * 35.\nEXECUTE."},
+ {f:"NAPCO, Nablus",t:"Who carries the risk?",type:"mcq",
+  text:"NAPCO signs a quote or price-in-effect (QPE) contract for billets. Aluminium prices rise before delivery and the seller proves higher costs. Who pays the increase?",
+  o:["The seller","The buyer (NAPCO)","Nobody: QPE fixes the price","The bank"],c:1,
+  hint:"QPE lets the price move up after the contract.",
+  sol:"Under QPE the buyer pays the difference when the seller proves higher material costs. A fixed-price quotation would leave that risk with the seller.",
+  syn:"IF (seller_cost > estimate) price = seller_cost.\nEXECUTE."},
+ {f:"General",t:"Lowest estimate under inflation",type:"mcq",
+  text:"Prices rise steadily every period. Which policy gives the lowest unit price?",
+  o:["Original (FIFO)","Current","Lead-time replacement (NIFO)","Delivery"],c:0,
+  hint:"Which policy uses the oldest price?",
+  sol:"Under inflation the oldest lot is the cheapest, so FIFO gives the lowest estimate and may understate the money you will spend to replace stock.",
+  syn:"SORT CASES BY time (A).\nCOMPUTE fifo = price(1).\nEXECUTE."},
+ {f:"Tuqan Soap Factory, Nablus",t:"MOOP across past and future lots",type:"num",
+  text:"A bigger job needs 6,000 kg: 3,000 kg from lot A (₪26), 2,000 kg from lot B (₪29) and 1,000 kg from the new lot (₪33). Find the MOOP unit price.",
+  a:28.17,tol:0.01,u:"₪/kg",hint:"(3,000 × 26 + 2,000 × 29 + 1,000 × 33) ÷ 6,000.",
+  sol:"(78,000 + 58,000 + 33,000) ÷ 6,000 = 169,000 ÷ 6,000 = ₪28.17/kg.",
+  syn:"COMPUTE moop = (3000*26 + 2000*29 + 1000*33) / 6000.\nEXECUTE."},
+ {f:"Al-Tayf Dairy, Tulkarm",t:"Name the point",type:"mcq",
+  text:"Raw milk goes through one process, then becomes separate products: cream, skim milk and later labneh. The point where one material becomes separate products is the:",
+  o:["Break-even point","[[Split point]]","Reorder point","Lead time"],c:1,
+  hint:"Costs before it are joint; costs after it are unit costs.",
+  sol:"The split point. Material and labor before it are joint costs; after it they belong to each product.",
+  syn:"COMPUTE joint = cost_before_split.\nEXECUTE."},
+ {f:"Al-Tayf Dairy, Tulkarm",t:"Allocate joint milk cost",type:"num",
+  text:"The plant processes 75,000 L of raw milk per day at ₪2.40/L. At the split point, 8% of the volume becomes cream and 92% skim milk. [[Allocate]] the [[joint cost]] by volume. What is the cost allocated to cream?",
+  a:14400,tol:5,u:"₪",hint:"Joint cost = 75,000 × 2.40. Cream share = 8%.",
+  sol:"Joint cost = ₪180,000. Cream = 0.08 × 180,000 = ₪14,400.",
+  syn:"COMPUTE joint = 75000 * 2.40.\nCOMPUTE cream = joint * 0.08.\nEXECUTE."},
+ {f:"Nassar Stone, Al-Khader (Bethlehem)",t:"Do chips recover their cost?",type:"num",
+  text:"A block costs ₪1,740. By mass it splits into premium slabs 60%, tiles 25% and chips 15%. Allocate cost by mass. Chips sell for ₪200. Find chip income minus allocated cost (a loss is negative).",
+  a:-61,tol:0.5,u:"₪",hint:"Chip cost = 0.15 × 1,740.",
+  sol:"Chip cost = ₪261. Income − cost = 200 − 261 = −₪61. The chips do not recover their share; the slabs carry them.",
+  syn:"COMPUTE chip_cost = 0.15 * 1740.\nCOMPUTE margin = 200 - chip_cost.\nEXECUTE."},
+ {f:"Tuqan Soap Factory, Nablus",t:"How big is the policy gap?",type:"num",
+  text:"For the 4,000 kg job, the delivery policy gives ₪140,000 and MOOP gives ₪107,000. By what percentage does the delivery estimate exceed MOOP?",
+  a:30.8,tol:0.2,u:"%",hint:"(140,000 − 107,000) ÷ 107,000 × 100.",
+  sol:"33,000 ÷ 107,000 × 100 = 30.8%. The policy choice alone moves the estimate by almost a third.",
+  syn:"COMPUTE gap = (140000 - 107000) / 107000 * 100.\nEXECUTE."}
+]}
+];
+
+/* ---------------- State ---------------- */
+const KEY="mcss-material-game-v1";
+let S={sec:0,teacher:false,sound:true,prog:{},view:"data"};
+function load(){try{const r=localStorage.getItem(KEY);if(r){const o=JSON.parse(r);S=Object.assign(S,o);S.view="data";}}catch(e){}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify({sec:S.sec,teacher:S.teacher,sound:S.sound,prog:S.prog}))}catch(e){}}
+const qid=(s,i)=>`${s+1}.${i+1}`;
+const P=(s,i)=>S.prog[qid(s,i)]||{status:"open",pts:0,tries:0,hints:0,step:0};
+function setP(s,i,o){S.prog[qid(s,i)]=Object.assign(P(s,i),o);save();}
+const done=(s,i)=>["correct","partial","wrong"].includes(P(s,i).status);
+const secDone=s=>SECTIONS[s].qs.every((q,i)=>done(s,i));
+const secScore=s=>SECTIONS[s].qs.reduce((a,q,i)=>a+(P(s,i).pts||0),0);
+const secUnlocked=s=>S.teacher||s===0||secDone(s-1);
+const qUnlocked=(s,i)=>S.teacher||i===0||done(s,i-1);
+
+/* ---------------- Sound ---------------- */
+let AC=null;
+function tone(seq){
+  if(!S.sound)return;
+  try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();
+    let t=AC.currentTime;
+    seq.forEach(([f,d,type])=>{const o=AC.createOscillator(),g=AC.createGain();o.type=type||"sine";o.frequency.value=f;
+      g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(0.18,t+0.01);g.gain.exponentialRampToValueAtTime(0.0001,t+d);
+      o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d+0.02);t+=d*0.9;});
+  }catch(e){}
+}
+const sOK=()=>tone([[660,.12],[880,.18]]), sBad=()=>tone([[220,.22,"square"]]), sHint=()=>tone([[520,.1,"triangle"]]),
+      sDone=()=>tone([[523,.14],[659,.14],[784,.14],[1047,.3]]), sOpen=()=>tone([[440,.06,"triangle"]]);
+
+/* ---------------- Helpers ---------------- */
+const $=id=>document.getElementById(id);
+const fmt=n=>{const a=Math.abs(n);const d=a>=1000?0:(Number.isInteger(n)?0:(a<10?3:2));
+  return n.toLocaleString("en-US",{maximumFractionDigits:d});};
+function parseNum(v){if(v==null)return NaN;v=String(v).replace(/[,\s₪%]/g,"").replace("−","-");if(v==="")return NaN;return Number(v);}
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));}
+function strip(s){return s.replace(/\[\[([^\]|]+)(?:\|[^\]]+)?\]\]/g,"$1");}
+function synHTML(s){return esc(s).replace(/\b(COMPUTE|EXECUTE|RECODE|TRUNC|RND|MAX|IF|GET FILE|LIST VARIABLES|SORT CASES BY|FREQUENCIES|GRAPH)\b/g,'<span class="kw">$1</span>');}
+function status(t){$("status").textContent=t;}
+
+/* ---------------- Rendering ---------------- */
+function renderSel(){
+  const sel=$("secSel");sel.innerHTML="";
+  SECTIONS.forEach((sc,s)=>{const o=document.createElement("option");o.value=s;
+    o.textContent=`Section ${s+1}: ${sc.short}${secUnlocked(s)?"":" (locked)"}`;o.disabled=!secUnlocked(s);sel.appendChild(o);});
+  sel.value=S.sec;
+  const am=$("analyzeMenu");am.innerHTML="";
+  SECTIONS.forEach((sc,s)=>{const b=document.createElement("button");b.innerHTML=`<span>Section ${s+1}: ${sc.name}</span><span class="k">${secUnlocked(s)?secScore(s)+"/100":"locked"}</span>`;
+    b.disabled=!secUnlocked(s);b.onclick=()=>{closeMenus();goSection(s)};am.appendChild(b);});
+  const hr=document.createElement("hr");am.appendChild(hr);
+  const f=document.createElement("button");f.textContent="Descriptive Statistics > Frequencies (section summary)";f.onclick=()=>{closeMenus();summary(S.sec)};am.appendChild(f);
+}
+function renderScores(){
+  $("secScore").textContent=secScore(S.sec);
+  $("totScore").textContent=SECTIONS.reduce((a,_,s)=>a+secScore(s),0);
+  $("stMode").textContent=S.teacher?"Instructor mode: all cases unlocked":"Student mode";
+  $("mSound").textContent="Sound: "+(S.sound?"on":"off");
+}
+function lvl(n){let h='<span class="lvl" aria-label="difficulty '+n+' of 10">';for(let k=1;k<=10;k++)h+=`<i class="${k<=n?"on":""}"></i>`;return h+"</span>";}
+const STL={open:"Not run",correct:"Correct",partial:"2nd try",wrong:"Solution shown"};
+function renderGrid(){
+  const w=$("gridWrap");
+  if(S.view==="var"){renderVar();return;}
+  const sc=SECTIONS[S.sec];
+  let h=`<table class="grid"><thead><tr><th></th><th>case</th><th>factory</th><th>topic</th><th>type</th><th>level</th><th>status</th><th>points</th><th>tries</th><th>hints</th></tr></thead><tbody>`;
+  sc.qs.forEach((q,i)=>{const p=P(S.sec,i),un=qUnlocked(S.sec,i);
+    h+=`<tr data-i="${i}" class="${un?"":"locked"}" tabindex="${un?0:-1}"><th>${i+1}</th><td>${qid(S.sec,i)}</td><td>${esc(q.f)}</td><td>${esc(q.t)}</td><td>${q.type==="guided"?"Guided":q.type==="mcq"?"Choice":"Numeric"}</td><td>${lvl(i+1)}</td>
+      <td><span class="st ${un?p.status:""}">${un?STL[p.status]:"Locked"}</span></td><td class="num">${done(S.sec,i)?p.pts:"."}</td><td class="num">${p.tries||"."}</td><td class="num">${p.hints||"."}</td></tr>`;});
+  h+="</tbody></table>";w.innerHTML=h;
+  w.querySelectorAll("tbody tr").forEach(tr=>{
+    const i=+tr.dataset.i;
+    const go=()=>{if(!qUnlocked(S.sec,i)){status("Case "+(i+1)+" is locked. Finish case "+i+" first.");sBad();return;}openQ(S.sec,i);};
+    tr.onclick=go;tr.onkeydown=e=>{if(e.key==="Enter")go();};
+    tr.onmouseenter=()=>{$("cellRef").textContent=`${i+1} : topic`;$("cellVal").textContent=sc.qs[i].t;};
+  });
+}
+function renderVar(){
+  const keys=Object.keys(GL);
+  let h=`<table class="grid"><thead><tr><th></th><th>Name</th><th>Type</th><th>Label (English)</th><th>Values (عربي)</th><th>Measure</th></tr></thead><tbody>`;
+  keys.forEach((k,i)=>{h+=`<tr><th>${i+1}</th><td>${esc(k.replace(/ /g,"_"))}</td><td>String</td><td>${esc(GL[k][0])}</td><td dir="rtl" style="text-align:right;font-size:14px">${GL[k][1]}</td><td>Nominal</td></tr>`;});
+  $("gridWrap").innerHTML=h+"</tbody></table>";
+}
+function setView(v){S.view=v;$("tabData").classList.toggle("on",v==="data");$("tabVar").classList.toggle("on",v==="var");renderGrid();
+  $("cellVal").textContent=v==="var"?"Glossary: tap any dotted word in a question to see its Arabic meaning":"Select a case to open its question";}
+function renderAll(){renderSel();renderScores();renderGrid();}
+
+/* ---------------- Output viewer ---------------- */
+let outN=0;
+function out(title,html,lvl1){
+  outN++;const id="o"+outN;const b=document.createElement("div");b.className="oblock";b.id=id;
+  b.innerHTML=`<h3>${esc(title)}</h3>${html}`;
+  const o=$("out");const em=o.querySelector(".empty");if(em)em.remove();o.appendChild(b);b.scrollIntoView({block:"start",behavior:"smooth"});
+  const ol=document.createElement("div");ol.className=lvl1?"lv1":"lv2";ol.textContent=title;ol.onclick=()=>b.scrollIntoView({block:"start"});$("outline").appendChild(ol);
+}
+function emptyOut(){
+  $("out").innerHTML=`<div class="empty"><p><b>The Output Viewer is empty.</b></p><p>Open case 1 in the Data Editor, or press the green Run button. Every answer you submit prints a result table and the syntax of the calculation here.</p><p>Tap any word with a dotted underline to see its Arabic meaning.</p></div>`;
+  $("outline").innerHTML='<div class="lv1">Output</div>';
+}
+function logResult(s,i,ans,res,pts){
+  const q=SECTIONS[s].qs[i];const cls=res==="Correct"?"res-ok":res==="Solution shown"?"res-bad":"res-part";
+  const corr=q.type==="mcq"?strip(q.o[q.c]):q.type==="guided"?"All steps":fmt(q.a)+" "+q.u;
+  out(`Q${qid(s,i)} ${q.t}`,`<h4>Case Summary</h4><table class="piv"><thead><tr><th></th><th>Value</th></tr></thead><tbody>
+    <tr><th>Factory</th><td class="l">${esc(q.f)}</td></tr><tr><th>Your answer</th><td class="l">${esc(ans)}</td></tr>
+    <tr><th>Correct value</th><td class="l">${esc(corr)}</td></tr><tr><th>Result</th><td class="l ${cls}">${res}</td></tr><tr><th>Points</th><td>${pts}</td></tr></tbody></table>
+    <pre class="syn">${synHTML(q.syn)}</pre><div class="note">${md(q.sol)}</div>`);
+}
+
+/* ---------------- Dialog ---------------- */
+let cur=null;
+const ICON_SCALE='<svg viewBox="0 0 14 14"><rect x="1" y="9" width="3" height="4" fill="#B3202D"/><rect x="5.5" y="5" width="3" height="8" fill="#B3202D"/><rect x="10" y="2" width="3" height="11" fill="#B3202D"/></svg>';
+function openQ(s,i){
+  closeMenus();sOpen();cur={s,i,step:0,sel:null,hintShown:false,pasteShown:false,locked:done(s,i)};
+  const q=SECTIONS[s].qs[i],p=P(s,i);
+  if(q.type==="guided")cur.step=done(s,i)?q.steps.length:(p.step||0);
+  $("dlgTitle").textContent=`Compute Variable: Q${qid(s,i)} ${q.t}`;
+  let given=q.given||[];
+  let h=`<div class="dbody"><div class="vars"><label>Variables:</label><div class="listbox">${given.length?given.map(g=>`<div>${ICON_SCALE}<span>${md(g[0])}<small>${g[1]}</small></span></div>`).join(""):'<div><span><small>All data is in the question.</small></span></div>'}</div>
+    <div class="fac">Factory: ${esc(q.f)}</div><div class="fac">Level ${i+1} of 10${q.type==="guided"?", guided":""}</div></div><div class="qside">
+    <div class="qtext">${md(q.text)}</div>`;
+  if(q.type==="guided"){
+    h+=`<div class="steps" id="steps">`+q.steps.map((st,k)=>stepHTML(st,k)).join("")+`</div>`;
+  }else if(q.type==="mcq"){
+    h+=`<div class="radios" role="radiogroup">`+q.o.map((o,k)=>`<label><input type="radio" name="mc" value="${k}" ${cur.locked?"disabled":""}><span>${md(o)}</span></label>`).join("")+`</div>`;
+  }else{
+    h+=`<div class="field"><label for="ans">Numeric Expression (${esc(q.u)}):</label><input type="text" id="ans" inputmode="decimal" autocomplete="off" ${cur.locked?"disabled":""}><span class="unit">Type a number. Commas are fine.</span></div>`;
+  }
+  h+=`<div class="feedback" id="fb"></div><div class="solution" id="solBox"><b>Solution.</b> ${md(q.sol)}<pre class="syn">${synHTML(q.syn)}</pre></div></div></div>
+   <div class="dbtns"><button class="btn def" id="bOK">OK</button><button class="btn" id="bPaste" title="Show the formula as syntax">Paste</button><button class="btn" id="bReset">Reset</button><button class="btn" id="bCancel">Cancel</button><button class="btn" id="bHelp" title="Show a hint">Help</button>${S.teacher?'<button class="btn teach" id="bSol">Show solution</button>':""}</div>`;
+  $("dlgInner").innerHTML=h;$("ov").classList.add("show");
+  if(q.type==="guided")refreshSteps();
+  const fb=$("fb");
+  if(cur.locked){fb.className="feedback "+(p.status==="wrong"?"bad":"ok");fb.innerHTML=`This case is finished: ${STL[p.status]}, ${p.pts} points. Review the solution below.`;$("solBox").classList.add("show");$("bOK").textContent="Close";}
+  $("bOK").onclick=()=>cur.locked?closeDlg():submit();
+  $("bCancel").onclick=closeDlg;
+  $("bReset").onclick=()=>{if(cur.locked)return;const a=$("ans");if(a)a.value="";document.querySelectorAll('input[name="mc"]').forEach(r=>r.checked=false);
+    document.querySelectorAll(".step.cur input[type=text]").forEach(x=>x.value="");document.querySelectorAll(".step.cur input[type=radio]").forEach(x=>x.checked=false);fb.className="feedback";};
+  $("bHelp").onclick=()=>showHint("help");
+  $("bPaste").onclick=()=>showHint("paste");
+  if($("bSol"))$("bSol").onclick=()=>$("solBox").classList.toggle("show");
+  const a=$("ans");if(a){a.focus();a.onkeydown=e=>{if(e.key==="Enter")submit();};}
+}
+function stepHTML(st,k){
+  const inner=st.type==="mcq"
+    ?`<div class="radios" style="margin-top:6px">${st.o.map((o,j)=>`<label><input type="radio" name="st${k}" value="${j}"><span>${md(o)}</span></label>`).join("")}</div>`
+    :`<div class="row"><input type="text" id="si${k}" inputmode="decimal" autocomplete="off" aria-label="${esc(strip(st.q))}"><span class="unit">${esc(st.u)}</span></div>`;
+  return `<div class="step" id="st${k}"><div class="sh"><span class="sn">Step ${k+1}</span><span>${md(st.q)}</span></div><div class="sbody">${inner}</div><div class="note" id="sh${k}" style="display:none"></div></div>`;
+}
+function refreshSteps(){
+  const q=SECTIONS[cur.s].qs[cur.i];
+  q.steps.forEach((st,k)=>{const el=$("st"+k);el.className="step "+(k<cur.step?"done":k===cur.step?"cur":"todo");
+    const body=el.querySelector(".sbody");
+    if(k<cur.step){body.innerHTML=`<div class="row"><span class="got">✓ ${st.type==="mcq"?md(st.o[st.c]):fmt(st.a)+" "+esc(st.u)}</span></div>`;}
+    el.querySelectorAll("input").forEach(x=>x.disabled=(k!==cur.step)||cur.locked);
+    const hn=$("sh"+k);if(k===cur.step&&!cur.locked){hn.style.display="block";hn.innerHTML="Hint: "+md(st.hint);}else hn.style.display="none";
+  });
+  const c=$("si"+cur.step);if(c&&!cur.locked){c.focus();c.onkeydown=e=>{if(e.key==="Enter")submit();};}
+}
+function showHint(kind){
+  if(cur.locked)return;
+  const q=SECTIONS[cur.s].qs[cur.i],fb=$("fb");
+  if(q.type==="guided"){fb.className="feedback hint";fb.innerHTML=kind==="paste"?`<pre class="syn" style="margin:0">${synHTML(q.syn.split("\n")[0])}</pre>`:"Guided case: the hint for each step is shown under it. Hints cost no points here.";sHint();return;}
+  const p=P(cur.s,cur.i);
+  const flag=kind==="help"?"hintShown":"pasteShown";
+  if(!cur[flag]){cur[flag]=true;setP(cur.s,cur.i,{hints:(p.hints||0)+1});renderGrid();}
+  fb.className="feedback hint";
+  fb.innerHTML=kind==="help"?`Hint (−2 points): ${md(q.hint)}`:`Syntax (−2 points):<pre class="syn" style="margin:6px 0 0">${synHTML(q.syn.split("\n")[0])}</pre>`;
+  sHint();
+}
+function check(val,a,tol){return Math.abs(val-a)<=tol+1e-9;}
+function submit(){
+  const {s,i}=cur,q=SECTIONS[s].qs[i],fb=$("fb");
+  if(q.type==="guided"){
+    const st=q.steps[cur.step];let ok,shown;
+    if(st.type==="mcq"){const r=document.querySelector(`input[name="st${cur.step}"]:checked`);if(!r){fb.className="feedback bad";fb.textContent="Choose one option first.";return;}ok=+r.value===st.c;shown=strip(st.o[+r.value]);}
+    else{const v=parseNum($("si"+cur.step).value);if(isNaN(v)){fb.className="feedback bad";fb.textContent="Type a number first.";return;}ok=check(v,st.a,st.tol);shown=v;}
+    const p=P(s,i);setP(s,i,{tries:(p.tries||0)+1});
+    if(ok){cur.step++;setP(s,i,{step:cur.step});sOK();fb.className="feedback ok";fb.textContent=`Step ${cur.step} correct.`;
+      if(cur.step>=q.steps.length){setP(s,i,{status:"correct",pts:10});cur.locked=true;fb.innerHTML="All steps correct. +10 points.";$("solBox").classList.add("show");$("bOK").textContent="Close";
+        logResult(s,i,"Guided steps completed","Correct",10);afterAnswer(s);}
+      refreshSteps();}
+    else{sBad();fb.className="feedback bad";fb.innerHTML=`Not yet. Check the hint under step ${cur.step+1} and try again.`;}
+    renderGrid();return;
+  }
+  let ok,shown;
+  if(q.type==="mcq"){const r=document.querySelector('input[name="mc"]:checked');if(!r){fb.className="feedback bad";fb.textContent="Choose one option first.";return;}ok=+r.value===q.c;shown=strip(q.o[+r.value]);}
+  else{const v=parseNum($("ans").value);if(isNaN(v)){fb.className="feedback bad";fb.textContent="Type a number first.";return;}ok=check(v,q.a,q.tol);shown=fmt(v)+" "+q.u;}
+  const p=P(s,i);const tries=(p.tries||0)+1;setP(s,i,{tries});
+  const penalty=2*(p.hints||0);
+  if(ok){const base=tries===1?10:6;const pts=Math.max(base-penalty,2);setP(s,i,{status:tries===1?"correct":"partial",pts});
+    sOK();cur.locked=true;fb.className="feedback ok";fb.innerHTML=`Correct. +${pts} points.`;$("solBox").classList.add("show");$("bOK").textContent="Close";
+    disableInputs();logResult(s,i,shown,tries===1?"Correct":"2nd try",pts);afterAnswer(s);}
+  else if(tries<2){sBad();fb.className="feedback bad";fb.innerHTML=`Not correct. You have one more try. Press Help for a hint.`;}
+  else{sBad();setP(s,i,{status:"wrong",pts:0});cur.locked=true;fb.className="feedback bad";fb.innerHTML=`Not correct. The solution is shown below. 0 points.`;
+    $("solBox").classList.add("show");$("bOK").textContent="Close";disableInputs();logResult(s,i,shown,"Solution shown",0);afterAnswer(s);}
+  renderGrid();
+}
+function disableInputs(){document.querySelectorAll("#dlgInner input").forEach(x=>x.disabled=true);}
+function afterAnswer(s){
+  renderAll();
+  const i=cur.i;status(`Case ${i+1} finished. ${i<9?"Case "+(i+2)+" is now open.":"Section complete."}`);
+  if(secDone(s)&&!S.prog["done"+s]){S.prog["done"+s]=1;save();setTimeout(()=>{sDone();summary(s);chart(s);renderAll();},400);}
+}
+function closeDlg(){$("ov").classList.remove("show");cur=null;hidePop();}
+
+/* ---------------- Summary + chart ---------------- */
+function summary(s){
+  const sc=SECTIONS[s];const c={correct:0,partial:0,wrong:0,open:0};
+  sc.qs.forEach((q,i)=>c[P(s,i).status]++);
+  const rows=[["Correct (1st try)",c.correct],["Correct (2nd try)",c.partial],["Solution shown",c.wrong],["Not run",c.open]];
+  let cum=0;const answered=10-c.open;
+  let t=`<h4>Result</h4><table class="piv"><thead><tr><th></th><th>Frequency</th><th>Percent</th><th>Valid Percent</th><th>Cumulative Percent</th></tr></thead><tbody>`;
+  rows.slice(0,3).forEach(r=>{const vp=answered?r[1]/answered*100:0;cum+=vp;t+=`<tr><th>${r[0]}</th><td>${r[1]}</td><td>${(r[1]*10).toFixed(1)}</td><td>${vp.toFixed(1)}</td><td>${cum.toFixed(1)}</td></tr>`;});
+  t+=`<tr><th>Missing: not run</th><td>${c.open}</td><td>${(c.open*10).toFixed(1)}</td><td></td><td></td></tr><tr><th>Total</th><td>10</td><td>100.0</td><td></td><td></td></tr></tbody></table>`;
+  const sc_=secScore(s);const pass=sc_>=85;
+  t+=`<h4>Statistics</h4><table class="piv"><tbody><tr><th>Section points</th><td>${sc_} / 100</td></tr><tr><th>Pass mark</th><td>85</td></tr><tr><th>Decision</th><td class="l ${pass?"res-ok":"res-bad"}">${secDone(s)?(pass?"Pass":"Below pass mark: use File, Retry current section"):"Section not finished"}</td></tr></tbody></table>`;
+  t+=`<pre class="syn">${synHTML("FREQUENCIES VARIABLES=result /STATISTICS=SUM.")}</pre>`;
+  out(`Frequencies: Section ${s+1} ${sc.short}`,t,true);
+  if(secDone(s)&&SECTIONS.every((_,k)=>secDone(k))){
+    const tot=SECTIONS.reduce((a,_,k)=>a+secScore(k),0);
+    out("Final report: Chapter 3 Material Analysis",`<table class="piv"><thead><tr><th>Section</th><th>Points</th></tr></thead><tbody>${SECTIONS.map((x,k)=>`<tr><th>${k+1}. ${x.short}</th><td>${secScore(k)}</td></tr>`).join("")}<tr><th>Total</th><td>${tot} / 500</td></tr></tbody></table><div class="note">${tot>=425?"Chapter passed. Show this table to your instructor.":"Retry the sections below 85 to raise your total."}</div>`,true);
+  }
+}
+function chart(s){
+  const sc=SECTIONS[s];const W=440,H=200,pad=30,bw=(W-pad-10)/10;
+  let g=`<svg viewBox="0 0 ${W} ${H+30}" width="100%" style="max-width:${W}px;display:block;margin:0 auto" role="img" aria-label="Points per case">`;
+  for(let y=0;y<=10;y+=5){const yy=H-y/10*(H-20);g+=`<line x1="${pad}" x2="${W}" y1="${yy}" y2="${yy}" stroke="var(--grid)"/><text x="${pad-6}" y="${yy+4}" font-size="10" text-anchor="end" fill="var(--muted)">${y}</text>`;}
+  sc.qs.forEach((q,i)=>{const p=P(s,i);const v=done(s,i)?p.pts:0;const hgt=v/10*(H-20);const x=pad+5+i*bw;
+    const col=p.status==="correct"?"#3B6FB6":p.status==="partial"?"#D9A21B":p.status==="wrong"?"#B3202D":"#AAAAAA";
+    g+=`<rect x="${x}" y="${H-hgt}" width="${bw-8}" height="${hgt}" fill="${col}"/><text x="${x+(bw-8)/2}" y="${H+14}" font-size="10" text-anchor="middle" fill="var(--ink)">${i+1}</text>`;});
+  g+=`<text x="${W/2+pad/2}" y="${H+28}" font-size="10" text-anchor="middle" fill="var(--muted)">Case</text></svg>`;
+  out(`Graph: Section ${s+1} points per case`,`<h4>Points by case</h4>${g}<pre class="syn">${synHTML("GRAPH /BAR(SIMPLE)=SUM(points) BY case.")}</pre>`);
+}
+
+/* ---------------- Modals ---------------- */
+function modal(title,html,btns){
+  $("dlgTitle").textContent=title;
+  $("dlgInner").innerHTML=`<div class="mbody">${html}</div><div class="dbtns">${btns||'<button class="btn def" id="mOK">OK</button>'}</div>`;
+  $("ov").classList.add("show");const b=$("mOK");if(b)b.onclick=closeDlg;
+}
+function howto(){
+  modal("Help: How to play",`<h3>Goal</h3><p>Five sections cover Chapter 3. Each section has 10 cases, from easy (case 1) to hard (case 10). Case 1 is guided step by step.</p>
+  <h3>Playing</h3><p>Click a row in the Data Editor to open its dialog. Type your answer and press OK. Cases open in order; a section opens when you finish the one before.</p>
+  <h3>Points</h3><p>Correct on the first try: 10 points. Second try: 6 points. After two wrong tries you see the solution and get 0. Help (hint) and Paste (formula) cost 2 points each. Guided cases give 10 points when all steps are correct.</p>
+  <h3>Pass mark</h3><p>85 of 100 per section. Use File, Retry current section to replay.</p>
+  <h3>Words</h3><p>Tap any word with a dotted underline to see its Arabic meaning. Data, Variable View lists the full glossary.</p>
+  <h3>Output</h3><p>Every answer prints a Case Summary table and the calculation as syntax in the Output Viewer. A finished section prints Frequencies and a bar chart.</p>`);
+}
+function about(){
+  modal("Help: About the factories and data",`<p>The cases use real Palestinian factories as settings. Prices, losses and batch sizes in the questions are teaching data, not company figures.</p>
+  <h3>NAPCO, Nablus</h3><p>National Aluminum and Profile Company, founded 1991, the first aluminium profile maker in Palestine. Listed on the Palestine Exchange. Annual capacity above 7,000 tons. <a href="https://apic.ps/?p=351" target="_blank" rel="noopener">apic.ps</a></p>
+  <h3>Tuqan Soap Factory, Nablus</h3><p>Open since 1872 in the Old City. Nablus soap uses virgin olive oil, water and an alkaline sodium compound; steps are cooking, spreading, cutting and drying for three months to a year. <a href="https://www.npr.org/transcripts/nx-s1-5342279" target="_blank" rel="noopener">NPR</a>, <a href="https://encyclocraftsapr.com/olive-oil-soap/" target="_blank" rel="noopener">Encyclopedia of Crafts</a></p>
+  <h3>Hebron Glass (Natsheh family)</h3><p>Melts recycled glass bottles and fires its furnaces with repurposed motor oil; about 60 artisans. <a href="https://www.culturalsurvival.org/publications/cultural-survival-quarterly/creating-colorful-waves-phoenician-glass-hebron-glass" target="_blank" rel="noopener">Cultural Survival</a></p>
+  <h3>Nassar Stone, Al-Khader (Bethlehem)</h3><p>Founded 1984. Receives 12 to 14 limestone blocks of about 2.9 tons a day and cuts them with diamond blades. <a href="https://www.thenationalnews.com/world/the-palestinian-quarries-that-build-jerusalem-1.640799" target="_blank" rel="noopener">The National</a>. An NNU study reports 15% to 85% of extracted stone is lost in Palestinian stone factories. <a href="https://repository.najah.edu/server/api/core/bitstreams/a63eaecb-1bce-4e5f-9b20-da4133e19e55/content" target="_blank" rel="noopener">NNU repository</a></p>
+  <h3>Al-Tayf Dairy, Tulkarm</h3><p>Makes UHT and fresh milk, yogurt, labneh, cream and cheese; capacity about 75,000 L of raw milk per day. <a href="https://ewsdata.rightsindevelopment.org/projects/MIGA-15493/pdf/" target="_blank" rel="noopener">MIGA project record</a></p>
+  <h3>Teaching case</h3><p>The Hebron foundry making manhole covers is a fictional teaching case.</p>`);
+}
+function teacher(){
+  modal("Utilities: Instructor mode",`<p>${S.teacher?"Instructor mode is on: all sections and cases are open, and every dialog has a Show solution button.":"Enter the instructor code to open all sections and show solutions."}</p>
+  <div class="codein">${S.teacher?"":'<label for="tcode">Code</label><input type="password" id="tcode" inputmode="numeric" autocomplete="off">'}</div><div class="feedback" id="tfb"></div>`,
+  S.teacher?'<button class="btn def" id="tOff">Turn off instructor mode</button><button class="btn" id="tClose">Close</button>':'<button class="btn def" id="tGo">OK</button><button class="btn" id="tClose">Cancel</button>');
+  $("tClose").onclick=closeDlg;
+  if(S.teacher){$("tOff").onclick=()=>{S.teacher=false;save();renderAll();closeDlg();status("Instructor mode off");};}
+  else{const go=()=>{if(__ieOk($("tcode").value.trim())){S.teacher=true;save();renderAll();closeDlg();sDone();status("Instructor mode on: all cases unlocked");}else{const f=$("tfb");f.className="feedback bad";f.textContent="Wrong code.";sBad();}};
+    $("tGo").onclick=go;$("tcode").onkeydown=e=>{if(e.key==="Enter")go();};$("tcode").focus();}
+}
+function confirmBox(title,msg,yes){
+  modal(title,`<p>${msg}</p>`,'<button class="btn def" id="cY">Yes</button><button class="btn" id="cN">No</button>');
+  $("cY").onclick=()=>{yes();closeDlg();};$("cN").onclick=closeDlg;
+}
+
+/* ---------------- Actions ---------------- */
+function goSection(s){if(!secUnlocked(s)){status("Section "+(s+1)+" is locked. Finish section "+s+" first.");sBad();renderSel();return;}
+  S.sec=s;save();setView("data");renderAll();$("fileName").textContent=`Chapter3_Section${s+1}.sav`;status(`Section ${s+1}: ${SECTIONS[s].name}`);}
+function openNext(){const s=S.sec;const i=SECTIONS[s].qs.findIndex((q,k)=>!done(s,k));
+  if(i<0){const ns=s+1;if(ns<5&&secUnlocked(ns)){goSection(ns);openQ(ns,0);}else status("Section finished. Open Analyze to choose a section.");return;}
+  if(qUnlocked(s,i))openQ(s,i);}
+const ACT={
+  resetSection:()=>confirmBox("Retry section",`Clear all answers in Section ${S.sec+1} and play it again?`,()=>{SECTIONS[S.sec].qs.forEach((q,i)=>delete S.prog[qid(S.sec,i)]);delete S.prog["done"+S.sec];save();renderAll();status("Section "+(S.sec+1)+" cleared");}),
+  resetAll:()=>confirmBox("New game","Clear progress in all five sections?",()=>{S.prog={};S.sec=0;save();emptyOut();renderAll();goSection(0);}),
+  openNext, toggleSound:()=>{S.sound=!S.sound;save();renderScores();status("Sound "+(S.sound?"on":"off"));},
+  toggleTheme:()=>{const r=document.documentElement;const dark=r.dataset.theme?r.dataset.theme==="dark":matchMedia("(prefers-color-scheme: dark)").matches;r.dataset.theme=dark?"light":"dark";},
+  dataView:()=>setView("data"), varView:()=>setView("var"), chart:()=>chart(S.sec), summary:()=>summary(S.sec),
+  teacher, howto, about, closeDlg, clearOut:()=>emptyOut()
+};
+
+/* ---------------- Menus ---------------- */
+function closeMenus(){document.querySelectorAll(".menu.open").forEach(m=>m.classList.remove("open"));}
+document.querySelectorAll(".menu>button").forEach(b=>{
+  b.onclick=e=>{e.stopPropagation();const m=b.parentElement;const was=m.classList.contains("open");closeMenus();
+    if(!was){m.classList.add("open");const r=b.getBoundingClientRect();const d=m.querySelector(".drop");d.style.left=Math.min(r.left,innerWidth-250)+"px";d.style.top=r.bottom+"px";}};
+  b.onmouseenter=()=>{if(document.querySelector(".menu.open")&&!b.parentElement.classList.contains("open"))b.click();};
+});
+document.addEventListener("click",e=>{
+  const a=e.target.closest("[data-act]");
+  if(a&&ACT[a.dataset.act]){closeMenus();ACT[a.dataset.act]();return;}
+  if(!e.target.closest(".menu"))closeMenus();
+  const t=e.target.closest(".term");
+  if(t){showPop(t);e.stopPropagation();return;}
+  if(!e.target.closest(".pop"))hidePop();
+});
+$("secSel").onchange=e=>goSection(+e.target.value);
+document.addEventListener("keydown",e=>{
+  if(e.key==="Escape"){if($("ov").classList.contains("show"))closeDlg();closeMenus();hidePop();}
+  if(e.ctrlKey&&(e.key==="g"||e.key==="G")){e.preventDefault();openNext();}
+  if(e.ctrlKey&&(e.key==="r"||e.key==="R")){e.preventDefault();ACT.resetSection();}
+});
+$("ov").addEventListener("click",e=>{if(e.target.id==="ov")closeDlg();});
+
+/* ---------------- Glossary popover ---------------- */
+function showPop(t){const k=t.dataset.k;const g=GL[k];if(!g)return;const p=$("pop");$("popAr").textContent=g[1];$("popEn").textContent=k+": "+g[0];
+  p.classList.add("show");const r=t.getBoundingClientRect();const pw=p.offsetWidth,ph=p.offsetHeight;
+  let x=Math.min(Math.max(8,r.left),innerWidth-pw-8),y=r.bottom+6;if(y+ph>innerHeight-8)y=r.top-ph-6;p.style.left=x+"px";p.style.top=y+"px";sHint();}
+function hidePop(){$("pop").classList.remove("show");}
+
+/* ---------------- Start ---------------- */
+load();
+if(!secUnlocked(S.sec))S.sec=0;
+emptyOut();renderAll();$("fileName").textContent=`Chapter3_Section${S.sec+1}.sav`;
+if(!Object.keys(S.prog).length)setTimeout(howto,300);
+</script>
+</body>
+</html>

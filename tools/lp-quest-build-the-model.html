@@ -1,0 +1,1013 @@
+<!doctype html>
+<html lang="en">
+<head><script>/*ie-lab prelude*/(function(){try{var P="ie-lab:lp-quest-build-the-model:",S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem;function mine(o){return o===window.localStorage}
+S.getItem=function(a){return mine(this)?g.call(this,P+a):g.call(this,a)};
+S.setItem=function(a,b){return mine(this)?s.call(this,P+a,b):s.call(this,a,b)};
+S.removeItem=function(a){return mine(this)?r.call(this,P+a):r.call(this,a)}}catch(e){}
+window.__ieOk=function(v){var h=2166136261,t="ie-lab:"+v;for(var i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619)}return (h>>>0)===3003473204}})();</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>LP Quest: Build the Model</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Atkinson+Hyperlegible:wght@400;700&family=Tajawal:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#F2F4FF; --dot:#D3D8F4; --ink:#1D1B4B; --muted:#5C5B84; --card:#FFFFFF; --line:#D6DAF1;
+  --dv:#2E6CF6; --dv-soft:#E1EAFF; --obj:#E89A00; --obj-soft:#FFF1CC; --con:#E0337A; --con-soft:#FFE1EE;
+  --bin:#77779A; --bin-soft:#ECECF5; --ok:#0E9E66; --ok-soft:#DDF6EA; --bad:#DD3B28; --bad-soft:#FFE3DE;
+  --t1:#12A99A; --t2:#8052F2; --t3:#2B2A6B; --t3-ink:#FFFFFF; --lock:#C9CBE0;
+  --shadow:0 3px 0 rgba(29,27,75,.16);
+  --display:"Fredoka","Trebuchet MS",system-ui,sans-serif;
+  --body:"Atkinson Hyperlegible","Segoe UI",system-ui,sans-serif;
+  --arabic:"Tajawal","Segoe UI","Noto Sans Arabic",Tahoma,sans-serif;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#15143A; --dot:#29286090; --ink:#F0EEFF; --muted:#A9A7D6; --card:#22205A; --line:#39377A;
+    --dv:#6B96FF; --dv-soft:#1F2F6E; --obj:#FFBA2E; --obj-soft:#4A3A10; --con:#FF5E9F; --con-soft:#521A37;
+    --bin:#A3A3C8; --bin-soft:#2D2C55; --ok:#35D08F; --ok-soft:#133D2E; --bad:#FF6B57; --bad-soft:#4D1D18;
+    --t3:#C9C6FF; --t3-ink:#15143A; --lock:#3F3D78; --shadow:0 3px 0 rgba(0,0,0,.45);
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#15143A; --dot:#29286090; --ink:#F0EEFF; --muted:#A9A7D6; --card:#22205A; --line:#39377A;
+  --dv:#6B96FF; --dv-soft:#1F2F6E; --obj:#FFBA2E; --obj-soft:#4A3A10; --con:#FF5E9F; --con-soft:#521A37;
+  --bin:#A3A3C8; --bin-soft:#2D2C55; --ok:#35D08F; --ok-soft:#133D2E; --bad:#FF6B57; --bad-soft:#4D1D18;
+  --t3:#C9C6FF; --t3-ink:#15143A; --lock:#3F3D78; --shadow:0 3px 0 rgba(0,0,0,.45);
+}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{
+  margin:0; min-height:100%; color:var(--ink); font-family:var(--body); font-size:17px; line-height:1.55;
+  background-color:var(--paper);
+  background-image:radial-gradient(var(--dot) 1.3px, transparent 1.3px);
+  background-size:24px 24px;
+}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--dv);outline-offset:2px;border-radius:8px}
+
+/* header */
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:10px clamp(14px,3vw,28px);background:var(--card);border-bottom:2px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;font-family:var(--display);font-weight:700;font-size:22px}
+.brand svg{width:30px;height:30px}
+.bar-right{display:flex;align-items:center;gap:10px}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;border:2px solid var(--line);background:var(--paper);font-weight:700}
+.pill .st{color:var(--obj)}
+
+main{max-width:1240px;margin:0 auto;padding:22px clamp(14px,3vw,28px) 60px}
+
+/* buttons */
+.btn{appearance:none;border:2px solid var(--line);background:var(--card);border-radius:999px;padding:10px 18px;font-weight:700;cursor:pointer;box-shadow:var(--shadow);transition:transform .08s}
+.btn:active{transform:translateY(2px);box-shadow:none}
+.btn.primary{background:var(--dv);border-color:var(--dv);color:#fff}
+.btn.back{display:inline-flex;align-items:center;gap:8px;min-height:48px;min-width:48px;padding:10px 20px;font-size:17px;background:var(--card);border:2px solid var(--ink);color:var(--ink);cursor:pointer;touch-action:manipulation;position:relative;z-index:5}
+.btn.back span{font-size:20px;line-height:1}
+.btn.back:hover{background:var(--dv-soft)}
+#hdrMap[hidden]{display:none}
+.btn.ghost{box-shadow:none;background:transparent}
+
+/* glossary words */
+.gl{appearance:none;background:none;border:0;padding:0;margin:0;font:inherit;color:inherit;cursor:help;
+  text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px;text-decoration-color:var(--t2)}
+.gl:hover{color:var(--t2)}
+.gloss{position:fixed;z-index:60;max-width:260px;background:var(--card);border:2px solid var(--t2);border-radius:14px;padding:10px 14px;box-shadow:0 6px 0 rgba(128,82,242,.25)}
+.gloss .en{font-weight:700;font-size:15px;color:var(--muted)}
+.gloss .ar{font-family:var(--arabic);font-size:26px;font-weight:700;line-height:1.3;color:var(--ink)}
+.gloss .x{font-size:12px;color:var(--muted)}
+
+/* map */
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:28px;align-items:center}
+.hero h1{font-family:var(--display);font-size:clamp(34px,5vw,56px);line-height:1.02;margin:0 0 14px;font-weight:700}
+.hero p{margin:0 0 14px;max-width:46ch;color:var(--muted)}
+.roles{list-style:none;padding:0;margin:18px 0;display:grid;gap:8px}
+.roles li{display:flex;align-items:center;gap:10px;font-weight:700}
+.sw{width:18px;height:18px;border-radius:6px;flex:none}
+.sw.dv{background:var(--dv)} .sw.obj{background:var(--obj)} .sw.con{background:var(--con)} .sw.bin{background:var(--bin)}
+.mapwrap{background:var(--card);border:2px solid var(--line);border-radius:26px;padding:14px;box-shadow:var(--shadow)}
+.mapsvg{width:100%;height:auto;display:block}
+.axis{stroke:var(--muted);stroke-width:2.5}
+.axl{fill:var(--muted);font-family:var(--display);font-size:18px;font-weight:600}
+.region{fill:var(--dv-soft);stroke:var(--dv);stroke-width:3;stroke-linejoin:round}
+.done-edge{stroke:var(--ok);stroke-width:7;stroke-linecap:round}
+.node{cursor:pointer}
+.node circle{stroke:var(--card);stroke-width:4}
+.node text.n{font-family:var(--display);font-weight:700;font-size:20px;fill:#fff;text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.node.t-full circle{fill:var(--t1)} .node.t-some circle{fill:var(--t2)} .node.t-none circle{fill:var(--t3)}
+.node.t-none text.n{fill:var(--t3-ink)}
+.node.locked{cursor:not-allowed} .node.locked circle{fill:var(--lock)} .node.locked text.n{fill:var(--muted)}
+.node:not(.locked):hover circle{stroke:var(--obj)}
+.node:focus-visible{outline:none} .node:focus-visible circle{stroke:var(--obj);stroke-width:6}
+.nstars{font-size:15px;fill:var(--obj);text-anchor:middle;letter-spacing:1px}
+.opt{font-family:var(--display);font-weight:700;font-size:17px;fill:var(--con)}
+.legend{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.legend span{display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:700;padding:5px 12px;border-radius:999px;background:var(--paper);border:2px solid var(--line)}
+.legend i{width:14px;height:14px;border-radius:50%;display:inline-block}
+.teacher{margin-top:10px;font-size:14px}
+.teacher #tform{display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap}
+.teacher #tform[hidden]{display:none}
+.teacher #tcode{width:110px;padding:7px 10px;border:2px solid var(--line);border-radius:10px;background:var(--paper)}
+.teacher #tmsg{color:var(--bad);font-weight:700}
+.teacher #unlock{background:none;border:0;padding:0;color:var(--muted);text-decoration:underline;cursor:pointer}
+
+/* level */
+.lvhead{display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px;margin-bottom:18px}
+.lvtitle{flex:1;min-width:220px}
+.lvtitle h1{font-family:var(--display);font-size:clamp(24px,3.2vw,34px);margin:4px 0 0;line-height:1.1}
+.tier{display:inline-block;font-size:14px;font-weight:700;padding:3px 12px;border-radius:999px;color:#fff}
+.tier.t-full{background:var(--t1)} .tier.t-some{background:var(--t2)} .tier.t-none{background:var(--t3);color:var(--t3-ink)}
+.count{font-weight:700;color:var(--muted)}
+.lvgrid{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.25fr);gap:22px;align-items:start}
+.story{position:sticky;top:78px;background:var(--card);border:2px solid var(--line);border-radius:22px;padding:20px 22px;box-shadow:var(--shadow)}
+.story h2{font-family:var(--display);font-size:20px;margin:0 0 8px}
+.stext{font-size:18px;line-height:1.75;margin:0}
+.glnote{font-size:14px;color:var(--muted);margin:14px 0 0}
+mark.hl{background:transparent;color:inherit;border-bottom:3px solid transparent;border-radius:4px;padding:0 2px;transition:background .25s}
+.story[data-phase="dv"] mark.dv,.story[data-phase="all"] mark.dv{background:var(--dv-soft);border-color:var(--dv)}
+.story[data-phase="obj"] mark.obj,.story[data-phase="all"] mark.obj{background:var(--obj-soft);border-color:var(--obj)}
+.story[data-phase="con"] mark.con,.story[data-phase="all"] mark.con{background:var(--con-soft);border-color:var(--con)}
+.story[data-phase="bin"] mark.hl{background:transparent;border-color:var(--line)}
+.story[data-phase="dv"] mark.dv,.story[data-phase="obj"] mark.obj,.story[data-phase="con"] mark.con{animation:glow 1.4s ease-out 1}
+@keyframes glow{0%{box-shadow:0 0 0 0 rgba(128,82,242,.55)}100%{box-shadow:0 0 0 10px rgba(128,82,242,0)}}
+
+.work{display:grid;gap:16px}
+.guide{display:flex;gap:12px;align-items:flex-start;background:var(--card);border:2px solid var(--t1);border-radius:18px;padding:14px 16px;font-weight:700}
+.guide .bot{flex:none;width:40px;height:40px;border-radius:12px;background:var(--t1);display:grid;place-items:center;color:#fff;font-family:var(--display);font-size:22px}
+.guide.p-dv{border-color:var(--dv)} .guide.p-dv .bot{background:var(--dv)}
+.guide.p-obj{border-color:var(--obj)} .guide.p-obj .bot{background:var(--obj)}
+.guide.p-con{border-color:var(--con)} .guide.p-con .bot{background:var(--con)}
+.guide.p-bin{border-color:var(--bin)} .guide.p-bin .bot{background:var(--bin)}
+.guide p{margin:0}
+.guide .tip{display:block;font-weight:400;margin-top:6px;color:var(--muted)}
+
+.pool{background:var(--card);border:2px dashed var(--line);border-radius:18px;padding:12px 14px}
+.pool h3,.zone h3{margin:0 0 8px;font-family:var(--display);font-size:18px}
+.cards{display:flex;flex-wrap:wrap;gap:8px;min-height:44px}
+.card{touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;background:var(--card);border:2px solid var(--line);border-radius:12px;padding:8px 12px;font-weight:700;box-shadow:var(--shadow);position:relative;max-width:100%}
+.card.sel{border-color:var(--t2);box-shadow:0 0 0 3px var(--t2)}
+.card.lifted{opacity:.35}
+.card.locked{cursor:default;box-shadow:none}
+.card.locked.z-dv{background:var(--dv-soft);border-color:var(--dv)}
+.card.locked.z-obj{background:var(--obj-soft);border-color:var(--obj)}
+.card.locked.z-con{background:var(--con-soft);border-color:var(--con)}
+.card.locked.z-bin{background:var(--bin-soft);border-color:var(--bin);text-decoration:line-through;text-decoration-color:var(--bin)}
+.card .tick{margin-left:6px;color:var(--ok)}
+.card.flash{animation:flash 1s ease-out 1}
+@keyframes flash{0%{background:var(--bad-soft);border-color:var(--bad)}100%{}}
+.shake{animation:shake .4s 1}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-7px)}50%{transform:translateX(6px)}75%{transform:translateX(-4px)}}
+.ghost{position:fixed;left:0;top:0;z-index:50;pointer-events:none;cursor:grabbing;box-shadow:0 12px 24px rgba(29,27,75,.25)}
+
+.zones{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.zone{border-radius:20px;padding:12px 14px;min-height:130px;border:3px solid;transition:transform .12s, opacity .2s}
+.zone.z-dv{background:var(--dv-soft);border-color:var(--dv)} .zone.z-dv h3{color:var(--dv)}
+.zone.z-obj{background:var(--obj-soft);border-color:var(--obj)} .zone.z-obj h3{color:var(--obj)}
+.zone.z-con{background:var(--con-soft);border-color:var(--con)} .zone.z-con h3{color:var(--con)}
+.zone.z-con{grid-column:1/-1}
+.zone.z-bin{background:var(--bin-soft);border-color:var(--bin);border-style:dashed} .zone.z-bin h3{color:var(--bin)}
+.zone.dim{opacity:.4}
+.zone.over,.pool.over{transform:scale(1.02);box-shadow:0 0 0 4px var(--t2)}
+.zone.armed{cursor:pointer}
+.empty{margin:0;color:var(--muted);font-size:14px}
+
+.fb .msg{border-radius:14px;padding:12px 14px;border:2px solid;font-weight:700}
+.msg.good{background:var(--ok-soft);border-color:var(--ok)}
+.msg.bad{background:var(--bad-soft);border-color:var(--bad)}
+.msg.info{background:var(--card);border-color:var(--t2)}
+.msg ul{margin:6px 0 0;padding-left:0;list-style:none}
+.msg li{font-weight:400;margin:3px 0}
+.msg li b{display:inline-block;width:1.4em}
+.actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+
+/* builder */
+.step{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:14px 16px}
+.step h3{margin:0 0 8px;font-family:var(--display);font-size:19px}
+.sub{margin:0 0 10px;color:var(--muted);font-size:15px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{appearance:none;text-align:left;border:2px solid var(--line);background:var(--paper);border-radius:12px;padding:8px 12px;cursor:pointer}
+.chip b{font-family:var(--display);font-size:18px}
+.chip.on{background:var(--dv-soft);border-color:var(--dv)}
+.chip.on b{color:var(--dv)}
+.sense{display:flex;align-items:center;gap:6px;margin-bottom:10px}
+.sense button{appearance:none;border:2px solid var(--line);background:var(--paper);border-radius:10px;padding:6px 16px;font-weight:700;cursor:pointer}
+.sense button.on{background:var(--obj);border-color:var(--obj);color:#1D1B4B}
+.sense .z{font-family:var(--display);font-size:20px;margin-left:6px}
+.terms{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.term{display:inline-flex;align-items:center;gap:3px}
+.term input,.rhs{width:74px;padding:7px 8px;border:2px solid var(--line);border-radius:10px;background:var(--paper);text-align:center}
+.term input:focus,.rhs:focus{border-color:var(--dv);outline:none}
+.sy{font-family:var(--display);font-weight:600;font-size:19px}
+.plus{font-weight:700;color:var(--muted)}
+.crow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px;margin-bottom:8px;border-radius:14px;background:var(--con-soft);border:2px solid transparent}
+.crow.ok{border-color:var(--ok)} .crow.bad{border-color:var(--bad)}
+.crow select{padding:7px 8px;border:2px solid var(--line);border-radius:10px;background:var(--card);font-weight:700;font-size:18px}
+.del{appearance:none;border:0;background:none;font-size:24px;line-height:1;color:var(--muted);cursor:pointer;padding:4px 8px}
+.nn{display:flex;align-items:center;gap:8px;margin-top:10px;font-weight:700}
+.nn input{width:20px;height:20px}
+.preview{background:var(--ink);color:var(--paper);border-radius:18px;padding:14px 18px}
+.preview h3{margin:0 0 6px;font-family:var(--display);font-size:17px;opacity:.75;font-weight:600}
+.preview .ln{font-family:var(--display);font-size:19px;line-height:1.6}
+.preview .empty{color:inherit;opacity:.7}
+
+/* modal */
+.modal{position:fixed;inset:0;z-index:70;display:grid;place-items:center;padding:20px;background:rgba(21,20,58,.55)}
+.modal[hidden]{display:none}
+.mcard{background:var(--card);border:3px solid var(--line);border-radius:26px;padding:24px;max-width:560px;width:100%;max-height:90vh;overflow:auto;box-shadow:0 10px 0 rgba(0,0,0,.2)}
+.mcard h2{font-family:var(--display);font-size:30px;margin:0 0 6px}
+.bigstars{font-size:44px;letter-spacing:6px;margin:4px 0 10px}
+.bigstars span{display:inline-block;color:var(--lock)}
+.bigstars span.on{color:var(--obj);animation:pop .45s cubic-bezier(.3,1.6,.5,1) both}
+.bigstars span:nth-child(2){animation-delay:.18s}.bigstars span:nth-child(3){animation-delay:.36s}
+@keyframes pop{0%{transform:scale(0)}100%{transform:scale(1)}}
+.answer{background:var(--paper);border-radius:16px;padding:12px 16px;margin:10px 0 16px}
+.answer h4{margin:8px 0 2px;font-size:14px;color:var(--muted)}
+.answer .ln{font-family:var(--display);font-size:18px}
+.answer .ex{font-size:15px;color:var(--muted);margin:0 0 10px;line-height:1.5}
+.answer .trap{text-decoration:line-through;text-decoration-color:var(--bad)}
+.tmode{font-weight:700;color:var(--t2)}
+.teacher #toff{background:none;border:0;padding:0;color:var(--muted);text-decoration:underline;cursor:pointer}
+.answer .ln small{font-family:var(--body);color:var(--muted);font-size:14px}
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:80}
+
+@media (max-width:900px){
+  .hero,.lvgrid{grid-template-columns:1fr}
+  .story{position:static}
+}
+@media (max-width:520px){
+  .zones{grid-template-columns:1fr}
+  body{font-size:16px}
+  .stext{font-size:17px}
+}
+@media (prefers-reduced-motion: reduce){
+  *{animation:none!important;transition:none!important}
+}
+</style>
+</head>
+<body>
+<header class="bar">
+  <div class="brand">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 28V4" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M4 28h24" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M4 28V14l7-7h9l5 8v13z" fill="#2E6CF6" opacity=".85"/><circle cx="25" cy="15" r="3.4" fill="#E0337A"/></svg>
+    LP Quest
+  </div>
+  <div class="bar-right">
+    <button class="btn back" id="hdrMap" type="button" hidden><span aria-hidden="true">←</span> Map</button>
+    <span class="pill" id="total"><span class="st">★</span> 0 / 30</span>
+    <button class="btn ghost" id="snd" type="button" aria-pressed="true">🔊 Sound on</button>
+  </div>
+</header>
+<main id="app"></main>
+<div class="gloss" id="gloss" hidden></div>
+<div class="modal" id="modal" hidden><div class="mcard" id="mcard" role="dialog" aria-modal="true"></div></div>
+<canvas id="confetti"></canvas>
+
+<script>
+/* ---------- data ---------- */
+const LEVELS = [
+{ title:'The furniture workshop', mode:'drag',
+  text:'A furniture workshop in Nablus makes {{dv|tables}} and {{dv|chairs}}. The owner must decide {{dv|how many of each to make every week}}. {{obj|Each table gives a [[profit|ربح]] of 150 ₪}}. {{obj|Each chair gives a profit of 60 ₪}}. A table [[requires|يتطلب]] {{con|2 hours of [[carpentry|النجارة]] and 1 hour of painting}}. A chair requires {{con|1 hour of carpentry and 1 hour of painting}}. Each week, {{con|100 carpentry hours and 80 painting hours are [[available|متاحة]]}}. The owner wants to [[maximize|يُعظِّم]] {{obj|total weekly profit}}.',
+  tips:{dv:'Tip: the owner chooses the number of tables and the number of chairs. Hours and profit follow from these choices.', obj:'Tip: profit should be high, so use Max. Use profit numbers, not hours.', con:'Tip: each resource gets its own row. "Available" hours are a limit, so use ≤.'},
+  cards:[
+    {t:'x1 = number of tables made per week', z:'dv', why:'The owner chooses this number. It is a decision variable.'},
+    {t:'x2 = number of chairs made per week', z:'dv', why:'The owner chooses this number too.'},
+    {t:'x1 = [[profit|ربح]] of one table', z:'bin', why:'150 ₪ is given in the story. A given number is data, not a decision.'},
+    {t:'x1 = carpentry hours used per week', z:'bin', why:'Hours used follow from the number of tables and chairs. The owner decides products, not hours.'},
+    {t:'x2 = total weekly profit', z:'bin', why:'Total profit is Z, the objective. It is a result, not a decision.'},
+    {t:'Max Z = 150x1 + 60x2', z:'obj', why:'Profit per item times number of items. Profit should be high, so Max.'},
+    {t:'Min Z = 150x1 + 60x2', z:'bin', why:'Profit should be as high as possible. Use Max, not Min.'},
+    {t:'Max Z = 60x1 + 150x2', z:'bin', why:'The numbers are swapped. A table (x1) gives 150 ₪.'},
+    {t:'Max Z = 2x1 + 1x2', z:'bin', why:'2 and 1 are carpentry hours, not profit.'},
+    {t:'2x1 + 1x2 ≤ 100  (carpentry)', z:'con', why:'Carpentry hours used cannot pass the 100 hours available.'},
+    {t:'1x1 + 1x2 ≤ 80  (painting)', z:'con', why:'Painting hours used cannot pass 80.'},
+    {t:'2x1 + 1x2 ≥ 100', z:'bin', why:'"Available" means a limit. Use ≤, not ≥.'},
+    {t:'1x1 + 2x2 ≤ 100', z:'bin', why:'The numbers are swapped. A table needs 2 carpentry hours, a chair needs 1.'},
+    {t:'2x1 + 1x2 ≤ 80', z:'bin', why:'Wrong right side. Carpentry has 100 hours. 80 belongs to painting.'},
+    {t:'3x1 + 2x2 ≤ 180', z:'bin', why:'This adds carpentry and painting together. Each resource needs its own constraint.'},
+    {t:'x1, x2 ≥ 0', z:'con', why:'Nobody makes a negative number of tables. This is the [[non-negativity|عدم السالبية]] constraint.'}
+  ]},
+{ title:'Feeding the sheep', mode:'drag',
+  text:'A farmer in Jenin mixes two feeds, A and B, for his sheep. He must decide {{dv|how many kg of each feed}} to give one sheep each day. {{obj|Feed A costs 3 ₪ per kg}} and {{obj|feed B costs 2 ₪ per kg}}. One kg of feed A has {{con|4 units of protein and 1 unit of [[fiber|ألياف]]}}. One kg of feed B has {{con|2 units of protein and 3 units of fiber}}. Each sheep needs {{con|[[at least|على الأقل]] 16 units of protein}} and {{con|at least 9 units of fiber}} per day. The farmer wants to [[minimize|يُقلِّل]] {{obj|the daily feed cost}}.',
+  tips:{dv:'Tip: the farmer chooses how many kg of feed A and how many kg of feed B.', obj:'Tip: cost should be low, so use Min. Use prices, not protein.', con:'Tip: one row per nutrient. Read the protein numbers of both feeds, then the fiber numbers. "At least" gives ≥.'},
+  cards:[
+    {t:'x1 = kg of feed A per sheep per day', z:'dv', why:'The farmer chooses this amount.'},
+    {t:'x2 = kg of feed B per sheep per day', z:'dv', why:'The farmer chooses this amount too.'},
+    {t:'x1 = cost of 1 kg of feed A', z:'bin', why:'3 ₪ is given in the story. It is data, not a decision.'},
+    {t:'x1 = units of protein one sheep gets per day', z:'bin', why:'Protein follows from the kg of each feed. It is a result, not a decision.'},
+    {t:'x2 = number of sheep', z:'bin', why:'The story does not ask the farmer to choose the number of sheep.'},
+    {t:'Min Z = 3x1 + 2x2', z:'obj', why:'Cost per kg times kg. Cost should be low, so Min.'},
+    {t:'Max Z = 3x1 + 2x2', z:'bin', why:'Nobody wants a high cost. Use Min.'},
+    {t:'Min Z = 4x1 + 2x2', z:'bin', why:'4 and 2 are protein units, not prices.'},
+    {t:'Min Z = 2x1 + 3x2', z:'bin', why:'The prices are swapped. Feed A (x1) costs 3 ₪.'},
+    {t:'4x1 + 2x2 ≥ 16  (protein)', z:'con', why:'Protein from both feeds must reach 16 or more.'},
+    {t:'1x1 + 3x2 ≥ 9  (fiber)', z:'con', why:'Fiber from both feeds must reach 9 or more.'},
+    {t:'4x1 + 2x2 ≤ 16', z:'bin', why:'"At least 16" means 16 or more. Use ≥.'},
+    {t:'4x1 + 2x2 = 16', z:'bin', why:'"At least" allows more than 16. An equal sign is too strict.'},
+    {t:'4x1 + 1x2 ≥ 16', z:'bin', why:'This mixes protein and fiber. Feed B gives 2 units of protein.'},
+    {t:'1x1 + 3x2 ≥ 16', z:'bin', why:'Wrong right side. The fiber need is 9.'},
+    {t:'5x1 + 5x2 ≥ 25', z:'bin', why:'This adds protein and fiber together. Each nutrient needs its own constraint.'},
+    {t:'x1, x2 ≥ 0', z:'con', why:'A feed amount cannot be negative.'}
+  ]},
+{ title:'The wheat contract', mode:'drag',
+  text:'A farmer near Tubas owns 50 dunums of land. He will plant {{dv|wheat}} and {{dv|chickpeas}} and must decide {{dv|how many dunums to give each crop}}. {{obj|Each dunum of wheat earns 200 ₪ profit}} and {{obj|each dunum of chickpeas earns 300 ₪}}. Wheat needs {{con|2 labor days per dunum}}. Chickpeas need {{con|4 labor days per dunum}}. The farmer has {{con|160 labor days}} this season. {{con|Both crops must fit in the 50 dunums}}. A [[contract|عقد]] with a mill [[requires|يتطلب]] {{con|at least 10 dunums of wheat}}. Plan the land to [[maximize|يُعظِّم]] {{obj|total profit}}.',
+  tips:{dv:'Tip: the farmer chooses how many dunums of each crop.', obj:'Tip: profit per dunum times number of dunums.', con:'Tip: land and labor are limits (≤). The contract is about wheat only and says "at least" (≥).'},
+  cards:[
+    {t:'x1 = dunums of wheat', z:'dv', why:'The farmer chooses this area.'},
+    {t:'x2 = dunums of chickpeas', z:'dv', why:'The farmer chooses this area too.'},
+    {t:'x1 = profit from one dunum of wheat', z:'bin', why:'200 ₪ is given. It is data, not a decision.'},
+    {t:'x2 = labor days used for chickpeas', z:'bin', why:'Labor days follow from the dunums planted. They are a result.'},
+    {t:'x1 = total land the farmer owns', z:'bin', why:'50 dunums is given. It is a limit, not a decision.'},
+    {t:'Max Z = 200x1 + 300x2', z:'obj', why:'Profit per dunum times dunums, for both crops.'},
+    {t:'Max Z = 200 + 300', z:'bin', why:'The objective must contain the decision variables.'},
+    {t:'Max Z = 2x1 + 4x2', z:'bin', why:'2 and 4 are labor days, not profit.'},
+    {t:'Min Z = 200x1 + 300x2', z:'bin', why:'Profit should be high. Use Max.'},
+    {t:'x1 + x2 ≤ 50  (land)', z:'con', why:'Both crops together cannot use more than 50 dunums.'},
+    {t:'2x1 + 4x2 ≤ 160  (labor days)', z:'con', why:'Labor days used cannot pass 160.'},
+    {t:'x1 ≥ 10  (contract)', z:'con', why:'"At least 10 dunums of wheat" means 10 or more.'},
+    {t:'x1 + x2 ≥ 50', z:'bin', why:'50 dunums is all the land. The farmer cannot plant more, so use ≤.'},
+    {t:'x1 + x2 ≤ 160', z:'bin', why:'160 is labor days, not dunums. Labor needs 2 and 4 in front of the variables.'},
+    {t:'2x1 + 4x2 ≤ 50', z:'bin', why:'Wrong right side. The labor limit is 160 days.'},
+    {t:'200x1 + 300x2 ≤ 160', z:'bin', why:'200 and 300 are profits. The labor row uses labor days.'},
+    {t:'x1 ≤ 10', z:'bin', why:'"At least 10" means 10 or more. Use ≥.'},
+    {t:'x2 ≥ 10', z:'bin', why:'The contract is for wheat (x1), not chickpeas.'},
+    {t:'x1, x2 ≥ 0', z:'con', why:'An area cannot be negative.'}
+  ]},
+{ title:'The bakery', mode:'drag',
+  text:'A bakery in the Old City of Nablus bakes bread, cakes, and cookies every day. Profit is 2 ₪ per tray of bread, 5 ₪ per cake, and 3 ₪ per box of cookies. A tray of bread uses 1 kg of [[flour|طحين]] and 1 oven minute. A cake uses 2 kg of flour and 3 oven minutes. A box of cookies uses 1 kg of flour and 2 oven minutes. The bakery has 200 kg of flour and 300 oven minutes each day. Customers buy [[at most|على الأكثر]] 40 cakes per day. How many of each item should the bakery bake to [[maximize|يُعظِّم]] profit?',
+  hints:['Three products means three decision variables. Hours, kg and profit are not decisions. Leave wrong cards in the pile.','A cake uses 2 kg of flour and 3 oven minutes. Check each number in your rows.','"At most 40 cakes" limits the cakes only: one variable ≤ 40.'],
+  cards:[
+    {t:'x1 = trays of bread baked per day', z:'dv', why:'The bakery chooses this number.'},
+    {t:'x2 = cakes baked per day', z:'dv', why:'The bakery chooses this number.'},
+    {t:'x3 = boxes of cookies baked per day', z:'dv', why:'The bakery chooses this number.'},
+    {t:'x1 = profit of one tray of bread', z:'bin', why:'2 ₪ is given. It is data.'},
+    {t:'x2 = kg of flour used by cakes', z:'bin', why:'Flour used follows from the number of cakes. It is a result.'},
+    {t:'x3 = number of customers per day', z:'bin', why:'The bakery does not choose its customers.'},
+    {t:'Max Z = 2x1 + 5x2 + 3x3', z:'obj', why:'Profit per item times number of items.'},
+    {t:'Min Z = 2x1 + 5x2 + 3x3', z:'bin', why:'Profit should be high. Use Max.'},
+    {t:'Max Z = x1 + 2x2 + x3', z:'bin', why:'These are flour amounts, not profits.'},
+    {t:'Max Z = 2x1 + 3x2 + 5x3', z:'bin', why:'Profits are swapped. A cake (x2) gives 5 ₪.'},
+    {t:'x1 + 2x2 + x3 ≤ 200  (flour)', z:'con', why:'Flour used cannot pass 200 kg.'},
+    {t:'x1 + 3x2 + 2x3 ≤ 300  (oven)', z:'con', why:'Oven minutes used cannot pass 300.'},
+    {t:'x2 ≤ 40  (cake sales)', z:'con', why:'"At most 40" means 40 or less.'},
+    {t:'x1 + x2 + x3 ≤ 200', z:'bin', why:'A cake uses 2 kg of flour, not 1.'},
+    {t:'x1 + 2x2 + x3 ≤ 300', z:'bin', why:'Wrong right side. Flour has 200 kg. 300 belongs to the oven.'},
+    {t:'x1 + 3x2 + 2x3 ≥ 300', z:'bin', why:'300 minutes is a limit. Use ≤.'},
+    {t:'x2 ≥ 40', z:'bin', why:'"At most 40" means 40 or less. Use ≤.'},
+    {t:'x1 + x2 + x3 ≤ 40', z:'bin', why:'The limit of 40 is on cakes only.'},
+    {t:'2x1 + 5x2 + 3x3 ≤ 500', z:'bin', why:'This mixes profits with resources. No limit of 500 exists in the story.'},
+    {t:'x1, x2, x3 ≥ 0', z:'con', why:'Nobody bakes a negative number of cakes.'}
+  ]},
+{ title:'The Ramadan ads', mode:'build',
+  text:'A sweets shop in Nablus plans ads for Ramadan. Each radio ad reaches 3,000 people and costs 200 ₪. Each online video ad reaches 5,000 people and costs 400 ₪. The [[budget|الميزانية]] is 4,000 ₪. The video platform allows [[at most|على الأكثر]] 8 video ads. The owner wants the number of radio ads to be at least twice the number of video ads. How many ads of each type should the shop buy to [[maximize|يُعظِّم]] the total [[audience|الجمهور]], in thousands of people?',
+  vars:[{d:'number of radio ads'},{d:'number of online video ads'}],
+  traps:[{d:'cost of one radio ad'},{d:'people reached by one video ad'},{d:'total money spent on ads'}],
+  sense:'max', obj:[3,5],
+  cons:[{a:[200,400],op:'<=',b:4000,n:'budget'},{a:[0,1],op:'<=',b:8,n:'video limit'},{a:[1,-2],op:'>=',b:0,n:'radio at least twice video'}],
+  hints:['The shop chooses two numbers: radio ads and video ads. Prices and people counts are data.','Objective: each radio ad adds 3 (thousand people), each video ad adds 5. Use Max.','"At least twice": radio ≥ 2 × video. Move everything to the left side: radio − 2 × video ≥ 0.']},
+{ title:'Shipping olive oil', mode:'build',
+  text:'Two olive oil presses send tins of oil to two stores. The Jenin press has a [[supply|الكمية المتاحة]] of 300 tins. The Tulkarm press has 200 tins. The Ramallah store needs at least 250 tins. The Hebron store needs at least 200 tins. [[Shipping|الشحن]] cost per tin: Jenin to Ramallah 4 ₪, Jenin to Hebron 6 ₪, Tulkarm to Ramallah 5 ₪, Tulkarm to Hebron 7 ₪. Decide how many tins to send on each route to [[minimize|يُقلِّل]] the total shipping cost.',
+  vars:[{d:'tins from Jenin to Ramallah'},{d:'tins from Jenin to Hebron'},{d:'tins from Tulkarm to Ramallah'},{d:'tins from Tulkarm to Hebron'}],
+  traps:[{d:'supply of the Jenin press'},{d:'cost to ship one tin from Jenin to Ramallah'},{d:'total tins the Ramallah store needs'}],
+  sense:'min', obj:[4,6,5,7],
+  cons:[{a:[1,1,0,0],op:'<=',b:300,n:'Jenin supply'},{a:[0,0,1,1],op:'<=',b:200,n:'Tulkarm supply'},
+        {a:[1,0,1,0],op:'>=',b:250,n:'Ramallah demand',alt:[{a:[1,0,1,0],op:'=',b:250}]},
+        {a:[0,1,0,1],op:'>=',b:200,n:'Hebron demand',alt:[{a:[0,1,0,1],op:'=',b:200}]}],
+  hints:['Each route is one decision variable. 2 presses × 2 stores = 4 routes.','A press cannot send more than it has: (Jenin to Ramallah) + (Jenin to Hebron) ≤ 300.','A store must get what it needs: (Jenin to Ramallah) + (Tulkarm to Ramallah) ≥ 250.']},
+{ title:'The family investment', mode:'build',
+  text:'A family has 100 thousand ₪ to [[invest|يستثمر]]. They [[consider|يدرسون]] three options: bonds with a 5% yearly [[return|عائد]], stocks with 9%, and a real estate fund with 7%. They do not need to invest all the money. To limit [[risk|المخاطرة]], they will put at most 30 thousand ₪ in stocks. At least 25% of the money they invest must go to bonds. How much should they put in each option, in thousands of ₪, to [[maximize|يُعظِّم]] the yearly return?',
+  vars:[{d:'thousand ₪ in bonds'},{d:'thousand ₪ in stocks'},{d:'thousand ₪ in the real estate fund'}],
+  traps:[{d:'total money the family has'},{d:'yearly return rate of stocks'},{d:'total yearly return in thousand ₪'}],
+  sense:'max', obj:[0.05,0.09,0.07],
+  cons:[{a:[1,1,1],op:'<=',b:100,n:'money available'},{a:[0,1,0],op:'<=',b:30,n:'stock limit'},{a:[0.75,-0.25,-0.25],op:'>=',b:0,n:'bonds at least 25% of invested money'}]},
+{ title:'The olive oil blend', mode:'build',
+  text:'A company [[blends|تمزج]] two olive oils to fill an order of exactly 1,000 kg. Oil A costs 30 ₪ per kg and has an [[acidity|نسبة حموضة]] of 0.5%. Oil B costs 20 ₪ per kg and has an acidity of 1.2%. The final blend must have an acidity of at most 0.8%. The [[supplier|المورِّد]] has only 400 kg of oil B. Find the blend with the lowest cost.',
+  vars:[{d:'kg of oil A in the blend'},{d:'kg of oil B in the blend'}],
+  traps:[{d:'acidity of the final blend'},{d:'price of 1 kg of oil A'},{d:'total kg in the order'}],
+  sense:'min', obj:[30,20],
+  cons:[{a:[1,1],op:'=',b:1000,n:'order size'},{a:[-3,4],op:'<=',b:0,n:'acidity',alt:[{a:[0.5,1.2],op:'<=',b:800}]},{a:[0,1],op:'<=',b:400,n:'oil B supply'}]},
+{ title:'Nurse shifts', mode:'build',
+  text:'A hospital in Nablus plans nurse [[shifts|الورديات]]. Each nurse works 12 [[consecutive|متتالية]] hours and starts at 6:00, 12:00, 18:00, or 0:00. The hospital needs at least 10 nurses from 6:00 to 12:00, 8 nurses from 12:00 to 18:00, 6 nurses from 18:00 to 24:00, and 4 nurses from 0:00 to 6:00. How many nurses should start at each time to [[minimize|يُقلِّل]] the total number of nurses?',
+  vars:[{d:'nurses who start at 6:00'},{d:'nurses who start at 12:00'},{d:'nurses who start at 18:00'},{d:'nurses who start at 0:00'}],
+  traps:[{d:'nurses needed from 6:00 to 12:00'},{d:'hours in one shift'},{d:'nurses on duty from 12:00 to 18:00'}],
+  sense:'min', obj:[1,1,1,1],
+  cons:[{a:[1,0,0,1],op:'>=',b:10,n:'6:00 to 12:00'},{a:[1,1,0,0],op:'>=',b:8,n:'12:00 to 18:00'},{a:[0,1,1,0],op:'>=',b:6,n:'18:00 to 24:00'},{a:[0,0,1,1],op:'>=',b:4,n:'0:00 to 6:00'}]},
+{ title:'Call center shifts', mode:'build',
+  text:'A call center in Ramallah works 24 hours a day. The day has six periods of 4 hours. The center needs at least 4 [[agents|موظفي خدمة العملاء]] from 0:00 to 4:00, 6 from 4:00 to 8:00, 14 from 8:00 to 12:00, 16 from 12:00 to 16:00, 12 from 16:00 to 20:00, and 8 from 20:00 to 24:00. Each agent works 8 [[consecutive|متتالية]] hours and starts at 0:00, 4:00, 8:00, 12:00, 16:00, or 20:00. The [[wage|الأجر]] for one [[shift|وردية]] depends on the start time: 180 ₪ at 0:00, 160 ₪ at 4:00, 120 ₪ at 8:00, 120 ₪ at 12:00, 140 ₪ at 16:00, and 180 ₪ at 20:00. How many agents should start at each time to [[minimize|يُقلِّل]] the total daily wage cost?',
+  vars:[{d:'agents who start at 0:00'},{d:'agents who start at 4:00'},{d:'agents who start at 8:00'},{d:'agents who start at 12:00'},{d:'agents who start at 16:00'},{d:'agents who start at 20:00'}],
+  traps:[{d:'agents needed from 8:00 to 12:00'},{d:'wage for one shift that starts at 20:00'},{d:'agents on duty from 12:00 to 16:00'}],
+  sense:'min', obj:[180,160,120,120,140,180],
+  cons:[{a:[1,0,0,0,0,1],op:'>=',b:4,n:'0:00 to 4:00'},{a:[1,1,0,0,0,0],op:'>=',b:6,n:'4:00 to 8:00'},{a:[0,1,1,0,0,0],op:'>=',b:14,n:'8:00 to 12:00'},
+        {a:[0,0,1,1,0,0],op:'>=',b:16,n:'12:00 to 16:00'},{a:[0,0,0,1,1,0],op:'>=',b:12,n:'16:00 to 20:00'},{a:[0,0,0,0,1,1],op:'>=',b:8,n:'20:00 to 24:00'}]}
+];
+
+const NN_EX = 'No variable can be negative. Negative tables, kg, ads, or nurses have no meaning.';
+const EX = {
+  0:{opt:'x1 = 50 tables, x2 = 0 chairs. Profit Z = 7,500 ₪ per week.'},
+  1:{opt:'x1 = 3 kg of feed A, x2 = 2 kg of feed B. Cost Z = 13 ₪ per sheep per day.'},
+  2:{opt:'x1 = 20 dunums of wheat, x2 = 30 dunums of chickpeas. Profit Z = 13,000 ₪.'},
+  3:{opt:'x1 = 60 trays of bread, x2 = 40 cakes, x3 = 60 boxes of cookies. Profit Z = 500 ₪ per day. Flour and oven time are both used in full.'},
+  4:{dv:'The shop chooses how many ads of each type to buy. Prices and people counts are data from the story.',
+     obj:'Each radio ad reaches 3 thousand people and each video ad 5 thousand. Total audience should be as large as possible, so Max.',
+     con:['Each radio ad costs 200 ₪ and each video ad 400 ₪. Total spending cannot pass 4,000 ₪.',
+          'The platform allows at most 8 video ads.',
+          'Radio ads must be at least twice the video ads: x1 ≥ 2x2. Move 2x2 to the left side: x1 − 2x2 ≥ 0.'],
+     opt:'x1 = 20 radio ads, x2 = 0 video ads. Audience Z = 60 thousand people. Radio reaches 15 people per ₪, video reaches 12.5, so the budget goes to radio.'},
+  5:{dv:'Each route from a press to a store is one decision. 2 presses × 2 stores = 4 variables.',
+     obj:'Tins on each route times the cost per tin, added over all 4 routes. Cost should be low, so Min.',
+     con:['Jenin sends tins to Ramallah and to Hebron. The total cannot pass its 300 tins.',
+          'Tulkarm sends tins to Ramallah and to Hebron. The total cannot pass its 200 tins.',
+          'Ramallah receives tins from Jenin and from Tulkarm. It needs 250 or more. An equal sign also passes here.',
+          'Hebron receives tins from Jenin and from Tulkarm. It needs 200 or more. An equal sign also passes here.'],
+     opt:'Jenin to Ramallah 100, Jenin to Hebron 200, Tulkarm to Ramallah 150, Tulkarm to Hebron 0. Cost Z = 2,350 ₪.'},
+  6:{dv:'The family chooses how much money goes into each option, in thousand ₪. The 100 thousand and the rates are data.',
+     obj:'Return = rate × amount. 5% is 0.05, 9% is 0.09, 7% is 0.07. Return should be high, so Max.',
+     con:['The three amounts together cannot pass 100 thousand ₪. The family may keep some money, so use ≤, not =.',
+          'Stocks cannot pass 30 thousand ₪.',
+          'Bonds must be at least 25% of the money invested: x1 ≥ 0.25(x1 + x2 + x3). Move all terms to the left: 0.75x1 − 0.25x2 − 0.25x3 ≥ 0. Multiply by 4 to get 3x1 − x2 − x3 ≥ 0. Both forms pass. Writing x1 ≥ 25 fails, because the family may invest less than 100.'],
+     opt:'x1 = 25 in bonds, x2 = 30 in stocks, x3 = 45 in the fund. Return Z = 7.1 thousand ₪ per year.'},
+  7:{dv:'The company chooses how many kg of each oil go into the blend.',
+     obj:'Cost per kg times kg, for both oils. Cost should be low, so Min.',
+     con:['The order is exactly 1,000 kg, so use =.',
+          'Acid in the blend is 0.005x1 + 0.012x2. The limit is 0.008 of the total, 0.008(x1 + x2). Move all terms left: −0.003x1 + 0.004x2 ≤ 0. Multiply by 1,000 to get −3x1 + 4x2 ≤ 0. Because the total is fixed at 1,000 kg, 0.5x1 + 1.2x2 ≤ 800 also passes.',
+          'The supplier has only 400 kg of oil B.'],
+     opt:'x1 = 600 kg of oil A, x2 = 400 kg of oil B. Cost Z = 26,000 ₪. Acidity of the blend = 0.78%.'},
+  8:{dv:'The hospital chooses how many nurses start at each of the four times.',
+     obj:'Every nurse counts once, so each number in front of a variable is 1. The total should be small, so Min.',
+     con:['From 6:00 to 12:00, nurses who start at 6:00 (x1) work, and nurses who started at 0:00 (x4) still work until 12:00.',
+          'From 12:00 to 18:00, nurses who started at 6:00 (x1) and nurses who start at 12:00 (x2) work.',
+          'From 18:00 to 24:00, nurses who started at 12:00 (x2) and nurses who start at 18:00 (x3) work.',
+          'From 0:00 to 6:00, nurses who started at 18:00 (x3) and nurses who start at 0:00 (x4) work.'],
+     opt:'One optimal plan: x1 = 2, x2 = 6, x3 = 0, x4 = 8. Total Z = 16 nurses. Other plans with 16 nurses exist.'},
+  9:{dv:'The call center chooses how many agents start at each of the six times.',
+     obj:'Wage per shift times number of agents, for each start time. Cost should be low, so Min.',
+     con:['From 0:00 to 4:00, agents who started at 20:00 (x6) still work, plus agents who start at 0:00 (x1). This row wraps around midnight.',
+          'From 4:00 to 8:00, agents who started at 0:00 (x1) and at 4:00 (x2) work.',
+          'From 8:00 to 12:00, agents who started at 4:00 (x2) and at 8:00 (x3) work.',
+          'From 12:00 to 16:00, agents who started at 8:00 (x3) and at 12:00 (x4) work.',
+          'From 16:00 to 20:00, agents who started at 12:00 (x4) and at 16:00 (x5) work.',
+          'From 20:00 to 24:00, agents who started at 16:00 (x5) and at 20:00 (x6) work.'],
+     opt:'x1 = 4, x2 = 2, x3 = 12, x4 = 4, x5 = 8, x6 = 0. Cost Z = 4,080 ₪ per day.'}
+};
+
+const TIER = {
+  full:{name:'Guided', cls:'t-full', note:'Follow the steps and the colors.'},
+  some:{name:'Less help', cls:'t-some', note:'Hints cost a star.'},
+  none:{name:'On your own', cls:'t-none', note:'No hints.'}
+};
+const tierOf = n => n<=3 ? 'full' : n<=6 ? 'some' : 'none';
+const PH = ['dv','obj','con'];
+const ZONES = [
+  {k:'dv', name:'[[Decision variables|متغيرات القرار]]', short:'blue'},
+  {k:'obj', name:'[[Objective function|دالة الهدف]]', short:'yellow'},
+  {k:'con', name:'[[Constraints|القيود]]', short:'pink'}
+];
+const BASE = {
+  dv:'Step 1 of 3: Decision variables. Ask: what does the decision maker choose? Read the blue words. Drag the matching cards into the blue box.',
+  obj:'Step 2 of 3: Objective function. Ask: what should become as large or as small as possible? Read the yellow words. Drag the card into the yellow box.',
+  con:'Step 3 of 3: Constraints. Ask: what limits the plan? Read the pink words. Drag each limit into the pink box. Cards with a mistake stay in the pile.'
+};
+const OPS = {'<=':'≤','>=':'≥','=':'='};
+
+/* ---------- helpers ---------- */
+const $ = s => document.querySelector(s);
+const app = $('#app');
+const esc = s => String(s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
+function rich(str, guided){
+  let s = str.replace(/\{\{(dv|obj|con)\|(.+?)\}\}/g,(m,r,c)=> guided ? `<mark class="hl ${r}">${c}</mark>` : c);
+  s = s.replace(/(?<![A-Za-z])x(\d+)/g,'x<sub>$1</sub>');
+  return s.replace(/\[\[(.+?)\|(.+?)\]\]/g,(m,w,a)=>`<button type="button" class="gl" data-ar="${a}">${w}</button>`);
+}
+const gl = (w,a) => `<button type="button" class="gl" data-ar="${a}">${w}</button>`;
+const symH = s => s.replace(/(\d+)$/,'<sub>$1</sub>');
+const fmtNum = x => String(+(+x).toFixed(4));
+function fmtTerms(a, syms){
+  let out='';
+  a.forEach((c,i)=>{
+    if(!c) return;
+    const abs=Math.abs(c), cs = abs===1 ? '' : fmtNum(abs), s = symH(syms[i]);
+    out += out==='' ? (c<0?'−':'')+cs+s : (c<0?' − ':' + ')+cs+s;
+  });
+  return out || '0';
+}
+function num(v){
+  if(v==null) return 0;
+  let s = String(v).trim();
+  if(s==='') return 0;
+  s = s.replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/−/g,'-').replace(/,/g,'').replace(/\s/g,'');
+  if(/^[-+]?\d*\.?\d+\/\d*\.?\d+$/.test(s)){ const [p,q]=s.split('/'); return +p/+q; }
+  if(s==='-'||s==='+') return NaN;
+  const n = Number(s);
+  return isFinite(n) ? n : NaN;
+}
+const close = (x,y) => Math.abs(x-y) <= 1e-6*Math.max(1,Math.abs(x),Math.abs(y));
+function norm(a,b,op){
+  a=a.slice(); let r=b;
+  if(op==='>='){ a=a.map(x=>-x); r=-r; op='<='; }
+  const k = a.find(x=>Math.abs(x)>1e-12);
+  if(k===undefined) return null;
+  const d = op==='=' ? k : Math.abs(k);
+  return {a:a.map(x=>x/d), b:r/d, op};
+}
+function same(n1,n2){
+  if(!n1||!n2||n1.op!==n2.op) return false;
+  return n1.a.every((x,i)=>close(x,n2.a[i])) && close(n1.b,n2.b);
+}
+function prop(v,e){
+  const i = e.findIndex(x=>x!==0);
+  if(i<0||!v[i]) return false;
+  const k = v[i]/e[i];
+  return k>0 && e.every((x,j)=>close(v[j],k*x));
+}
+function isNonNeg(a,b,op){
+  const nz=a.filter(x=>x!==0);
+  return op==='>=' && b===0 && nz.length===1 && nz[0]>0;
+}
+function shuffle(arr){ const a=arr.slice(); for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; }
+
+/* ---------- progress ---------- */
+const KEY='lpquest-v1';
+function load(){ try{ const p=JSON.parse(localStorage.getItem(KEY)||'null'); if(p&&p.stars) return p; }catch(e){} return {unlocked:1,stars:{},muted:false}; }
+function save(){ try{ localStorage.setItem(KEY,JSON.stringify(P)); }catch(e){} }
+let P = load();
+function totalStars(){ return Object.values(P.stars).reduce((s,x)=>s+x,0); }
+function paintTotal(){ $('#total').innerHTML = `<span class="st">★</span> ${totalStars()} / 30`; }
+
+/* ---------- sound ---------- */
+let AC=null;
+function ac(){ if(!AC){ try{ AC=new (window.AudioContext||window.webkitAudioContext)(); }catch(e){} } if(AC&&AC.state==='suspended') AC.resume(); return AC; }
+function tone(f,d,type,v,t0,f2){
+  const a=ac(); if(!a||P.muted) return;
+  const o=a.createOscillator(), g=a.createGain(), t=a.currentTime+(t0||0);
+  o.type=type||'square'; o.frequency.setValueAtTime(f,t);
+  if(f2) o.frequency.exponentialRampToValueAtTime(f2,t+d*.9);
+  const vol=v||.08;
+  g.gain.setValueAtTime(vol,t); g.gain.setValueAtTime(vol,t+d*.7); g.gain.exponentialRampToValueAtTime(0.0001,t+d);
+  o.connect(g); g.connect(a.destination); o.start(t); o.stop(t+d+.02);
+}
+const seq=(notes,step,type,v,t0)=>notes.forEach((f,i)=>{ if(f) tone(f,step*.95,type,v,(t0||0)+i*step); });
+const N={C4:262,E4:330,G4:392,B4:494,C5:523,E5:659,F5:698,G5:784,C6:1047,D6:1175,E6:1319,G6:1568,C7:2093,C3:131,G3:196};
+const SFX = {
+  pick:()=>tone(330,.1,'square',.06,0,700),
+  drop:()=>{ tone(N.G5,.05,'square',.06); tone(N.C6,.07,'square',.06,.05); },
+  ok:()=>{ seq([N.E6,N.G6],.06,'square',.07); tone(N.C7,.22,'square',.06,.12); tone(N.C4,.2,'triangle',.18,.12); },
+  bad:()=>{ tone(N.B4,.09,'square',.07); tone(N.F5,.09,'square',.07,.09); tone(N.F5,.12,'square',.07,.2); tone(N.E5,.12,'square',.07,.33); tone(180,.3,'triangle',.2,.33,70); },
+  hint:()=>seq([N.C6,N.E6,N.G6,N.C7],.05,'square',.05),
+  click:()=>tone(1400,.025,'square',.03),
+  win:()=>{
+    seq([N.G4,N.C5,N.E5,N.G5,N.C6,N.E6,N.G6],.075,'square',.07);
+    seq([N.E6,0,N.E6,N.D6,N.E6],.12,'square',.07,.6);
+    tone(N.G6,.5,'square',.07,1.2);
+    seq([N.C3,N.G3,N.C4,N.E4],.15,'triangle',.2,.6); tone(N.C4,.6,'triangle',.2,1.2);
+    seq([N.C7,N.G6,N.C7],.05,'square',.03,1.75);
+  }
+};
+function paintSound(){ const b=$('#snd'); b.textContent = P.muted ? '🔇 Sound off' : '🔊 Sound on'; b.setAttribute('aria-pressed', String(!P.muted)); }
+$('#snd').onclick = ()=>{ P.muted=!P.muted; save(); paintSound(); SFX.click(); };
+
+/* ---------- glossary ---------- */
+const gloss = $('#gloss');
+document.addEventListener('click', e=>{
+  const g = e.target.closest('.gl');
+  if(g){
+    e.stopPropagation();
+    gloss.innerHTML = `<div class="en">${g.textContent}</div><div class="ar" lang="ar" dir="rtl">${g.dataset.ar}</div><div class="x">Tap anywhere to close</div>`;
+    gloss.hidden=false;
+    const r=g.getBoundingClientRect(), w=gloss.offsetWidth, h=gloss.offsetHeight;
+    let x=Math.min(Math.max(8,r.left), window.innerWidth-w-8), y=r.bottom+8;
+    if(y+h>window.innerHeight-8) y=r.top-h-8;
+    gloss.style.left=x+'px'; gloss.style.top=y+'px';
+    SFX.click();
+    return;
+  }
+  if(!gloss.hidden && !e.target.closest('.gloss')) gloss.hidden=true;
+}, true);
+window.addEventListener('scroll', ()=>{ gloss.hidden=true; }, {passive:true});
+
+/* ---------- map ---------- */
+const NODES=[[70,372],[70,262],[112,162],[198,92],[304,58],[414,64],[500,110],[556,188],[578,280],[582,372]];
+function showMap(){
+  cur=null; closeModal(); $('#hdrMap').hidden=true;
+  const poly = NODES.map(p=>p.join(',')).join(' ');
+  let edges='';
+  for(let i=0;i<9;i++){ if(P.stars[i]) edges += `<line class="done-edge" x1="${NODES[i][0]}" y1="${NODES[i][1]}" x2="${NODES[i+1][0]}" y2="${NODES[i+1][1]}"/>`; }
+  const nodes = NODES.map((p,i)=>{
+    const n=i+1, locked = n>P.unlocked, st=P.stars[i]||0;
+    const stars = st ? '★'.repeat(st)+'☆'.repeat(3-st) : '';
+    const sy = i<3 ? p[1]+2 : p[1]+42;
+    const sx = i<3 ? p[0]+56 : p[0];
+    return `<g class="node ${TIER[tierOf(n)].cls} ${locked?'locked':''}" data-l="${i}" tabindex="${locked?-1:0}" role="button" aria-label="Level ${n}${locked?', locked':''}${st?', '+st+' stars':''}">
+      <circle cx="${p[0]}" cy="${p[1]}" r="25"/><text class="n" x="${p[0]}" y="${p[1]+1}">${locked?'🔒':n}</text>
+      ${stars?`<text class="nstars" x="${sx}" y="${sy}">${stars}</text>`:''}</g>`;
+  }).join('');
+  app.innerHTML = `
+  <section class="hero">
+    <div>
+      <h1>Turn the story into a model.</h1>
+      <p>Each level gives you a word problem. You find three parts and build a linear programming model.</p>
+      <ul class="roles">
+        <li><span class="sw dv"></span>${gl('Decision variables','متغيرات القرار')}: what you choose</li>
+        <li><span class="sw obj"></span>${gl('Objective function','دالة الهدف')}: what you make big or small</li>
+        <li><span class="sw con"></span>${gl('Constraints','القيود')}: what limits you</li>
+      </ul>
+      <p>Tap any underlined word to see it in Arabic.</p>
+    </div>
+    <div class="mapwrap">
+      <svg class="mapsvg" viewBox="0 0 640 430" role="group" aria-label="Level map">
+        <line class="axis" x1="44" y1="400" x2="628" y2="400"/><line class="axis" x1="44" y1="400" x2="44" y2="14"/>
+        <g id="xlab" style="cursor:default"><rect x="596" y="402" width="40" height="28" fill="transparent"/><text class="axl" x="612" y="424">x₁</text></g><text class="axl" x="16" y="30">x₂</text>
+        <polygon class="region" points="${poly}"/>
+        ${edges}
+        <text class="opt" x="566" y="330" text-anchor="end">Optimum ★</text>
+        ${nodes}
+      </svg>
+      <div class="legend">
+        <span><i style="background:var(--t1)"></i>1 to 3: Guided, drag and drop</span>
+        <span><i style="background:var(--t2)"></i>4 to 6: Less help</span>
+        <span><i style="background:var(--t3)"></i>7 to 10: On your own</span>
+      </div>
+      <div class="teacher">${P.teacher?'<span class="tmode">Teacher mode on. Every level shows a Solution button.</span> <button type="button" id="toff">Turn off teacher mode</button>':''}
+        <span id="tform" hidden><input id="tcode" type="password" inputmode="numeric" autocomplete="off" placeholder="Code" aria-label="Teacher code" maxlength="8">
+        <button type="button" class="btn" id="tgo">Unlock</button> <span id="tmsg" aria-live="polite"></span></span></div>
+    </div>
+  </section>`;
+  app.querySelectorAll('.node').forEach(g=>{
+    const go=()=>{ const i=+g.dataset.l; if(i+1>P.unlocked){ SFX.bad(); return; } startLevel(i); };
+    g.addEventListener('click',go);
+    g.addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); go(); } });
+  });
+  if(P.teacher){ $('#toff').onclick=()=>{ P.teacher=false; P.unlocked=Math.min(10,1+Object.keys(P.stars).reduce((m,k)=>Math.max(m,+k+1),0)); save(); SFX.click(); showMap(); }; paintTotal(); window.scrollTo(0,0); return; }
+  let taps=0, tapT=null;
+  $('#xlab').addEventListener('click',()=>{
+    taps++; clearTimeout(tapT); tapT=setTimeout(()=>{ taps=0; },1500);
+    if(taps>=3){ taps=0; $('#tform').hidden=false; $('#tcode').focus(); SFX.click(); }
+  });
+  const tryCode=()=>{
+    const v=$('#tcode').value.trim().replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d));
+    if(__ieOk(v)){ P.unlocked=10; P.teacher=true; save(); SFX.win(); showMap(); }
+    else { SFX.bad(); $('#tmsg').textContent='Wrong code.'; $('#tcode').value=''; $('#tcode').focus(); }
+  };
+  $('#tgo').onclick=tryCode;
+  $('#tcode').onkeydown=e=>{ if(e.key==='Enter') tryCode(); };
+  paintTotal();
+  window.scrollTo(0,0);
+}
+
+/* ---------- level shell ---------- */
+let cur=null, D=null, B=null;
+function startLevel(i){
+  cur=i; closeModal();
+  const L=LEVELS[i], n=i+1, tier=tierOf(n), guided = tier==='full';
+  app.innerHTML = `
+  <section class="level">
+    <div class="lvhead">
+      <button class="btn back" id="toMap" type="button"><span aria-hidden="true">←</span> Back to map</button>${P.teacher?'<button class="btn" id="sol" type="button">Solution</button>':''}
+      <div class="lvtitle"><span class="tier ${TIER[tier].cls}">${TIER[tier].name}: ${TIER[tier].note}</span><h1>Level ${n}: ${L.title}</h1></div>
+      <div class="count" id="count"></div>
+    </div>
+    <div class="lvgrid">
+      <article class="story" id="story" data-phase="${guided?'dv':'none'}">
+        <h2>The problem</h2>
+        <p class="stext">${rich(L.text, guided)}</p>
+        <p class="glnote">Tap an underlined word to see it in Arabic.</p>
+      </article>
+      <div class="work" id="work"></div>
+    </div>
+  </section>`;
+  $('#toMap').onclick=()=>{ SFX.click(); showMap(); };
+  $('#hdrMap').hidden=false;
+  if(P.teacher) $('#sol').onclick=showSolution;
+  if(L.mode==='drag') initDrag(tier); else initBuild(tier);
+  SFX.click();
+  window.scrollTo(0,0);
+}
+
+/* ---------- drag and drop levels ---------- */
+function initDrag(tier){
+  const L=LEVELS[cur];
+  D = {order:shuffle(L.cards.map((c,i)=>i)), placed:{}, phase:0, mistakes:0, hints:0, sel:null, guided:tier==='full', fb:'', shake:null, flash:[]};
+  if(D.guided) D.fb = msg('info','Drag a card into a box. On a phone, tap a card, then tap a box.');
+  else D.fb = msg('info','Drag the correct cards into the boxes. Leave cards with mistakes in the pile. Then press "Check my model".');
+  renderDrag();
+}
+const msg = (k,h) => `<div class="msg ${k}">${rich(h)}</div>`;
+function cardHtml(i){
+  const c=LEVELS[cur].cards[i], z=D.placed[i], locked = D.guided && z;
+  return `<div class="card ${locked?'locked z-'+z:''} ${D.sel===i?'sel':''}" data-i="${i}" tabindex="${locked?-1:0}" role="button" aria-label="Card: ${esc(c.t.replace(/\[\[(.+?)\|.+?\]\]/g,'$1'))}">${rich(c.t)}${locked?'<span class="tick" aria-hidden="true">✓</span>':''}</div>`;
+}
+function renderDrag(){
+  const L=LEVELS[cur], work=$('#work'), pz=PH[D.phase];
+  const pool = D.order.filter(i=>!D.placed[i]);
+  const story=$('#story'); if(D.guided) story.dataset.phase = D.phase>=3 ? 'all' : pz;
+  let guide='';
+  if(D.guided && D.phase<3){
+    const tip = L.tips[pz] ? `<span class="tip">${rich(L.tips[pz])}</span>` : '';
+    guide = `<div class="guide p-${pz}"><div class="bot" aria-hidden="true">${D.phase+1}</div><p>${BASE[pz]}${tip}</p></div>`;
+  }
+  work.innerHTML = `
+    ${guide}
+    <div class="pool" data-z="pool"><h3>Cards</h3><div class="cards">${pool.map(cardHtml).join('') || '<p class="empty">No cards left.</p>'}</div></div>
+    <div class="zones">${ZONES.map(z=>{
+      const inZ = D.order.filter(i=>D.placed[i]===z.k);
+      const dim = D.guided && D.phase<3 && z.k!==pz;
+      return `<div class="zone z-${z.k} ${dim?'dim':''} ${D.sel!=null?'armed':''}" data-z="${z.k}" tabindex="0" role="button" aria-label="${z.k==='bin'?'Bin':z.name.replace(/\[\[(.+?)\|.+?\]\]/,'$1')} box">
+        <h3>${rich(z.name)}</h3><div class="cards">${inZ.map(cardHtml).join('') || '<p class="empty">Drop cards here</p>'}</div></div>`;
+    }).join('')}</div>
+    ${!D.guided ? `<div class="actions"><button class="btn primary" type="button" id="chk">Check my model</button><button class="btn" type="button" id="hnt">Hint (costs a star)</button></div>` : ''}
+    <div class="fb" aria-live="polite">${D.fb}</div>`;
+  work.querySelectorAll('.card').forEach(bindCard);
+  work.querySelectorAll('[data-z]').forEach(z=>{
+    z.addEventListener('click',e=>{ if(e.target.closest('.card')||e.target.closest('.gl')) return; if(D.sel!=null) dropTo(D.sel, z.dataset.z); });
+    z.addEventListener('keydown',e=>{ if((e.key==='Enter'||e.key===' ') && e.target===z && D.sel!=null){ e.preventDefault(); dropTo(D.sel, z.dataset.z); } });
+  });
+  if(!D.guided){ $('#chk').onclick=checkDrag; $('#hnt').onclick=hintDrag; }
+  if(D.shake!=null){ const el=work.querySelector(`.card[data-i="${D.shake}"]`); if(el) el.classList.add('shake'); D.shake=null; }
+  D.flash.forEach(i=>{ const el=work.querySelector(`.card[data-i="${i}"]`); if(el) el.classList.add('flash'); }); D.flash=[];
+  $('#count').textContent = D.guided ? `Mistakes: ${D.mistakes}` : `Wrong checks: ${D.mistakes}  Hints: ${D.hints}`;
+}
+function bindCard(el){
+  const i=+el.dataset.i;
+  el.addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); if(!el.classList.contains('locked')) toggleSel(i); } });
+  el.addEventListener('pointerdown',e=>{
+    if(e.button>0 || e.target.closest('.gl') || el.classList.contains('locked')) return;
+    const r=el.getBoundingClientRect(), sx=e.clientX, sy=e.clientY;
+    let ghost=null, over=null;
+    const mv=ev=>{
+      const dx=ev.clientX-sx, dy=ev.clientY-sy;
+      if(!ghost){
+        if(Math.hypot(dx,dy)<6) return;
+        ghost=el.cloneNode(true); ghost.classList.add('ghost'); ghost.classList.remove('sel'); ghost.style.width=r.width+'px';
+        document.body.appendChild(ghost); el.classList.add('lifted'); SFX.pick();
+      }
+      ev.preventDefault();
+      ghost.style.transform=`translate(${r.left+dx}px,${r.top+dy}px) rotate(-2deg)`;
+      const t=document.elementFromPoint(ev.clientX,ev.clientY), z=t&&t.closest('[data-z]');
+      if(over&&over!==z) over.classList.remove('over');
+      if(z) z.classList.add('over');
+      over=z;
+    };
+    const up=ev=>{
+      window.removeEventListener('pointermove',mv); window.removeEventListener('pointerup',up); window.removeEventListener('pointercancel',up);
+      if(ghost){ ghost.remove(); el.classList.remove('lifted'); if(over) over.classList.remove('over'); if(over && ev.type==='pointerup') dropTo(i, over.dataset.z); }
+      else if(ev.type==='pointerup'){ toggleSel(i); }
+    };
+    window.addEventListener('pointermove',mv,{passive:false});
+    window.addEventListener('pointerup',up);
+    window.addEventListener('pointercancel',up);
+  });
+}
+function toggleSel(i){ D.sel = D.sel===i ? null : i; SFX.pick(); renderDrag(); }
+function dropTo(i,z){
+  const L=LEVELS[cur], c=L.cards[i];
+  D.sel=null;
+  if(z==='pool'){ if(!D.guided && D.placed[i]){ delete D.placed[i]; SFX.drop(); } renderDrag(); return; }
+  if(D.guided){
+    const pz=PH[D.phase];
+    if(z!==pz){
+      D.fb = msg('info', `Finish step ${D.phase+1} first. Use the ${ZONES[D.phase].short} box now.`);
+      SFX.hint(); renderDrag(); return;
+    }
+    if(c.z===z){
+      D.placed[i]=z; SFX.ok(); D.fb = msg('good','Correct. '+c.why);
+      while(D.phase<3 && L.cards.every((cc,j)=>cc.z!==PH[D.phase] || D.placed[j])) D.phase++;
+      renderDrag();
+      if(D.phase>=3) setTimeout(()=>win(false),450);
+      return;
+    }
+    D.mistakes++; SFX.bad(); D.fb = msg('bad','Not here. '+c.why); D.shake=i; renderDrag(); return;
+  }
+  D.placed[i]=z; SFX.drop(); renderDrag();
+}
+function checkDrag(){
+  const L=LEVELS[cur];
+  const idx = L.cards.map((c,j)=>j);
+  const wrong = idx.filter(j=>D.placed[j] && D.placed[j]!==L.cards[j].z);
+  const missing = idx.filter(j=>L.cards[j].z!=='bin' && !D.placed[j]).length;
+  if(!wrong.length && !missing){ SFX.ok(); win(false); return; }
+  D.mistakes++; SFX.bad();
+  wrong.forEach(j=>delete D.placed[j]);
+  D.flash = wrong;
+  const parts=[];
+  if(wrong.length) parts.push(`${wrong.length} ${wrong.length>1?'cards were':'card was'} wrong and went back to the pile.`);
+  if(missing) parts.push(`${missing} correct ${missing>1?'cards are':'card is'} still in the pile.`);
+  D.fb = msg('bad', parts.join(' ')+' Try again.');
+  renderDrag();
+}
+function hintDrag(){
+  const L=LEVELS[cur];
+  const h = L.hints[Math.min(D.hints, L.hints.length-1)];
+  D.hints++; SFX.hint();
+  D.fb = msg('info','Hint: '+h);
+  renderDrag();
+}
+
+/* ---------- builder levels ---------- */
+function initBuild(tier){
+  const L=LEVELS[cur];
+  B = { tier, chips:shuffle([...L.vars.map((v,j)=>({...v,ok:true,j})), ...L.traps.map(v=>({...v,ok:false}))]).map((c,k)=>({...c,k})),
+        sel:new Set(), sense:null, obj:{}, rows:[{c:{},op:'<=',b:''}], nn:false, fails:0, hints:0, marks:{},
+        fb: msg('info', tier==='some' ? 'Build the model in three steps, then press "Check my model".' : 'Build the full model, then press "Check my model".') };
+  renderBuild();
+}
+const cols = () => B.chips.filter(c=>B.sel.has(c.k)).map((c,i)=>({...c,s:'x'+(i+1)}));
+function termsHtml(key,store,cs){
+  return `<div class="terms">${cs.map((c,k)=>`${k?'<span class="plus">+</span>':''}<span class="term"><input inputmode="decimal" autocomplete="off" data-t="${key}" data-s="${c.k}" value="${esc(store[c.k]??'')}" aria-label="Number in front of ${c.s}"><span class="sy">${symH(c.s)}</span></span>`).join('')}</div>`;
+}
+function rowHtml(r,i,cs){
+  const mark = B.tier==='some' ? (B.marks[i]||'') : '';
+  return `<div class="crow ${mark}" data-row="${i}">${termsHtml('r'+i,r.c,cs)}
+    <select data-op="${i}" aria-label="Sign">${Object.keys(OPS).map(o=>`<option value="${o}" ${r.op===o?'selected':''}>${OPS[o]}</option>`).join('')}</select>
+    <input class="rhs" inputmode="decimal" autocomplete="off" data-rhs="${i}" value="${esc(r.b)}" aria-label="Right-hand side">
+    <button type="button" class="del" data-del="${i}" aria-label="Remove this constraint">×</button></div>`;
+}
+function studentLine(store,cs){
+  const a=cs.map(c=>num(store[c.k]));
+  if(a.some(isNaN)) return '<span style="opacity:.7">(check the numbers)</span>';
+  return fmtTerms(a, cs.map(c=>c.s));
+}
+function previewHtml(){
+  const cs=cols();
+  if(!cs.length) return '<p class="empty">Your model appears here.</p>';
+  let h = `<div class="ln">${B.sense? (B.sense==='max'?'Max':'Min') : '?'} Z = ${studentLine(B.obj,cs)}</div>`;
+  B.rows.forEach(r=>{ const b=num(r.b); h += `<div class="ln">${studentLine(r.c,cs)} ${OPS[r.op]} ${isNaN(b)?'?':fmtNum(b)}</div>`; });
+  if(B.nn) h += `<div class="ln">${cs.map(c=>symH(c.s)).join(', ')} ≥ 0</div>`;
+  return h;
+}
+function renderBuild(){
+  const cs=cols(), work=$('#work'), some = B.tier==='some';
+  work.innerHTML = `
+  <div class="step"><h3>1. Pick the ${gl('decision variables','متغيرات القرار')}</h3>
+    ${some?'<p class="sub">Tap each quantity the decision maker chooses. A number given in the story is data, not a decision. Your picks get the names x1, x2, and so on.</p>':''}
+    <div class="chips">${B.chips.map((c,k)=>{ const on=B.sel.has(c.k), col=cs.find(x=>x.k===c.k); return `<button type="button" class="chip ${on?'on':''}" data-chip="${k}" aria-pressed="${on}"><b>${on?symH(col.s):'x?'}</b> = ${rich(c.d)}</button>`; }).join('')}</div></div>
+  <div class="step"><h3>2. ${gl('Objective function','دالة الهدف')}</h3>
+    ${some?'<p class="sub">Choose Max or Min. Type the number in front of each variable. Type 0 or leave empty if a variable is missing.</p>':''}
+    <div class="sense"><button type="button" data-sense="max" class="${B.sense==='max'?'on':''}">Max</button><button type="button" data-sense="min" class="${B.sense==='min'?'on':''}">Min</button><span class="z">Z =</span></div>
+    ${cs.length ? termsHtml('obj',B.obj,cs) : '<p class="empty">Pick decision variables first.</p>'}</div>
+  <div class="step"><h3>3. ${gl('Constraints','القيود')}</h3>
+    ${some?'<p class="sub">One row per limit. Keep every variable on the left side and one number on the right side.</p>':''}
+    ${cs.length ? B.rows.map((r,i)=>rowHtml(r,i,cs)).join('') : '<p class="empty">Pick decision variables first.</p>'}
+    <button type="button" class="btn" data-add>Add constraint</button>
+    <label class="nn"><input type="checkbox" data-nn ${B.nn?'checked':''}> All variables ≥ 0 (${gl('non-negativity','عدم السالبية')})</label></div>
+  <div class="preview"><h3>Your model</h3><div id="pv">${previewHtml()}</div></div>
+  <div class="actions"><button type="button" class="btn primary" data-check>Check my model</button>
+    ${some?'<button type="button" class="btn" data-hint>Hint (costs a star)</button>':''}
+    ${B.fails>=3?'<button type="button" class="btn ghost" data-reveal>Show the answer (1 star)</button>':''}</div>
+  <div class="fb" aria-live="polite">${B.fb}</div>`;
+  $('#count').textContent = `Wrong checks: ${B.fails}${some?'  Hints: '+B.hints:''}`;
+  work.oninput = e=>{
+    const t=e.target;
+    if(t.dataset.t){ const k=t.dataset.t; if(k==='obj') B.obj[t.dataset.s]=t.value; else B.rows[+k.slice(1)].c[t.dataset.s]=t.value; }
+    else if(t.dataset.rhs!=null){ B.rows[+t.dataset.rhs].b=t.value; }
+    const row=t.closest('.crow'); if(row){ row.classList.remove('ok','bad'); delete B.marks[+row.dataset.row]; }
+    $('#pv').innerHTML=previewHtml();
+  };
+  work.onchange = e=>{
+    const t=e.target;
+    if(t.dataset.op!=null){ B.rows[+t.dataset.op].op=t.value; SFX.click(); }
+    if(t.hasAttribute('data-nn')){ B.nn=t.checked; SFX.click(); }
+    $('#pv').innerHTML=previewHtml();
+  };
+  work.onclick = e=>{
+    const t=e.target.closest('button'); if(!t || t.classList.contains('gl')) return;
+    if(t.dataset.chip!=null){ const c=B.chips[+t.dataset.chip]; B.sel.has(c.k)?B.sel.delete(c.k):B.sel.add(c.k); SFX.pick(); renderBuild(); }
+    else if(t.dataset.sense){ B.sense=t.dataset.sense; SFX.click(); renderBuild(); }
+    else if(t.hasAttribute('data-add')){ B.rows.push({c:{},op:'<=',b:''}); SFX.drop(); renderBuild(); const ins=work.querySelectorAll('.crow:last-of-type input'); if(ins[0]) ins[0].focus(); }
+    else if(t.dataset.del!=null){ B.rows.splice(+t.dataset.del,1); B.marks={}; SFX.click(); renderBuild(); }
+    else if(t.hasAttribute('data-check')) checkBuild();
+    else if(t.hasAttribute('data-hint')){ const L=LEVELS[cur]; const h=L.hints[Math.min(B.hints,L.hints.length-1)]; B.hints++; SFX.hint(); B.fb=msg('info','Hint: '+h); renderBuild(); }
+    else if(t.hasAttribute('data-reveal')){ win(true); }
+  };
+}
+function checkBuild(){
+  const L=LEVELS[cur], exp=L.vars.map((v,j)=>B.chips.find(c=>c.ok&&c.j===j).k), chosen=cols().map(c=>c.k), some=B.tier==='some';
+  B.marks={};
+  const dvOk = chosen.length===exp.length && exp.every(s=>chosen.includes(s));
+  let objOk=false, found=0, extra=0, badNum=false;
+  if(dvOk){
+    const ov=exp.map(s=>num(B.obj[s]));
+    if(ov.some(isNaN)) badNum=true;
+    objOk = B.sense===L.sense && !ov.some(isNaN) && prop(ov,L.obj);
+    const used=new Set();
+    B.rows.forEach((r,i)=>{
+      const a=exp.map(s=>num(r.c[s])), b=num(r.b);
+      if(a.some(isNaN)||isNaN(b)){ badNum=true; B.marks[i]='bad'; return; }
+      if(a.every(x=>x===0)){ if(String(r.b).trim()!==''){ extra++; B.marks[i]='bad'; } return; }
+      if(isNonNeg(a,b,r.op)){ B.marks[i]='ok'; return; }
+      const n=norm(a,b,r.op);
+      const k=L.cons.findIndex((c,ci)=>!used.has(ci) && [c,...(c.alt||[])].some(f=>same(n,norm(f.a,f.b,f.op))));
+      if(k>=0){ used.add(k); B.marks[i]='ok'; } else { extra++; B.marks[i]='bad'; }
+    });
+    found=used.size;
+  }
+  const allOk = dvOk && objOk && found===L.cons.length && extra===0 && B.nn && !badNum;
+  if(allOk){ SFX.ok(); win(false); return; }
+  B.fails++; SFX.bad();
+  const li=(ok,t)=>`<li><b>${ok?'✓':'✗'}</b>${t}</li>`;
+  let items='';
+  if(!dvOk){
+    items += li(false, some
+      ? `Decision variables: the model needs ${exp.length}. You picked ${chosen.length}.${chosen.length===exp.length?' One pick is data from the story, not a decision.':''}`
+      : 'Decision variables');
+    items += `<li>Fix the decision variables first. The other parts depend on them.</li>`;
+  } else {
+    items += li(true,'Decision variables');
+    items += li(objOk, objOk ? 'Objective function' : (some ? (B.sense!==L.sense ? 'Objective function: check Max or Min.' : 'Objective function: check the numbers in front of the variables.') : 'Objective function'));
+    items += li(found===L.cons.length && extra===0, `Constraints: ${found} of ${L.cons.length} correct${extra?`, ${extra} ${extra>1?'rows':'row'} wrong or extra`:''}${some&&extra?'. Red rows need a fix.':''}`);
+    items += li(B.nn, 'Non-negativity');
+    if(badNum) items += `<li>Some boxes hold text. Type numbers only, for example 0.25 or 1/4.</li>`;
+  }
+  B.fb = `<div class="msg bad">Not yet. Your model has a problem.<ul>${items}</ul></div>`;
+  renderBuild();
+}
+
+/* ---------- win ---------- */
+function starsFor(revealed){
+  if(revealed) return 1;
+  const L=LEVELS[cur];
+  if(L.mode==='drag' && D.guided){ const m=D.mistakes; return m===0?3:m<=2?2:1; }
+  const pen = L.mode==='drag' ? D.mistakes + D.hints : B.fails + B.hints;
+  return pen===0?3:pen<=2?2:1;
+}
+function answerHtml(withTraps){
+  const L=LEVELS[cur], X=EX[cur]||{};
+  const ex=t=>`<div class="ex">${rich(t)}</div>`;
+  let h='';
+  if(L.mode==='drag'){
+    const grp=k=>L.cards.filter(c=>c.z===k).map(c=>`<div class="ln">${rich(c.t)}</div>${ex(c.why)}`).join('');
+    h = `<h4>Decision variables</h4>${grp('dv')}<h4>Objective function</h4>${grp('obj')}<h4>Constraints</h4>${grp('con')}`;
+    if(withTraps) h += `<h4>Traps and why they fail</h4>${L.cards.filter(c=>c.z==='bin').map(c=>`<div class="ln trap">${rich(c.t)}</div>${ex(c.why)}`).join('')}`;
+  } else {
+    const syms=L.vars.map((v,j)=>'x'+(j+1));
+    h = `<h4>Decision variables</h4>${L.vars.map((v,j)=>`<div class="ln">${symH(syms[j])} = ${rich(v.d)}</div>`).join('')}${ex(X.dv)}
+      <h4>Objective function</h4><div class="ln">${L.sense==='max'?'Max':'Min'} Z = ${fmtTerms(L.obj,syms)}</div>${ex(X.obj)}
+      <h4>Constraints</h4>${L.cons.map((c,i)=>`<div class="ln">${fmtTerms(c.a,syms)} ${OPS[c.op]} ${fmtNum(c.b)} <small>(${c.n})</small></div>${ex(X.con[i])}`).join('')}
+      <div class="ln">${syms.map(symH).join(', ')} ≥ 0 <small>(non-negativity)</small></div>${ex(NN_EX)}`;
+    if(withTraps) h += `<h4>Traps and why they fail</h4>${L.traps.map(t=>`<div class="ln trap">${rich(t.d)}</div>`).join('')}${ex('These are data from the story or results of the decisions. The decision maker does not choose them directly.')}`;
+  }
+  h += `<h4>Optimal solution</h4><div class="ln">${rich(X.opt)}</div>`;
+  return h;
+}
+function showSolution(){
+  SFX.hint();
+  $('#mcard').innerHTML = `
+    <h2>Solution: Level ${cur+1}</h2>
+    <p>Teacher view. Students see the model and the explanation after they solve the level.</p>
+    <div class="answer">${answerHtml(true)}</div>
+    <div class="actions"><button class="btn primary" type="button" data-close>Close</button><button class="btn ghost" type="button" data-map>Back to map</button></div>`;
+  $('#modal').hidden=false;
+  $('#mcard').querySelector('button').focus();
+}
+function win(revealed){
+  const st=starsFor(revealed), n=cur+1;
+  P.stars[cur]=Math.max(P.stars[cur]||0, st);
+  P.unlocked=Math.min(10, Math.max(P.unlocked, n+1));
+  save(); paintTotal();
+  if(!revealed){ SFX.win(); confetti(); } else SFX.hint();
+  const last = cur===LEVELS.length-1;
+  $('#mcard').innerHTML = `
+    <h2>${revealed ? 'Here is the model' : last ? 'You reached the optimum' : `Level ${n} complete`}</h2>
+    <div class="bigstars" aria-label="${st} of 3 stars">${[1,2,3].map(k=>`<span class="${k<=st?'on':''}">★</span>`).join('')}</div>
+    <p>${revealed ? 'Read each line and its explanation. Match each line to a sentence in the story. Then play the level again.' : 'Read the explanation under each line before you move on.'}${LEVELS[cur].mode==='build'?' Your x-numbers may follow a different order.':''}</p>
+    <div class="answer">${answerHtml()}</div>
+    <div class="actions">
+      ${!last ? '<button class="btn primary" type="button" data-next>Next level</button>' : ''}
+      <button class="btn" type="button" data-replay>Play again</button>
+      <button class="btn ghost" type="button" data-map>Back to map</button>
+    </div>`;
+  $('#modal').hidden=false;
+  const f=$('#mcard').querySelector('button'); if(f) f.focus();
+}
+function closeModal(){ $('#modal').hidden=true; }
+$('#mcard').addEventListener('click',e=>{
+  const t=e.target.closest('button'); if(!t||t.classList.contains('gl')) return;
+  SFX.click();
+  if(t.hasAttribute('data-next')) startLevel(cur+1);
+  else if(t.hasAttribute('data-replay')) startLevel(cur);
+  else if(t.hasAttribute('data-map')) showMap();
+  else if(t.hasAttribute('data-close')) closeModal();
+});
+document.addEventListener('keydown',e=>{ if(e.key==='Escape'){ if(!gloss.hidden) gloss.hidden=true; else if(!$('#modal').hidden){ if($('#mcard').querySelector('[data-close]')) closeModal(); else showMap(); } } });
+
+/* ---------- confetti ---------- */
+function confetti(){
+  if(window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const cv=$('#confetti'), ctx=cv.getContext('2d'), W=cv.width=innerWidth, H=cv.height=innerHeight;
+  const css=getComputedStyle(document.documentElement);
+  const cols=['--dv','--obj','--con','--t1','--t2'].map(v=>css.getPropertyValue(v).trim());
+  const ps=Array.from({length:140},()=>({x:W/2+(Math.random()-.5)*120,y:H*.35,vx:(Math.random()-.5)*14,vy:-Math.random()*13-4,s:6+Math.random()*7,r:Math.random()*6,vr:(Math.random()-.5)*.4,c:cols[Math.floor(Math.random()*cols.length)]}));
+  const t0=performance.now();
+  (function f(t){
+    ctx.clearRect(0,0,W,H);
+    ps.forEach(p=>{ p.vy+=.35; p.vx*=.99; p.x+=p.vx; p.y+=p.vy; p.r+=p.vr; ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(p.r); ctx.fillStyle=p.c; ctx.fillRect(-p.s/2,-p.s/3,p.s,p.s*.66); ctx.restore(); });
+    if(t-t0<2200) requestAnimationFrame(f); else ctx.clearRect(0,0,W,H);
+  })(t0);
+}
+
+/* ---------- start ---------- */
+paintSound();
+$('#hdrMap').onclick=()=>{ SFX.click(); showMap(); };
+showMap();
+</script>
+</body>
+</html>

@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><script>/*ie-lab prelude*/(function(){try{var P="ie-lab:lp-ip-quiz:",S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem;function mine(o){return o===window.localStorage}
+S.getItem=function(a){return mine(this)?g.call(this,P+a):g.call(this,a)};
+S.setItem=function(a,b){return mine(this)?s.call(this,P+a,b):s.call(this,a,b)};
+S.removeItem=function(a){return mine(this)?r.call(this,P+a):r.call(this,a)}}catch(e){}
+window.__ieOk=function(v){var h=2166136261,t="ie-lab:"+v;for(var i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619)}return (h>>>0)===3003473204}})();</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LP and IP Quiz</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;800&family=Inter:wght@400;500;600&family=STIX+Two+Text:ital,wght@1,500&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning, calm exam room
+   IDEA a printed exam booklet: answer bubbles, a ruled model box, marks in red and green pen
+   PICTURE the quiz itself; setup sheet beside the problem bank, then one exam page per problem
+   COLOUR white paper, black ink, ballpoint blue field for the header and controls, red pen for errors
+   TYPE Archivo 800 for titles, Inter for text, STIX Two italic for variables
+   LAYOUT laptop: setup form left, problem bank right; phone: title, form, bank stacked */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e1016);--ink:light-dark(#14161c,#e9ebf3);--mute:light-dark(#596070,#a3a9b9);--line:light-dark(#dde1ea,#2a2f3d);--pen:light-dark(#2140c4,#8aa1ff);--field:light-dark(#2140c4,#18245f);--panel:light-dark(#f4f6fb,#161a25);--red:light-dark(#c92f1b,#ff7f6b);--redbg:light-dark(#fdebe7,#3a1a15);--grn:light-dark(#11733f,#62d69b);--grnbg:light-dark(#e5f4eb,#11301f)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:90px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Archivo,Inter,sans-serif;letter-spacing:-.02em;line-height:1.1;margin:0}
+i{font-family:"STIX Two Text",Georgia,serif;font-size:1.08em}
+sub{font-size:.72em}
+button,input{font:inherit}
+.band{padding:clamp(24px,4vw,52px) max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+.top{background:var(--field);color:#fff}
+.top h1{font-size:clamp(32px,5vw,50px);font-weight:800;text-wrap:balance;max-width:16ch}
+.top p{margin:12px 0 0;max-width:62ch;color:#dfe5ff}
+.setup{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(20px,3vw,40px);align-items:start}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:clamp(18px,2.5vw,28px)}
+fieldset{border:0;margin:0 0 22px;padding:0}
+legend,.lab{font-weight:600;margin-bottom:8px;display:block}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.seg.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.seg label{position:relative;display:block;cursor:pointer}
+.seg input{position:absolute;opacity:0}
+.seg span{display:block;min-height:56px;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);line-height:1.3}
+.seg small{display:block;color:var(--mute);font-size:13px}
+.seg input:checked+span::after{content:'✓';position:absolute;top:8px;right:12px;color:var(--pen);font-weight:700}
+.seg input:checked+span{border-color:var(--pen);box-shadow:inset 0 0 0 1.5px var(--pen)}
+.seg input:focus-visible+span{outline:3px solid var(--pen);outline-offset:2px}
+.row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:22px}
+.txt{width:100%;min-height:46px;padding:10px 12px;font-size:16px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+.txt:focus{outline:3px solid color-mix(in srgb,var(--pen) 40%,transparent);border-color:var(--pen)}
+.hint{font-size:13px;color:var(--mute);margin:6px 0 0}
+.rng{display:flex;align-items:center;gap:14px}
+.rng input{flex:1;accent-color:var(--pen);height:44px}
+.rng output{font-weight:600;white-space:nowrap;min-width:6.5em}
+.btn{min-height:48px;padding:10px 22px;border-radius:10px;border:0;background:var(--pen);color:#fff;font-weight:600;cursor:pointer}
+:root[data-theme=dark] .btn{color:#0e1016}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .btn{color:#0e1016}}
+.btn:hover{filter:brightness(1.08)}
+.btn:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.btn.ghost{background:transparent;color:var(--pen);border:1.5px solid var(--pen)}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.bank h2{font-size:22px;margin-bottom:6px}
+.bank h3{font-size:16px;margin:18px 0 6px;color:var(--pen)}
+.bank ol{margin:0;padding-left:1.4em}
+.bank li{padding:3px 0;transition:opacity .2s}
+.bank li.off{opacity:.3}
+.bank .k{color:var(--mute);font-size:13px}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:10px max(5vw,16px)}
+.bar .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center}
+.segs{display:flex;gap:4px;margin-top:8px}
+.segs i{flex:1;height:6px;border-radius:3px;background:var(--line)}
+.segs i.done{background:var(--pen)}
+.segs i.now{background:color-mix(in srgb,var(--pen) 45%,var(--line))}
+.score{font-weight:600;white-space:nowrap}
+.sheet{max-width:880px;margin:0 auto}
+.sheet h2{font-size:clamp(28px,4vw,40px);margin:6px 0 4px}
+.tag{color:var(--mute);font-size:14px}
+.stmt p{margin:12px 0}
+.stmt ul{padding-left:1.3em}
+.scroll{overflow-x:auto;margin:12px 0}
+.dt{border-collapse:collapse;font-size:15px;min-width:100%}
+.dt th{text-align:left;font-weight:600;border-bottom:2px solid var(--ink);padding:6px 10px;vertical-align:bottom}
+.dt td{border-bottom:1px solid var(--line);padding:5px 10px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.dt td+td,.dt th+th{text-align:right}
+.pair{display:flex;flex-wrap:wrap;gap:0 20px}
+.pair .scroll{flex:1 1 220px}
+.step{margin-top:34px;padding-top:22px;border-top:2px solid var(--ink)}
+.step h3{font-size:24px}
+.step>p{color:var(--mute);margin:6px 0 0}
+.qs{list-style:none;padding:0;margin:16px 0 0;counter-reset:q}
+.q{counter-increment:q;padding:16px 0;border-bottom:1px solid var(--line)}
+.qp{margin:0 0 10px;font-weight:500}
+.qp::before{content:counter(q) ". ";font-weight:700}
+.opts{display:grid;gap:6px}
+.opt{display:flex;gap:12px;align-items:flex-start;padding:8px 10px;border-radius:10px;cursor:pointer;min-height:44px;border:1.5px solid transparent}
+.opt:hover{background:var(--panel)}
+.opt input{position:absolute;opacity:0;pointer-events:none}
+.bub{flex:none;width:28px;height:28px;border-radius:50%;border:1.5px solid var(--mute);display:grid;place-items:center;font-size:13px;font-weight:600;color:var(--mute)}
+.opt input:checked~.bub{background:var(--pen);border-color:var(--pen);color:#fff}
+.opt input:focus-visible~.bub{outline:3px solid var(--pen);outline-offset:2px}
+.ot{padding-top:2px;overflow-wrap:anywhere}
+.opt.right{background:var(--grnbg);border-color:var(--grn)}
+.opt.right .bub{border-color:var(--grn);color:var(--grn)}
+.opt.right input:checked~.bub{background:var(--grn);color:#fff}
+.opt.wrong{background:var(--redbg);border-color:var(--red)}
+.opt.wrong input:checked~.bub{background:var(--red);border-color:var(--red)}
+.locked .opt{cursor:default}
+.locked .opt:hover{background:none}
+.msg{margin:14px 0 0;font-weight:600}
+.msg.bad{color:var(--red)}
+.model{margin:18px 0 0;padding:18px 20px;border:1.5px solid var(--ink);border-radius:4px;background:var(--panel)}
+.model h4{margin:0 0 10px;font:600 15px Inter,sans-serif;color:var(--mute)}
+.model p{margin:0}
+.mo{font-size:17px}
+.st{margin:8px 0 4px!important;color:var(--mute)}
+.con{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 20px;padding:3px 0 3px 1.2em;border-bottom:1px dashed var(--line)}
+.ce{overflow-wrap:anywhere}
+.cd{color:var(--mute);font-size:14px;text-align:right}
+.dom{padding:8px 0 0 1.2em}
+.vars{display:grid;grid-template-columns:repeat(auto-fill,minmax(8.5rem,1fr));gap:10px;margin-top:16px}
+.vin{display:flex;flex-direction:column;gap:4px}
+.vin span{font-size:15px}
+.vin input{width:100%;min-height:44px;padding:8px 10px;font-size:16px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font-variant-numeric:tabular-nums}
+.vin input:focus{outline:3px solid color-mix(in srgb,var(--pen) 40%,transparent);border-color:var(--pen)}
+.zrow{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end;margin-top:18px}
+.zrow .vin{width:min(100%,16rem)}
+.zrow .vin span{font-weight:600}
+.fb{margin:18px 0 0;padding:0;list-style:none}
+.fb li{padding:8px 12px;border-radius:8px;margin-bottom:6px}
+.fb .y{background:var(--grnbg);color:var(--grn)}
+.fb .n{background:var(--redbg);color:var(--red)}
+.ref{margin-top:14px}
+.ref h4{margin:0 0 8px;font:600 15px Inter,sans-serif}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips span{padding:4px 10px;border:1px solid var(--line);border-radius:999px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.chips span.nz{border-color:var(--pen);color:var(--pen);font-weight:600}
+.note{font-size:13px;color:var(--mute);margin:10px 0 0}
+.big{font-family:Archivo,Inter,sans-serif;font-weight:800;font-size:clamp(56px,10vw,96px);line-height:1;color:var(--pen)}
+.done-head{display:flex;flex-wrap:wrap;gap:12px 40px;align-items:flex-end;margin:10px 0 18px}
+.res td:first-child{white-space:normal}
+textarea.copy{width:100%;min-height:160px;margin-top:12px;font:14px/1.5 ui-monospace,monospace;padding:10px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink)}
+[hidden]{display:none!important}
+@media(max-width:760px){.setup{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.seg{grid-template-columns:minmax(0,1fr)}.seg.two{grid-template-columns:minmax(0,1fr)}.row{grid-template-columns:minmax(0,1fr)}.dt{font-size:13px}.dt th,.dt td{padding:5px 6px}.con{grid-template-columns:minmax(0,1fr)}.cd{text-align:left}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header class="band top"><div class="wrap">
+<h1>LP and integer programming quiz</h1>
+<p>Problems from Taylor, Introduction to Management Science (Chapter 4, LP modeling examples; Chapter 5, integer programming) and Winston, Operations Research (Chapter 9, integer programming). For each problem you first formulate the model, then solve it and enter the optimal solution.</p>
+</div></header>
+
+<main>
+<section id="vSetup" class="band"><div class="wrap setup">
+<div class="panel" id="fSetup">
+<fieldset><legend>Chapters (choose one or more)</legend><div class="seg">
+<label><input type="checkbox" name="ch" value="4" checked><span>Taylor Ch. 4<small>LP modeling examples</small></span></label>
+<label><input type="checkbox" name="ch" value="5" checked><span>Taylor Ch. 5<small>Integer programming</small></span></label>
+<label><input type="checkbox" name="ch" value="9" checked><span>Winston Ch. 9<small>Integer programming</small></span></label>
+</div></fieldset>
+<fieldset><legend>Number of problems</legend><div class="rng"><input type="range" id="num" min="1" max="18" value="5" aria-label="Number of problems"><output id="numOut">5 problems</output></div></fieldset>
+<fieldset><legend>Numbers in the problems</legend><div class="seg two">
+<label><input type="radio" name="dm" value="r" checked><span>New random numbers<small>Each quiz gets fresh data</small></span></label>
+<label><input type="radio" name="dm" value="t"><span>Textbook numbers<small>Same data as the slides</small></span></label>
+</div></fieldset>
+<div class="row">
+<label><span class="lab">Student name</span><input class="txt" id="nm" autocomplete="name" placeholder="Optional"></label>
+<label><span class="lab">Quiz code</span><input class="txt" id="code" inputmode="numeric" placeholder="Blank = random quiz"></label>
+</div>
+<p class="hint">Give every student the same quiz code (with the same settings) and they all get identical problems.</p>
+<p class="msg bad" id="m0" hidden>Select at least one chapter.</p><div class="btns"><button class="btn" id="go" type="button">Start quiz</button></div>
+</div>
+<aside class="bank"><h2>Problem bank</h2><p class="k">Problems are drawn at random from the chapters you select, in random order. Answer options are shuffled too.</p><div id="bank"></div></aside>
+</div></section>
+
+<section id="vQuiz" hidden>
+<div class="bar"><div class="wrap"><span id="pos"></span><span class="score" id="sc"></span></div><div class="wrap"><div class="segs" id="segs"></div></div></div>
+<div class="band"><article class="sheet" id="sheet"></article></div>
+</section>
+
+<section id="vDone" class="band" hidden><div class="sheet" id="done"></div></section>
+</main>
+
+<script>
+const ENG=(()=>{
+/* ---------- random tools ---------- */
+function rngOf(seed){let s=seed>>>0;return()=>{s=(s+0x6D2B79F5)>>>0;let t=s;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296;};}
+function tools(f){
+  const int=(a,b)=>a+Math.floor(f()*(b-a+1));
+  const step=(a,b,s)=>{const k=Math.round((b-a)/s);return +(a+int(0,k)*s).toFixed(6);};
+  const pick=a=>a[Math.floor(f()*a.length)];
+  const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(f()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+  const vary=(x,p,s)=>{const lo=Math.ceil(x*(1-p)/s)*s,hi=Math.floor(x*(1+p)/s)*s;const v=step(lo,Math.max(lo,hi),s);return v<=0?s:v;};
+  return{f,int,step,pick,shuffle,vary};
+}
+
+/* ---------- simplex (two-phase, Bland's rule) ---------- */
+function lp(n,c,rows){
+  const R=rows.map(r=>{const sc=Math.max(...r.a.map(Math.abs),1e-12);let a=r.a.map(v=>v/sc),b=r.b/sc,op=r.op;if(b<0){a=a.map(v=>-v);b=-b;op=op==='<='?'>=':op==='>='?'<=':'=';}return{a,b,op};});
+  let ns=0,na=0;R.forEach(r=>{if(r.op!=='=')ns++;if(r.op!=='<=')na++;});
+  const N=n+ns+na,T=[],basis=[],art=new Array(N).fill(false),allowed=new Array(N).fill(true);
+  let si=n,ai=n+ns,bmax=1;
+  R.forEach(r=>{const row=new Array(N+1).fill(0);for(let j=0;j<n;j++)row[j]=r.a[j];row[N]=r.b;bmax=Math.max(bmax,r.b);
+    if(r.op==='<='){row[si]=1;basis.push(si++);}
+    else if(r.op==='>='){row[si++]=-1;row[ai]=1;art[ai]=true;basis.push(ai++);}
+    else{row[ai]=1;art[ai]=true;basis.push(ai++);}
+    T.push(row);});
+  const pivot=(r,c)=>{const pr=T[r],pv=pr[c];for(let j=0;j<=N;j++)pr[j]/=pv;for(let i=0;i<T.length;i++){if(i===r)continue;const f=T[i][c];if(f!==0){const row=T[i];for(let j=0;j<=N;j++)row[j]-=f*pr[j];}}basis[r]=c;};
+  const run=cost=>{
+    for(let it=0;it<5000;it++){
+      const inB=new Set(basis);let enter=-1;
+      for(let j=0;j<N;j++){if(!allowed[j]||inB.has(j))continue;let z=0;for(let i=0;i<T.length;i++)z+=cost[basis[i]]*T[i][j];if(z-cost[j]<-1e-8*(1+Math.abs(cost[j]))){enter=j;break;}}
+      if(enter<0)return'opt';
+      let leave=-1,best=Infinity;
+      for(let i=0;i<T.length;i++){const v=T[i][enter];if(v>1e-9){const q=T[i][N]/v;if(q<best-1e-12||(Math.abs(q-best)<=1e-12&&basis[i]<basis[leave])){best=q;leave=i;}}}
+      if(leave<0)return'unb';
+      pivot(leave,enter);
+    }
+    return'iter';
+  };
+  if(na>0){
+    const c1=art.map(a=>a?-1:0);run(c1);
+    let w=0;for(let i=0;i<T.length;i++)w+=c1[basis[i]]*T[i][N];
+    if(w<-1e-7*bmax)return{status:'inf'};
+    for(let i=T.length-1;i>=0;i--){if(!art[basis[i]])continue;let j=-1;for(let k=0;k<n+ns;k++)if(Math.abs(T[i][k])>1e-9){j=k;break;}if(j>=0)pivot(i,j);else{T.splice(i,1);basis.splice(i,1);}}
+    art.forEach((a,j)=>{if(a)allowed[j]=false;});
+  }
+  const c2=new Array(N).fill(0);for(let j=0;j<n;j++)c2[j]=c[j];
+  const st=run(c2);if(st!=='opt')return{status:st};
+  const x=new Array(n).fill(0);basis.forEach((b,i)=>{if(b<n)x[b]=T[i][N];});
+  return{status:'opt',x,z:x.reduce((s,v,j)=>s+v*c[j],0)};
+}
+function solve(m){
+  const n=m.vars.length,sg=m.sense==='max'?1:-1,c=m.obj.map(v=>v*sg);
+  const base=m.cons.map(k=>({a:k.a,op:k.op,b:k.b}));
+  m.vars.forEach((v,j)=>{if(v.type==='b'){const a=new Array(n).fill(0);a[j]=1;base.push({a,op:'<=',b:1});}});
+  const ints=[];m.vars.forEach((v,j)=>{if(v.type!=='c')ints.push(j);});
+  const intObj=ints.length===n&&c.every(v=>Math.abs(v-Math.round(v))<1e-9);
+  const bnd=z=>intObj?Math.floor(z+1e-6):z;
+  const feas=(x,rows)=>rows.every(k=>{const l=k.a.reduce((s,v,j)=>s+v*x[j],0),t=1e-6*(1+Math.abs(k.b)+k.a.reduce((s,v,j)=>s+Math.abs(v*x[j]),0));return k.op==='<='?l<=k.b+t:k.op==='>='?l>=k.b-t:Math.abs(l-k.b)<=t;});
+  let best=null,bz=-Infinity,nodes=0;const t0=Date.now();
+  const better=z=>!best||bnd(z)>bz+1e-7*Math.max(1,Math.abs(bz));
+  const open=[{ex:[],ub:Infinity}];
+  while(open.length&&nodes<20000&&Date.now()-t0<3000){
+    let bi=0;for(let k=1;k<open.length;k++)if(open[k].ub>open[bi].ub)bi=k;
+    const nd=open.splice(bi,1)[0];if(!better(nd.ub))continue;nodes++;
+    const r=lp(n,c,base.concat(nd.ex));if(r.status!=='opt'||!better(r.z))continue;
+    let fj=-1,fd=1e-5,fb=false;
+    for(const j of ints){const d=Math.abs(r.x[j]-Math.round(r.x[j]));if(d<=1e-5)continue;const isB=m.vars[j].type==='b';if((isB&&!fb)||(isB===fb&&d>fd)){fj=j;fd=d;fb=isB;}}
+    if(fj<0){const xr=r.x.map((v,j)=>m.vars[j].type!=='c'?Math.round(v):Math.max(0,v));
+      if(feas(xr,base.concat(nd.ex))){const z=xr.reduce((s,v,j)=>s+v*c[j],0);if(!best||z>bz){best=xr;bz=z;}}continue;}
+    const a=new Array(n).fill(0);a[fj]=1;const v=r.x[fj];
+    open.push({ex:nd.ex.concat([{a,op:'<=',b:Math.floor(v)}]),ub:r.z},{ex:nd.ex.concat([{a,op:'>=',b:Math.ceil(v)}]),ub:r.z});
+  }
+  if(!best)return{status:'inf'};
+  if(open.length&&open.some(o=>better(o.ub)))return{status:'limit'};
+  const x=best.map((v,j)=>{const w=Math.abs(v)<1e-7?0:v;return +w.toFixed(6);});
+  return{status:'opt',x,z:x.reduce((s,v,j)=>s+v*m.obj[j],0)};
+}
+/* ---------- model building + formatting ---------- */
+function Model(sense){
+  const m={sense,vars:[],obj:[],cons:[],alts:[],varX:[]};
+  m.v=(id,sym,sub,label,type,cf)=>{m.vars.push({id,sym,sub,label,type:type||'c'});m.obj.push(cf);};
+  m.c=(map,op,b,desc)=>{const a=m.vars.map(v=>map[v.id]||0);m.cons.push({a,op,b,desc});};
+  m.alt=map=>{m.alts.push(m.vars.map(v=>map[v.id]||0));};
+  return m;
+}
+const fmt=(v,d=4)=>{if(Math.abs(v)<1e-12)v=0;return(+v.toFixed(d)).toLocaleString('en-US',{maximumFractionDigits:d});};
+const vh=v=>`<i>${v.sym}</i><sub>${v.sub}</sub>`;
+const OPS={'<=':'≤','>=':'≥','=':'='};
+function lin(a,vars){let s='';a.forEach((c,j)=>{if(Math.abs(c)<1e-12)return;const ac=Math.abs(c),co=Math.abs(ac-1)<1e-12?'':fmt(ac);const t=co+vh(vars[j]);s+=s?(c<0?' − ':' + ')+t:(c<0?'−':'')+t;});return s||'0';}
+const conStr=(k,vars)=>`${lin(k.a,vars)} ${OPS[k.op]} ${fmt(k.b)}`;
+const objStr=(sense,a,vars)=>`${sense==='max'?'Maximize':'Minimize'} <i>Z</i> = ${lin(a,vars)}`;
+const tbl=(head,rows,cls='')=>`<div class="scroll"><table class="dt ${cls}"><thead><tr>${head.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map(c=>`<td>${typeof c==='number'?fmt(c):c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+const $=v=>'$'+fmt(v);
+const pct=v=>fmt(v*100)+'%';
+
+/* ---------- templates ---------- */
+const TPL=[];
+/* Ch 4.1 Diet */
+TPL.push({id:'diet',ch:4,title:'Diet (breakfast planning)',type:'lp',build(T,rnd){
+  const F=[['Bran cereal (cup)','cups of bran cereal',90,0,0,6,20,3,5,.18],['Dry cereal (cup)','cups of dry cereal',110,2,0,4,48,4,2,.22],['Oatmeal (cup)','cups of oatmeal',100,2,0,2,12,5,3,.10],['Oat bran (cup)','cups of oat bran',90,2,0,3,8,6,4,.12],['Egg','eggs',75,5,270,1,30,7,0,.10],['Bacon (slice)','slices of bacon',35,3,8,0,0,2,0,.09],['Orange','oranges',65,0,0,1,52,1,1,.40],['Milk-2% (cup)','cups of milk',100,4,12,0,250,9,0,.16],['Orange juice (cup)','cups of orange juice',120,0,0,0,3,1,0,.50],['Wheat toast (slice)','slices of wheat toast',65,1,0,1,26,3,3,.07]];
+  const RQ=[['calories','>=',420,'calorie requirement',2],['fat','<=',20,'fat limit',3],['cholesterol','<=',30,'cholesterol limit',4],['iron','>=',5,'iron requirement',5],['calcium','>=',400,'calcium requirement',6],['protein','>=',20,'protein requirement',7],['fiber','>=',12,'fiber requirement',8]];
+  const units={calories:'calories',fat:'g of fat',cholesterol:'mg of cholesterol',iron:'mg of iron',calcium:'mg of calcium',protein:'g of protein',fiber:'g of fiber'};
+  const cost=F.map(f=>rnd?Math.max(.03,T.vary(f[9],.3,.01)):f[9]);
+  const req=RQ.map(r=>!rnd?r[2]:({calories:T.step(380,460,10),fat:T.step(18,24,1),cholesterol:T.step(25,40,5),iron:T.step(4,6,1),calcium:T.step(350,450,25),protein:T.step(18,24,1),fiber:T.step(10,14,1)})[r[0]]);
+  const m=Model('min');F.forEach((f,i)=>m.v('x'+(i+1),'x',i+1,f[1],'c',cost[i]));
+  RQ.forEach((r,k)=>{const map={};F.forEach((f,i)=>map['x'+(i+1)]=f[r[4]]);m.c(map,r[1],req[k],r[3]);});
+  const cal={},pro={};F.forEach((f,i)=>{cal['x'+(i+1)]=f[2];pro['x'+(i+1)]=f[7];});m.alt(cal);m.alt(pro);
+  const need=RQ.map((r,k)=>`${r[1]==='>='?'at least':'no more than'} ${fmt(req[k])} ${units[r[0]]}`);
+  m.html=`<p>A dietitian is planning a breakfast menu. The breakfast must include ${need.filter((s,k)=>RQ[k][1]==='>=').join(', ')}, and it must have ${need.filter((s,k)=>RQ[k][1]==='<=').join(' and ')}. Nutrient contents and costs per serving:</p>`+
+    tbl(['Food','Cal','Fat (g)','Chol (mg)','Iron (mg)','Calcium (mg)','Protein (g)','Fiber (g)','Cost ($)'],F.map((f,i)=>[`${i+1}. ${f[0]}`,f[2],f[3],f[4],f[5],f[6],f[7],f[8],cost[i].toFixed(2)]))+
+    `<p>Determine the servings of each food that meet the requirements at minimum cost. Fractional servings are allowed.</p>`;
+  m.dom='<i>x<sub>j</sub></i> ≥ 0, for all <i>j</i>';return m;}});
+/* Ch 4.2 Investment */
+TPL.push({id:'invest',ch:4,title:'Investment portfolio',type:'lp',build(T,rnd){
+  const tot=rnd?T.step(50000,120000,10000):70000,rt=rnd?[T.step(.07,.095,.005),T.step(.04,.055,.005),T.step(.055,.07,.005),T.step(.11,.14,.005)]:[.085,.05,.065,.13];
+  const p1=rnd?T.pick([.15,.2,.25]):.2,p2=rnd?T.pick([.25,.3,.35]):.3,r=rnd?T.pick([1.1,1.2,1.5]):1.2;
+  const m=Model('max');const L=['dollars invested in municipal bonds','dollars invested in certificates of deposit','dollars invested in treasury bills','dollars invested in the growth stock fund'];
+  L.forEach((l,i)=>m.v('x'+(i+1),'x',i+1,l,'c',rt[i]));
+  m.c({x1:1},'<=',+(p1*tot).toFixed(2),'municipal bond limit');
+  m.c({x2:1,x1:-1,x3:-1,x4:-1},'<=',0,'CDs vs. the other three');
+  m.c({x2:1,x3:1},'>=',+(p2*tot).toFixed(2),'minimum in CDs and treasury bills');
+  m.c({x1:-r,x2:1,x3:1,x4:-r},'>=',0,`${r} to 1 ratio guideline`);
+  m.c({x1:1,x2:1,x3:1,x4:1},'=',tot,'total investment');
+  m.alt({x1:rt[0]*100,x2:rt[1]*100,x3:rt[2]*100,x4:rt[3]*100});
+  m.varX=['annual return earned by municipal bonds','percentage of the money in municipal bonds'];
+  m.html=`<p>An investor has ${$(tot)} to divide among four investments. Annual returns: municipal bonds ${pct(rt[0])}, certificates of deposit (CDs) ${pct(rt[1])}, treasury bills ${pct(rt[2])}, growth stock fund ${pct(rt[3])}. The investor's guidelines:</p><ul><li>No more than ${pct(p1)} of the total in municipal bonds.</li><li>The amount in CDs must not exceed the amount in the other three alternatives combined.</li><li>At least ${pct(p2)} of the total in treasury bills and CDs.</li><li>The amount in CDs and treasury bills must exceed the amount in municipal bonds and growth stock by a ratio of at least ${r} to 1.</li><li>All ${$(tot)} must be invested.</li></ul><p>How much should be invested in each alternative to maximize the total annual return?</p>`;
+  m.dom='<i>x</i><sub>1</sub>, <i>x</i><sub>2</sub>, <i>x</i><sub>3</sub>, <i>x</i><sub>4</sub> ≥ 0';return m;}});
+/* Ch 4.3 Marketing */
+TPL.push({id:'market',ch:4,title:'Marketing (advertising mix)',type:'lp',build(T,rnd){
+  const ex=rnd?[T.step(15000,25000,1000),T.step(8000,14000,1000),T.step(6000,10000,1000)]:[20000,12000,9000];
+  const co=rnd?[T.step(12000,18000,1000),T.step(4000,8000,500),T.step(3000,5000,500)]:[15000,6000,4000];
+  const mx=rnd?[T.int(3,6),T.int(8,12),T.int(5,9)]:[4,10,7],bud=rnd?T.step(80000,120000,5000):100000,tot=rnd?T.int(12,18):15;
+  const m=Model('max');const L=['number of television commercials','number of radio commercials','number of newspaper ads'];
+  L.forEach((l,i)=>m.v('x'+(i+1),'x',i+1,l,'c',ex[i]));
+  m.c({x1:co[0],x2:co[1],x3:co[2]},'<=',bud,'advertising budget');
+  m.c({x1:1},'<=',mx[0],'television time limit');m.c({x2:1},'<=',mx[1],'radio time limit');m.c({x3:1},'<=',mx[2],'newspaper space limit');
+  m.c({x1:1,x2:1,x3:1},'<=',tot,'total ads the staff can prepare');
+  m.alt({x1:co[0],x2:co[1],x3:co[2]});
+  m.varX=['cost of one television commercial','total audience exposure','minutes of radio time purchased'];
+  m.html=`<p>A retail chain is planning an advertising campaign. Exposure and cost per ad:</p>`+tbl(['Medium','Exposure (people/ad)','Cost per ad','Maximum available'],[['Television',ex[0],$(co[0]),mx[0]],['Radio',ex[1],$(co[1]),mx[1]],['Newspaper',ex[2],$(co[2]),mx[2]]])+
+    `<p>The budget is ${$(bud)}. The staff can prepare no more than ${tot} commercials and ads in total. How many ads of each type should the chain buy to maximize total exposure? Treat it as a linear program (fractional values allowed).</p>`;
+  m.dom='<i>x</i><sub>1</sub>, <i>x</i><sub>2</sub>, <i>x</i><sub>3</sub> ≥ 0';return m;}});
+/* Ch 4.4 Transportation */
+TPL.push({id:'transport',ch:4,title:'Transportation (TV sets)',type:'lp',build(T,rnd){
+  const W=['Cincinnati','Atlanta','Pittsburgh'],S=['New York','Dallas','Detroit'],ws=['1','2','3'],ss=['A','B','C'];
+  let sup=[300,200,200],dem=[150,250,200],C=[[16,18,11],[14,12,13],[13,15,17]];
+  if(rnd){do{sup=[0,0,0].map(()=>T.step(150,350,50));dem=[0,0,0].map(()=>T.step(100,300,50));}while(dem.reduce((a,b)=>a+b)>sup.reduce((a,b)=>a+b));C=C.map(r=>r.map(()=>T.int(9,20)));}
+  const m=Model('min');W.forEach((w,i)=>S.forEach((s,j)=>m.v('x'+ws[i]+ss[j],'x',ws[i]+ss[j],`TV sets shipped from ${w} to ${s}`,'c',C[i][j])));
+  W.forEach((w,i)=>{const mp={};ss.forEach(s=>mp['x'+ws[i]+s]=1);m.c(mp,'<=',sup[i],`supply at ${w}`);});
+  S.forEach((s,j)=>{const mp={};ws.forEach(w=>mp['x'+w+ss[j]]=1);m.c(mp,'=',dem[j],`demand at ${s}`);});
+  m.varX=['cost to ship one TV set from Cincinnati to New York'];
+  m.html=`<p>A manufacturer ships television sets from three warehouses to three retail stores. Shipping cost per set ($):</p>`+tbl(['Warehouse \\ Store','A. '+S[0],'B. '+S[1],'C. '+S[2],'Supply'],W.map((w,i)=>[`${i+1}. ${w}`,...C[i],sup[i]]).concat([['Demand',...dem,'']]))+
+    `<p>Each store's demand must be met exactly, and no warehouse can ship more than its supply. Let <i>x<sub>ij</sub></i> be the sets shipped from warehouse <i>i</i> to store <i>j</i>. Find the shipping plan with minimum total cost.</p>`;
+  m.dom='all <i>x<sub>ij</sub></i> ≥ 0';return m;}});
+/* Ch 4.5 Blend */
+TPL.push({id:'blend',ch:4,title:'Blend (motor oil)',type:'lp',build(T,rnd){
+  const av=rnd?[T.vary(4500,.15,100),T.vary(2700,.15,100),T.vary(3500,.15,100)]:[4500,2700,3500],cost=rnd?[T.int(10,14),T.int(8,12),T.int(12,16)]:[12,10,14];
+  const pr=rnd?[T.int(21,25),T.int(18,21),T.int(16,19)]:[23,20,18],mn=rnd?T.step(2000,3000,250):3000;
+  const sp=rnd?{s1:T.pick([.45,.5,.55]),s2:T.pick([.25,.3,.35]),p1:T.pick([.35,.4,.45]),p3:T.pick([.2,.25,.3]),e1:T.pick([.55,.6]),e2:T.pick([.1,.15])}:{s1:.5,s2:.3,p1:.4,p3:.25,e1:.6,e2:.1};
+  const G=[['s','super'],['p','premium'],['e','extra']],m=Model('max');
+  G.forEach((g,j)=>[1,2,3].forEach(i=>m.v(`x${i}${g[0]}`,'x',`${i}${g[0]}`,`barrels of component ${i} blended into ${g[1]} oil per day`,'c',pr[j]-cost[i-1])));
+  [1,2,3].forEach(i=>{const mp={};G.forEach(g=>mp[`x${i}${g[0]}`]=1);m.c(mp,'<=',av[i-1],`availability of component ${i}`);});
+  const spec=(g,k,p,op,name)=>{const mp={};[1,2,3].forEach(i=>mp[`x${i}${g}`]=i===k?1-p:-p);m.c(mp,op,0,name);};
+  spec('s',1,sp.s1,'>=',`super: at least ${pct(sp.s1)} component 1`);spec('s',2,sp.s2,'<=',`super: at most ${pct(sp.s2)} component 2`);
+  spec('p',1,sp.p1,'>=',`premium: at least ${pct(sp.p1)} component 1`);spec('p',3,sp.p3,'<=',`premium: at most ${pct(sp.p3)} component 3`);
+  spec('e',1,sp.e1,'>=',`extra: at least ${pct(sp.e1)} component 1`);spec('e',2,sp.e2,'>=',`extra: at least ${pct(sp.e2)} component 2`);
+  G.forEach(g=>{const mp={};[1,2,3].forEach(i=>mp[`x${i}${g[0]}`]=1);m.c(mp,'>=',mn,`minimum production of ${g[1]}`);});
+  const a1={},a2={};G.forEach((g,j)=>[1,2,3].forEach(i=>{a1[`x${i}${g[0]}`]=pr[j];a2[`x${i}${g[0]}`]=cost[i-1];}));m.alt(a1);m.alt(a2);
+  m.html=`<p>A petroleum company blends three components into three grades of motor oil. Component data:</p>`+tbl(['Component','Max barrels available/day','Cost/barrel'],[1,2,3].map(i=>[i,av[i-1],$(cost[i-1])]))+
+    tbl(['Grade','Component specifications','Selling price ($/bbl)'],[['Super',`At least ${pct(sp.s1)} of 1; not more than ${pct(sp.s2)} of 2`,$(pr[0])],['Premium',`At least ${pct(sp.p1)} of 1; not more than ${pct(sp.p3)} of 3`,$(pr[1])],['Extra',`At least ${pct(sp.e1)} of 1; at least ${pct(sp.e2)} of 2`,$(pr[2])]])+
+    `<p>The company must produce at least ${fmt(mn)} barrels of each grade per day. Let <i>x<sub>ij</sub></i> be the barrels of component <i>i</i> used in grade <i>j</i> (<i>j</i> = s, p, e). Find the blend that maximizes daily profit. Write each specification in standard form (variables on the left, a constant on the right).</p>`;
+  m.dom='all <i>x<sub>ij</sub></i> ≥ 0';return m;}});
+/* Ch 4.6 Multiperiod */
+TPL.push({id:'multi',ch:4,title:'Multiperiod production scheduling',type:'lp',build(T,rnd){
+  const d=rnd?[0,0,0,0,0,0].map(()=>T.step(100,260,10)):[105,170,230,180,150,250];
+  const cap=rnd?T.step(140,180,10):160,ot=rnd?T.step(40,60,10):50,cr=rnd?T.step(170,210,10):190,co=rnd?T.step(240,290,10):260,h=rnd?T.int(5,15):10;
+  const m=Model('min');for(let j=1;j<=6;j++)m.v('r'+j,'r',j,`computers assembled in regular time in week ${j}`,'c',cr);
+  for(let j=1;j<=6;j++)m.v('o'+j,'o',j,`computers assembled in overtime in week ${j}`,'c',co);
+  for(let j=1;j<=5;j++)m.v('i'+j,'i',j,`computers carried in inventory from week ${j} to week ${j+1}`,'c',h);
+  for(let j=1;j<=6;j++)m.c({['r'+j]:1},'<=',cap,`regular capacity, week ${j}`);
+  for(let j=1;j<=6;j++)m.c({['o'+j]:1},'<=',ot,`overtime capacity, week ${j}`);
+  for(let j=1;j<=6;j++){const mp={['r'+j]:1,['o'+j]:1};if(j>1)mp['i'+(j-1)]=1;if(j<6)mp['i'+j]=-1;m.c(mp,'=',d[j-1],`demand balance, week ${j}`);}
+  const a={};for(let j=1;j<=6;j++){a['r'+j]=cr;a['o'+j]=co;}m.alt(a);
+  m.html=`<p>A computer company assembles computers to fill orders over the next 6 weeks. Regular-time capacity is ${cap} computers per week, and overtime adds up to ${ot} more per week. Assembly costs ${$(cr)} per computer in regular time and ${$(co)} in overtime. Computers held over to the next week cost ${$(h)} each per week. All orders must be filled on time and no inventory is needed after week 6.</p>`+
+    tbl(['Week','1','2','3','4','5','6'],[['Orders',...d]])+`<p>Variables: <i>r<sub>j</sub></i> = regular production, <i>o<sub>j</sub></i> = overtime production in week <i>j</i> (<i>j</i> = 1…6), <i>i<sub>j</sub></i> = inventory carried from week <i>j</i> to week <i>j</i>+1 (<i>j</i> = 1…5). Find the minimum-cost schedule.</p>`;
+  m.dom='<i>r<sub>j</sub></i>, <i>o<sub>j</sub></i>, <i>i<sub>j</sub></i> ≥ 0';return m;}});
+/* Ch 5.1 Machine shop */
+TPL.push({id:'machine',ch:5,title:'Machine shop (presses and lathes)',type:'total',build(T,rnd){
+  const p=rnd?[T.step(80,150,10),T.step(100,200,10)]:[100,150],c=rnd?[T.step(6000,10000,500),T.step(3000,6000,500)]:[8000,4000],s=rnd?[T.step(10,20,5),T.step(20,40,5)]:[15,30];
+  const bud=rnd?T.step(30000,50000,2000):40000,fl=rnd?T.step(150,260,10):200;
+  const m=Model('max');m.v('x1','x',1,'number of presses purchased','i',p[0]);m.v('x2','x',2,'number of lathes purchased','i',p[1]);
+  m.c({x1:c[0],x2:c[1]},'<=',bud,'purchase budget');m.c({x1:s[0],x2:s[1]},'<=',fl,'floor space');
+  m.alt({x1:c[0],x2:c[1]});m.varX=['daily profit from presses','floor space used by presses (ft²)','dollars spent on presses'];
+  m.html=`<p>A machine shop is buying new presses and lathes. Each press earns ${$(p[0])} per day and each lathe ${$(p[1])} per day. The shop has a budget of ${$(bud)} and ${fmt(fl)} ft² of floor space.</p>`+tbl(['Machine','Floor space (ft²)','Purchase price'],[['Press',s[0],$(c[0])],['Lathe',s[1],$(c[1])]])+`<p>How many machines of each type should be purchased to maximize daily profit?</p>`;
+  m.dom='<i>x</i><sub>1</sub>, <i>x</i><sub>2</sub> ≥ 0 and integer';return m;}});
+/* Ch 5.2 Recreation */
+TPL.push({id:'recreation',ch:5,title:'Recreation facilities selection',type:'01',build(T,rnd){
+  const N=['swimming pool','tennis center','athletic field','gymnasium'];
+  const u=rnd?[T.step(250,350,10),T.step(70,120,10),T.step(320,450,10),T.step(120,200,10)]:[300,90,400,150];
+  const c=rnd?[T.step(30000,40000,1000),T.step(8000,14000,1000),T.step(20000,30000,1000),T.step(70000,95000,1000)]:[35000,10000,25000,90000];
+  const a=rnd?[T.int(3,5),T.int(1,3),T.int(5,8),T.int(2,4)]:[4,2,7,3],bud=rnd?T.step(100000,140000,5000):120000,ac=rnd?T.int(10,14):12;
+  const m=Model('max');N.forEach((n,i)=>m.v('x'+(i+1),'x',i+1,`1 if a ${n} is built, 0 if not`,'b',u[i]));
+  m.c({x1:c[0],x2:c[1],x3:c[2],x4:c[3]},'<=',bud,'budget');m.c({x1:a[0],x2:a[1],x3:a[2],x4:a[3]},'<=',ac,'land (acres)');
+  m.c({x1:1,x2:1},'<=',1,'pool or tennis center, not both');
+  m.alt({x1:c[0],x2:c[1],x3:c[2],x4:c[3]});m.varX=['number of people using the swimming pool per day'];
+  m.html=`<p>A town council is choosing recreation facilities to maximize expected daily usage by residents. The budget is ${$(bud)} and ${ac} acres of land are available. The council will build either a swimming pool or a tennis center, not both.</p>`+tbl(['Facility','Expected usage (people/day)','Cost','Land (acres)'],N.map((n,i)=>[n[0].toUpperCase()+n.slice(1),u[i],$(c[i]),a[i]]))+`<p>Which facilities should be built?</p>`;
+  m.dom='<i>x</i><sub>1</sub>, <i>x</i><sub>2</sub>, <i>x</i><sub>3</sub>, <i>x</i><sub>4</sub> = 0 or 1';return m;}});
+/* Ch 5.3 Mixed investment */
+TPL.push({id:'mixed',ch:5,title:'Real estate investment',type:'mixed',build(T,rnd){
+  const cc=rnd?T.step(40000,60000,5000):50000,cp=rnd?T.step(7000,11000,500):9000,lc=rnd?T.step(10000,15000,1000):12000,lpf=rnd?T.step(1200,2000,100):1500;
+  const bc=rnd?T.step(6000,10000,1000):8000,bp=rnd?T.step(700,1300,100):1000,mc=rnd?T.int(3,6):4,ml=rnd?T.step(10,20,1):15,mb=rnd?T.step(15,25,1):20,bud=rnd?T.step(200000,300000,10000):250000;
+  const m=Model('max');m.v('x1','x',1,'number of condominiums purchased','i',cp);m.v('x2','x',2,'acres of land purchased','c',lpf);m.v('x3','x',3,'number of municipal bonds purchased','i',bp);
+  m.c({x1:cc,x2:lc,x3:bc},'<=',bud,'money available');m.c({x1:1},'<=',mc,'condominiums available');m.c({x2:1},'<=',ml,'acres available');m.c({x3:1},'<=',mb,'bonds available');
+  m.alt({x1:cc,x2:lc,x3:bc});m.varX=['dollars invested in land','profit from one condominium'];
+  m.html=`<p>An investor has ${$(bud)} for investments that will give the greatest profit after one year.</p>`+tbl(['Investment','Cost','Profit after one year','Available'],[['Condominium',$(cc)+'/unit',$(cp),mc+' units'],['Land',$(lc)+'/acre',$(lpf)+'/acre',ml+' acres'],['Municipal bond',$(bc)+'/bond',$(bp),mb+' bonds']])+`<p>Condominiums and bonds must be bought in whole units; land can be bought in fractional acres. How many condominiums and bonds, and how many acres of land, should be purchased to maximize profit?</p>`;
+  m.dom='<i>x</i><sub>2</sub> ≥ 0; <i>x</i><sub>1</sub>, <i>x</i><sub>3</sub> ≥ 0 and integer';return m;}});
+/* Ch 5.4 Capital budgeting */
+TPL.push({id:'capital',ch:5,title:'Capital budgeting (bookstore)',type:'01',build(T,rnd){
+  const P=['Web site','Warehouse','Clothing department','Computer department','ATMs'];
+  let npv=[120,85,105,140,75],c=[[55,40,25],[45,35,20],[60,25,0],[50,35,30],[30,30,0]],f=[150,110,60];
+  if(rnd){npv=npv.map(v=>T.vary(v,.2,5));c=c.map(r=>r.map(v=>v?T.vary(v,.2,5):0));f=[T.vary(150,.1,5),T.vary(110,.1,5),T.vary(60,.15,5)];}
+  const m=Model('max');P.forEach((p,i)=>m.v('x'+(i+1),'x',i+1,`1 if the ${p.toLowerCase()} project is selected, 0 if not`,'b',npv[i]));
+  [0,1,2].forEach(y=>{const mp={};P.forEach((p,i)=>{if(c[i][y])mp['x'+(i+1)]=c[i][y];});m.c(mp,'<=',f[y],`funds available in year ${y+1}`);});
+  m.c({x3:1,x4:1},'<=',1,'clothing or computer department, not both');
+  const a={};P.forEach((p,i)=>a['x'+(i+1)]=c[i][0]);m.alt(a);
+  m.html=`<p>A university bookstore is considering five expansion projects. There is not enough space for both a computer department and a clothing department. Costs and available funds are in $1,000s.</p>`+tbl(['Project','NPV return','Cost year 1','Cost year 2','Cost year 3'],P.map((p,i)=>[`${i+1}. ${p}`,npv[i],...c[i].map(v=>v||'–')]).concat([['Available funds','',...f]]))+`<p>Which projects should be selected to maximize total NPV?</p>`;
+  m.dom='<i>x<sub>i</sub></i> = 0 or 1';return m;}});
+/* Ch 5.5 Fixed charge farms */
+TPL.push({id:'farms',ch:5,title:'Fixed charge and facility location (farms)',type:'mixed',build(T,rnd){
+  let fc=[405,390,450,368,520,465],hv=[11.2,10.5,12.8,9.3,10.8,9.6],pl=[12,10,14],C=[[18,15,12],[13,10,17],[16,14,18],[19,15,16],[17,19,12],[14,16,12]];
+  if(rnd){fc=fc.map(v=>T.vary(v,.1,1));hv=hv.map(v=>T.vary(v,.1,.1));pl=[T.int(10,15),T.int(8,13),T.int(11,16)];C=C.map(r=>r.map(v=>Math.max(8,v+T.int(-2,2))));}
+  const P=['A','B','C'],m=Model('min');
+  for(let i=1;i<=6;i++)P.forEach((p,j)=>m.v(`x${i}${p}`,'x',`${i}${p}`,`potatoes (1,000 tons) shipped from farm ${i} to plant ${p}`,'c',C[i-1][j]));
+  for(let i=1;i<=6;i++)m.v('y'+i,'y',i,`1 if farm ${i} is purchased, 0 if not`,'b',fc[i-1]);
+  for(let i=1;i<=6;i++){const mp={['y'+i]:-hv[i-1]};P.forEach(p=>mp[`x${i}${p}`]=1);m.c(mp,'<=',0,`harvest of farm ${i} (only if purchased)`);}
+  P.forEach((p,j)=>{const mp={};for(let i=1;i<=6;i++)mp[`x${i}${p}`]=1;m.c(mp,'=',pl[j],`capacity of plant ${p}`);});
+  const a={};for(let i=1;i<=6;i++)P.forEach((p,j)=>a[`x${i}${p}`]=C[i-1][j]);m.alt(a);
+  m.html=`<p>A potato-processing company wants to decide which of six farms to buy. The plants must receive exactly their processing capacity. Choose the farms that meet plant capacity at minimum total cost (annual fixed cost of farms purchased plus shipping cost).</p><div class="pair">`+
+    tbl(['Plant','Capacity (1,000 tons)'],P.map((p,j)=>[p,pl[j]]))+tbl(['Farm','Annual fixed cost ($1,000)','Harvest (1,000 tons)'],fc.map((v,i)=>[i+1,v,hv[i]]))+tbl(['Farm','Ship to A','Ship to B','Ship to C'],C.map((r,i)=>[i+1,...r]))+
+    `</div><p>Shipping costs are in $ per ton (that is, $1,000 per 1,000 tons). Let <i>y<sub>i</sub></i> = 1 if farm <i>i</i> is purchased and <i>x<sub>ij</sub></i> = 1,000 tons shipped from farm <i>i</i> to plant <i>j</i>. Express total cost in $1,000s.</p>`;
+  m.dom='<i>x<sub>ij</sub></i> ≥ 0; <i>y<sub>i</sub></i> = 0 or 1';return m;}});
+/* Ch 5.6 Set covering */
+TPL.push({id:'cover',ch:5,title:'Set covering (APS hubs)',type:'01',fixed:true,build(T,rnd){
+  const C=['Atlanta','Boston','Charlotte','Cincinnati','Detroit','Indianapolis','Milwaukee','Nashville','New York','Pittsburgh','Richmond','St. Louis'];
+  const W=[[1,3,8],[2,9],[1,3,11],[4,5,6,8,10],[4,5,6,7,10],[4,5,6,7,8,12],[5,6,7],[1,4,6,8,12],[2,9,11],[4,5,10,11],[3,9,10,11],[6,8,12]];
+  const m=Model('min');C.forEach((c,i)=>m.v('x'+(i+1),'x',i+1,`1 if ${c} is selected as a hub, 0 if not`,'b',1));
+  C.forEach((c,i)=>{const mp={};W[i].forEach(k=>mp['x'+k]=1);m.c(mp,'>=',1,`coverage of ${c}`);});
+  const a={};C.forEach((c,i)=>a['x'+(i+1)]=W[i].length);m.alt(a);
+  m.html=`<p>APS, an air parcel service, wants to build the minimum number of new hubs among twelve cities so that every city is within 300 miles of a hub.</p>`+tbl(['City','Cities within 300 miles'],C.map((c,i)=>[`${i+1}. ${c}`,W[i].map(k=>C[k-1]).join(', ')]))+`<p>Let <i>x<sub>i</sub></i> = 1 if city <i>i</i> is chosen as a hub. Which cities should be hubs?</p>`;
+  m.dom='<i>x<sub>i</sub></i> = 0 or 1';return m;}});
+/* Ch 5.7 Salespeople */
+TPL.push({id:'sales',ch:5,title:'Salespeople transfer',type:'total',build(T,rnd){
+  const e=rnd?[T.step(8000,12000,500),T.step(6000,9000,500)]:[10000,7500],s=rnd?[T.step(70000,100000,5000),T.step(50000,75000,5000)]:[85000,60000];
+  const n=rnd?T.int(8,14):10,b=rnd?T.step(60000,90000,1000):72000;
+  const m=Model('max');m.v('x1','x',1,'salespeople transferred to region 1','i',s[0]);m.v('x2','x',2,'salespeople transferred to region 2','i',s[1]);
+  m.c({x1:1,x2:1},'<=',n,'salespeople available');m.c({x1:e[0],x2:e[1]},'<=',b,'expense budget');
+  m.alt({x1:e[0],x2:e[1]});m.varX=['annual sales generated in region 1 ($)','annual expense of region 1 ($)','number of salespeople who stay'];
+  m.html=`<p>A textbook company is opening two new sales regions and will transfer some of its ${n} salespeople into them.</p>`+tbl(['Region','Annual expense per salesperson','Annual sales per salesperson'],[['Region 1',$(e[0]),$(s[0])],['Region 2',$(e[1]),$(s[1])]])+`<p>The total annual expense budget is ${$(b)}. How many salespeople should be transferred into each region to maximize increased sales?</p>`;
+  m.dom='<i>x</i><sub>1</sub>, <i>x</i><sub>2</sub> ≥ 0 and integer';return m;}});
+
+/* Winston Ch 9.1 Stockco capital budgeting with logical conditions */
+TPL.push({id:'stockco',ch:9,title:'Stockco investments (logical constraints)',type:'01',build(T,rnd){
+  let npv=[16,22,12,8],cash=[5,7,4,3],bud=14;
+  if(rnd){npv=npv.map(v=>T.vary(v,.25,1));cash=cash.map(v=>T.vary(v,.25,1));bud=Math.max(T.int(12,17),Math.max(...cash)+1);}
+  const L=[['two','At most two investments can be made.'],['dep','If investment 2 is made, investment 1 must also be made.'],['ex','If investment 2 is made, investment 4 cannot be made.']];
+  const use=rnd?T.shuffle(L).slice(0,T.int(2,3)):L;
+  const m=Model('max');[1,2,3,4].forEach(i=>m.v('x'+i,'x',i,`1 if investment ${i} is made, 0 if not`,'b',npv[i-1]));
+  m.c({x1:cash[0],x2:cash[1],x3:cash[2],x4:cash[3]},'<=',bud,'cash available');
+  use.forEach(u=>{if(u[0]==='two')m.c({x1:1,x2:1,x3:1,x4:1},'<=',2,'at most two investments');
+    if(u[0]==='dep')m.c({x2:1,x1:-1},'<=',0,'investment 2 requires investment 1');
+    if(u[0]==='ex')m.c({x2:1,x4:1},'<=',1,'investment 2 excludes investment 4');});
+  m.alt({x1:cash[0],x2:cash[1],x3:cash[2],x4:cash[3]});m.varX=['cash invested in investment 1 ($1,000s)'];
+  m.html=`<p>Stockco is considering four investments. Each investment must be made in full or not at all. The company has ${$(bud*1000)} available.</p>`+tbl(['Investment','NPV ($1,000s)','Cash outflow ($1,000s)'],[1,2,3,4].map(i=>[i,npv[i-1],cash[i-1]]))+`<p>Conditions:</p><ul>${use.map(u=>`<li>${u[1]}</li>`).join('')}</ul><p>Which investments maximize total NPV? Work in $1,000s.</p>`;
+  m.dom='<i>x<sub>j</sub></i> = 0 or 1';return m;}});
+/* Winston Ch 9.3 Telfa (branch and bound) */
+TPL.push({id:'telfa',ch:9,title:'Telfa tables and chairs',type:'total',build(T,rnd){
+  const p=rnd?[T.int(6,10),T.int(4,7)]:[8,5],w=rnd?[T.int(7,10),T.int(4,6)]:[9,5],lab=rnd?T.int(5,8):6,wood=rnd?T.int(38,52):45;
+  const m=Model('max');m.v('x1','x',1,'number of tables made','i',p[0]);m.v('x2','x',2,'number of chairs made','i',p[1]);
+  m.c({x1:1,x2:1},'<=',lab,'labor hours');m.c({x1:w[0],x2:w[1]},'<=',wood,'wood (board feet)');
+  m.alt({x1:w[0],x2:w[1]});m.varX=['board feet of wood used for tables','profit per table ($)'];
+  m.html=`<p>Telfa Corporation makes tables and chairs. A table needs 1 hour of labor and ${w[0]} board feet of wood; a chair needs 1 hour of labor and ${w[1]} board feet. ${lab} hours of labor and ${wood} board feet of wood are available. Each table earns ${$(p[0])} profit and each chair ${$(p[1])}. Only whole tables and chairs can be sold.</p><p>How many tables and chairs maximize profit? (Winston uses this problem to illustrate branch and bound.)</p>`;
+  m.dom='<i>x</i><sub>1</sub>, <i>x</i><sub>2</sub> ≥ 0 and integer';return m;}});
+/* Winston Ch 9.2 Gandhi Cloth fixed charge */
+TPL.push({id:'gandhi',ch:9,title:'Gandhi Cloth (fixed charge)',type:'mixed',build(T,rnd){
+  let lab=[3,2,6],cl=[4,3,4],pr=[12,8,15],vc=[6,4,8],rent=[200,150,100],H=150,C=160;
+  if(rnd){lab=[T.int(2,4),T.int(1,3),T.int(4,7)];cl=[T.int(3,5),T.int(2,4),T.int(3,5)];vc=[T.int(5,7),T.int(3,5),T.int(7,9)];pr=vc.map(v=>v+T.int(3,8));rent=[T.step(150,250,10),T.step(100,200,10),T.step(80,150,10)];H=T.step(120,180,10);C=T.step(130,190,10);}
+  const M=[0,1,2].map(i=>Math.floor(Math.min(H/lab[i],C/cl[i]))),N=['shirts','shorts','pants'];
+  const m=Model('max');N.forEach((n,i)=>m.v('x'+(i+1),'x',i+1,`number of ${n} produced per week`,'i',pr[i]-vc[i]));
+  N.forEach((n,i)=>m.v('y'+(i+1),'y',i+1,`1 if ${n} machinery is rented, 0 if not`,'b',-rent[i]));
+  m.c({x1:lab[0],x2:lab[1],x3:lab[2]},'<=',H,'labor hours');m.c({x1:cl[0],x2:cl[1],x3:cl[2]},'<=',C,'cloth (sq yd)');
+  N.forEach((n,i)=>m.c({['x'+(i+1)]:1,['y'+(i+1)]:-M[i]},'<=',0,`${n} only if machinery is rented (M = ${M[i]})`));
+  m.alt({x1:pr[0],x2:pr[1],x3:pr[2],y1:-rent[0],y2:-rent[1],y3:-rent[2]});m.alt({x1:pr[0]-vc[0],x2:pr[1]-vc[1],x3:pr[2]-vc[2]});
+  m.html=`<p>Gandhi Cloth Company can make shirts, shorts and pants. Each product needs its own machinery, which must be rented by the week. Each week ${H} hours of labor and ${C} square yards of cloth are available.</p>`+tbl(['Product','Labor (hours)','Cloth (sq yd)','Price','Variable cost','Weekly machinery rent'],N.map((n,i)=>[n[0].toUpperCase()+n.slice(1),lab[i],cl[i],$(pr[i]),$(vc[i]),$(rent[i])]))+`<p>Find the weekly production plan that maximizes profit (revenue minus variable cost minus rent). For each product's Big-M, use the largest quantity the labor and cloth limits allow, rounded down.</p>`;
+  m.dom='<i>x<sub>i</sub></i> ≥ 0 and integer; <i>y<sub>i</sub></i> = 0 or 1';return m;}});
+/* Winston Ch 9.2 Kilroy County set covering */
+TPL.push({id:'kilroy',ch:9,title:'Kilroy County fire stations',type:'01',build(T,rnd){
+  let D=[[0,10,20,30,30,20],[10,0,25,35,20,10],[20,25,0,15,30,20],[30,35,15,0,15,25],[30,20,30,15,0,14],[20,10,20,25,14,0]],lim=15;
+  if(rnd){D=D.map(r=>r.slice());for(let i=0;i<6;i++)for(let j=i+1;j<6;j++){D[i][j]=D[j][i]=T.int(8,35);}lim=T.pick([15,15,18,20]);}
+  const m=Model('min');for(let i=1;i<=6;i++)m.v('x'+i,'x',i,`1 if a fire station is built in city ${i}, 0 if not`,'b',1);
+  for(let i=0;i<6;i++){const mp={};for(let j=0;j<6;j++)if(D[i][j]<=lim)mp['x'+(j+1)]=1;m.c(mp,'>=',1,`coverage of city ${i+1}`);}
+  m.alt({x1:1,x2:2,x3:3,x4:4,x5:5,x6:6});
+  m.html=`<p>Kilroy County has six cities. The county must decide where to build fire stations so that every city is within ${lim} minutes' driving time of at least one station, using as few stations as possible. Driving times (minutes):</p>`+tbl(['From \\ To','City 1','City 2','City 3','City 4','City 5','City 6'],D.map((r,i)=>[`City ${i+1}`,...r]))+`<p>Let <i>x<sub>i</sub></i> = 1 if a station is built in city <i>i</i>. Where should the stations be built?</p>`;
+  m.dom='<i>x<sub>i</sub></i> = 0 or 1';return m;}});
+/* Winston Ch 9.2 Dorian Auto either-or */
+TPL.push({id:'dorian',ch:9,title:'Dorian Auto (either-or constraints)',type:'mixed',relax:true,build(T,rnd){
+  let st=[1.5,3,5],lb=[30,25,40],pf=[2,3,4],S=6000,L=60000,mn=1000;
+  if(rnd){st=[T.step(1,2,.5),T.step(2.5,3.5,.5),T.step(4,6,.5)];lb=[T.step(25,35,5),T.step(20,30,5),T.step(35,45,5)];pf=[T.int(2,3),T.int(3,4),T.int(4,6)];S=T.step(5000,8000,500);L=T.step(50000,80000,5000);mn=T.pick([500,800,1000]);}
+  const M=[0,1,2].map(i=>Math.floor(Math.min(S/st[i],L/lb[i]))),N=['compact','midsize','large'];
+  const m=Model('max');N.forEach((n,i)=>m.v('x'+(i+1),'x',i+1,`number of ${n} cars produced`,'i',pf[i]));
+  N.forEach((n,i)=>m.v('y'+(i+1),'y',i+1,`1 if ${n} cars are produced, 0 if not`,'b',0));
+  m.c({x1:st[0],x2:st[1],x3:st[2]},'<=',S,'steel (tons)');m.c({x1:lb[0],x2:lb[1],x3:lb[2]},'<=',L,'labor hours');
+  N.forEach((n,i)=>{m.c({['x'+(i+1)]:1,['y'+(i+1)]:-M[i]},'<=',0,`${n}: upper limit when produced (M = ${M[i]})`);m.c({['x'+(i+1)]:1,['y'+(i+1)]:-mn},'>=',0,`${n}: at least ${fmt(mn)} if produced`);});
+  m.alt({x1:st[0],x2:st[1],x3:st[2]});
+  m.html=`<p>Dorian Auto is considering making compact, midsize and large cars. ${fmt(S)} tons of steel and ${fmt(L)} hours of labor are available.</p>`+tbl(['Car','Steel (tons)','Labor (hours)','Profit ($1,000s)'],N.map((n,i)=>[n[0].toUpperCase()+n.slice(1),st[i],lb[i],pf[i]]))+`<p>For production of a car type to be economically feasible, at least ${fmt(mn)} cars of that type must be produced: each <i>x<sub>i</sub></i> is either 0 or at least ${fmt(mn)}. Use binary <i>y<sub>i</sub></i> with Big-M equal to the most cars of that type the steel and labor limits allow, rounded down. Maximize profit in $1,000s.</p>`;
+  m.dom='<i>x<sub>i</sub></i> ≥ 0 and integer; <i>y<sub>i</sub></i> = 0 or 1';return m;}});
+
+/* ---------- question generators ---------- */
+const TYPES=[['lp','Linear programming model (all variables continuous)'],['total','Total integer model'],['01','0-1 integer model'],['mixed','Mixed integer model']];
+function mc(prompt,correct,wrong,T){return{prompt,opts:T.shuffle([{h:correct,ok:true},...wrong.slice(0,3).map(h=>({h,ok:false}))])};}
+function objQ(m,T){
+  const key=a=>objStr(m.sense,a,m.vars),cor=key(m.obj),seen=new Set([cor]),out=[];
+  const g=[()=>objStr(m.sense==='max'?'min':'max',m.obj,m.vars),
+    ()=>{const nz=[];m.obj.forEach((v,i)=>m.obj.forEach((w,j)=>{if(i<j&&v!==w)nz.push([i,j]);}));if(!nz.length)return null;const[p,q]=T.pick(nz),a=m.obj.slice();[a[p],a[q]]=[a[q],a[p]];return key(a);},
+    ...m.alts.map(a=>()=>key(a)),
+    ()=>{const a=m.obj.slice(),j=T.int(0,a.length-1);a[j]=+(a[j]*T.pick([2,10,.5])).toFixed(4);return key(a);}];
+  const order=T.shuffle(g.map((x,i)=>i));
+  for(let t=0;out.length<3&&t<40;t++){const s=g[t<order.length?order[t]:T.int(0,g.length-1)]();if(s&&!seen.has(s)){seen.add(s);out.push(s);}}
+  return mc('Which objective function is correct?',cor,out,T);
+}
+function conQ(m,ci,T){
+  const k=m.cons[ci],key=x=>conStr(x,m.vars),cor=key(k),seen=new Set([cor]),out=[];
+  const nz=k.a.map((v,j)=>j).filter(j=>k.a[j]!==0);
+  const g=[()=>({a:k.a,b:k.b,op:k.op==='<='?'>=':k.op==='>='?'<=':T.pick(['<=','>='])}),
+    ()=>{const pr=[];nz.forEach(i=>nz.forEach(j=>{if(i<j&&k.a[i]!==k.a[j])pr.push([i,j]);}));if(!pr.length)return null;const[p,q]=T.pick(pr),a=k.a.slice();[a[p],a[q]]=[a[q],a[p]];return{a,op:k.op,b:k.b};},
+    ()=>{const o=m.cons.filter((x,i)=>i!==ci&&key({a:x.a,op:k.op,b:k.b})!==cor);return o.length?{a:T.pick(o).a,op:k.op,b:k.b}:null;},
+    ()=>{const o=m.cons.filter(x=>x.b!==k.b&&x.b!==0);const b=o.length&&T.f()<.5?T.pick(o).b:k.b===0?T.pick([1,10,100]):+(k.b*T.pick([.5,1.2,1.5,2])).toFixed(4);return{a:k.a,op:k.op,b};},
+    ()=>{if(nz.length<2)return null;const j=T.pick(nz),a=k.a.slice();a[j]=-a[j];return{a,op:k.op,b:k.b};},
+    ()=>{if(nz.length<2)return null;const a=k.a.slice();a[T.pick(nz)]=0;return{a,op:k.op,b:k.b};}];
+  const order=[0,...T.shuffle([1,2,3,4,5])];
+  for(let t=0;out.length<3&&t<40;t++){const d=g[t<order.length?order[t]:T.int(1,g.length-1)]();if(!d)continue;const s=key(d);if(!seen.has(s)){seen.add(s);out.push(s);}}
+  return mc(`Which constraint correctly models the <b>${k.desc}</b>?`,cor,out,T);
+}
+function varQ(m,T){
+  const j=T.int(0,m.vars.length-1),v=m.vars[j];
+  const pool=T.shuffle(m.vars.filter((x,i)=>i!==j).map(x=>x.label).concat(m.varX).filter((s,i,a)=>s!==v.label&&a.indexOf(s)===i));
+  return mc(`In this model, what does ${vh(v)} represent?`,v.label,pool,T);
+}
+function typeQ(t,T){return mc('What kind of model is this?',TYPES.find(x=>x[0]===t.type)[1],TYPES.filter(x=>x[0]!==t.type).map(x=>x[1]),T);}
+
+function makeProblem(t,T,rnd){
+  let m=null,sol=null;
+  for(let k=0;k<40;k++){m=t.build(T,rnd&&!t.fixed);
+    if(t.relax){const mr=Object.assign({},m,{vars:m.vars.map(v=>v.type==='i'?Object.assign({},v,{type:'c'}):v)});sol=solve(mr);
+      if(sol.status==='opt'&&!m.vars.every((v,j)=>v.type==='c'||Math.abs(sol.x[j]-Math.round(sol.x[j]))<1e-6))sol={status:'frac'};}
+    else sol=solve(m);
+    if(sol.status==='opt')break;}
+  if(sol.status!=='opt'){m=t.build(T,false);sol=solve(m);}
+  const ci=T.shuffle(m.cons.map((c,i)=>i)).slice(0,2);
+  const qs=[varQ(m,T),objQ(m,T),...ci.map(i=>conQ(m,i,T))];
+  if(t.ch!==4)qs.splice(T.int(0,1),0,typeQ(t,T));
+  return{tpl:t,m,sol,qs};
+}
+function buildQuiz(cfg){
+  const seed=cfg.seed>>>0,T=tools(rngOf(seed));
+  const pool=TPL.filter(t=>cfg.chs.includes(t.ch));
+  const chosen=T.shuffle(pool).slice(0,Math.min(cfg.n,pool.length));
+  return chosen.map(t=>makeProblem(t,T,cfg.rnd));
+}
+function check(m,x){
+  const viol=[],intv=[];
+  m.cons.forEach(k=>{const l=k.a.reduce((s,v,j)=>s+v*x[j],0),sc=k.a.reduce((s,v,j)=>s+Math.abs(v*x[j]),0);const tol=0.01+0.005*k.a.reduce((s,v)=>s+Math.abs(v),0)+0.002*Math.max(Math.abs(k.b),sc);
+    if((k.op==='<='&&l>k.b+tol)||(k.op==='>='&&l<k.b-tol)||(k.op==='='&&Math.abs(l-k.b)>tol))viol.push(k.desc);});
+  m.vars.forEach((v,j)=>{if(x[j]<-0.01)viol.push(`${v.sym}${v.sub} ≥ 0`);if(v.type!=='c'&&Math.abs(x[j]-Math.round(x[j]))>1e-6)intv.push(vh(v));if(v.type==='b'&&x[j]>1.000001)intv.push(vh(v));});
+  return{viol,intv,z:x.reduce((s,v,j)=>s+v*m.obj[j],0)};
+}
+const ztol=z=>Math.max(0.005*Math.abs(z),0.01);
+return{TPL,buildQuiz,solve,check,ztol,fmt,vh,lin,conStr,objStr,OPS,TYPES};
+})();
+
+</script>
+<script>
+{
+const E=ENG,q=s=>document.querySelector(s),qa=s=>[...document.querySelectorAll(s)];
+const st={cfg:null,quiz:[],cur:0,rec:[]};
+const pool=c=>E.TPL.filter(t=>c.includes(t.ch));
+const chs=()=>qa('input[name=ch]:checked').map(i=>+i.value);
+const CH={4:['Taylor Ch. 4','LP modeling examples'],5:['Taylor Ch. 5','Integer programming'],9:['Winston Ch. 9','Integer programming']},chName=c=>CH[c][0];
+q('#bank').innerHTML=[4,5,9].map(c=>`<h3>${CH[c][0]}: ${CH[c][1]}</h3><ol>${E.TPL.filter(t=>t.ch===c).map(t=>`<li data-ch="${c}">${t.title}${t.fixed?' <span class="k">(fixed data)</span>':''}</li>`).join('')}</ol>`).join('');
+function sync(){const c=chs(),r=q('#num'),mx=Math.max(1,pool(c).length);r.max=mx;if(+r.value>mx)r.value=mx;q('#numOut').textContent=r.value+(r.value==='1'?' problem':' problems');qa('.bank li').forEach(li=>li.classList.toggle('off',!c.includes(+li.dataset.ch)));}
+qa('input[name=ch]').forEach(i=>i.addEventListener('change',sync));q('#num').addEventListener('input',sync);sync();
+const show=v=>{['#vSetup','#vQuiz','#vDone'].forEach(s=>q(s).hidden=s!==v);window.scrollTo(0,0);};
+q('#go').addEventListener('click',()=>{if(!chs().length){q('#m0').hidden=false;return;}q('#m0').hidden=true;const code=parseInt(q('#code').value.replace(/\D/g,''),10);
+  start({seed:Number.isFinite(code)?code:10000+Math.floor(Math.random()*90000),chs:chs(),n:+q('#num').value,rnd:q('input[name=dm]:checked').value==='r',name:q('#nm').value.trim()});});
+function start(cfg,cur=0,rec=[]){st.cfg=cfg;st.quiz=E.buildQuiz(cfg);st.cur=cur;st.rec=rec;show('#vQuiz');render();}
+const tot=()=>st.rec.reduce((a,r)=>[a[0]+(r.f||0)+(r.s||0),a[1]+r.fmax+(r.s==null?0:4)],[0,0]);
+function head(){const n=st.quiz.length,p=st.quiz[st.cur],[a,b]=tot();
+  q('#pos').innerHTML=`<b>Problem ${st.cur+1} of ${n}</b> <span class="tag">${chName(p.tpl.ch)}, quiz code ${st.cfg.seed}</span>`;
+  q('#sc').textContent=b?`Score ${a} / ${b}`:'Score 0';
+  q('#segs').innerHTML=st.quiz.map((x,i)=>`<i class="${i<st.cur?'done':i===st.cur?'now':''}"></i>`).join('');}
+function modelHTML(m){return`<div class="model"><h4>The complete model</h4><p class="mo">${E.objStr(m.sense,m.obj,m.vars)}</p><p class="st">subject to</p>${m.cons.map(k=>`<div class="con"><span class="ce">${E.conStr(k,m.vars)}</span><span class="cd">${k.desc}</span></div>`).join('')}<p class="dom">${m.dom}</p></div>`;}
+function render(){const p=st.quiz[st.cur],m=p.m;st.rec[st.cur]={title:p.tpl.title,ch:p.tpl.ch,f:null,fmax:p.qs.length,s:null};head();
+  q('#sheet').innerHTML=`<span class="tag">${chName(p.tpl.ch)}${st.cfg.rnd&&!p.tpl.fixed?', random numbers':', textbook numbers'}</span><h2>${p.tpl.title}</h2><div class="stmt">${m.html}</div>
+  <section class="step" id="s1"><h3>Step 1. Formulate the model</h3><p>Choose the correct answer for each question, then check your formulation.</p>
+  <ol class="qs">${p.qs.map((x,i)=>`<li class="q"><p class="qp">${x.prompt}</p><div class="opts">${x.opts.map((o,j)=>`<label class="opt"><input type="radio" name="q${i}" value="${j}"><span class="bub">${'ABCD'[j]}</span><span class="ot">${o.h}</span></label>`).join('')}</div></li>`).join('')}</ol>
+  <p class="msg" id="m1" hidden></p><div class="btns"><button class="btn" id="b1" type="button">Check formulation</button></div><div id="mdl"></div></section>
+  <section class="step" id="s2" hidden><h3>Step 2. Find the optimal solution</h3><p>Solve the model above with Excel Solver or QM for Windows. Enter every variable (round to 2 decimals; a blank counts as 0) and the optimal objective value.</p>
+  <div class="vars">${m.vars.map((v,j)=>`<label class="vin"><span>${E.vh(v)}</span><input id="v${j}" inputmode="decimal" autocomplete="off"></label>`).join('')}</div>
+  <div class="zrow"><label class="vin"><span>Optimal <i>Z</i></span><input id="zin" inputmode="decimal" autocomplete="off"></label><button class="btn" id="b2" type="button">Check solution</button></div>
+  <p class="msg bad" id="m2" hidden></p><div id="fb2"></div></section>
+  <div class="btns" id="nx" hidden><button class="btn" id="b3" type="button">${st.cur<st.quiz.length-1?'Next problem':'See results'}</button></div>`;
+  q('#b1').addEventListener('click',check1);q('#b2').addEventListener('click',check2);q('#b3').addEventListener('click',next);}
+function check1(){const p=st.quiz[st.cur],ans=p.qs.map((x,i)=>{const c=q(`input[name=q${i}]:checked`);return c?+c.value:-1;});
+  const m1=q('#m1');if(ans.includes(-1)){m1.hidden=false;m1.className='msg bad';m1.textContent='Answer every question first.';return;}
+  let sc=0;p.qs.forEach((x,i)=>{const labs=qa(`input[name=q${i}]`).map(n=>n.closest('.opt'));x.opts.forEach((o,j)=>{if(o.ok)labs[j].classList.add('right');else if(j===ans[i])labs[j].classList.add('wrong');});if(x.opts[ans[i]].ok)sc++;qa(`input[name=q${i}]`).forEach(n=>n.disabled=true);});
+  q('.qs').classList.add('locked');st.rec[st.cur].f=sc;m1.hidden=false;m1.className='msg';m1.textContent=`Formulation: ${sc} of ${p.qs.length} correct. Correct answers are marked in green.`;
+  q('#b1').parentNode.hidden=true;q('#mdl').innerHTML=modelHTML(p.m);q('#s2').hidden=false;head();}
+const num=s=>{s=(s||'').replace(/,/g,'').trim();return s===''?null:Number(s);};
+function check2(){const p=st.quiz[st.cur],m=p.m,sol=p.sol,m2=q('#m2');
+  const xs=m.vars.map((v,j)=>num(q('#v'+j).value)),z=num(q('#zin').value);
+  if(z===null||Number.isNaN(z)||xs.some(v=>Number.isNaN(v))){m2.hidden=false;m2.textContent='Enter numbers only, and enter the optimal Z.';return;}
+  m2.hidden=true;const x=xs.map(v=>v??0),r=E.check(m,x),tl=E.ztol(sol.z);
+  const zOk=Math.abs(z-sol.z)<=tl,xOk=!r.viol.length&&!r.intv.length&&Math.abs(r.z-sol.z)<=tl,F=E.fmt,fb=[];
+  fb.push(zOk?['y',`Z = ${F(z,3)} is the optimal value.`]:['n',`Your Z = ${F(z,3)}. The optimal value is Z = ${F(sol.z,3)}.`]);
+  if(xOk)fb.push(['y','Your variable values are feasible and optimal.']);
+  else if(r.intv.length)fb.push(['n',`These variables must be ${m.vars.some(v=>v.type==='b')?'0 or 1':'whole numbers'}: ${[...new Set(r.intv)].join(', ')}.`]);
+  else if(r.viol.length)fb.push(['n',`Your values violate: ${r.viol.slice(0,3).join('; ')}${r.viol.length>3?` (and ${r.viol.length-3} more)`:''}.`]);
+  else fb.push(['n',`Your values are feasible but give Z = ${F(r.z,3)}, which is not optimal.`]);
+  const s=(zOk?2:0)+(xOk?2:0);st.rec[st.cur].s=s;
+  q('#fb2').innerHTML=`<ul class="fb">${fb.map(f=>`<li class="${f[0]}">${f[0]==='y'?'✓':'✗'} ${f[1]}</li>`).join('')}</ul><p class="msg">Solution: ${s} of 4 points.</p>
+  <div class="ref"><h4>Reference optimal solution, Z = ${F(sol.z,3)}</h4><div class="chips">${m.vars.map((v,j)=>`<span class="${sol.x[j]?'nz':''}">${E.vh(v)} = ${F(sol.x[j],3)}</span>`).join('')}</div>
+  <p class="note">A problem can have more than one optimal solution. Your values are graded on feasibility and objective value, so a different optimal solution still earns full credit.</p></div>`;
+  qa('#s2 input').forEach(n=>n.disabled=true);q('#b2').hidden=true;q('#nx').hidden=false;head();}
+function next(){if(st.cur<st.quiz.length-1){st.cur++;render();window.scrollTo(0,0);}else done();}
+function summary(){const[a,b]=tot();return`LP/IP quiz results\nName: ${st.cfg.name||'-'}\nQuiz code: ${st.cfg.seed} (${st.cfg.rnd?'random':'textbook'} numbers, ${st.cfg.chs.map(chName).join(', ')}, ${st.quiz.length} problems)\n`+st.rec.map((r,i)=>`${i+1}. ${r.title}: formulation ${r.f}/${r.fmax}, solution ${r.s}/4`).join('\n')+`\nTotal: ${a}/${b} (${Math.round(100*a/b)}%)`;}
+function done(){const[a,b]=tot();show('#vDone');
+  q('#done').innerHTML=`<span class="tag">Quiz code ${st.cfg.seed}${st.cfg.name?', '+st.cfg.name.replace(/[<>&]/g,''):''}</span><h2>Results</h2><div class="done-head"><span class="big">${Math.round(100*a/b)}%</span><span><b>${a} of ${b} points</b><br><span class="tag">${st.quiz.length} problems, ${st.cfg.chs.map(chName).join(', ')}</span></span></div>
+  <div class="scroll"><table class="dt res"><thead><tr><th>Problem</th><th>Formulation</th><th>Solution</th><th>Total</th></tr></thead><tbody>${st.rec.map((r,i)=>`<tr><td>${i+1}. ${r.title}</td><td>${r.f} / ${r.fmax}</td><td>${r.s} / 4</td><td>${r.f+r.s} / ${r.fmax+4}</td></tr>`).join('')}</tbody></table></div>
+  <div class="btns"><button class="btn" id="cp" type="button">Copy results</button><button class="btn ghost" id="again" type="button">Retake this quiz</button><button class="btn ghost" id="new" type="button">New quiz</button></div><div id="cpo"></div>`;
+  q('#cp').addEventListener('click',()=>{const t=summary();const fall=()=>{q('#cpo').innerHTML='<p class="note">Copy the text below:</p><textarea class="copy" readonly></textarea>';const ta=q('#cpo textarea');ta.value=t;ta.select();};
+    try{navigator.clipboard.writeText(t).then(()=>{q('#cp').textContent='Copied';},fall);}catch(e){fall();}});
+  q('#again').addEventListener('click',()=>start(st.cfg));q('#new').addEventListener('click',()=>{show('#vSetup');});}
+const H=window.claude&&window.claude.hot;
+if(H&&H.snapshot)H.snapshot(()=>st.cfg?{cfg:st.cfg}:{});
+const boot=d=>{if(d&&d.cfg){try{start(d.cfg);}catch(e){show('#vSetup');}}};
+if(H&&H.ready)H.ready(boot);else if(H&&H.data)boot(H.data);
+}
+</script>
+</body>
+</html>

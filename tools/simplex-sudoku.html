@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><script>/*ie-lab prelude*/(function(){try{var P="ie-lab:simplex-sudoku:",S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem;function mine(o){return o===window.localStorage}
+S.getItem=function(a){return mine(this)?g.call(this,P+a):g.call(this,a)};
+S.setItem=function(a,b){return mine(this)?s.call(this,P+a,b):s.call(this,a,b)};
+S.removeItem=function(a){return mine(this)?r.call(this,P+a):r.call(this,a)}}catch(e){}
+window.__ieOk=function(v){var h=2166136261,t="ie-lab:"+v;for(var i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619)}return (h>>>0)===3003473204}})();</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Simplex Sudoku</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#EDF1F7;--paper:#FFFFFF;--ink:#1B2A41;--muted:#5F6B7D;--line:#C9D2DE;--thick:#1B2A41;--soft:#F4F6FA;
+  --blue:#2F6FED;--blue-soft:#E3ECFD;--cross:#EEF3FC;--amber:#F2A900;--amber-soft:#FFF0C2;--red:#D64545;--red-soft:#FBE1E1;--green:#2E8B57;--green-soft:#DDF3E6;
+  --easy:#2E8B57;--medium:#E08A00;--hard:#C0392B;
+  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0E131B;--paper:#171E29;--ink:#E6ECF4;--muted:#9AA6B8;--line:#2E3A4B;--thick:#C9D4E3;--soft:#1E2733;
+  --blue:#6E9BFF;--blue-soft:#1D2D4D;--cross:#1A2433;--amber:#F2B53A;--amber-soft:#4A3A10;--red:#FF7A7A;--red-soft:#4A1F22;--green:#5FD39A;--green-soft:#173A27;}}
+:root[data-theme="dark"]{--bg:#0E131B;--paper:#171E29;--ink:#E6ECF4;--muted:#9AA6B8;--line:#2E3A4B;--thick:#C9D4E3;--soft:#1E2733;
+  --blue:#6E9BFF;--blue-soft:#1D2D4D;--cross:#1A2433;--amber:#F2B53A;--amber-soft:#4A3A10;--red:#FF7A7A;--red-soft:#4A1F22;--green:#5FD39A;--green-soft:#173A27;}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Rubik,system-ui,-apple-system,"Segoe UI",Arial,sans-serif;line-height:1.45;font-variant-numeric:tabular-nums}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.wrap{max-width:1200px;margin:0 auto;padding:18px}
+.screen{display:none}.screen.on{display:block;animation:in .3s ease}
+@keyframes in{from{opacity:0;transform:translateY(6px)}}
+@media (prefers-reduced-motion:reduce){.screen.on{animation:none}}
+/* ---------- map ---------- */
+.hero{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end;justify-content:space-between;margin:8px 0 18px}
+.logo{display:flex;gap:14px;align-items:center}
+.logo .mini{display:grid;grid-template-columns:repeat(3,14px);gap:2px;padding:4px;border:3px solid var(--thick);border-radius:4px;background:var(--paper)}
+.logo .mini i{width:14px;height:14px;background:var(--soft);display:grid;place-items:center;font-size:10px;font-style:normal;font-weight:700}
+.logo .mini i.x{background:var(--amber-soft);color:var(--ink)}
+h1{font-size:clamp(28px,4vw,40px);margin:0;font-weight:800;letter-spacing:-.02em}
+.tag{color:var(--muted);margin:2px 0 0}
+.totals{display:flex;gap:14px;font-weight:700}
+.totals span{background:var(--paper);border:1px solid var(--line);border-radius:999px;padding:6px 14px}
+.band{margin:18px 0 6px;display:flex;align-items:baseline;gap:12px}
+.band h2{margin:0;font-size:20px}
+.band p{margin:0;color:var(--muted);font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+.tile{position:relative;text-align:left;background:var(--paper);border:2px solid var(--line);border-radius:10px;padding:14px 14px 12px;min-height:122px;transition:transform .15s,border-color .15s}
+.tile:hover:not(:disabled){transform:translateY(-2px);border-color:var(--blue)}
+.tile:disabled{opacity:.5;cursor:not-allowed}
+.tile .num{font-size:34px;font-weight:800;line-height:1}
+.tile .tt{font-weight:700;margin-top:6px}
+.tile .st{font-size:13px;color:var(--muted)}
+.tile .stars{position:absolute;right:12px;top:12px;font-size:18px;letter-spacing:2px;color:var(--amber)}
+.tile .stars .off{color:var(--line)}
+.tile .lock{position:absolute;right:14px;bottom:10px;font-size:13px;color:var(--muted)}
+.tile.easy{border-top:6px solid var(--easy)}.tile.medium{border-top:6px solid var(--medium)}.tile.hard{border-top:6px solid var(--hard)}
+.panels{display:grid;grid-template-columns:1.2fr 1fr;gap:14px;margin-top:22px}
+@media (max-width:800px){.panels{grid-template-columns:1fr}}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:16px}
+.card h3{margin:0 0 8px;font-size:18px}
+.rules{margin:0;padding-left:20px}.rules li{margin-bottom:6px}
+.badges{display:flex;flex-wrap:wrap;gap:8px}
+.badge{display:flex;gap:8px;align-items:center;border:1px dashed var(--line);border-radius:8px;padding:6px 10px;font-size:14px;color:var(--muted)}
+.badge.got{border:1px solid var(--green);background:var(--green-soft);color:var(--ink)}
+.badge b{font-size:18px}
+.linkbtn{background:none;border:0;color:var(--muted);text-decoration:underline;font-size:14px;padding:0;margin-top:10px}
+/* ---------- play ---------- */
+.top{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin-bottom:14px}
+.top .back{background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:6px 12px;font-weight:600}
+.top .lv{font-weight:800;font-size:18px;flex:1;min-width:180px}
+.top .lv small{display:block;font-weight:500;color:var(--muted);font-size:13px}
+.chip{background:var(--soft);border-radius:999px;padding:5px 12px;font-weight:600;font-size:15px}
+.chip.bad{background:var(--red-soft);color:var(--red)}
+.dots{display:flex;gap:6px}
+.dots i{width:22px;height:22px;border-radius:4px;border:2px solid var(--line);display:grid;place-items:center;font-size:11px;font-style:normal;font-weight:700}
+.dots i.cur{border-color:var(--blue);background:var(--blue-soft)}
+.dots i.ok{background:var(--green);border-color:var(--green);color:#fff}
+.dots i.no{background:var(--red);border-color:var(--red);color:#fff}
+.dots i.hid{background:var(--muted);border-color:var(--muted);color:#fff}
+.play{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(290px,1fr);gap:16px;align-items:start}
+@media (max-width:900px){.play{grid-template-columns:minmax(0,1fr)}.side{position:static}}
+.boards{display:flex;flex-direction:column;gap:14px}
+.bwrap{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:12px;overflow-x:auto}
+.bcap{font-size:13px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin:0 0 6px}
+table.sud{border-collapse:collapse;border:3px solid var(--thick);margin:0 auto;font-size:17px}
+table.sud th,table.sud td{min-width:44px;height:42px;padding:0 5px;text-align:center;border:1px solid var(--line);position:relative;transition:background .15s}
+table.sud th{font-weight:700;background:var(--soft);font-size:15px}
+table.sud td.bv,table.sud th.bv{font-weight:700;background:var(--soft)}
+table.sud .bl{border-left:3px solid var(--thick)}
+table.sud tr.objrow td{border-bottom:3px solid var(--thick)}
+table.sud thead th{border-bottom:3px solid var(--thick)}
+table.sud td.op,table.sud th.op{font-size:13px;color:var(--blue);font-weight:600;min-width:96px;white-space:nowrap;border-right:3px solid var(--thick)}
+table.sud td.rt,table.sud th.rt{border-left:3px solid var(--thick);min-width:64px;color:var(--muted);font-size:14px}
+table.sud .cross{background:var(--cross)}
+table.sud .ent{background:var(--amber-soft)}
+table.sud .lvr{background:var(--blue-soft)}
+table.sud .pv{background:var(--amber)!important;color:#1A1204;font-weight:800}
+table.sud .glow{box-shadow:inset 0 0 0 2px var(--amber)}
+table.sud .xq{background:var(--amber-soft);font-weight:800;color:var(--blue);font-size:18px;box-shadow:inset 0 0 0 3px var(--amber)}
+table.sud .xq.empty::after{content:"X";color:var(--ink);opacity:.75}
+table.sud .xq.ok{background:var(--green-soft);box-shadow:inset 0 0 0 3px var(--green);color:var(--green)}
+table.sud .xq.no{background:var(--red-soft);box-shadow:inset 0 0 0 3px var(--red);color:var(--red)}
+table.sud .tap{cursor:pointer}
+table.sud .tap:hover{background:var(--blue-soft)}
+table.sud .pick-ok{background:var(--green-soft)!important;box-shadow:inset 0 0 0 3px var(--green)}
+table.sud .pick-no{background:var(--red-soft)!important;box-shadow:inset 0 0 0 3px var(--red)}
+table.sud .pick-ans{box-shadow:inset 0 0 0 3px var(--green)}
+table.sud input.note{width:58px;border:0;background:transparent;text-align:center;font:inherit;font-size:13px;font-style:italic;color:var(--muted)}
+table.sud input.note::placeholder{color:var(--line)}
+.shake{animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+@media (prefers-reduced-motion:reduce){.shake{animation:none}}
+.side{display:flex;flex-direction:column;gap:12px;position:sticky;top:12px}
+.qcard .ql{font-size:13px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--blue)}
+.qcard .qp{font-size:19px;margin:6px 0 0}
+.model{margin-top:10px;background:var(--soft);border-radius:8px;padding:10px 12px;font-size:18px;font-weight:600;line-height:1.6}
+.pad{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.pad button{height:52px;border-radius:8px;border:1px solid var(--line);background:var(--paper);font-size:22px;font-weight:600}
+.pad button:hover{background:var(--blue-soft)}
+.pad button.wide{grid-column:span 2}
+.pad button.go{background:var(--blue);border-color:var(--blue);color:#fff;font-size:18px}
+.entry{font-size:26px;font-weight:800;text-align:center;background:var(--soft);border-radius:8px;padding:8px;min-height:52px;color:var(--blue)}
+.choices{display:grid;gap:8px}
+.choices button{text-align:left;padding:12px 14px;border:2px solid var(--line);border-radius:8px;background:var(--paper);font-size:17px;font-weight:600}
+.choices button:hover{border-color:var(--blue)}
+.choices button.ok{border-color:var(--green);background:var(--green-soft)}
+.choices button.no{border-color:var(--red);background:var(--red-soft)}
+.tapnote{background:var(--soft);border-radius:8px;padding:12px;font-weight:600;text-align:center}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.btn{border-radius:8px;border:1px solid var(--line);background:var(--soft);padding:10px 16px;font-weight:700}
+.btn.p{background:var(--blue);border-color:var(--blue);color:#fff}
+.btn:disabled{opacity:.45;cursor:default}
+.fb{border-radius:8px;padding:12px 14px;display:none;font-size:16px}
+.fb.on{display:block}
+.fb.ok{background:var(--green-soft);border-left:5px solid var(--green)}
+.fb.no{background:var(--red-soft);border-left:5px solid var(--red)}
+.fb.hint{background:var(--amber-soft);border-left:5px solid var(--amber)}
+.fb b{display:block;margin-bottom:2px}
+/* ---------- done ---------- */
+.big{font-size:56px;letter-spacing:6px;color:var(--amber);margin:6px 0}
+.big .off{color:var(--line)}
+.stats{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0 16px}
+.review{list-style:none;margin:0;padding:0}
+.review li{border-top:1px solid var(--line);padding:10px 0;display:grid;grid-template-columns:28px 1fr;gap:10px}
+.review .mk{font-weight:800;font-size:18px}
+.review .mk.ok{color:var(--green)}.review .mk.no{color:var(--red)}
+.review .ex{color:var(--muted);font-size:15px}
+.newbadge{background:var(--green-soft);border:1px solid var(--green);border-radius:8px;padding:10px 14px;margin:10px 0;font-weight:600}
+</style>
+</head>
+<body>
+<div class="wrap">
+<!-- MAP -->
+<section class="screen on" id="map" aria-label="Level map">
+  <div class="hero">
+    <div class="logo"><div class="mini" aria-hidden="true"><i>1</i><i>0</i><i>3</i><i>0</i><i class="x">X</i><i>1</i><i>2</i><i>1</i><i>0</i></div>
+      <div><h1>Simplex Sudoku</h1><p class="tag">Fill the missing cell. Pick the pivot. Read the tableau. One grid at a time.</p></div></div>
+    <div class="totals"><span>★ <b id="tStars">0</b> / 30</span><span>🏅 <b id="tBadges">0</b> / 8</span></div>
+  </div>
+  <div class="band"><h2 style="color:var(--easy)">Easy</h2><p>Levels 1 to 3. Guided: highlights, free hints, retry until right.</p></div>
+  <div class="grid" id="g-easy"></div>
+  <div class="band"><h2 style="color:var(--medium)">Medium</h2><p>Levels 4 to 6. Few hints, 5 mistakes allowed, answer shown after each try.</p></div>
+  <div class="grid" id="g-medium"></div>
+  <div class="band"><h2 style="color:var(--hard)">Hard</h2><p>Levels 7 to 10. No hints, no highlights. 3 mistakes and the grid locks.</p></div>
+  <div class="grid" id="g-hard"></div>
+  <div class="panels">
+    <div class="card"><h3>How to play</h3><ul class="rules">
+      <li>Each level is a grid of 6 to 8 random puzzles. New numbers every time you play.</li>
+      <li>Tap a column header to pick the entering variable. Tap a BV cell to pick the leaving variable. Tap a cell to pick the pivot.</li>
+      <li>For <b>X</b>, type the number on the keypad or keyboard: 2.5, −3, 8/3 all work.</li>
+      <li>The Ratio column takes pencil notes. Notes are never graded.</li>
+      <li>Max rule throughout: most negative value enters. Min problems turn into max with w = −z. Big M uses M = 100. Phase 1 uses the −W row.</li>
+      <li>Stars: 3 for a clean grid, 2 for up to two slips (mistakes plus hints), 1 for finishing. One star unlocks the next level.</li>
+    </ul></div>
+    <div class="card"><h3>Badges</h3><div class="badges" id="badges"></div>
+      <button class="linkbtn" id="resetAll">Reset all progress</button></div>
+  </div>
+</section>
+<!-- PLAY -->
+<section class="screen" id="play" aria-label="Puzzle">
+  <div class="top">
+    <button class="back" id="quit">← Levels</button>
+    <div class="lv" id="pLv"></div>
+    <div class="dots" id="pDots" aria-label="Progress"></div>
+    <span class="chip" id="pTime">0:00</span>
+    <span class="chip" id="pMis"></span>
+    <span class="chip" id="pHints"></span>
+  </div>
+  <div class="play">
+    <div class="boards" id="pBoards"></div>
+    <div class="side">
+      <div class="card qcard"><div class="ql" id="qLabel"></div><div class="qp" id="qPrompt"></div></div>
+      <div id="qInput"></div>
+      <div class="fb" id="qFb" aria-live="polite"></div>
+      <div class="acts"><button class="btn" id="hintBtn">💡 Hint</button><button class="btn p" id="nextBtn" disabled>Next →</button></div>
+    </div>
+  </div>
+</section>
+<!-- DONE -->
+<section class="screen" id="done" aria-label="Level result">
+  <div class="card" style="max-width:860px;margin:0 auto">
+    <div id="dHead"></div>
+    <div class="stats" id="dStats"></div>
+    <div id="dBadges"></div>
+    <div class="acts" style="margin-bottom:14px"><button class="btn" id="dMap">← Levels</button><button class="btn" id="dRetry">Play again, new numbers</button><button class="btn p" id="dNext">Next level →</button></div>
+    <h3>Review</h3><ul class="review" id="dReview"></ul>
+  </div>
+</section>
+</div>
+<script>
+/* ===== Simplex Sudoku: exact LP tableau engine ===== */
+const M_BIG=100;
+function gcd(a,b){a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a||1}
+class F{constructor(n,d=1){if(d<0){n=-n;d=-d}const g=gcd(n,d);this.n=n/g;this.d=d/g;if(this.n===0)this.d=1}
+  add(o){o=fr(o);return new F(this.n*o.d+o.n*this.d,this.d*o.d)}sub(o){o=fr(o);return new F(this.n*o.d-o.n*this.d,this.d*o.d)}
+  mul(o){o=fr(o);return new F(this.n*o.n,this.d*o.d)}div(o){o=fr(o);return new F(this.n*o.d,this.d*o.n)}
+  neg(){return new F(-this.n,this.d)}sgn(){return Math.sign(this.n)}isZ(){return this.n===0}eq(o){o=fr(o);return this.n===o.n&&this.d===o.d}
+  cmp(o){o=fr(o);return Math.sign(this.n*o.d-o.n*this.d)}val(){return this.n/this.d}}
+const fr=x=>x instanceof F?x:new F(x);
+function fmt(x){x=fr(x);let s;if(x.d===1)s=String(x.n);else{let d=x.d;while(d%2===0)d/=2;while(d%5===0)d/=5;s=(d===1&&x.d<=100)?String(+(x.n/x.d).toFixed(4)):`${x.n}/${x.d}`}return s.replace('-','\u2212')}
+const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=ri(0,i);[a[i],a[j]]=[a[j],a[i]]}return a};
+
+/* spec: {sense, c:[..], cons:[{a:[..],op,b}]} */
+function columns(spec,withArt=true){const n=spec.c.length,cols=[];for(let j=0;j<n;j++)cols.push({name:'x'+(j+1),kind:'x',j});
+  spec.cons.forEach((c,i)=>{if(c.op==='<=')cols.push({name:'s'+(i+1),kind:'s',i});if(c.op==='>=')cols.push({name:'e'+(i+1),kind:'e',i})});
+  if(withArt)spec.cons.forEach((c,i)=>{if(c.op!=='<=')cols.push({name:'a'+(i+1),kind:'a',i})});return cols}
+function consRows(spec,cols){return spec.cons.map((c,i)=>{const r=[fr(0)];cols.forEach(col=>{
+  if(col.kind==='x')r.push(fr(c.a[col.j]));else if(col.i===i)r.push(fr(col.kind==='e'?-1:1));else r.push(fr(0))});r.push(fr(c.b));return r})}
+const cmax=spec=>spec.sense==='max'?spec.c:spec.c.map(v=>-v);
+const objName=spec=>spec.sense==='max'?'z':'w';
+function T(cols,rows,bv,obj,tag){return{cols,rows,bv,obj,tag}}
+function initial(spec,method){
+  const cols=columns(spec,method!=='simplex'),rows=consRows(spec,cols);
+  const bv=spec.cons.map((c,i)=>c.op==='<='?'s'+(i+1):'a'+(i+1));
+  const cm=cmax(spec);
+  if(method==='phase1'){const z=[fr(1)];cols.forEach(c=>z.push(fr(c.kind==='a'?1:0)));z.push(fr(0));return T(cols,[z,...rows],['-W',...bv],'-W','Phase 1, start')}
+  const z=[fr(1)];cols.forEach(c=>z.push(c.kind==='x'?fr(-cm[c.j]):(c.kind==='a'?fr(M_BIG):fr(0))));z.push(fr(0));
+  return T(cols,[z,...rows],[objName(spec),...bv],objName(spec),'Initial tableau')}
+/* make basic vars have 0 in objective row; returns {T, ops} */
+function cleanObj(t,tag){const rows=t.rows.map(r=>r.slice());const parts=[];
+  for(let k=1;k<rows.length;k++){const ci=t.cols.findIndex(c=>c.name===t.bv[k])+1;const coef=rows[0][ci];
+    if(!coef.isZ()){rows[0]=rows[0].map((v,q)=>v.sub(coef.mul(rows[k][q])));parts.push({k,f:coef.neg()})}}
+  const terms=parts.map(p=>`${fac(p.f)}r${p.k+1}`);
+  const ops=[terms.length?terms.reduce((s,x,i)=>i===0?x:s+(x.startsWith('−')?' − '+x.slice(1):' + '+x),'')+' + r1':'r1'];
+  for(let k=1;k<rows.length;k++)ops.push('r'+(k+1));
+  return{T:T(t.cols,rows,t.bv.slice(),t.obj,tag),ops,parts}}
+function fac(f){f=fr(f);if(f.eq(1))return'';if(f.eq(-1))return'−';return fmt(f)}
+function chooseEnter(t){let best=null;for(let c=1;c<=t.cols.length;c++){const v=t.rows[0][c];if(v.sgn()<0&&(best===null||v.cmp(t.rows[0][best])<0))best=c}return best}
+function ratios(t,c){return t.rows.map((r,k)=>k===0?null:(r[c].sgn()>0?r[r.length-1].div(r[c]):null))}
+function chooseLeave(t,c){const R=ratios(t,c);let best=null;R.forEach((v,k)=>{if(v&&(best===null||v.cmp(R[best])<0))best=k});return best}
+function pivot(t,r,c){const p=t.rows[r][c];const rows=t.rows.map(x=>x.slice());rows[r]=t.rows[r].map(v=>v.div(p));const ops=[];
+  for(let k=0;k<rows.length;k++){if(k===r){ops.push(p.eq(1)?`r${r+1}`:`r${r+1}/${fmt(p)}`);continue}
+    const a=t.rows[k][c];if(a.isZ()){ops.push(`r${k+1}`);continue}rows[k]=t.rows[k].map((v,q)=>v.sub(a.mul(rows[r][q])));
+    const f=a.neg().div(p);ops.push(`${fac(f)}r${r+1} + r${k+1}`)}
+  const bv=t.bv.slice();bv[r]=t.cols[c-1].name;return{T:T(t.cols,rows,bv,t.obj,''),ops}}
+function runSimplex(t,maxIt=8){const steps=[];let cur=t;
+  for(let it=0;it<maxIt;it++){const c=chooseEnter(cur);if(c===null){steps.push({T:cur,status:'optimal'});return steps}
+    const r=chooseLeave(cur,c);if(r===null){steps.push({T:cur,status:'unbounded',enter:c});return steps}
+    const nx=pivot(cur,r,c);steps.push({T:cur,status:'pivot',enter:c,leave:r,next:nx.T,ops:nx.ops});cur=nx.T}
+  return null}
+/* full scenario */
+function scenario(spec,method){
+  const S={spec,method};
+  if(method==='simplex'){S.init=initial(spec,'simplex');S.steps=runSimplex(S.init);if(!S.steps)return null;S.all=S.steps;return S}
+  if(method==='bigm'){S.init=initial(spec,'bigm');const cl=cleanObj(S.init,'Artificials made basic');S.clean=cl.T;S.cleanOps=cl.ops;S.steps=runSimplex(S.clean);if(!S.steps)return null;S.all=S.steps;return S}
+  if(method==='twophase'){S.init=initial(spec,'phase1');const cl=cleanObj(S.init,'Phase 1, artificials basic');S.clean=cl.T;S.cleanOps=cl.ops;
+    S.steps=runSimplex(S.clean);if(!S.steps)return null;const last=S.steps[S.steps.length-1];S.p1end=last;
+    if(last.status!=='optimal'||!last.T.rows[0][last.T.rows[0].length-1].isZ()){S.infeasible=true;S.all=S.steps;return S}
+    if(last.T.bv.some(b=>b.startsWith('a')))return null; // artificial left in basis at 0: skip for clarity
+    const keep=last.T.cols.map((c,i)=>c.kind!=='a'?i+1:-1).filter(i=>i>0);const cols=last.T.cols.filter(c=>c.kind!=='a');
+    const cm=cmax(spec);const z=[fr(1)];cols.forEach(c=>z.push(c.kind==='x'?fr(-cm[c.j]):fr(0)));z.push(fr(0));
+    const rows=[z,...last.T.rows.slice(1).map(r=>[r[0],...keep.map(i=>r[i]),r[r.length-1]])];
+    S.p2init=T(cols,rows,[objName(spec),...last.T.bv.slice(1)],objName(spec),'Phase 2, start');
+    const c2=cleanObj(S.p2init,'Phase 2, objective fixed');S.p2clean=c2.T;S.p2ops=c2.ops;S.p2steps=runSimplex(S.p2clean);if(!S.p2steps)return null;
+    S.all=[...S.steps,...S.p2steps];return S}
+}
+function allTabs(S){const L=[S.init];if(S.clean)L.push(S.clean);S.all.forEach(s=>{L.push(s.T);if(s.next)L.push(s.next)});if(S.p2init)L.push(S.p2init,S.p2clean);return L}
+function maxDen(S){let m=1;allTabs(S).forEach(t=>t.rows.forEach(r=>r.forEach(v=>{m=Math.max(m,v.d)})));return m}
+function maxAbs(S){let m=0;allTabs(S).forEach(t=>t.rows.forEach(r=>r.forEach(v=>{m=Math.max(m,Math.abs(v.val()))})));return m}
+/* classify a tableau for special-case questions */
+function classify(t){const L=t.rows[0].length-1,s=new Set();const neg=t.cols.some((c,i)=>t.rows[0][i+1].sgn()<0);
+  const basicZero=t.rows.slice(1).some(r=>r[L].isZ());
+  if(neg){const c=chooseEnter(t);if(t.rows.slice(1).every(r=>r[c].sgn()<=0))s.add('unbounded');if(basicZero)s.add('degenerate')}
+  else{const artPos=t.rows.slice(1).some((r,k)=>t.bv[k+1].startsWith('a')&&r[L].sgn()>0);if(artPos)s.add('infeasible');
+    else{const alt=t.cols.some((c,i)=>c.kind!=='a'&&!t.bv.includes(c.name)&&t.rows[0][i+1].isZ());if(alt)s.add('alternative');if(basicZero)s.add('degenerate')}}
+  return s}
+/* ---- random problem specs ---- */
+function randSpec(o){ // o:{vars, cons, kind:'le'|'mixed', sense}
+  const n=o.vars,m=o.cons,cons=[];
+  for(let i=0;i<m;i++){let op='<=';if(o.kind==='mixed'&&(i>=m-o.ge))op=Math.random()<o.eqp?'=':'>=';
+    let a;if(op==='<=')a=Array.from({length:n},()=>ri(n>2?0:1,4));else a=Array.from({length:n},()=>ri(o.neg?-2:0,3));
+    if(a.every(v=>v<=0))a[ri(0,n-1)]=ri(1,3);
+    const b=op==='<='?ri(4,n>2?16:14):ri(1,6);cons.push({a,op,b})}
+  for(let j=0;j<n;j++)if(!cons.some(c=>c.op==='<='&&c.a[j]>0)&&cons.some(c=>c.op==='<=')){cons.find(c=>c.op==='<=').a[j]=ri(1,3)}
+  const sense=o.sense||'max';const c=Array.from({length:n},()=>ri(1,6));return{sense,c,cons:shuffle(cons)}}
+function goodScenario(cfg,want){ // want: {method, vars, cons, ge, sense, minIters, maxDen, special?}
+  for(let t=0;t<3000;t++){
+    const vars=pick(want.vars),cons=pick(want.cons);
+    const sense=want.sense==='mix'?(Math.random()<.5?'min':'max'):(want.sense||'max');
+    const spec=randSpec({vars,cons,kind:want.method==='simplex'?'le':'mixed',ge:Math.min(cons,want.ge?pick(want.ge):1),eqp:want.eqp||0,neg:want.neg,sense});
+    if(want.method!=='simplex'&&!spec.cons.some(c=>c.op!=='<='))continue;
+    const S=scenario(spec,want.method);if(!S)continue;
+    if(maxDen(S)>(want.maxDen||2))continue;if(maxAbs(S)>2000)continue;
+    const piv=S.all.filter(s=>s.status==='pivot').length;if(piv<(want.minIters||1))continue;
+    const last=S.all[S.all.length-1];
+    if(!want.allowBad&&(S.infeasible||last.status!=='optimal'))continue;
+    if(!want.allowBad&&want.method==='bigm'&&last.T.bv.some((b,k)=>b.startsWith('a')&&!last.T.rows[k][last.T.rows[k].length-1].isZ()))continue;
+    return S}
+  return null}
+
+
+/* ===== question generators ===== */
+const LEVELS=[
+ {n:1,band:'easy',title:'First grid',sub:'Simplex, 2 variables',methods:['simplex'],want:{vars:[2],cons:[2],maxDen:2,minIters:2},types:['enter','leave','ratio','enter','leave','optimal'],hints:99,guided:true,mist:99},
+ {n:2,band:'easy',title:'Ratio rows',sub:'Simplex, 2 variables',methods:['simplex'],want:{vars:[2],cons:[2,3],maxDen:2,minIters:2},types:['enter','leave','pivot','ratio','read','rowop'],hints:99,guided:true,mist:99},
+ {n:3,band:'easy',title:'Fill the gap',sub:'Simplex, 2 to 3 variables',methods:['simplex'],want:{vars:[2,3],cons:[2,3],maxDen:2,minIters:2},types:['pivot','xnext','xnext','rowop','read','optimal'],hints:99,guided:true,mist:99},
+ {n:4,band:'medium',title:'Enter Big M',sub:'Big M, M = 100',methods:['bigm'],want:{vars:[2],cons:[2],ge:[1],maxDen:2,minIters:1},types:['count','count','clean','enter','leave','xnext'],hints:3,mist:5},
+ {n:5,band:'medium',title:'M under control',sub:'Big M, 2 to 3 variables',methods:['bigm'],want:{vars:[2,3],cons:[2,3],ge:[1,2],maxDen:4,minIters:1},types:['clean','xnext','rowop','pivot','count','read'],hints:2,mist:5},
+ {n:6,band:'medium',title:'Two phases',sub:'Two-phase, W row',methods:['twophase'],want:{vars:[2],cons:[2,3],ge:[1,2],maxDen:4,minIters:1},types:['count','wrow','enter','xnext','phase2','leave'],hints:1,mist:5},
+ {n:7,band:'hard',title:'Min to max',sub:'Big M and two-phase, mixed',methods:['bigm','twophase'],want:{vars:[2,3],cons:[2,3],ge:[1,2],eqp:.2,neg:true,sense:'mix',maxDen:6,minIters:1},types:['maxform','clean','xnext','xnext','enter','leave'],hints:0,mist:3},
+ {n:8,band:'hard',title:'Special cases',sub:'Read what the tableau says',methods:['bigm','twophase'],want:{vars:[2,3],cons:[2,3],ge:[1,2],eqp:.2,neg:true,sense:'mix',maxDen:6,minIters:1},types:['special','special','xnext','wrow','pivot','optimal'],hints:0,mist:3},
+ {n:9,band:'hard',title:'Three variables',sub:'Big M and two-phase, 3 variables',methods:['bigm','twophase'],want:{vars:[3],cons:[3],ge:[1,2],eqp:.2,neg:true,sense:'mix',maxDen:8,minIters:1},types:['xnext','xnext','clean','wrow','special','rowop','phase2'],hints:0,mist:3},
+ {n:10,band:'hard',title:'Grandmaster grid',sub:'Everything, no help',methods:['bigm','twophase','simplex'],want:{vars:[2,3],cons:[2,3],ge:[1,2],eqp:.2,neg:true,sense:'mix',maxDen:8,minIters:1},types:['maxform','count','clean','wrow','xnext','xnext','special','phase2'],hints:0,mist:3},
+];
+const NEEDS={clean:'bigm',maxform:'bigm',wrow:'twophase',phase2:'twophase',count:'art'};
+function scen(L,type,extra={}){let method=pick(L.methods);
+  if(NEEDS[type]==='bigm')method='bigm';else if(NEEDS[type]==='twophase')method='twophase';else if(NEEDS[type]==='art'&&method==='simplex')method='bigm';
+  const want=Object.assign({},L.want,{method},extra);if(method==='simplex'){delete want.sense}
+  return goodScenario(null,want)}
+const cname=(t,c)=>c===0?t.obj:t.cols[c-1].name;
+const sb=s=>String(s).replace(/([a-zA-Z])(\d)/g,'$1<sub>$2</sub>');
+function modelHTML(spec){const n=spec.c.length;const lin=a=>{let s='';a.forEach((v,j)=>{if(!v)return;const m=Math.abs(v)===1?'':Math.abs(v);s+=s===''?(v<0?'−':'')+m+`x<sub>${j+1}</sub>`:(v<0?' − ':' + ')+m+`x<sub>${j+1}</sub>`});return s||'0'};
+  const op={'<=':'≤','>=':'≥','=':'='};
+  return `<div class="model">${spec.sense} z = ${lin(spec.c)}<br>${spec.cons.map(c=>`${lin(c.a)} ${op[c.op]} ${c.b}`).join('<br>')}<br>${Array.from({length:n},(_,j)=>`x<sub>${j+1}</sub>`).join(', ')} ≥ 0</div>`}
+function pivotSteps(S){return S.all.filter(s=>s.status==='pivot')}
+function opDistract(step,k){const t=step.T,r=step.leave,c=step.enter,p=t.rows[r][c],a=t.rows[k][c],right=step.ops[k];const set=new Set([right]);
+  const cands=[];
+  if(k===r){cands.push(`${fmt(p)}r${r+1}`,`r${r+1}`,`r${r+1}/${fmt(p.neg())}`,`−r${r+1}`)}
+  else{const f=a.neg().div(p);cands.push(`${fac(f.neg())}r${r+1} + r${k+1}`,`${fac(a.neg())}r${r+1} + r${k+1}`,`${fac(f)}r${k+1} + r${r+1}`,`${fac(a)}r${r+1} + r${k+1}`,`${fac(f.mul(2))}r${r+1} + r${k+1}`,`r${k+1}`)}
+  cands.forEach(x=>{if(set.size<4)set.add(x)});return shuffle([...set])}
+function gen(L,type){
+  for(let attempt=0;attempt<40;attempt++){
+    const q=genOnce(L,type);if(q)return q}
+  return null}
+function genOnce(L,type){
+  const hard=L.band==='hard',med=L.band==='medium';
+  if(type==='special')return genSpecial(L);
+  const S=scen(L,type,type==='maxform'?{sense:'min'}:{});if(!S)return null;
+  const ps=pivotSteps(S);
+  const st=ps.length?pick(ps):null;
+  const objWord=t=>t.obj==='-W'?'−W':t.obj;
+  switch(type){
+  case 'enter':{if(!st)return null;const t=st.T,c=st.enter;
+    return{type,label:'Entering variable',prompt:`Which variable <b>enters</b> the basis? Tap its column header.`,boards:[{t,click:'col',guideRow0:true}],answer:c,
+      hint:`Max rule: the most negative value in the ${objWord(t)} row enters.`,
+      explain:`Most negative value in the ${objWord(t)} row: ${fmt(t.rows[0][c])} under ${sb(cname(t,c))}. So ${sb(cname(t,c))} enters.`}}
+  case 'leave':{if(!st)return null;const t=st.T,c=st.enter,R=ratios(t,c);
+    return{type,label:'Leaving variable',prompt:`${sb(cname(t,c))} enters. Which variable <b>leaves</b>? Tap its BV cell.`,boards:[{t,click:'row',enterCol:c,ratio:true}],answer:st.leave,
+      hint:`Divide rhs by the positive values in the ${sb(cname(t,c))} column. The smallest ratio leaves. Skip zero and negative values.`,
+      explain:`Ratios: ${R.map((v,k)=>v?`${sb(t.bv[k])}: ${fmt(v)}`:null).filter(Boolean).join(', ')}. Smallest: ${sb(t.bv[st.leave])} leaves.`}}
+  case 'pivot':{if(!st)return null;const t=st.T;
+    return{type,label:'Pivot element',prompt:`Tap the <b>pivot element</b> of this tableau.`,boards:[{t,click:'cell',ratio:true}],answer:[st.leave,st.enter],
+      hint:`Pivot = entering column (most negative in the ${objWord(t)} row) crossed with the leaving row (smallest ratio).`,
+      explain:`${sb(cname(t,st.enter))} enters, ${sb(t.bv[st.leave])} leaves. Pivot = ${fmt(t.rows[st.leave][st.enter])}.`}}
+  case 'ratio':{if(!st)return null;const t=st.T,c=st.enter,R=ratios(t,c);const rows=R.map((v,k)=>v?k:null).filter(k=>k!==null);if(!rows.length)return null;const k=pick(rows);
+    return{type,label:'Ratio test',prompt:`${sb(cname(t,c))} enters. Find the ratio for row <b>${sb(t.bv[k])}</b>.`,boards:[{t,enterCol:c,ratioQ:k,ratio:true}],input:'num',answer:R[k],
+      hint:`Ratio = rhs ÷ value in the entering column, same row.`,explain:`${fmt(t.rows[k][t.rows[k].length-1])} ÷ ${fmt(t.rows[k][c])} = ${fmt(R[k])}.`}}
+  case 'optimal':{const fin=S.all[S.all.length-1];const useFin=Math.random()<.5&&fin.status==='optimal';const s=useFin?fin:(st||fin);const t=s.T;const opt=s.status==='optimal';
+    const neg=t.cols.map((c,i)=>t.rows[0][i+1]).filter(v=>v.sgn()<0);
+    return{type,label:'Optimality test',prompt:`Is this tableau <b>optimal</b>?`,boards:[{t,guideRow0:true}],input:'choice',choices:['Yes, optimal','No, pivot again'],answer:opt?'Yes, optimal':'No, pivot again',
+      hint:`Max rule: optimal when the ${objWord(t)} row has no negative values (ignore the rhs).`,
+      explain:opt?`No negative values in the ${objWord(t)} row. Optimal.`:`The ${objWord(t)} row still has ${neg.map(fmt).join(', ')}. Pivot again.`}}
+  case 'read':{const s=pick(S.all);const t=s.T;const xs=t.cols.map((c,i)=>c.kind==='x'?i:-1).filter(i=>i>=0);const j=pick(xs);const nm=t.cols[j].name;const k=t.bv.indexOf(nm);
+    const v=k>0?t.rows[k][t.rows[k].length-1]:fr(0);
+    return{type,label:'Read the tableau',prompt:`What is the current value of <b>${sb(nm)}</b>?`,boards:[{t}],input:'num',answer:v,
+      hint:`Basic variables take their rhs value. Nonbasic variables equal 0.`,
+      explain:k>0?`${sb(nm)} is basic in row ${k+1}: ${sb(nm)} = rhs = ${fmt(v)}.`:`${sb(nm)} is not in the BV column, so ${sb(nm)} = 0.`}}
+  case 'rowop':{if(!st)return null;const k=ri(0,st.T.rows.length-1);const ch=opDistract(st,k);if(ch.length<3)return null;
+    return{type,label:'Row operation',prompt:`Which row operation produced row <b>${k+1}</b> (${sb(st.next.bv[k])}) of the new tableau?`,
+      boards:[{t:st.T,enterCol:hard?null:st.enter,leaveRow:hard?null:st.leave,pivot:[st.leave,st.enter],cap:'Before'},{t:st.next,ops:st.ops,opsQ:k,cap:'After'}],input:'choice',choices:ch,answer:st.ops[k],
+      hint:`Pivot row: divide by the pivot. Other rows: add (−value in pivot column ÷ pivot) × old pivot row.`,
+      explain:`Correct: ${sb(st.ops[k])}. The pivot is ${fmt(st.T.rows[st.leave][st.enter])} in row ${st.leave+1}.`}}
+  case 'xnext':{if(!st)return null;const n=st.next;const L2=n.rows[0].length;const cells=[];
+    for(let r=0;r<n.rows.length;r++)for(let c=1;c<L2;c++){const nm=c<L2-1?n.cols[c-1].name:'rhs';if(nm!=='rhs'&&n.bv.includes(nm))continue;if(c===st.enter)continue;cells.push([r,c])}
+    const nz=cells.filter(([r,c])=>!n.rows[r][c].isZ()&&!st.T.rows[r][c].eq(n.rows[r][c]));const [r,c]=pick(nz.length?nz:cells);
+    const showOps=!hard;
+    return{type,label:'Find X',prompt:`Find <b>X</b> in the new tableau.`,boards:[{t:st.T,pivot:hard?null:[st.leave,st.enter],enterCol:hard?null:st.enter,leaveRow:hard?null:st.leave,cap:'Before'},{t:n,q:[r,c],ops:showOps?st.ops:null,cap:'After'}],input:'num',answer:n.rows[r][c],
+      hint:`Apply row ${r+1}'s operation (${sb(st.ops[r])}) to column ${sb(cname(n,c===L2-1?0:c)==='z'?'':'')}${sb(c===L2-1?'rhs':cname(n,c))}.`,
+      explain:explainX(st,r,c)}}
+  case 'count':{const spec=S.spec;const kinds=[['artificial','a'],['excess (surplus)','e'],['slack','s']];const [w,k]=pick(med&&L.n===4?[kinds[0],kinds[1]]:kinds);
+    const cnt=spec.cons.filter(c=>k==='a'?c.op!=='<=':(k==='e'?c.op==='>=':c.op==='<=')).length;
+    return{type,label:'Count the variables',prompt:`How many <b>${w}</b> variables does the ${S.method==='twophase'?'two-phase':'Big M'} tableau need?`+modelHTML(spec),boards:[],input:'num',answer:fr(cnt),
+      hint:`≤ gets a slack. ≥ gets an excess and an artificial. = gets an artificial only.`,
+      explain:`${spec.cons.map(c=>c.op==='<='?'≤: slack':(c.op==='>='?'≥: excess + artificial':'=: artificial')).join('; ')}. Count: ${cnt}.`}}
+  case 'clean':case 'wrow':case 'phase2':{let before,after,ops;if(type==='phase2'){if(!S.p2init)return null;before=S.p2init;after=S.p2clean;ops=S.p2ops}else{before=S.init;after=S.clean;ops=S.cleanOps}
+    const L2=after.rows[0].length;const cand=[];for(let c=1;c<L2;c++)if(!after.rows[0][c].eq(before.rows[0][c]))cand.push(c);if(!cand.length)return null;const c=pick(cand);
+    const what=type==='phase2'?'Phase 2 starts. Make every basic variable 0 in the objective row.':(type==='wrow'?'Phase 1: make the artificial variables basic in the −W row.':`Big M (M = ${M_BIG}): make the artificial variables basic in the ${after.obj} row.`);
+    return{type,label:type==='clean'?'Clean the M row':(type==='wrow'?'Clean the W row':'Phase 2 objective'),prompt:`${what} Find <b>X</b>.`,
+      boards:[{t:before,cap:'Before'},{t:after,q:[0,c],ops:hard?null:ops,cap:'After'}],input:'num',answer:after.rows[0][c],
+      hint:type==='phase2'?`Subtract (value in objective row) × (row of each basic variable).`:`Subtract ${type==='wrow'?'each artificial row':M_BIG+' × each artificial row'} from the objective row.`,
+      explain:`Row operation: ${sb(ops[0])}. Column ${sb(c===L2-1?'rhs':cname(after,c))}: ${fmt(before.rows[0][c])} → ${fmt(after.rows[0][c])}.`}}
+  case 'maxform':{if(S.spec.sense!=='min')return null;const t=S.init;const cand=t.cols.map((c,i)=>(c.kind==='x'||c.kind==='a')?i+1:-1).filter(i=>i>0);const c=pick(cand);
+    return{type,label:'Min to max',prompt:`Min problem. Convert to max (w = −z) and write the Big M row (M = ${M_BIG}). Find <b>X</b>.`+modelHTML(S.spec),boards:[{t,q:[0,c],cap:'Initial Big M tableau'}],input:'num',answer:t.rows[0][c],
+      hint:`max w = −z. The w row: w + (cost) x + M a = 0.`,explain:`min z = cx becomes max w = −cx − ${M_BIG}a. Moving terms left: w + cx + ${M_BIG}a = 0. Under ${sb(cname(t,c))}: ${fmt(t.rows[0][c])}.`}}
+  }}
+function explainX(st,r,c){const t=st.T,p=st.leave,e=st.enter,pv=t.rows[p][e],old=t.rows[r][c],n=st.next.rows[r][c];
+  if(r===p)return`Pivot row: ${fmt(old)} ÷ ${fmt(pv)} = ${fmt(n)}.`;
+  const a=t.rows[r][e];return`Row ${r+1}: old ${fmt(old)} − (${fmt(a)}) × new pivot-row value ${fmt(t.rows[p][c].div(pv))} = ${fmt(n)}.`}
+const SPECIAL_CHOICES=['Not optimal yet','Optimal, unique','Unbounded','Infeasible','Alternative optima','Degenerate'];
+function genSpecial(L){const want=pick(['unbounded','infeasible','alternative','degenerate','plain','plain']);
+  for(let t=0;t<3000;t++){let S,spec,method;
+    if(want==='infeasible'){const n=pick([2,3]);const a=Array.from({length:n},()=>ri(1,3)),b1=ri(3,8),m=ri(1,2);spec={sense:'max',c:Array.from({length:n},()=>ri(1,5)),cons:shuffle([{a,op:'<=',b:b1},{a:a.map(v=>v*m),op:'>=',b:(b1+ri(2,4))*m}])};method='bigm'}
+    else if(want==='unbounded'){const n=2;spec={sense:'max',c:[ri(1,5),ri(1,5)],cons:[{a:[ri(1,3),-ri(1,3)],op:'<=',b:ri(2,8)},{a:[-ri(0,2),ri(1,3)],op:'<=',b:ri(2,8)}]};if(Math.random()<.5)spec.cons.push({a:[1,-1],op:'>=',b:ri(0,2)});method=spec.cons.some(c=>c.op!=='<=')?'bigm':'simplex'}
+    else{spec=randSpec({vars:pick([2,3]),cons:pick([2,3]),kind:Math.random()<.5?'le':'mixed',ge:1,sense:'max'});method=spec.cons.some(c=>c.op!=='<=')?'bigm':'simplex';
+      if(want==='alternative'){const S0=scenario(spec,method);if(!S0||S0.all[S0.all.length-1].status!=='optimal')continue;const fin=S0.all[S0.all.length-1].T;const L2=fin.rows[0].length-1;
+        const bind=spec.cons.filter((c,i)=>{const k=fin.bv.findIndex(b=>b==='s'+(i+1)||b==='e'+(i+1));return k<0});if(!bind.length)continue;const bc=pick(bind);if(bc.a.some(v=>v<0))continue;spec.c=bc.a.map(v=>v*ri(1,2));if(spec.c.every(v=>v===0))continue}
+      if(want==='degenerate'){const c=pick(spec.cons);if(c.op==='<='&&spec.cons.length>1){const o=spec.cons.find(x=>x!==c&&x.op==='<=');if(o){c.a=o.a.map(v=>v*2);c.b=o.b*2;c.a[ri(0,c.a.length-1)]+=1}}}}
+    S=scenario(spec,method);if(!S||maxDen(S)>6||maxAbs(S)>3000)continue;
+    const tabs=S.all.map(s=>({t:s.T,s}));const cands=tabs.filter(({t})=>{const k=classify(t);
+      if(want==='plain')return k.size===0;return k.size===1&&k.has(want)});
+    if(!cands.length)continue;const {t}=pick(cands);const k=classify(t);
+    const neg=t.cols.some((c,i)=>t.rows[0][i+1].sgn()<0);
+    const ans=k.size?{unbounded:'Unbounded',infeasible:'Infeasible',alternative:'Alternative optima',degenerate:'Degenerate'}[[...k][0]]:(neg?'Not optimal yet':'Optimal, unique');
+    const ex={'Unbounded':`The entering column has no positive value, so no ratio limits it. z grows without limit.`,
+      'Infeasible':`The tableau is optimal, yet an artificial variable stays basic with a positive value. No feasible solution exists.`,
+      'Alternative optima':`Optimal, and a nonbasic variable has 0 in the objective row. Bringing it in keeps z the same.`,
+      'Degenerate':`A basic variable equals 0 (rhs = 0). The next pivot may not change z.`,
+      'Not optimal yet':`The objective row still has a negative value and the entering column has a positive value. Pivot again.`,
+      'Optimal, unique':`No negative values, no artificial left, no zero reduced cost on a nonbasic variable, no zero rhs.`}[ans];
+    return{type:'special',label:'Special case',prompt:`What does this tableau tell you? Choose one.`,boards:[{t}],input:'choice',choices:SPECIAL_CHOICES,answer:ans,
+      hint:`Check in order: negatives in the objective row, positive values in the entering column, artificial variables left, zeros in rhs, zeros under nonbasic variables.`,explain:ex}}
+  return null}
+
+
+/* ===== state & storage ===== */
+const KEY='simplexSudoku:v1';
+let P={stars:{},best:{},badges:[],cnt:{ratio:0,special:0}};
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.stars)P=Object.assign(P,s)}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(P))}catch(e){}};
+const $=id=>document.getElementById(id);
+const BADGES=[
+ ['first','🧩','First Pivot','Finish level 1'],['ratio','📐','Ratio Ranger','15 correct leaving or ratio answers'],
+ ['mtamer','Ⓜ️','M Tamer','Finish level 5'],['phase','🔀','Phase Shifter','Finish level 6'],
+ ['clean','✨','Clean Sheet','3 stars on a hard level'],['agent','🕵️','Special Agent','5 correct special-case answers'],
+ ['grand','👑','Grandmaster','Finish level 10'],['all','🌟','Full Board','Collect all 30 stars']];
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));window.scrollTo(0,0)}
+function starStr(n){return'★'.repeat(n)+`<span class="off">${'★'.repeat(3-n)}</span>`}
+function renderMap(){
+  ['easy','medium','hard'].forEach(b=>$('g-'+b).innerHTML='');
+  LEVELS.forEach(L=>{const s=P.stars[L.n]||0,open=L.n===1||(P.stars[L.n-1]||0)>0;
+    const el=document.createElement('button');el.className='tile '+L.band;el.disabled=!open;
+    el.setAttribute('aria-label',`Level ${L.n}, ${L.title}, ${s} stars${open?'':', locked'}`);
+    el.innerHTML=`<div class="num">${L.n}</div><div class="tt">${L.title}</div><div class="st">${L.sub}</div><div class="stars">${starStr(s)}</div>${open?(P.best[L.n]?`<div class="lock">best ${fmtT(P.best[L.n])}</div>`:''):'<div class="lock">🔒 finish level '+(L.n-1)+'</div>'}`;
+    el.onclick=()=>start(L.n);$('g-'+L.band).appendChild(el)});
+  $('tStars').textContent=Object.values(P.stars).reduce((a,b)=>a+b,0);$('tBadges').textContent=P.badges.length;
+  $('badges').innerHTML=BADGES.map(([k,i,n,d])=>`<div class="badge ${P.badges.includes(k)?'got':''}" title="${d}"><b>${i}</b><span><span style="font-weight:700">${n}</span><br><small>${d}</small></span></div>`).join('');
+}
+const fmtT=s=>`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;
+/* ===== level play ===== */
+let G=null,timer=null;
+function start(n){
+  const L=LEVELS[n-1];const types=shuffle(L.types);
+  const qs=types.map(t=>gen(L,t)||gen(L,'enter')||gen(L,'read')).filter(Boolean);
+  G={L,qs,i:0,mis:0,hints:0,hintsLeft:L.hints,log:[],t0:Date.now(),tries:0,done:false,buf:''};
+  show('play');$('pLv').innerHTML=`Level ${L.n} · ${L.title}<small>${L.sub} · ${L.band}</small>`;
+  clearInterval(timer);timer=setInterval(()=>{$('pTime').textContent='⏱ '+fmtT(Math.floor((Date.now()-G.t0)/1000))},500);
+  renderQ();
+}
+function updTop(){const L=G.L;
+  $('pDots').innerHTML=G.qs.map((q,k)=>{const l=G.log[k];let c=k===G.i&&!G.done?'cur':'';if(l)c=L.band==='hard'?'hid':(l.ok?'ok':'no');return`<i class="${c}">${k+1}</i>`}).join('');
+  $('pMis').textContent=`✖ Mistakes ${G.mis}${L.mist<99?' / '+L.mist:''}`;$('pMis').classList.toggle('bad',L.mist<99&&G.mis>=L.mist-1&&G.mis>0);
+  $('pHints').textContent=L.hints===0?'💡 No hints':(L.hints>=99?'💡 Hints free':`💡 Hints ${G.hintsLeft}`);
+  $('hintBtn').hidden=L.hints===0;$('hintBtn').disabled=G.done||(L.hints<99&&G.hintsLeft<=0);
+}
+function boardHTML(b,bi,guided){const t=b.t,L2=t.rows[0].length;const cls=t.cols;
+  const blk=c=>{if(c===0)return'bl';if(c===L2-1)return'bl';const col=cls[c-1],prev=c>1?cls[c-2]:null;if(!prev)return'bl';
+    const grp=k=>k.kind==='x'?0:(k.kind==='a'?2:1);return grp(col)!==grp(prev)?'bl':''};
+  let h=`<div class="bwrap">${b.cap?`<p class="bcap">${b.cap}${t.tag?' · '+t.tag:''}</p>`:''}<table class="sud" data-b="${bi}"><thead><tr>`;
+  if(b.ops)h+='<th class="op">Row op</th>';
+  h+='<th class="bv">BV</th>';
+  for(let c=0;c<L2;c++){const nm=c===0?(t.obj==='-W'?'−W':t.obj):(c===L2-1?'rhs':t.cols[c-1].name);
+    const tap=b.click==='col'&&c>0&&c<L2-1;
+    h+=`<th class="${blk(c)} ${tap?'tap':''} ${b.enterCol===c?'ent':''}" data-c="${c}" ${tap?'tabindex="0" role="button" aria-label="Column '+nm+'"':''}>${sb(nm)}</th>`}
+  if(b.ratio||b.ratioQ!=null)h+='<th class="rt">Ratio</th>';
+  h+='</tr></thead><tbody>';
+  t.rows.forEach((r,k)=>{h+=`<tr class="${k===0?'objrow':''}">`;
+    if(b.ops)h+=`<td class="op">${b.opsQ===k?'<b style="color:var(--amber)">?</b>':sb(b.ops[k])}</td>`;
+    const tapRow=b.click==='row'&&k>0;
+    h+=`<td class="bv ${tapRow?'tap':''} ${b.leaveRow===k?'lvr':''}" data-r="${k}" ${tapRow?'tabindex="0" role="button" aria-label="Row '+t.bv[k]+'"':''}>${sb(t.bv[k]==='-W'?'−W':t.bv[k])}</td>`;
+    r.forEach((v,c)=>{let cl=[blk(c)];if(b.enterCol===c&&k>0)cl.push('ent');if(b.leaveRow===k&&c>0)cl.push('lvr');if(b.pivot&&b.pivot[0]===k&&b.pivot[1]===c)cl.push('pv');
+      if(guided&&b.guideRow0&&k===0&&c>0&&c<L2-1)cl.push('glow');
+      const isQ=b.q&&b.q[0]===k&&b.q[1]===c;const tap=b.click==='cell'&&k>0&&c>0&&c<L2-1;if(tap)cl.push('tap');
+      if(isQ)h+=`<td class="${cl.join(' ')} xq empty" id="xcell" data-r="${k}" data-c="${c}"></td>`;
+      else h+=`<td class="${cl.join(' ')}" data-r="${k}" data-c="${c}" ${tap?'tabindex="0" role="button"':''}>${fmt(v)}</td>`});
+    if(b.ratio||b.ratioQ!=null){if(b.ratioQ===k)h+=`<td class="rt xq empty" id="xcell"></td>`;else h+=`<td class="rt">${k>0?'<input class="note" aria-label="Pencil note" placeholder="✎">':''}</td>`}
+    h+='</tr>'});
+  return h+'</tbody></table></div>'}
+function renderQ(){
+  const q=G.qs[G.i],L=G.L,guided=!!L.guided;G.tries=0;G.answered=false;G.buf='';
+  $('qLabel').textContent=`Puzzle ${G.i+1} of ${G.qs.length} · ${q.label}`;$('qPrompt').innerHTML=q.prompt;
+  $('pBoards').innerHTML=q.boards.map((b,i)=>boardHTML(b,i,guided)).join('');
+  $('qFb').className='fb';$('qFb').innerHTML='';$('nextBtn').disabled=true;$('nextBtn').textContent=G.i===G.qs.length-1?'Finish →':'Next →';
+  const inp=$('qInput');
+  const kind=q.input||(q.boards.some(b=>b.click==='col')?'col':q.boards.some(b=>b.click==='row')?'row':'cell');q.kind=kind;
+  if(kind==='num'){inp.innerHTML=`<div class="card"><div class="entry" id="entry" aria-live="polite">&nbsp;</div><div class="pad" style="margin-top:10px">${['7','8','9','⌫','4','5','6','−','1','2','3','/','0','.'].map(k=>`<button data-k="${k}" aria-label="${k==='⌫'?'Delete':k}">${k}</button>`).join('')}<button class="go wide" data-k="ok">Check</button></div></div>`;
+    inp.querySelectorAll('.pad button').forEach(b=>b.onclick=()=>key(b.dataset.k))}
+  else if(kind==='choice'){inp.innerHTML=`<div class="choices">${q.choices.map(c=>`<button data-v="${encodeURIComponent(c)}">${sb(c)}</button>`).join('')}</div>`;
+    inp.querySelectorAll('.choices button').forEach(b=>b.onclick=()=>answer(decodeURIComponent(b.dataset.v),b))}
+  else{inp.innerHTML=`<div class="tapnote">${kind==='col'?'Tap a column header in the grid':kind==='row'?'Tap a BV cell in the grid':'Tap a cell in the grid'}</div>`;
+    const sel=kind==='col'?'th.tap':kind==='row'?'td.bv.tap':'td.tap';
+    document.querySelectorAll('#pBoards '+sel).forEach(el=>{const go=()=>answer(kind==='col'?+el.dataset.c:kind==='row'?+el.dataset.r:[+el.dataset.r,+el.dataset.c],el);el.onclick=go;el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}}})}
+  // sudoku crosshair
+  document.querySelectorAll('#pBoards table.sud').forEach(tb=>{tb.onmouseover=e=>{const td=e.target.closest('td,th');tb.querySelectorAll('.cross').forEach(x=>x.classList.remove('cross'));if(!td||td.dataset.c==null)return;const c=td.dataset.c,r=td.dataset.r;
+    tb.querySelectorAll(`[data-c="${c}"]`).forEach(x=>x.classList.add('cross'));if(r!=null)tb.querySelectorAll(`td[data-r="${r}"]`).forEach(x=>x.classList.add('cross'))};tb.onmouseleave=()=>tb.querySelectorAll('.cross').forEach(x=>x.classList.remove('cross'))});
+  updTop();
+}
+function key(k){if(G.answered&&G.L.band!=='easy')return;if(G.answered)return;
+  if(k==='ok'){if(G.buf)answer(G.buf);return}
+  if(k==='⌫')G.buf=G.buf.slice(0,-1);else if(k==='−'){G.buf=G.buf.startsWith('−')?G.buf.slice(1):'−'+G.buf}else if(G.buf.length<10)G.buf+=k;
+  $('entry').innerHTML=G.buf||'&nbsp;';const x=$('xcell');if(x){x.textContent=G.buf;x.classList.toggle('empty',!G.buf)}}
+document.addEventListener('keydown',e=>{if(!$('play').classList.contains('on')||!G||e.target.tagName==='INPUT')return;const q=G.qs[G.i];if(!q||q.kind!=='num')return;
+  if(/^[0-9]$/.test(e.key))key(e.key);else if(e.key==='.'||e.key===',')key('.');else if(e.key==='/')key('/');else if(e.key==='-')key('−');else if(e.key==='Backspace')key('⌫');else if(e.key==='Enter'){e.preventDefault();if(!$('nextBtn').disabled)next();else key('ok')}});
+function parseNum(s){s=String(s).replace('−','-').trim();if(!s||s==='-')return NaN;if(s.includes('/')){const[a,b]=s.split('/').map(Number);return b?a/b:NaN}return Number(s)}
+function isRight(q,g){if(q.kind==='num'){const v=parseNum(g),a=fr(q.answer).val();return Math.abs(v-a)<=Math.max(0.011,Math.abs(a)*0.002)}
+  if(q.kind==='cell')return g[0]===q.answer[0]&&g[1]===q.answer[1];return g===q.answer}
+function ansText(q){const t=q.boards[0]?q.boards[0].t:null;if(q.kind==='num')return fmt(q.answer);if(q.kind==='col')return sb(t.cols[q.answer-1].name);if(q.kind==='row')return sb(t.bv[q.answer]);
+  if(q.kind==='cell')return`${fmt(t.rows[q.answer[0]][q.answer[1]])} (row ${sb(t.bv[q.answer[0]])}, column ${sb(t.cols[q.answer[1]-1].name)})`;return sb(q.answer)}
+function givenText(q,g){const t=q.boards[0]?q.boards[0].t:null;if(q.kind==='num')return g;if(q.kind==='col')return sb(t.cols[g-1].name);if(q.kind==='row')return sb(t.bv[g]);if(q.kind==='cell')return fmt(t.rows[g[0]][g[1]]);return sb(g)}
+function markAns(q){if(q.kind==='col'){const th=document.querySelector(`#pBoards th[data-c="${q.answer}"]`);th&&th.classList.add('pick-ans')}
+  else if(q.kind==='row'){const td=document.querySelector(`#pBoards td.bv[data-r="${q.answer}"]`);td&&td.classList.add('pick-ans')}
+  else if(q.kind==='cell'){const td=document.querySelector(`#pBoards td[data-r="${q.answer[0]}"][data-c="${q.answer[1]}"]`);td&&td.classList.add('pick-ans')}
+  else if(q.kind==='choice'){document.querySelectorAll('.choices button').forEach(b=>{if(decodeURIComponent(b.dataset.v)===q.answer)b.classList.add('ok')})}
+  else if(q.kind==='num'){const x=$('xcell');if(x){x.textContent=fmt(q.answer);x.classList.remove('empty')}}}
+function answer(g,el){
+  if(G.answered)return;const q=G.qs[G.i],L=G.L,band=L.band;const ok=isRight(q,g);
+  if(!G.log[G.i])G.log[G.i]={q,ok,given:givenText(q,g)};
+  const fb=$('qFb'),x=$('xcell');
+  if(ok){G.answered=true;
+    if(q.type==='leave'||q.type==='ratio')P.cnt.ratio++;if(q.type==='special')P.cnt.special++;
+    if(el&&el.classList)el.classList.add(q.kind==='choice'?'ok':'pick-ok');if(x&&q.kind==='num'){x.classList.add('ok');x.textContent=g}
+    if(band==='hard'){fb.className='fb on ok';fb.innerHTML='<b>✓ Correct</b>'}
+    else{fb.className='fb on ok';fb.innerHTML=`<b>✓ Correct</b>${q.explain}`}
+    lockInputs();$('nextBtn').disabled=false;$('nextBtn').focus();
+  }else{G.mis++;
+    if(el&&el.classList){el.classList.add(q.kind==='choice'?'no':'pick-no');el.classList.add('shake')}if(x&&q.kind==='num'){x.classList.add('no');x.classList.add('shake')}
+    if(band==='easy'){fb.className='fb on no';fb.innerHTML=`<b>✖ Not quite. Try again.</b>${q.hint}`;G.buf='';if($('entry'))$('entry').innerHTML='&nbsp;';
+      setTimeout(()=>{if(el&&el.classList)el.classList.remove('pick-no','no','shake');if(x){x.classList.remove('no','shake');x.textContent='';x.classList.add('empty')}},900)}
+    else if(band==='medium'){G.answered=true;fb.className='fb on no';fb.innerHTML=`<b>✖ Not quite. Answer: ${ansText(q)}</b>${q.explain}`;markAns(q);lockInputs();$('nextBtn').disabled=false}
+    else{G.answered=true;fb.className='fb on no';fb.innerHTML='<b>✖ Wrong</b>The answer appears in the review after the grid.';lockInputs();$('nextBtn').disabled=false;
+      if(G.mis>=L.mist){updTop();save();return fail()}}
+  }
+  updTop();save();
+}
+function lockInputs(){document.querySelectorAll('#qInput button,#pBoards .tap').forEach(b=>{b.onclick=null;if(b.tagName==='BUTTON')b.disabled=true;b.classList.remove('tap')});$('hintBtn').disabled=true}
+$('hintBtn').onclick=()=>{if(!G||G.answered)return;const L=G.L;if(L.hints===0)return;if(L.hints<99){if(G.hintsLeft<=0)return;G.hintsLeft--}
+  G.hints++;const fb=$('qFb');fb.className='fb on hint';fb.innerHTML=`<b>💡 Hint</b>${G.qs[G.i].hint}`;updTop()};
+function next(){if(!G.answered)return;if(G.i<G.qs.length-1){G.i++;renderQ()}else finish(false)}
+$('nextBtn').onclick=next;
+$('quit').onclick=()=>{clearInterval(timer);G=null;renderMap();show('map')};
+function fail(){finish(true)}
+function finish(failed){clearInterval(timer);G.done=true;const L=G.L,secs=Math.floor((Date.now()-G.t0)/1000);
+  let stars=0;if(!failed){const slips=G.mis+G.hints;if(L.band==='hard')stars=G.mis===0?3:(G.mis===1?2:1);else stars=slips===0?3:(slips<=2?2:1)}
+  const prev=P.stars[L.n]||0;if(stars>prev)P.stars[L.n]=stars;if(!failed&&(!P.best[L.n]||secs<P.best[L.n]))P.best[L.n]=secs;
+  const before=new Set(P.badges);const got=k=>{if(!P.badges.includes(k))P.badges.push(k)};
+  if(!failed){if(L.n===1)got('first');if(L.n>=5&&P.stars[5])got('mtamer');if(P.stars[6])got('phase');if(L.band==='hard'&&stars===3)got('clean');if(P.stars[10])got('grand')}
+  if(P.cnt.ratio>=15)got('ratio');if(P.cnt.special>=5)got('agent');if(Object.values(P.stars).reduce((a,b)=>a+b,0)>=30)got('all');
+  save();
+  const nb=P.badges.filter(k=>!before.has(k)).map(k=>BADGES.find(b=>b[0]===k));
+  $('dHead').innerHTML=failed?`<h2 style="margin:0">Grid locked</h2><p class="tag">${L.mist} mistakes on a hard level. Play again: a fresh grid with new numbers is waiting.</p>`
+    :`<h2 style="margin:0">Level ${L.n} complete</h2><div class="big" aria-label="${stars} stars">${starStr(stars)}</div>`;
+  $('dStats').innerHTML=`<span class="chip">⏱ ${fmtT(secs)}</span><span class="chip">✔ ${G.log.filter(l=>l&&l.ok).length} / ${G.qs.length} first try</span><span class="chip">✖ ${G.mis} mistakes</span><span class="chip">💡 ${G.hints} hints</span>`;
+  $('dBadges').innerHTML=nb.map(b=>`<div class="newbadge">${b[1]} New badge: ${b[2]} · ${b[3]}</div>`).join('');
+  $('dReview').innerHTML=G.qs.map((q,k)=>{const l=G.log[k];const st=l?(l.ok?'ok':'no'):'';return`<li><span class="mk ${st}">${l?(l.ok?'✓':'✖'):'·'}</span><div><b>${k+1}. ${q.label}</b>: ${q.prompt.replace(/<div class="model">[\s\S]*<\/div>/,'')}<br>${l?`Your answer: ${l.given} · `:'Not reached · '}Correct: <b>${ansText(q)}</b><div class="ex">${q.explain}</div></div></li>`}).join('');
+  $('dNext').hidden=failed||L.n===10;$('dNext').onclick=()=>start(L.n+1);$('dRetry').onclick=()=>start(L.n);$('dMap').onclick=()=>{renderMap();show('map')};
+  show('done');
+}
+$('resetAll').onclick=()=>{if(confirm('Reset all stars, badges and best times?')){P={stars:{},best:{},badges:[],cnt:{ratio:0,special:0}};save();renderMap()}};
+renderMap();
+</script>
+</body>
+</html>

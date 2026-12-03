@@ -1,0 +1,704 @@
+<!doctype html>
+<html lang="en">
+<head><script>/*ie-lab prelude*/(function(){try{var P="ie-lab:lp-blocks-graph-quest:",S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem;function mine(o){return o===window.localStorage}
+S.getItem=function(a){return mine(this)?g.call(this,P+a):g.call(this,a)};
+S.setItem=function(a,b){return mine(this)?s.call(this,P+a,b):s.call(this,a,b)};
+S.removeItem=function(a){return mine(this)?r.call(this,P+a):r.call(this,a)}}catch(e){}
+window.__ieOk=function(v){var h=2166136261,t="ie-lab:"+v;for(var i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619)}return (h>>>0)===3003473204}})();</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>LP Blocks: Graph Quest</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;600;700&family=Atkinson+Hyperlegible:wght@400;700&family=Tajawal:wght@500;700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --sky1:#78BCFF; --sky2:#CFE8FF;
+  --grass:#5EA83A; --grass2:#4C8F2C; --grass3:#76C04A; --dirt:#8B5A34; --dirt2:#74482A;
+  --stone:#C6C6C6; --stone-hi:#FFFFFF; --stone-lo:#555555; --edge:#000000;
+  --btn:#7F7F7F; --btn-hi:#B4B4B4; --btn-lo:#3A3A3A; --btn-hover:#6D7FC4;
+  --ink:#1B1530; --muted:#474160; --paper:#E9E9E9;
+  --plot:#F3F8EC; --gridline:#D3E1C4; --axis:#262626;
+  --diamond:#3FE0D0; --diamond-lo:#1C9E93; --gold:#F2C230; --heart:#E0302A; --xp:#9BE33C;
+  --c1:#D8322A; --c2:#2F5FE0; --c3:#C98A00; --c4:#8A3FD1;
+  --ok:#2E8B3A; --ok-soft:#D6F2D0; --bad:#B8322A; --bad-soft:#F8D9D5;
+  --display:"Pixelify Sans","Courier New",monospace;
+  --body:"Atkinson Hyperlegible","Segoe UI",system-ui,sans-serif;
+  --math:"STIX Two Text","Cambria Math","Cambria","Times New Roman",serif;
+  --arabic:"Tajawal","Segoe UI",Tahoma,sans-serif;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --sky1:#0A1030; --sky2:#1D2858;
+    --stone:#3A3A44; --stone-hi:#62626F; --stone-lo:#15151B;
+    --btn:#55555F; --btn-hi:#7C7C88; --btn-lo:#24242B; --btn-hover:#4B5CA8;
+    --ink:#F2F0FF; --muted:#B7B3D1; --paper:#2C2C35;
+    --plot:#1B2230; --gridline:#2C3747; --axis:#DADAE8;
+    --c1:#FF5E52; --c2:#6F98FF; --c3:#FFC52E; --c4:#C58BFF;
+    --ok:#4CD964; --ok-soft:#173A20; --bad:#FF6B5E; --bad-soft:#4A1D19;
+  }
+}
+:root[data-theme="dark"]{
+  --sky1:#0A1030; --sky2:#1D2858;
+  --stone:#3A3A44; --stone-hi:#62626F; --stone-lo:#15151B;
+  --btn:#55555F; --btn-hi:#7C7C88; --btn-lo:#24242B; --btn-hover:#4B5CA8;
+  --ink:#F2F0FF; --muted:#B7B3D1; --paper:#2C2C35;
+  --plot:#1B2230; --gridline:#2C3747; --axis:#DADAE8;
+  --c1:#FF5E52; --c2:#6F98FF; --c3:#FFC52E; --c4:#C58BFF;
+  --ok:#4CD964; --ok-soft:#173A20; --bad:#FF6B5E; --bad-soft:#4A1D19;
+}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;min-height:100%;color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.5;
+  background:linear-gradient(var(--sky1),var(--sky2)) fixed;}
+body::after{content:"";position:fixed;left:0;right:0;bottom:0;height:22px;pointer-events:none;z-index:1;
+  background:linear-gradient(var(--grass) 0 8px,transparent 8px),repeating-conic-gradient(var(--dirt) 0 25%,var(--dirt2) 0 50%) 0 0/12px 12px}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+
+/* blocky ui */
+.panel{background:var(--stone);border:3px solid var(--edge);box-shadow:inset 3px 3px 0 var(--stone-hi),inset -3px -3px 0 var(--stone-lo);padding:16px 18px}
+.mc{appearance:none;cursor:pointer;font-family:var(--display);font-weight:600;font-size:18px;color:#fff;text-shadow:2px 2px 0 rgba(0,0,0,.55);
+  background:var(--btn);border:3px solid var(--edge);border-radius:0;padding:9px 16px;min-height:48px;
+  box-shadow:inset 3px 3px 0 var(--btn-hi),inset -3px -4px 0 var(--btn-lo);touch-action:manipulation}
+.mc:hover{background:var(--btn-hover)}
+.mc:active{box-shadow:inset 3px 3px 0 var(--btn-lo),inset -3px -3px 0 var(--btn-hi)}
+.mc.go{background:#4C9A2A;box-shadow:inset 3px 3px 0 #86D15C,inset -3px -4px 0 #2A5A16}
+.mc.go:hover{background:#3E8A20}
+.mc.on{background:var(--c2);box-shadow:inset 3px 3px 0 #8FB0FF,inset -3px -4px 0 #1A3690}
+.mc[disabled]{opacity:.5;cursor:not-allowed}
+.mc.small{font-size:15px;min-height:40px;padding:6px 12px}
+
+/* header */
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:30;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+  padding:8px clamp(12px,3vw,26px);background:var(--dirt);border-bottom:4px solid var(--edge);
+  background-image:linear-gradient(var(--grass) 0 10px,transparent 10px),repeating-conic-gradient(var(--dirt) 0 25%,var(--dirt2) 0 50%);background-size:auto,14px 14px}
+.brand{font-family:var(--display);font-weight:700;font-size:26px;color:#fff;text-shadow:3px 3px 0 #000;padding-top:6px}
+.bar-right{display:flex;gap:8px;align-items:center;padding-top:6px}
+.chip{display:inline-flex;align-items:center;gap:6px;font-family:var(--display);font-size:18px;color:#fff;text-shadow:2px 2px 0 #000;background:rgba(0,0,0,.35);border:3px solid var(--edge);padding:4px 10px;min-height:44px}
+#hdrMap[hidden]{display:none}
+main{position:relative;z-index:2;max-width:1220px;margin:0 auto;padding:20px clamp(12px,3vw,26px) 24px}
+.credit{position:relative;z-index:2;max-width:1220px;margin:0 auto;padding:0 clamp(12px,3vw,26px) 44px;font-size:14px;color:var(--ink);opacity:.85}
+
+/* glossary */
+.gl{appearance:none;background:none;border:0;padding:0;font:inherit;color:inherit;cursor:help;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px;text-decoration-color:var(--c4)}
+.gloss{position:fixed;z-index:90;max-width:260px;background:var(--stone);border:3px solid var(--edge);box-shadow:inset 3px 3px 0 var(--stone-hi),inset -3px -3px 0 var(--stone-lo);padding:10px 14px}
+.gloss .en{font-weight:700;font-size:15px;color:var(--muted)}
+.gloss .ar{font-family:var(--arabic);font-size:26px;font-weight:700;line-height:1.3}
+.gloss .x{font-size:12px;color:var(--muted)}
+
+/* title screen */
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:24px;align-items:end}
+.hero h1{font-family:var(--display);font-weight:700;font-size:clamp(46px,8vw,92px);line-height:.95;margin:0 0 12px;color:#fff;text-shadow:5px 5px 0 #000;letter-spacing:1px}
+.hero .panel p{margin:0 0 10px}
+.hero ol{margin:8px 0 0;padding-left:22px}
+.hero li{margin:4px 0}
+.stairs{display:flex;align-items:flex-end;gap:10px;min-height:420px;padding:0 8px}
+.col{flex:1;display:flex;flex-direction:column;align-items:stretch}
+.lvl{appearance:none;cursor:pointer;border:3px solid var(--edge);padding:10px 4px 8px;color:#fff;text-shadow:2px 2px 0 #000;font-family:var(--display);text-align:center;min-height:76px;
+  background:linear-gradient(var(--grass) 0 34%,var(--grass2) 34% 40%,transparent 40%),repeating-conic-gradient(var(--dirt) 0 25%,var(--dirt2) 0 50%) 0 0/14px 14px;
+  box-shadow:inset 3px 3px 0 rgba(255,255,255,.35),inset -3px -3px 0 rgba(0,0,0,.35)}
+.lvl b{display:block;font-size:30px;line-height:1}
+.lvl span{display:block;font-size:14px;margin-top:6px}
+.lvl .dia{display:flex;justify-content:center;gap:2px;margin-top:4px;min-height:14px}
+.lvl:hover{filter:brightness(1.1)}
+.lvl.locked{cursor:not-allowed;background:repeating-conic-gradient(#8E8E8E 0 25%,#7A7A7A 0 50%) 0 0/14px 14px}
+.dirt{height:62px;border:3px solid var(--edge);border-top:0;background:repeating-conic-gradient(var(--dirt) 0 25%,var(--dirt2) 0 50%) 0 0/14px 14px;box-shadow:inset 3px 0 0 rgba(255,255,255,.12),inset -3px -3px 0 rgba(0,0,0,.3)}
+.axisrow{position:relative;height:40px;margin:0 8px;border-top:4px solid var(--axis)}
+.axisrow #xlab{position:absolute;right:0;top:4px;font-family:var(--display);font-size:22px;color:var(--ink)}
+.brand{cursor:default;user-select:none;-webkit-user-select:none}
+.tierkey{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;font-size:14px}
+.tierkey span{background:rgba(0,0,0,.08);padding:3px 8px;border:2px solid var(--edge)}
+.teacher{margin-top:10px;font-size:15px}
+.teacher form, #tform{display:inline-flex;gap:8px;align-items:center;flex-wrap:wrap}
+#tform[hidden]{display:none}
+#tcode{width:110px;padding:8px;border:3px solid var(--edge);background:var(--paper)}
+#tmsg{color:var(--bad);font-weight:700}
+.tmode{font-weight:700}
+.linkbtn{background:none;border:0;padding:0;text-decoration:underline;cursor:pointer;color:var(--muted)}
+
+/* level */
+.lvhead{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin-bottom:14px}
+.lvhead h1{flex:1;min-width:220px;margin:0;font-family:var(--display);font-weight:700;font-size:clamp(26px,3.5vw,38px);color:#fff;text-shadow:3px 3px 0 #000;line-height:1.05}
+.lvhead h1 small{display:block;font-size:17px;font-weight:600;margin-top:4px}
+.hearts{display:flex;gap:3px;align-items:center;background:rgba(0,0,0,.35);border:3px solid var(--edge);padding:6px 8px}
+.grid2{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:18px;align-items:start}
+.plane{padding:10px}
+.plane svg{width:100%;height:auto;display:block;touch-action:manipulation;cursor:crosshair;user-select:none;-webkit-user-select:none}
+.side{display:grid;gap:14px}
+.model h2,.quest h2{margin:0 0 6px;font-family:var(--display);font-size:20px}
+.eq{font-family:var(--math);font-size:23px;line-height:1.6}
+.m{font-family:var(--math);font-size:1.08em;white-space:nowrap}
+.m i,.eq i{font-style:italic}
+.m sub,.eq sub,.ct sub{font-size:.66em;vertical-align:-.28em;line-height:0}
+.ct td{font-family:var(--math);font-size:18px}
+.eq .con{display:flex;align-items:center;gap:8px}
+.eq .ineq{white-space:nowrap}
+.eq sub{font-size:.62em;vertical-align:-.3em;line-height:0}
+.eq .sw{width:16px;height:16px;border:2px solid var(--edge);flex:none}
+.eq .con.cur{background:rgba(242,194,48,.28);outline:2px dashed var(--gold)}
+.eq .con.done::after{content:"✓";color:var(--ok);font-size:18px}
+.steps{display:flex;gap:4px;margin-bottom:10px;flex-wrap:wrap}
+.steps span{font-family:var(--display);font-size:14px;padding:4px 8px;border:2px solid var(--edge);background:var(--paper);color:var(--muted)}
+.steps span.now{background:var(--gold);color:#1B1530}
+.steps span.past{background:var(--grass);color:#fff}
+.quest p{margin:0 0 8px}
+.quest .hint{border-left:6px solid var(--c4);background:var(--paper);padding:8px 10px;margin:8px 0}
+.opts{display:grid;gap:8px;margin:8px 0}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.fb{min-height:10px}
+.msg{border:3px solid var(--edge);padding:10px 12px;font-weight:700}
+.msg.good{background:var(--ok-soft)} .msg.bad{background:var(--bad-soft)} .msg.info{background:var(--paper)}
+table.ct{border-collapse:collapse;width:100%;font-size:16px}
+.ct th,.ct td{border:2px solid var(--edge);padding:6px;text-align:center}
+.ct th{font-family:var(--display);background:var(--paper)}
+.ct input{width:64px;padding:6px;border:2px solid var(--edge);background:var(--plot);text-align:center}
+.ct tr.ok td{background:var(--ok-soft)} .ct tr.bad td{background:var(--bad-soft)}
+.ct .lt{font-family:var(--display);font-size:19px}
+.ct input[type=checkbox]{width:24px;height:24px}
+.scroll{overflow-x:auto}
+
+/* modal */
+.modal{position:fixed;inset:0;z-index:80;display:grid;place-items:center;padding:16px;background:rgba(10,10,20,.6)}
+.modal[hidden]{display:none}
+.mcard{max-width:600px;width:100%;max-height:90vh;overflow:auto}
+.mcard h2{font-family:var(--display);font-size:32px;margin:0 0 6px}
+.bigdia{display:flex;gap:10px;margin:6px 0 12px}
+.bigdia svg{width:40px;height:40px}
+.bigdia .on{animation:pop .45s cubic-bezier(.3,1.6,.5,1) both}
+.bigdia .on:nth-child(2){animation-delay:.18s}.bigdia .on:nth-child(3){animation-delay:.36s}
+@keyframes pop{0%{transform:scale(0)}100%{transform:scale(1)}}
+.mcard h4{margin:12px 0 4px;font-family:var(--display);font-size:17px}
+.mcard p{margin:0 0 8px}
+.ex{background:var(--paper);border:2px solid var(--edge);padding:10px 12px}
+#burst{position:fixed;inset:0;pointer-events:none;z-index:95}
+.shake{animation:shake .35s 1}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}50%{transform:translateX(5px)}75%{transform:translateX(-3px)}}
+
+@media (max-width:900px){ .hero,.grid2{grid-template-columns:1fr} .stairs{min-height:360px} }
+@media (max-width:520px){ .lvl b{font-size:24px} .lvl span{font-size:12px} .dirt{height:44px} .eq{font-size:19px} body{font-size:16px} }
+@media (prefers-reduced-motion: reduce){ *{animation:none!important;transition:none!important} }
+</style>
+</head>
+<body>
+<header class="bar">
+  <div class="brand" id="brand">LP Blocks</div>
+  <div class="bar-right">
+    <button class="mc small" id="hdrMap" type="button" hidden>Level map</button>
+    <span class="chip" id="total"></span>
+    <button class="mc small" id="snd" type="button" aria-pressed="true">Sound on</button>
+  </div>
+</header>
+<main id="app"></main>
+<footer class="credit">Designed by Dr. Ramiz Assaf, Industrial Engineering, An-Najah National University. Built with Claude by Anthropic.</footer>
+<div class="gloss" id="gloss" hidden></div>
+<div class="modal" id="modal" hidden><div class="mcard panel" id="mcard" role="dialog" aria-modal="true"></div></div>
+<canvas id="burst"></canvas>
+
+<script>
+/* ================= data ================= */
+const LEVELS = [
+ { title:'Plains', tier:'guided', sense:'max', c:[3,5],
+   cons:[{a:[1,0],op:'<=',b:4},{a:[0,2],op:'<=',b:12},{a:[3,2],op:'<=',b:18}],
+   ex:'The region is closed on all sides, so it is bounded. The largest Z is 36 at corner (2, 6). No other corner gives 36, so the problem has one optimal solution: x1 = 2, x2 = 6, Z = 36.' },
+ { title:'Forest', tier:'hints', sense:'max', c:[2,4],
+   cons:[{a:[1,2],op:'<=',b:8},{a:[1,0],op:'<=',b:6},{a:[0,1],op:'<=',b:3}],
+   ex:'Z = 2x1 + 4x2 equals 2 × (x1 + 2x2). The objective line runs parallel to the border x1 + 2x2 = 8. Corners (6, 1) and (2, 3) both give Z = 16, the maximum. Every point on the edge between them also gives Z = 16. This is the multiple optimal solutions case.' },
+ { title:'Desert', tier:'less', sense:'max', c:[2,3],
+   cons:[{a:[1,1],op:'>=',b:4},{a:[-1,1],op:'<=',b:2},{a:[0,1],op:'<=',b:6}],
+   ex:'The region is open to the right. Along the x1 axis, Z = 2x1 grows without limit: Z = 20 at (10, 0) and Z = 200 at (100, 0). The corner values 8, 11 and 26 do not stop Z from growing. The problem is unbounded, so no optimal solution exists.' },
+ { title:'Snowy peaks', tier:'none', sense:'max', c:[3,2],
+   cons:[{a:[1,1],op:'<=',b:3},{a:[2,1],op:'>=',b:8},{a:[0,1],op:'<=',b:5}],
+   ex:'The side of x1 + x2 ≤ 3 lies below its line. The side of 2x1 + x2 ≥ 8 lies above its line, and that line sits higher everywhere in the first quadrant. The two areas never overlap. No point satisfies every constraint, so the problem is infeasible.' },
+ { title:'Deep caves', tier:'hard', sense:'min', c:[2,2],
+   cons:[{a:[2,1],op:'>=',b:6},{a:[1,1],op:'>=',b:4},{a:[1,3],op:'>=',b:6},{a:[1,0],op:'<=',b:7}],
+   ex:'The region is open upward, so it is unbounded. A Min problem on an unbounded region still has an answer when Z grows in the open direction. Z = 2x1 + 2x2 equals 2 × (x1 + x2), parallel to the border x1 + x2 = 4. Corners (2, 2) and (3, 1) both give Z = 8, the minimum. Every point on the edge between them is optimal: multiple optimal solutions.' }
+];
+const TIERS = {
+  guided:{name:'Guided', key:'Guided: every step explained', auto:true, ghost:true, hintBtn:false, count:true, detail:true},
+  hints:{name:'Hints', key:'Hints: free hint button', auto:false, hintBtn:true, cost:0, count:true, detail:true},
+  less:{name:'Fewer hints', key:'Fewer hints: 3 hints, each costs a heart', auto:false, hintBtn:true, cost:1, max:3, count:false, detail:false},
+  none:{name:'No hints', key:'No hints', auto:false, hintBtn:false, count:false, detail:false},
+  hard:{name:'Hard', key:'Hard: 4 constraints, no hints', auto:false, hintBtn:false, count:false, detail:false}
+};
+const R=10, U=46, M=44, SZ=M*2+R*U;
+const OPS={'<=':'≤','>=':'≥','=':'='};
+const CCOL=['--c1','--c2','--c3','--c4'];
+const STEPS=[['lines','Draw lines'],['region','Region'],['corners','Corners'],['table','Coordinates and Z'],['answer','Answer']];
+
+/* ================= math ================= */
+const tol=1e-9;
+const close=(x,y)=>Math.abs(x-y)<=1e-6*Math.max(1,Math.abs(x),Math.abs(y));
+const lhs=(c,p)=>c.a[0]*p[0]+c.a[1]*p[1];
+function sat(c,p){ const v=lhs(c,p); return c.op==='<='? v<=c.b+1e-7 : c.op==='>='? v>=c.b-1e-7 : Math.abs(v-c.b)<=1e-7; }
+const feas=(L,p)=>p[0]>=-1e-7&&p[1]>=-1e-7&&L.cons.every(c=>sat(c,p));
+const zOf=(L,p)=>L.c[0]*p[0]+L.c[1]*p[1];
+function clip(poly,a,b,op){
+  if(op==='>='){ a=[-a[0],-a[1]]; b=-b; }
+  const f=p=>a[0]*p[0]+a[1]*p[1]-b, out=[];
+  for(let i=0;i<poly.length;i++){
+    const P=poly[i], Q=poly[(i+1)%poly.length], fp=f(P), fq=f(Q);
+    if(fp<=tol) out.push(P);
+    if((fp<-tol&&fq>tol)||(fp>tol&&fq<-tol)){ const t=fp/(fp-fq); out.push([P[0]+t*(Q[0]-P[0]),P[1]+t*(Q[1]-P[1])]); }
+  }
+  return out;
+}
+function region(L,cons,size){ let p=[[0,0],[size,0],[size,size],[0,size]]; cons.forEach(c=>{ if(p.length) p=clip(p,c.a,c.b,c.op); }); return p.length>=3?p:[]; }
+function analyse(L){
+  const lines=[...L.cons.map(c=>({a:c.a,b:c.b})),{a:[1,0],b:0},{a:[0,1],b:0}], cs=[];
+  for(let i=0;i<lines.length;i++) for(let j=i+1;j<lines.length;j++){
+    const [a,b]=lines[i].a,[c,d]=lines[j].a, det=a*d-b*c; if(Math.abs(det)<tol) continue;
+    const x=(lines[i].b*d-b*lines[j].b)/det, y=(a*lines[j].b-lines[i].b*c)/det, p=[+x.toFixed(9)+0,+y.toFixed(9)+0];
+    if(feas(L,p) && !cs.some(q=>close(q[0],p[0])&&close(q[1],p[1]))) cs.push(p);
+  }
+  cs.sort((p,q)=>p[0]-q[0]||p[1]-q[1]);
+  L.corners=cs;
+  if(!cs.length){ L.reg='none'; L.type='infeasible'; L.best=[]; return; }
+  const big=region(L,L.cons,1000);
+  L.reg = big.some(p=>p[0]>999||p[1]>999) ? 'unbounded' : 'bounded';
+  const better=(u,v)=>L.sense==='max'?u>v+1e-7:u<v-1e-7;
+  let bestV=null; big.forEach(p=>{ const z=zOf(L,p); if(bestV===null||better(z,bestV)) bestV=z; });
+  const bestCorner=cs.reduce((m,p)=>m===null||better(zOf(L,p),m)?zOf(L,p):m,null);
+  if(better(bestV,bestCorner)){ L.type='unbounded'; L.best=[]; return; }
+  L.best=cs.map((p,i)=>i).filter(i=>close(zOf(L,cs[i]),bestCorner));
+  L.type = L.best.length>1 ? 'multiple' : 'unique';
+}
+LEVELS.forEach(analyse);
+
+/* ================= helpers ================= */
+const $=s=>document.querySelector(s);
+const app=$('#app');
+const fmtNum=x=>{ const v=+(+x).toFixed(4); return (v<0?'−':'')+Math.abs(v); };
+const symH=s=>s.replace(/^([A-Za-z]+)(\d+)$/,'<i>$1</i><sub>$2</sub>');
+function fmtTerms(a){ let o=''; a.forEach((c,i)=>{ if(!c) return; const ab=Math.abs(c), cs=ab===1?'':fmtNum(ab), s=symH('x'+(i+1)); o+= o===''?(c<0?'−':'')+cs+s:(c<0?' − ':' + ')+cs+s; }); return `<span class="m">${o||'0'}</span>`; }
+const conStr=c=>`<span class="m">${fmtTerms(c.a)} ${OPS[c.op]} ${fmtNum(c.b)}</span>`;
+const zStr=L=>`<span class="m">${L.sense==='max'?'Max':'Min'} <i>Z</i> = ${fmtTerms(L.c)}</span>`;
+const pt=p=>`(${fmtNum(p[0])}, ${fmtNum(p[1])})`;
+function rich(s){ return s.replace(/(?<![A-Za-z<\/])x(\d+)/g,'<span class="m"><i>x</i><sub>$1</sub></span>').replace(/\[\[(.+?)\|(.+?)\]\]/g,(m,w,a)=>`<button type="button" class="gl" data-ar="${a}">${w}</button>`); }
+const plain=s=>s.replace(/\[\[(.+?)\|.+?\]\]/g,'$1');
+function num(v){
+  let s=String(v==null?'':v).trim(); if(s==='') return NaN;
+  s=s.replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/−/g,'-').replace(/,/g,'.').replace(/\s/g,'');
+  if(/^[-+]?\d*\.?\d+\/\d*\.?\d+$/.test(s)){ const [p,q]=s.split('/'); return +p/+q; }
+  const n=Number(s); return isFinite(n)?n:NaN;
+}
+const LET='ABCDEFGH';
+function pix(map,color,size){
+  const rows=map.split('|'), w=rows[0].length, h=rows.length; let r='';
+  rows.forEach((row,y)=>[...row].forEach((ch,x)=>{ if(ch==='X') r+=`<rect x="${x}" y="${y}" width="1.02" height="1.02"/>`; if(ch==='o') r+=`<rect x="${x}" y="${y}" width="1.02" height="1.02" fill="#ffffff" opacity=".7"/>`; }));
+  return `<svg viewBox="0 0 ${w} ${h}" width="${size}" height="${size}" style="fill:${color};shape-rendering:crispEdges" aria-hidden="true">${r}</svg>`;
+}
+const HEART='.XX.XX.|XoXXXXX|XXXXXXX|.XXXXX.|..XXX..|...X...';
+const DIA='..XXX..|.XoXXX.|XXXXXXX|.XXXXX.|..XXX..|...X...';
+const heart=on=>pix(HEART,on?'var(--heart)':'#5a5a5a',22);
+const dia=(on,s)=>pix(DIA,on?'var(--diamond)':'#6a6a6a',s||14);
+
+/* ================= progress ================= */
+const KEY='lpblocks-v1';
+function load(){ try{ const p=JSON.parse(localStorage.getItem(KEY)||'null'); if(p&&p.d) return p; }catch(e){} return {unlocked:1,d:{},muted:false,teacher:false}; }
+function save(){ try{ localStorage.setItem(KEY,JSON.stringify(P)); }catch(e){} }
+let P=load();
+const totalD=()=>Object.values(P.d).reduce((s,x)=>s+x,0);
+function paintTotal(){ $('#total').innerHTML=`${dia(true,18)} ${totalD()} / 15`; }
+
+/* ================= sound ================= */
+let AC=null, NB=null;
+function ac(){ if(!AC){ try{ AC=new (window.AudioContext||window.webkitAudioContext)(); }catch(e){} } if(AC&&AC.state==='suspended') AC.resume(); return AC; }
+function tone(f,d,type,v,t0,f2){
+  const a=ac(); if(!a||P.muted) return;
+  const o=a.createOscillator(), g=a.createGain(), t=a.currentTime+(t0||0);
+  o.type=type||'triangle'; o.frequency.setValueAtTime(f,t); if(f2) o.frequency.exponentialRampToValueAtTime(f2,t+d*.9);
+  g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(v||.12,t+.008); g.gain.exponentialRampToValueAtTime(.0001,t+d);
+  o.connect(g); g.connect(a.destination); o.start(t); o.stop(t+d+.02);
+}
+function noise(d,freq,ftype,v,t0){
+  const a=ac(); if(!a||P.muted) return;
+  if(!NB){ NB=a.createBuffer(1,a.sampleRate*.6,a.sampleRate); const ch=NB.getChannelData(0); for(let i=0;i<ch.length;i++) ch[i]=Math.random()*2-1; }
+  const s=a.createBufferSource(), f=a.createBiquadFilter(), g=a.createGain(), t=a.currentTime+(t0||0);
+  s.buffer=NB; f.type=ftype||'lowpass'; f.frequency.value=freq;
+  g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(v||.3,t+.004); g.gain.exponentialRampToValueAtTime(.0001,t+d);
+  s.connect(f); f.connect(g); g.connect(a.destination); s.start(t); s.stop(t+d+.02);
+}
+const SFX={
+  tap:()=>noise(.05,2600,'bandpass',.35),
+  place:()=>{ noise(.14,650,'lowpass',.6); tone(120,.1,'triangle',.25,0,65); },
+  xp:()=>{ const f=1150+Math.random()*450; tone(f,.12,'sine',.14); tone(f*1.26,.16,'sine',.11,.06); },
+  bad:()=>{ tone(230,.24,'square',.07,0,95); noise(.14,380,'lowpass',.45,.02); },
+  hint:()=>{ tone(660,.1,'triangle',.13); tone(990,.16,'triangle',.12,.08); },
+  step:()=>{ tone(523,.08,'square',.05); tone(784,.12,'square',.05,.07); },
+  click:()=>noise(.03,3200,'highpass',.2),
+  win:()=>{ [523,659,784,1047,1319].forEach((f,i)=>tone(f,.18,'triangle',.16,i*.09)); tone(1568,.6,'sine',.1,.46);
+    [0,1,2,3,4,5].forEach(i=>{ const f=1200+Math.random()*600; tone(f,.1,'sine',.07,.6+i*.08); }); tone(131,.5,'triangle',.22,.46); }
+};
+function paintSound(){ const b=$('#snd'); b.textContent=P.muted?'Sound off':'Sound on'; b.setAttribute('aria-pressed',String(!P.muted)); }
+$('#snd').onclick=()=>{ P.muted=!P.muted; save(); paintSound(); SFX.click(); };
+
+/* ================= glossary ================= */
+const gloss=$('#gloss');
+document.addEventListener('click',e=>{
+  const g=e.target.closest('.gl');
+  if(g){ e.stopPropagation();
+    gloss.innerHTML=`<div class="en">${g.textContent}</div><div class="ar" lang="ar" dir="rtl">${g.dataset.ar}</div><div class="x">Tap anywhere to close</div>`;
+    gloss.hidden=false; const r=g.getBoundingClientRect(), w=gloss.offsetWidth, h=gloss.offsetHeight;
+    let x=Math.min(Math.max(8,r.left),innerWidth-w-8), y=r.bottom+8; if(y+h>innerHeight-8) y=r.top-h-8;
+    gloss.style.left=x+'px'; gloss.style.top=y+'px'; SFX.click(); return; }
+  if(!gloss.hidden&&!e.target.closest('.gloss')) gloss.hidden=true;
+},true);
+addEventListener('scroll',()=>{ gloss.hidden=true; },{passive:true});
+
+/* ================= map ================= */
+function showMap(){
+  G=null; closeModal(); $('#hdrMap').hidden=true;
+  const cols=LEVELS.map((L,i)=>{
+    const n=i+1, locked=n>P.unlocked, d=P.d[i]||0;
+    return `<div class="col"><button type="button" class="lvl ${locked?'locked':''}" data-l="${i}" aria-label="Level ${n}, ${L.title}${locked?', locked':''}">
+      <b>${locked?'🔒':n}</b><span>${L.title}</span><div class="dia">${d?[1,2,3].map(k=>dia(k<=d,14)).join(''):''}</div></button>
+      ${'<div class="dirt"></div>'.repeat(i)}</div>`;
+  }).join('');
+  app.innerHTML=`
+  <section class="hero">
+    <div>
+      <h1 id="title" style="cursor:default;user-select:none">LP Blocks</h1>
+      <div class="panel">
+        <p>Solve linear programs on the graph, one block at a time.</p>
+        <ol>
+          <li>Draw each [[constraint|قيد]] line and pick its side.</li>
+          <li>Name the shape of the [[feasible region|المنطقة الممكنة]].</li>
+          <li>Find every [[corner point|نقطة ركنية]].</li>
+          <li>Write the [[coordinates|الإحداثيات]] and compute Z.</li>
+          <li>Choose the optimal answer, or spot a special case.</li>
+        </ol>
+        <p style="margin-top:10px">Tap an underlined word to see it in Arabic.</p>
+        <div class="tierkey">${LEVELS.map((L,i)=>`<span>${i+1}: ${TIERS[L.tier].key}</span>`).join('')}</div>
+        <div class="teacher">${P.teacher?'<span class="tmode">Teacher mode on. Every level shows a Solution button.</span> <button type="button" class="linkbtn" id="toff">Turn off teacher mode</button>':''}
+          <span id="tform" hidden><input id="tcode" type="password" inputmode="numeric" autocomplete="off" placeholder="Code" aria-label="Teacher code" maxlength="8">
+          <button type="button" class="mc small" id="tgo">Unlock</button><span id="tmsg" aria-live="polite"></span></span></div>
+      </div>
+    </div>
+    <div>
+      <div class="stairs">${cols}</div>
+      <div class="axisrow"><span id="xlab" aria-hidden="true">x₁</span></div>
+    </div>
+  </section>`;
+  app.querySelectorAll('.hero li, .hero p').forEach(el=>{ el.innerHTML=rich(el.innerHTML); });
+  app.querySelectorAll('.lvl').forEach(b=>b.onclick=()=>{ const i=+b.dataset.l; if(i+1>P.unlocked){ SFX.bad(); b.classList.add('shake'); setTimeout(()=>b.classList.remove('shake'),400); return; } startLevel(i); });
+  if(P.teacher){ $('#toff').onclick=()=>{ P.teacher=false; P.unlocked=Math.min(5,1+Object.keys(P.d).reduce((m,k)=>Math.max(m,+k+1),0)); save(); SFX.click(); showMap(); }; }
+  else {
+    $('#title').addEventListener('click',titleTap);
+    const tryCode=()=>{ const v=$('#tcode').value.trim().replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d));
+      if(__ieOk(v)){ P.unlocked=5; P.teacher=true; save(); SFX.win(); showMap(); }
+      else { SFX.bad(); $('#tmsg').textContent='Wrong code.'; $('#tcode').value=''; $('#tcode').focus(); } };
+    $('#tgo').onclick=tryCode; $('#tcode').onkeydown=e=>{ if(e.key==='Enter') tryCode(); };
+  }
+  paintTotal(); scrollTo(0,0);
+}
+
+let taps=0, tapT=null;
+function titleTap(){
+  taps++; clearTimeout(tapT); tapT=setTimeout(()=>{ taps=0; },1500);
+  if(taps<3) return;
+  taps=0;
+  if(P.teacher){ SFX.click(); return; }
+  if(G) showMap();
+  const f=$('#tform'); if(!f) return;
+  f.hidden=false; $('#tcode').focus(); f.scrollIntoView({block:'center'}); SFX.click();
+}
+$('#brand').addEventListener('click',titleTap);
+
+/* ================= level ================= */
+let G=null;
+function startLevel(i){
+  closeModal();
+  const L=LEVELS[i], T=TIERS[L.tier];
+  G={i,L,T,step:'lines',ci:0,sub:'pts',pts:[],done:[],mistakes:0,hints:0,hintOn:false,found:[],rows:{},rowOk:{},pick:new Set(),ans:null,fb:'',regionAns:null};
+  app.innerHTML=`
+  <section>
+    <div class="lvhead">
+      <button class="mc" id="toMap" type="button">Level map</button>
+      <h1>Level ${i+1}: ${L.title}<small>${T.name}</small></h1>
+      ${P.teacher?'<button class="mc" id="sol" type="button">Solution</button>':''}
+      <div class="hearts" id="hearts" aria-label="Hearts"></div>
+    </div>
+    <div class="grid2">
+      <div class="panel plane"><svg id="plane" viewBox="0 0 ${SZ} ${SZ}" role="img" aria-label="Coordinate plane"></svg></div>
+      <div class="side">
+        <div class="panel model"><h2>The model</h2><div class="eq" id="eq"></div></div>
+        <div class="panel quest" id="quest"></div>
+      </div>
+    </div>
+  </section>`;
+  $('#toMap').onclick=()=>{ SFX.click(); showMap(); };
+  $('#hdrMap').hidden=false;
+  if(P.teacher) $('#sol').onclick=showSolution;
+  const svg=$('#plane');
+  svg.addEventListener('pointermove',onMove);
+  svg.addEventListener('pointerleave',()=>{ const c=$('#cursor'); if(c) c.innerHTML=''; });
+  svg.addEventListener('click',onPlaneClick);
+  render(); SFX.step(); scrollTo(0,0);
+}
+const MAXH=5;
+function lose(){ G.mistakes++; SFX.bad(); }
+function paintHearts(){ const left=Math.max(0,MAXH-G.mistakes); $('#hearts').innerHTML=Array.from({length:MAXH},(_,k)=>heart(k<left)).join(''); }
+function render(){ renderEq(); renderPlane(); renderQuest(); paintHearts(); }
+function renderEq(){
+  const L=G.L;
+  $('#eq').innerHTML=`<div>${zStr(L)}</div><div style="font-size:17px;color:var(--muted)">subject to</div>`+
+    L.cons.map((c,k)=>`<div class="con ${G.step==='lines'&&k===G.ci?'cur':''} ${k<G.done.length?'done':''}"><span class="sw" style="background:var(${CCOL[k]})"></span><span class="ineq">C${k+1}: ${conStr(c)}</span></div>`).join('')+
+    `<div class="con"><span class="ineq">${symH('x1')}, ${symH('x2')} ≥ 0</span></div>`;
+}
+
+/* ---- plane ---- */
+const X=x=>M+x*U, Y=y=>M+(R-y)*U;
+function seg(c){
+  const [a1,a2]=c.a, out=[];
+  [0,R].forEach(x=>{ if(a2!==0){ const y=(c.b-a1*x)/a2; if(y>=-tol&&y<=R+tol) out.push([x,y]); } });
+  [0,R].forEach(y=>{ if(a1!==0){ const x=(c.b-a2*y)/a1; if(x>=-tol&&x<=R+tol) out.push([x,y]); } });
+  const u=[]; out.forEach(p=>{ if(!u.some(q=>close(q[0],p[0])&&close(q[1],p[1]))) u.push(p); });
+  return u.length>=2?[u[0],u[u.length-1]]:null;
+}
+const polyStr=p=>p.map(q=>`${X(q[0]).toFixed(1)},${Y(q[1]).toFixed(1)}`).join(' ');
+function guidePts(c){
+  const [a1,a2]=c.a, b=c.b, ok=v=>Number.isInteger(v)&&v>=0&&v<=R;
+  if(a2===0){ const u=b/a1; return [[u,0],[u,5]]; }
+  if(a1===0){ const v=b/a2; return [[0,v],[5,v]]; }
+  const res=[]; const yi=b/a2, xi=b/a1;
+  if(ok(yi)) res.push([0,yi]); if(ok(xi)) res.push([xi,0]);
+  for(let x=1;x<=R&&res.length<2;x++){ const y=(b-a1*x)/a2; if(ok(y)&&!res.some(p=>p[0]===x)) res.push([x,y]); }
+  return res.slice(0,2);
+}
+function renderPlane(){
+  const L=G.L; let s=`<defs>
+    <pattern id="grass" width="12" height="12" patternUnits="userSpaceOnUse"><rect width="12" height="12" fill="#5EA83A"/><rect width="6" height="6" fill="#6DB844"/><rect x="6" y="6" width="6" height="6" fill="#4F952F"/></pattern>
+  </defs>
+  <rect x="${M}" y="${M}" width="${R*U}" height="${R*U}" style="fill:var(--plot)"/>`;
+  for(let k=0;k<=R;k++){ s+=`<line x1="${X(k)}" y1="${Y(0)}" x2="${X(k)}" y2="${Y(R)}" style="stroke:var(--gridline)" stroke-width="1.5"/><line x1="${X(0)}" y1="${Y(k)}" x2="${X(R)}" y2="${Y(k)}" style="stroke:var(--gridline)" stroke-width="1.5"/>`;
+    s+=`<text x="${X(k)}" y="${Y(0)+22}" text-anchor="middle" style="fill:var(--ink);font-family:var(--display);font-size:15px">${k}</text>`;
+    if(k) s+=`<text x="${X(0)-10}" y="${Y(k)+5}" text-anchor="end" style="fill:var(--ink);font-family:var(--display);font-size:15px">${k}</text>`; }
+  const after = G.step!=='lines';
+  if(!after){ G.done.forEach((d,k)=>{ const p=region(L,[L.cons[k]],R); if(p.length) s+=`<polygon points="${polyStr(p)}" style="fill:var(${CCOL[k]})" opacity=".13"/>`; }); }
+  else { const p=region(L,L.cons,R); if(p.length) s+=`<polygon points="${polyStr(p)}" fill="url(#grass)" opacity=".8" stroke="#2C5E17" stroke-width="2"/>`; else G.done.forEach((d,k)=>{ const q=region(L,[L.cons[k]],R); if(q.length) s+=`<polygon points="${polyStr(q)}" style="fill:var(${CCOL[k]})" opacity=".12"/>`; }); }
+  s+=`<line x1="${X(0)}" y1="${Y(0)}" x2="${X(R)+18}" y2="${Y(0)}" style="stroke:var(--axis)" stroke-width="3"/><line x1="${X(0)}" y1="${Y(0)}" x2="${X(0)}" y2="${Y(R)-18}" style="stroke:var(--axis)" stroke-width="3"/>`;
+  s+=`<text x="${X(R)+20}" y="${Y(0)-8}" style="fill:var(--ink);font-family:var(--display);font-size:20px">x₁</text><text x="${X(0)+8}" y="${Y(R)-12}" style="fill:var(--ink);font-family:var(--display);font-size:20px">x₂</text>`;
+  const drawn = G.step==='lines' ? G.done.length + (G.sub==='side'?1:0) : L.cons.length;
+  for(let k=0;k<drawn;k++){ const sg=seg(L.cons[k]); if(!sg) continue;
+    s+=`<line x1="${X(sg[0][0])}" y1="${Y(sg[0][1])}" x2="${X(sg[1][0])}" y2="${Y(sg[1][1])}" style="stroke:var(${CCOL[k]})" stroke-width="5" stroke-linecap="square"/>`;
+    const lp=sg[1][1]>sg[0][1]?sg[1]:sg[0]; const lx=Math.min(Math.max(X(lp[0]),M+14),M+R*U-40), ly=Math.min(Math.max(Y(lp[1])+ (lp[1]>=R-0.01?16:-6),M+14),M+R*U-8);
+    s+=`<rect x="${lx-2}" y="${ly-15}" width="34" height="20" style="fill:var(${CCOL[k]})" stroke="#000" stroke-width="2"/><text x="${lx+15}" y="${ly}" text-anchor="middle" fill="#fff" style="font-family:var(--display);font-size:15px">C${k+1}</text>`; }
+  if(G.step==='lines'&&G.sub==='pts'&&(G.T.ghost||G.hintOn)){ guidePts(L.cons[G.ci]).forEach(p=>{ s+=`<rect x="${X(p[0])-11}" y="${Y(p[1])-11}" width="22" height="22" fill="none" style="stroke:var(--c4)" stroke-width="3" stroke-dasharray="4 3"/>`; }); }
+  G.pts.forEach(p=>{ s+=`<rect x="${X(p[0])-8}" y="${Y(p[1])-8}" width="16" height="16" style="fill:var(${CCOL[G.ci]})" stroke="#000" stroke-width="2"/>`; });
+  G.found.forEach((ci,k)=>{ const p=L.corners[ci];
+    s+=`<g><rect x="${X(p[0])-9}" y="${Y(p[1])-9}" width="18" height="18" transform="rotate(45 ${X(p[0])} ${Y(p[1])})" style="fill:var(--diamond)" stroke="#0b3f3a" stroke-width="2.5"/>
+      <rect x="${X(p[0])+10}" y="${Y(p[1])-30}" width="22" height="22" fill="#1B1530" stroke="#000" stroke-width="2"/><text x="${X(p[0])+21}" y="${Y(p[1])-13}" text-anchor="middle" fill="#fff" style="font-family:var(--display);font-size:16px">${LET[k]}</text></g>`; });
+  s+=`<g id="cursor" pointer-events="none"></g>`;
+  $('#plane').innerHTML=s;
+}
+function gpt(e){ const svg=$('#plane'), p=svg.createSVGPoint(); p.x=e.clientX; p.y=e.clientY; const q=p.matrixTransform(svg.getScreenCTM().inverse()); return [(q.x-M)/U, R-(q.y-M)/U]; }
+function onMove(e){
+  if(!G) return; const c=$('#cursor'); if(!c) return; const [gx,gy]=gpt(e);
+  if(gx<-0.5||gy<-0.5||gx>R+0.5||gy>R+0.5){ c.innerHTML=''; return; }
+  if(G.step==='lines'&&G.sub==='pts'){ const sx=Math.round(Math.min(R,Math.max(0,gx))), sy=Math.round(Math.min(R,Math.max(0,gy)));
+    let h=''; if(G.pts.length===1) h+=`<line x1="${X(G.pts[0][0])}" y1="${Y(G.pts[0][1])}" x2="${X(sx)}" y2="${Y(sy)}" style="stroke:var(${CCOL[G.ci]})" stroke-width="3" stroke-dasharray="6 5"/>`;
+    h+=`<rect x="${X(sx)-9}" y="${Y(sy)-9}" width="18" height="18" fill="none" style="stroke:var(--ink)" stroke-width="2.5"/><text x="${X(sx)+12}" y="${Y(sy)+24}" style="fill:var(--ink);font-family:var(--display);font-size:14px">(${sx}, ${sy})</text>`;
+    c.innerHTML=h; }
+  else if(G.step==='lines'&&G.sub==='side'){ c.innerHTML=`<circle cx="${X(gx)}" cy="${Y(gy)}" r="7" fill="none" style="stroke:var(--ink)" stroke-width="2.5"/>`; }
+  else if(G.step==='corners'){ c.innerHTML=`<rect x="${X(gx)-10}" y="${Y(gy)-10}" width="20" height="20" transform="rotate(45 ${X(gx)} ${Y(gy)})" fill="none" style="stroke:var(--diamond-lo)" stroke-width="2.5"/>`; }
+  else c.innerHTML='';
+}
+function onPlaneClick(e){
+  if(!G||e.target.closest('.gl')) return; const [gx,gy]=gpt(e);
+  if(gx<-0.5||gy<-0.5||gx>R+0.5||gy>R+0.5) return;
+  const L=G.L, c=L.cons[G.ci];
+  if(G.step==='lines'&&G.sub==='pts'){
+    const p=[Math.round(Math.min(R,Math.max(0,gx))),Math.round(Math.min(R,Math.max(0,gy)))];
+    if(G.pts.length&&G.pts[0][0]===p[0]&&G.pts[0][1]===p[1]) return;
+    G.pts.push(p); SFX.tap();
+    if(G.pts.length===2){
+      const ok=G.pts.every(q=>Math.abs(lhs(c,q)-c.b)<1e-9);
+      if(ok){ G.sub='side'; G.hintOn=false; G.pts=[]; SFX.place(); G.fb=msg('good',`Line C${G.ci+1} is correct. Now choose its side.`); }
+      else { lose(); const bad=G.pts.find(q=>Math.abs(lhs(c,q)-c.b)>=1e-9);
+        G.fb=msg('bad', G.T.detail ? `Point ${pt(bad)} is not on the line. Check: ${fmtTerms(c.a)} at ${pt(bad)} gives ${fmtNum(lhs(c,bad))}, not ${fmtNum(c.b)}.` : 'At least one point is not on this line. Try again.');
+        G.pts=[]; }
+    }
+    render(); return;
+  }
+  if(G.step==='lines'&&G.sub==='side'){
+    const p=[gx,gy]; if(Math.abs(lhs(c,p)-c.b)/Math.hypot(c.a[0],c.a[1])<0.25) return;
+    if(sat(c,p)){ G.done.push(true); G.ci++; G.sub='pts'; G.hintOn=false; SFX.place(); SFX.xp();
+      if(G.ci>=L.cons.length){ G.step='region'; G.fb=msg('good','All lines are drawn. The green area satisfies every constraint.'); SFX.step(); }
+      else G.fb=msg('good',`Side chosen. Next: draw C${G.ci+1}.`);
+    } else { lose(); G.fb=msg('bad', G.T.detail ? `At ${pt([+gx.toFixed(1),+gy.toFixed(1)])}, ${fmtTerms(c.a)} = ${fmtNum(+lhs(c,p).toFixed(1))}, and ${fmtNum(+lhs(c,p).toFixed(1))} ${OPS[c.op]} ${fmtNum(c.b)} is false. Click the other side.` : 'This side breaks the constraint. Click the other side.'); }
+    render(); return;
+  }
+  if(G.step==='corners'){
+    let best=-1, bd=1e9; L.corners.forEach((q,k)=>{ const d=Math.hypot(q[0]-gx,q[1]-gy); if(d<bd){ bd=d; best=k; } });
+    if(bd<=0.5){ if(G.found.includes(best)){ G.fb=msg('info','You found this corner already.'); SFX.click(); } else { G.found.push(best); SFX.xp(); G.fb=msg('good',`Corner ${LET[G.found.length-1]} found.`); } }
+    else { lose(); G.fb=msg('bad', G.T.detail ? 'No corner here. A corner sits where two borders of the green area meet, including the axes.' : 'No corner here.'); }
+    render(); return;
+  }
+}
+const msg=(k,h)=>`<div class="msg ${k}">${rich(h)}</div>`;
+
+/* ---- quest panel ---- */
+function hintText(){
+  const L=G.L;
+  if(G.step==='lines'&&G.sub==='pts'){
+    const c=L.cons[G.ci], [a1,a2]=c.a, b=c.b, gp=guidePts(c);
+    if(a2===0) return `The border is ${fmtTerms(c.a)} = ${fmtNum(b)}, so x1 = ${fmtNum(b/a1)} for every x2. It is a vertical line. Click ${pt(gp[0])} and ${pt(gp[1])}.`;
+    if(a1===0) return `The border is ${fmtTerms(c.a)} = ${fmtNum(b)}, so x2 = ${fmtNum(b/a2)} for every x1. It is a horizontal line. Click ${pt(gp[0])} and ${pt(gp[1])}.`;
+    let t=`Replace ${OPS[c.op]} with = to get the border: ${fmtTerms(c.a)} = ${fmtNum(b)}. `;
+    t+=`Set x1 = 0: ${fmtNum(a2)}x2 = ${fmtNum(b)}, so x2 = ${fmtNum(b/a2)}. `;
+    t+=`Set x2 = 0: ${fmtNum(a1)}x1 = ${fmtNum(b)}, so x1 = ${fmtNum(b/a1)}. `;
+    const outside=[[0,b/a2],[b/a1,0]].filter(p=>p[0]<0||p[1]<0||p[0]>R||p[1]>R);
+    if(outside.length) t+=`Point ${pt(outside[0])} is outside the grid, so use another point on the line. `;
+    return t+`Click ${pt(gp[0])} and ${pt(gp[1])}.`;
+  }
+  if(G.step==='lines'&&G.sub==='side'){
+    const c=L.cons[G.ci], o=sat(c,[0,0]);
+    return `Test the origin (0, 0): ${fmtTerms(c.a)} = 0, and 0 ${OPS[c.op]} ${fmtNum(c.b)} is ${o?'true':'false'}. Click any point on the ${o?'origin side':'side away from the origin'}.`;
+  }
+  if(G.step==='region') return 'A [[bounded|محدودة]] region is closed on all sides. An [[unbounded|غير محدودة]] region goes on forever in some direction. If no area is green, no point satisfies every constraint.';
+  if(G.step==='corners') return `Corners sit where two borders meet: two lines, a line and an axis, or the two axes. Walk around the green border and stop at every turn. This region has ${L.corners.length} corners.`;
+  if(G.step==='table'){ const p=L.corners[G.found[0]]; return `Read x1 and x2 from the grid. Then use Z = ${fmtTerms(L.c)}. Example for corner A ${pt(p)}: Z = ${fmtNum(L.c[0])}(${fmtNum(p[0])}) + ${fmtNum(L.c[1])}(${fmtNum(p[1])}) = ${fmtNum(zOf(L,p))}.`; }
+  if(G.step==='answer') return L.reg==='none'
+    ? 'No green area means no point satisfies every constraint.'
+    : `${L.sense==='max'?'Max: look for the largest Z.':'Min: look for the smallest Z.'} If two corners tie for the best Z, every point on the edge between them is optimal. If Z keeps ${L.sense==='max'?'growing':'falling'} in the open direction of an unbounded region, the problem is unbounded.`;
+  return '';
+}
+function baseText(){
+  const L=G.L;
+  if(G.step==='lines'&&G.sub==='pts') return `Draw the border line of C${G.ci+1}: ${conStr(L.cons[G.ci])}. Click two grid points on the line.`;
+  if(G.step==='lines'&&G.sub==='side') return `Click any point on the feasible side of C${G.ci+1}. The feasible side is where the inequality holds.`;
+  if(G.step==='region') return 'All borders are drawn. What does the [[feasible region|المنطقة الممكنة]] look like?';
+  if(G.step==='corners') return `Click every [[corner point|نقطة ركنية]] of the green area. Press "Done" when you have them all. Found: ${G.found.length}${G.T.count?' of '+L.corners.length:''}.`;
+  if(G.step==='table') return `Write the coordinates of each corner and compute Z = ${fmtTerms(L.c)}. Then press "Check".`;
+  if(G.step==='answer') return (L.reg==='none' ? 'Choose the type of solution.' : 'Tick the [[optimal|الأمثل]] corner or corners. Then choose the type of solution.')+' Types: one [[optimal solution|حل أمثل]], [[multiple optimal solutions|حلول مثلى متعددة]], [[unbounded|غير محدود]], [[infeasible|غير ممكن]].';
+  return '';
+}
+function renderQuest(){
+  const L=G.L, T=G.T, si=STEPS.findIndex(s=>s[0]===G.step);
+  let h=`<div class="steps">${STEPS.map((s,k)=>`<span class="${k<si?'past':k===si?'now':''}">${k+1}. ${s[1]}</span>`).join('')}</div>`;
+  h+=`<p>${rich(baseText())}</p>`;
+  if(T.auto||G.hintOn) h+=`<div class="hint">${rich(hintText())}</div>`;
+  if(G.step==='region'){
+    h+=`<div class="opts">${[['bounded','[[Bounded|محدودة]] region: closed on all sides'],['unbounded','[[Unbounded|غير محدودة]] region: open in some direction'],['none','No [[feasible region|منطقة ممكنة]]']].map(o=>`<button type="button" class="mc" data-reg="${o[0]}">${plain(o[1])}</button>`).join('')}</div>`;
+  }
+  if(G.step==='corners') h+=`<div class="row"><button type="button" class="mc go" data-done>Done</button></div>`;
+  if(G.step==='table'){
+    h+=`<div class="scroll"><table class="ct"><tr><th>Corner</th><th>x<sub>1</sub></th><th>x<sub>2</sub></th><th>Z</th></tr>${G.found.map((ci,k)=>{
+      const r=G.rows[k]||{}, ok=G.rowOk[k];
+      return `<tr class="${ok===true?'ok':ok===false?'bad':''}"><td class="lt">${LET[k]}</td>${['x','y','z'].map(f=>`<td><input inputmode="decimal" autocomplete="off" data-r="${k}" data-f="${f}" value="${r[f]??''}" ${ok===true?'disabled':''} aria-label="${f==='z'?'Z':'x'+(f==='x'?1:2)} for corner ${LET[k]}"></td>`).join('')}</tr>`; }).join('')}</table></div>
+      <div class="row" style="margin-top:10px"><button type="button" class="mc go" data-check>Check</button></div>`;
+  }
+  if(G.step==='answer'){
+    if(L.reg!=='none') h+=`<div class="scroll"><table class="ct"><tr><th>Corner</th><th>Point</th><th>Z</th><th>Optimal</th></tr>${G.found.map((ci,k)=>`<tr><td class="lt">${LET[k]}</td><td>${pt(L.corners[ci])}</td><td>${fmtNum(zOf(L,L.corners[ci]))}</td><td><input type="checkbox" data-pick="${k}" ${G.pick.has(k)?'checked':''} aria-label="Corner ${LET[k]} is optimal"></td></tr>`).join('')}</table></div>`;
+    h+=`<div class="opts">${[['unique','One [[optimal solution|حل أمثل]]'],['multiple','[[Multiple optimal solutions|حلول مثلى متعددة]]'],['unbounded','[[Unbounded|غير محدود]]: Z has no limit'],['infeasible','[[Infeasible|غير ممكن]]: no solution']].map(o=>`<button type="button" class="mc ${G.ans===o[0]?'on':''}" data-ans="${o[0]}">${plain(o[1])}</button>`).join('')}</div>
+      <div class="row"><button type="button" class="mc go" data-final>Check answer</button></div>`;
+  }
+  if(T.hintBtn&&!(T.auto)) h+=`<div class="row" style="margin-top:10px"><button type="button" class="mc small" data-hint ${G.hintOn?'disabled':''}>${T.cost?`Hint (costs a heart, ${Math.max(0,T.max-G.hints)} left)`:'Show hint'}</button></div>`;
+  h+=`<div class="fb" aria-live="polite" style="margin-top:10px">${G.fb}</div>`;
+  const q=$('#quest'); q.innerHTML=h;
+  q.onclick=onQuestClick;
+  q.oninput=e=>{ const t=e.target; if(t.dataset.r!=null){ const k=+t.dataset.r; (G.rows[k]=G.rows[k]||{})[t.dataset.f]=t.value; } };
+  q.onchange=e=>{ const t=e.target; if(t.dataset.pick!=null){ const k=+t.dataset.pick; t.checked?G.pick.add(k):G.pick.delete(k); SFX.click(); } };
+}
+function onQuestClick(e){
+  const t=e.target.closest('button'); if(!t||t.classList.contains('gl')) return;
+  const L=G.L, T=G.T;
+  if(t.hasAttribute('data-hint')){
+    if(T.max&&G.hints>=T.max){ G.fb=msg('info','No hints left in this level.'); SFX.click(); renderQuest(); return; }
+    G.hints++; if(T.cost) G.mistakes+=T.cost; G.hintOn=true; SFX.hint(); render(); return;
+  }
+  if(t.dataset.reg){
+    if(t.dataset.reg===L.reg){ SFX.xp(); SFX.step();
+      if(L.reg==='none'){ G.step='answer'; G.fb=msg('good','Correct. No point satisfies every constraint.'); }
+      else { G.step='corners'; G.fb=msg('good',`Correct. The region is ${L.reg}.`); }
+      G.hintOn=false; render();
+    } else { lose(); const why={bounded:'The green area is closed on all sides.',unbounded:'The green area runs off the grid and keeps going.',none:'No green area exists. The constraint sides never overlap.'};
+      G.fb=msg('bad', T.detail ? 'Not this one. '+why[L.reg] : 'Not this one. Look at the green area again.'); render(); }
+    return;
+  }
+  if(t.hasAttribute('data-done')){
+    if(G.found.length===L.corners.length){ G.step='table'; G.hintOn=false; G.fb=msg('good','All corners found.'); SFX.step(); render(); }
+    else { lose(); G.fb=msg('bad', T.count ? `${L.corners.length-G.found.length} ${L.corners.length-G.found.length>1?'corners are':'corner is'} still missing.` : 'Some corners are still missing.'); render(); }
+    return;
+  }
+  if(t.hasAttribute('data-check')){
+    let bad=0, badNum=false;
+    G.found.forEach((ci,k)=>{ if(G.rowOk[k]===true) return; const p=L.corners[ci], r=G.rows[k]||{}; const x=num(r.x), y=num(r.y), z=num(r.z);
+      if([x,y,z].some(isNaN)) badNum=true;
+      const ok=close(x,p[0])&&close(y,p[1])&&close(z,zOf(L,p)); G.rowOk[k]=ok; if(!ok) bad++; });
+    if(!bad){ G.step='answer'; G.hintOn=false; G.fb=msg('good','Every row is correct.'); SFX.xp(); SFX.step(); }
+    else { lose(); G.fb=msg('bad',`${bad} ${bad>1?'rows need':'row needs'} a fix. Red rows are wrong.${badNum?' Fill every box with a number, for example 2.5 or 5/2.':''}`); }
+    render(); return;
+  }
+  if(t.dataset.ans){ G.ans=t.dataset.ans; SFX.click(); renderQuest(); return; }
+  if(t.hasAttribute('data-final')){
+    if(!G.ans){ G.fb=msg('info','Choose the type of solution first.'); SFX.click(); renderQuest(); return; }
+    const want=new Set(L.best.map(ci=>G.found.indexOf(ci)));
+    const setOk=want.size===G.pick.size&&[...want].every(k=>G.pick.has(k));
+    if(G.ans===L.type&&setOk){ win(false); return; }
+    lose();
+    let why='Not yet.';
+    if(T.detail){
+      if(G.ans!==L.type) why='The type of solution is wrong. Compare the Z values and look at the shape of the region.';
+      else if((L.type==='unbounded'||L.type==='infeasible')&&G.pick.size) why='This type has no optimal corner. Untick every corner.';
+      else why=`The type is right, but the ticked corners are wrong. Tick every corner with the ${L.sense==='max'?'largest':'smallest'} Z.`;
+    }
+    G.fb=msg('bad',why); render(); return;
+  }
+}
+
+/* ================= win and solution ================= */
+function explainHtml(L){
+  const rows=L.corners.map((p,k)=>`<tr${L.best.includes(k)?' class="ok"':''}><td>${pt(p)}</td><td>${fmtNum(zOf(L,p))}</td></tr>`).join('');
+  const typeName={unique:'One optimal solution',multiple:'Multiple optimal solutions',unbounded:'Unbounded',infeasible:'Infeasible'}[L.type];
+  let h=`<h4>Model</h4><div class="eq" style="font-size:18px">${zStr(L)}<br>${L.cons.map((c,k)=>`C${k+1}: ${conStr(c)}`).join('<br>')}<br>${symH('x1')}, ${symH('x2')} ≥ 0</div>`;
+  h+=`<h4>Border lines</h4><div>${L.cons.map((c,k)=>{ const g=guidePts(c); return `C${k+1}: through ${pt(g[0])} and ${pt(g[1])}, feasible side ${sat(c,[0,0])?'contains':'does not contain'} the origin.`; }).join('<br>')}</div>`;
+  h+=`<h4>Region</h4><div>${{bounded:'Bounded',unbounded:'Unbounded',none:'No feasible region'}[L.reg]}</div>`;
+  if(L.corners.length) h+=`<h4>Corner points</h4><div class="scroll"><table class="ct"><tr><th>Point</th><th>Z = ${fmtTerms(L.c)}</th></tr>${rows}</table></div>`;
+  h+=`<h4>Result: ${typeName}</h4><div class="ex">${rich(L.ex)}</div>`;
+  return h;
+}
+function starsFor(){ const m=G.mistakes; return m<=1?3:m<=3?2:1; }
+function win(){
+  const st=starsFor(), i=G.i;
+  P.d[i]=Math.max(P.d[i]||0,st); P.unlocked=Math.min(5,Math.max(P.unlocked,i+2)); save(); paintTotal();
+  SFX.win(); burst();
+  const last=i===LEVELS.length-1;
+  $('#mcard').innerHTML=`<h2>${last?'All levels cleared':'Level '+(i+1)+' cleared'}</h2>
+    <div class="bigdia" aria-label="${st} of 3 diamonds">${[1,2,3].map(k=>`<span class="${k<=st?'on':''}">${dia(k<=st,40)}</span>`).join('')}</div>
+    <p>Read the explanation before you move on.</p>${explainHtml(G.L)}
+    <div class="row" style="margin-top:14px">${last?'':'<button class="mc go" type="button" data-next>Next level</button>'}<button class="mc" type="button" data-replay>Play again</button><button class="mc" type="button" data-map>Level map</button></div>`;
+  $('#modal').hidden=false; $('#mcard').querySelector('button').focus({preventScroll:true}); $('#mcard').scrollTop=0;
+}
+function showSolution(){
+  SFX.hint();
+  $('#mcard').innerHTML=`<h2>Solution: Level ${G.i+1}</h2><p>Teacher view. Students see this explanation after they clear the level.</p>${explainHtml(G.L)}
+    <div class="row" style="margin-top:14px"><button class="mc go" type="button" data-close>Close</button><button class="mc" type="button" data-map>Level map</button></div>`;
+  $('#modal').hidden=false; $('#mcard').querySelector('button').focus({preventScroll:true}); $('#mcard').scrollTop=0;
+}
+function closeModal(){ $('#modal').hidden=true; }
+$('#mcard').addEventListener('click',e=>{ const t=e.target.closest('button'); if(!t||t.classList.contains('gl')) return; SFX.click();
+  if(t.hasAttribute('data-next')) startLevel(G.i+1); else if(t.hasAttribute('data-replay')) startLevel(G.i); else if(t.hasAttribute('data-map')) showMap(); else if(t.hasAttribute('data-close')) closeModal(); });
+document.addEventListener('keydown',e=>{ if(e.key==='Escape'){ if(!gloss.hidden) gloss.hidden=true; else if(!$('#modal').hidden){ if($('#mcard [data-close]')) closeModal(); else showMap(); } } });
+
+/* ================= xp burst ================= */
+function burst(){
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const cv=$('#burst'), ctx=cv.getContext('2d'), W=cv.width=innerWidth, H=cv.height=innerHeight;
+  const cols=['#9BE33C','#C8F55A','#3FE0D0','#F2C230','#5EA83A'];
+  const ps=Array.from({length:120},()=>({x:W/2+(Math.random()-.5)*80,y:H*.4,vx:(Math.random()-.5)*13,vy:-Math.random()*12-4,s:6+Math.floor(Math.random()*3)*3,c:cols[Math.floor(Math.random()*cols.length)]}));
+  const t0=performance.now();
+  (function f(t){ ctx.clearRect(0,0,W,H); ps.forEach(p=>{ p.vy+=.35; p.x+=p.vx; p.y+=p.vy; ctx.fillStyle=p.c; ctx.fillRect(Math.round(p.x),Math.round(p.y),p.s,p.s); ctx.fillStyle='rgba(0,0,0,.35)'; ctx.fillRect(Math.round(p.x)+p.s-2,Math.round(p.y)+p.s-2,2,2); });
+    if(t-t0<2000) requestAnimationFrame(f); else ctx.clearRect(0,0,W,H); })(t0);
+}
+
+/* ================= start ================= */
+$('#hdrMap').onclick=()=>{ SFX.click(); showMap(); };
+paintSound(); showMap();
+</script>
+</body>
+</html>

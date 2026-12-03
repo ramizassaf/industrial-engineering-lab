@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><script>/*ie-lab prelude*/(function(){try{var P="ie-lab:degeneracy:",S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem;function mine(o){return o===window.localStorage}
+S.getItem=function(a){return mine(this)?g.call(this,P+a):g.call(this,a)};
+S.setItem=function(a,b){return mine(this)?s.call(this,P+a,b):s.call(this,a,b)};
+S.removeItem=function(a){return mine(this)?r.call(this,P+a):r.call(this,a)}}catch(e){}
+window.__ieOk=function(v){var h=2166136261,t="ie-lab:"+v;for(var i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619)}return (h>>>0)===3003473204}})();</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Degeneracy in the simplex method</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#E9ECEF; --paper:#FAFAF7; --ink:#14213D; --muted:#5C6575; --rule:#D3D8DF; --soft:#EEF1F4;
+  --teal:#0F766E; --teal-soft:#CDEBE7; --amber:#F2B134; --amber-soft:#FDEBC2; --blue-soft:#D4E5F7; --coral:#E4572E; --coral-soft:#FBDCD2; --green:#1E7A4C; --green-soft:#D3F0DE;
+  --region:rgba(15,118,110,.14);
+  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0C1017; --paper:#141A24; --ink:#E7ECF3; --muted:#9AA5B6; --rule:#2B3545; --soft:#1C2431;
+  --teal:#3CC2B2; --teal-soft:#123A37; --amber:#F2B134; --amber-soft:#4A3A12; --blue-soft:#1B3552; --coral:#FF7A55; --coral-soft:#4A2219; --green:#5FD39A; --green-soft:#173A27;
+  --region:rgba(60,194,178,.16);}}
+:root[data-theme="dark"]{
+  --bg:#0C1017; --paper:#141A24; --ink:#E7ECF3; --muted:#9AA5B6; --rule:#2B3545; --soft:#1C2431;
+  --teal:#3CC2B2; --teal-soft:#123A37; --amber:#F2B134; --amber-soft:#4A3A12; --blue-soft:#1B3552; --coral:#FF7A55; --coral-soft:#4A2219; --green:#5FD39A; --green-soft:#173A27;
+  --region:rgba(60,194,178,.16);}
+*,*::before,*::after{box-sizing:inherit}
+html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
+body{height:100%;margin:0;background:var(--bg);color:var(--ink);overflow:hidden;font-family:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
+#vp{position:relative;width:100%;height:100%}
+#stage{position:absolute;left:50%;top:50%;width:1280px;height:760px;transform-origin:center;background:var(--paper);border-radius:8px;overflow:hidden;box-shadow:0 0 0 1px var(--rule)}
+.slide{position:absolute;inset:0 0 58px 0;padding:40px 60px 20px;display:none}
+.slide.on{display:block;animation:enter .45s cubic-bezier(.2,.7,.2,1)}
+@keyframes enter{from{opacity:0;transform:translateX(24px)}to{opacity:1;transform:none}}
+h1,h2{font-family:"Bricolage Grotesque","IBM Plex Sans",system-ui,sans-serif;margin:0;line-height:1.05;letter-spacing:-.01em}
+h1{font-size:78px;font-weight:800}
+h2{font-size:40px;font-weight:800;margin-bottom:18px}
+.kicker{font-size:15px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--teal);margin-bottom:10px}
+p,li{font-size:20px;line-height:1.45}
+p{margin:0 0 12px}
+.muted{color:var(--muted)}
+.row{display:flex;gap:36px;align-items:flex-start}
+.eq{font-family:"Bricolage Grotesque",system-ui,sans-serif;font-size:28px;line-height:1.55;font-weight:600}
+.eq sub,.tab sub,p sub,li sub{font-size:.68em}
+.card{background:var(--soft);border-radius:8px;padding:16px 20px;border:1px solid var(--rule)}
+.call{border-left:5px solid var(--coral);background:var(--coral-soft);padding:12px 16px;border-radius:4px;font-size:19px;line-height:1.4}
+.call.t{border-color:var(--teal);background:var(--teal-soft)}
+.call.g{border-color:var(--green);background:var(--green-soft)}
+/* fragments */
+[data-f]{opacity:0;transform:translateY(10px);transition:opacity .45s ease,transform .45s ease}
+[data-f].show{opacity:1;transform:none}
+[data-until].gone{opacity:0!important;transition:opacity .3s}
+svg [data-f]{transform:none}
+.draw{stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 1.1s ease .1s,opacity .2s}
+.draw.show{stroke-dashoffset:0;opacity:1}
+.pt{transition:transform 1.4s cubic-bezier(.45,0,.2,1)}
+@keyframes pulse{0%{r:9}50%{r:20;opacity:.15}100%{r:9;opacity:.8}}
+.pulse.show{animation:pulse 1.2s ease-in-out 3}
+@media (prefers-reduced-motion:reduce){.slide.on{animation:none}[data-f]{transition:none}.draw{transition:none}.pt{transition:none}.pulse.show{animation:none}}
+/* tableau */
+.tab{border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:20px}
+.tab th,.tab td{padding:10px 9px;text-align:right;border-bottom:1px solid var(--rule);white-space:nowrap;transition:background .4s,color .4s}
+.tab th{font-weight:700;border-bottom:2px solid var(--ink)}
+.tab td.op{text-align:left;color:var(--teal);font-weight:600;font-size:15px;border-bottom-color:transparent;min-width:104px}
+.tab td.bv,.tab th.bv{text-align:left;font-weight:700;border-right:1px solid var(--rule)}
+.tab .rhs{border-left:2px solid var(--ink);font-weight:700}
+.tab td.rt,.tab th.rt{text-align:left;color:var(--muted);min-width:96px;font-size:16px;border-left:1px dashed var(--rule)}
+.tab tr.z td:not(.op):not(.rt){border-bottom:2px solid var(--ink)}
+.tab .ent{background:var(--amber-soft)}
+.tab .lv{background:var(--blue-soft)}
+.tab .pv{background:var(--amber)!important;color:#1A1204;font-weight:800}
+.tab .deg{background:var(--coral-soft);color:var(--coral);font-weight:800}
+.tab .neg{color:var(--coral);font-weight:800}
+.tab .ok{background:var(--green-soft);color:var(--green);font-weight:800}
+.tab .tie{background:var(--coral-soft)}
+.tab td.rt.win{color:var(--ink);font-weight:800}
+.legend{display:flex;gap:16px;font-size:14px;color:var(--muted);margin-top:10px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+/* nav */
+#nav{position:absolute;left:0;right:0;bottom:0;height:58px;border-top:1px solid var(--rule);display:flex;align-items:center;gap:14px;padding:0 22px;background:var(--paper)}
+#nav button{font:inherit;font-weight:600;font-size:16px;color:var(--ink);background:var(--soft);border:1px solid var(--rule);border-radius:6px;padding:7px 16px;cursor:pointer}
+#nav button#next{background:var(--teal);border-color:var(--teal);color:#fff}
+#nav button:disabled{opacity:.4;cursor:default}
+#nav button:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+#bar{flex:1;height:6px;background:var(--soft);border-radius:3px;overflow:hidden}
+#fill{height:100%;background:var(--teal);width:0;transition:width .4s ease}
+#count{font-size:15px;color:var(--muted);font-variant-numeric:tabular-nums;min-width:120px;text-align:right}
+svg text{font-family:"IBM Plex Sans",system-ui,sans-serif}
+.zchip{font-family:"Bricolage Grotesque",system-ui,sans-serif;font-weight:800}
+</style>
+</head>
+<body>
+<div id="vp"><div id="stage">
+<div id="slides"></div>
+<div id="nav"><button id="prev">Back</button><div id="bar"><div id="fill"></div></div><span id="count"></span><button id="next">Next</button></div>
+</div></div>
+<script>
+const sub=s=>s.replace(/([a-z])(\d)/g,'$1<sub>$2</sub>');
+const fmt=v=>{if(Math.abs(v)<1e-9)return '0';const s=String(+v.toFixed(4));return s.replace('-','\u2212')};
+const COLS=['z','x1','x2','s1','s2','s3','s4','rhs'];
+const T=[[[1.0, -3.0, -2.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 1.0, 0.0, 1.0, 0.0, 0.0, 0.0, 4.0], [0.0, 2.0, 1.0, 0.0, 1.0, 0.0, 0.0, 8.0], [0.0, 0.0, 1.0, 0.0, 0.0, 1.0, 0.0, 3.0], [0.0, -1.0, 1.0, 0.0, 0.0, 0.0, 1.0, 2.0]], [[1.0, 0.0, -2.0, 3.0, 0.0, 0.0, 0.0, 12.0], [0.0, 1.0, 0.0, 1.0, 0.0, 0.0, 0.0, 4.0], [0.0, 0.0, 1.0, -2.0, 1.0, 0.0, 0.0, 0.0], [0.0, 0.0, 1.0, 0.0, 0.0, 1.0, 0.0, 3.0], [0.0, 0.0, 1.0, 1.0, 0.0, 0.0, 1.0, 6.0]], [[1.0, 0.0, 0.0, -1.0, 2.0, 0.0, 0.0, 12.0], [0.0, 1.0, 0.0, 1.0, 0.0, 0.0, 0.0, 4.0], [0.0, 0.0, 1.0, -2.0, 1.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 2.0, -1.0, 1.0, 0.0, 3.0], [0.0, 0.0, 0.0, 3.0, -1.0, 0.0, 1.0, 6.0]], [[1.0, 0.0, 0.0, 0.0, 1.5, 0.5, 0.0, 13.5], [0.0, 1.0, 0.0, 0.0, 0.5, -0.5, 0.0, 2.5], [0.0, 0.0, 1.0, 0.0, 0.0, 1.0, 0.0, 3.0], [0.0, 0.0, 0.0, 1.0, -0.5, 0.5, 0.0, 1.5], [0.0, 0.0, 0.0, 0.0, 0.5, -1.5, 1.0, 1.5]]], BV=[["z", "s1", "s2", "s3", "s4"], ["z", "x1", "s2", "s3", "s4"], ["z", "x1", "x2", "s3", "s4"], ["z", "x1", "x2", "s1", "s4"]];
+
+/* ---- graph ---- */
+const U=62, OX=56, OY=330, XMAX=5.2, YMAX=4.6;
+const X=x=>OX+x*U, Y=y=>OY-y*U;
+function graph(o={}){
+  const b=o.build;  // fragment indices for building
+  const fa=(k)=>k!=null?`data-f="${k}"`:'';
+  let g=`<svg viewBox="0 0 400 380" width="${o.w||400}" role="img" aria-label="Feasible region and simplex path">`;
+  // grid
+  for(let i=1;i<=5;i++)g+=`<line x1="${X(i)}" y1="${Y(0)}" x2="${X(i)}" y2="${Y(YMAX)}" stroke="var(--rule)" stroke-width="1"/><text x="${X(i)}" y="${Y(0)+18}" font-size="12" text-anchor="middle" fill="var(--muted)">${i}</text>`;
+  for(let i=1;i<=4;i++)g+=`<line x1="${X(0)}" y1="${Y(i)}" x2="${X(XMAX)}" y2="${Y(i)}" stroke="var(--rule)" stroke-width="1"/><text x="${X(0)-10}" y="${Y(i)+4}" font-size="12" text-anchor="end" fill="var(--muted)">${i}</text>`;
+  g+=`<line x1="${X(0)}" y1="${Y(0)}" x2="${X(XMAX)}" y2="${Y(0)}" stroke="var(--ink)" stroke-width="1.6"/><line x1="${X(0)}" y1="${Y(0)}" x2="${X(0)}" y2="${Y(YMAX)}" stroke="var(--ink)" stroke-width="1.6"/>
+  <text x="${X(XMAX)+4}" y="${Y(0)+4}" font-size="14" fill="var(--ink)">x₁</text><text x="${X(0)-6}" y="${Y(YMAX)-8}" font-size="14" fill="var(--ink)">x₂</text>`;
+  // region
+  const poly=[[0,0],[4,0],[2.5,3],[1,3],[0,2]].map(([a,c])=>`${X(a)},${Y(c)}`).join(' ');
+  g+=`<polygon points="${poly}" fill="var(--region)" stroke="var(--teal)" stroke-width="2" ${b?fa(b.region):''}/>`;
+  // lines
+  const L=[[[4,0],[4,YMAX],'x₁ = 4',[4.08,3.75],'start'],[[1.7,4.6],[4.15,-0.3],'2x₁ + x₂ = 8',[1.6,4.45],'end'],[[0,3],[XMAX,3],'x₂ = 3',[4.45,3.12],'start'],[[0,2],[2.6,4.6],'−x₁ + x₂ = 2',[2.72,4.45],'start']];
+  L.forEach(([p,q,lab,lp,anc],i)=>{
+    const f=b?b.lines[i]:null;
+    g+=`<line class="${b?'draw':''}" pathLength="1" x1="${X(p[0])}" y1="${Y(Math.max(p[1],-0.3))}" x2="${X(q[0])}" y2="${Y(q[1])}" stroke="var(--ink)" stroke-width="2" ${fa(f)}/>`;
+    g+=`<text x="${X(lp[0])}" y="${Y(lp[1])}" text-anchor="${anc}" font-size="13" font-weight="600" fill="var(--ink)" ${fa(f)}>${lab}</text>`;
+  });
+  // corners
+  if(o.corners!==false){
+    const C=[[0,0,'(0, 0)',-38,16],[4,0,'(4, 0)',6,-8],[2.5,3,'(2.5, 3)',8,-8],[1,3,'(1, 3)',-14,-12],[0,2,'(0, 2)',8,14]];
+    C.forEach(([a,c,l,dx,dy])=>{g+=`<g ${b?fa(b.region):''}><circle cx="${X(a)}" cy="${Y(c)}" r="4" fill="var(--teal)"/><text x="${X(a)+dx}" y="${Y(c)+dy}" font-size="12" fill="var(--muted)">${l}</text></g>`});
+  }
+  // degenerate corner
+  if(o.deg!=null)g+=`<circle class="pulse" ${fa(o.deg)} cx="${X(4)}" cy="${Y(0)}" r="9" fill="var(--coral)" opacity=".8"/>`;
+  // path trail
+  (o.trail||[]).forEach(([p,q,k])=>{g+=`<line class="draw${k==null?' show':''}" pathLength="1" ${fa(k)} x1="${X(p[0])}" y1="${Y(p[1])}" x2="${X(q[0])}" y2="${Y(q[1])}" stroke="var(--teal)" stroke-width="5" stroke-linecap="round"/>`});
+  // point
+  if(o.pt){
+    const [a,c]=o.pt, steps=(o.moves||[]).map(([k,p])=>[k,`translate(${X(p[0])}px,${Y(p[1])}px)`]);
+    g+=`<g class="pt" style="transform:translate(${X(a)}px,${Y(c)}px)" data-steps='${JSON.stringify(steps)}'>
+      <circle r="11" fill="var(--paper)" stroke="var(--teal)" stroke-width="4"/><circle r="4" fill="var(--teal)"/></g>`;
+  }
+  // z chips
+  (o.z||[]).forEach(([txt,from,until])=>{g+=`<text class="zchip" x="388" y="34" text-anchor="end" font-size="26" fill="var(--teal)" ${from!=null?`data-f="${from}"`:''} ${until!=null?`data-until="${until}"`:''}>${txt}</text>`});
+  return g+'</svg>';
+}
+
+/* ---- tableau ---- */
+function tab(t,bv,o={}){
+  const A=(cells)=>cells?cells:[];
+  let h='<table class="tab"><thead><tr>'+(o.ops?'<th></th>':'')+'<th class="bv">BV</th>'+COLS.map(c=>`<th class="${c==='rhs'?'rhs':''}" ${o.ent!=null&&COLS.indexOf(c)===o.ent?`data-add="${o.entAt}:ent"`:''}>${sub(c)}</th>`).join('')+(o.ratios?'<th class="rt">Ratio</th>':'')+'</tr></thead><tbody>';
+  t.forEach((r,i)=>{
+    const rowF=o.rowAt?o.rowAt[i]:null;
+    h+=`<tr class="${i===0?'z':''}" ${rowF!=null?`data-f="${rowF}"`:''}>`;
+    if(o.ops)h+=`<td class="op">${o.ops[i]?sub(o.ops[i]):''}</td>`;
+    h+=`<td class="bv" ${o.bvAdd&&o.bvAdd[i]?`data-add="${o.bvAdd[i]}"`:''}>${sub(bv[i])}</td>`;
+    r.forEach((v,j)=>{
+      let add=[];
+      if(o.ent!=null&&j===o.ent&&i>0)add.push(`${o.entAt}:ent`);
+      if(o.ent!=null&&j===o.ent&&i===0)add.push(`${o.entAt}:neg`);
+      if(o.lv!=null&&i===o.lv)add.push(`${o.lvAt}:lv`);
+      if(o.lv!=null&&i===o.lv&&j===o.ent)add.push(`${o.lvAt}:pv`);
+      (o.mark||[]).forEach(([ri,cj,k,cls])=>{if(ri===i&&cj===j)add.push(`${k}:${cls}`)});
+      h+=`<td class="${COLS[j]==='rhs'?'rhs':''}" ${add.length?`data-add="${add.join(' ')}"`:''}>${fmt(v)}</td>`;
+    });
+    if(o.ratios){const rr=o.ratios[i];h+=rr?`<td class="rt" data-f="${rr[1]}" ${rr[2]?`data-add="${rr[2]}"`:''}>${rr[0]}</td>`:'<td class="rt"></td>'}
+    h+='</tr>';
+  });
+  return h+'</tbody></table>';
+}
+const legend=`<div class="legend"><span><i style="background:var(--amber-soft)"></i>Entering column</span><span><i style="background:var(--blue-soft)"></i>Leaving row</span><span><i style="background:var(--amber)"></i>Pivot</span><span><i style="background:var(--coral-soft)"></i>Degenerate</span></div>`;
+
+const S=[];
+/* 1 title */
+S.push(`<div style="display:flex;flex-direction:column;justify-content:center;height:100%">
+<div class="kicker">Linear programming · Simplex method</div>
+<h1>Degeneracy:<br>when the simplex stalls</h1>
+<p class="muted" style="font-size:24px;margin-top:22px;max-width:760px">2 variables, 4 constraints, one crowded corner. Follow the point on the graph and the z value in the tableau.</p>
+<div class="row" style="margin-top:30px;gap:12px">${['Graph','Tie in the ratio test','Basic variable = 0','Pivot without moving','Escape to the optimum'].map((t,i)=>`<span class="card" data-f="${i+1}" style="padding:8px 14px;font-weight:600;font-size:16px">${i+1}. ${t}</span>`).join('')}</div>
+</div>`);
+
+/* 2 problem */
+S.push(`<div class="kicker">The problem</div><h2>Maximize profit on two products</h2>
+<div class="row"><div class="card eq" style="min-width:470px">
+max z = 3x<sub>1</sub> + 2x<sub>2</sub><br>s.t.<br>
+<span data-f="1">&nbsp;&nbsp;x<sub>1</sub> ≤ 4</span><br>
+<span data-f="2">&nbsp;&nbsp;2x<sub>1</sub> + x<sub>2</sub> ≤ 8</span><br>
+<span data-f="3">&nbsp;&nbsp;x<sub>2</sub> ≤ 3</span><br>
+<span data-f="4">&nbsp;&nbsp;−x<sub>1</sub> + x<sub>2</sub> ≤ 2</span><br>
+&nbsp;&nbsp;x<sub>1</sub>, x<sub>2</sub> ≥ 0</div>
+<div style="padding-top:8px">
+<p data-f="1">Constraint 1 limits x<sub>1</sub> to 4 units.</p>
+<p data-f="2">Constraint 2 shares a resource between both products.</p>
+<p data-f="3">Constraint 3 caps x<sub>2</sub> at 3 units.</p>
+<p data-f="4">Constraint 4 keeps x<sub>2</sub> at most 2 units above x<sub>1</sub>.</p>
+<p class="call t" data-f="5">All constraints use ≤, so slacks give a starting basis. No M, no artificial variables.</p>
+</div></div>`);
+
+/* 3 graph build */
+S.push(`<div class="kicker">Graphical view</div><h2>One corner holds three lines</h2>
+<div class="row"><div style="width:560px">
+<p data-f="1">Draw x<sub>1</sub> = 4.</p>
+<p data-f="2">Draw 2x<sub>1</sub> + x<sub>2</sub> = 8. The line hits the x<sub>1</sub>-axis at (4, 0), the same point as x<sub>1</sub> = 4.</p>
+<p data-f="3">Draw x<sub>2</sub> = 3 and −x<sub>1</sub> + x<sub>2</sub> = 2.</p>
+<p data-f="5">Feasible region: 5 corners.</p>
+<div class="call" data-f="6">At (4, 0) three lines meet: x<sub>1</sub> = 4, 2x<sub>1</sub> + x<sub>2</sub> = 8 and x<sub>2</sub> = 0. A corner in 2D needs only two. One extra line through a corner makes the corner <b>degenerate</b>.</div>
+</div>
+<div>${graph({w:520,build:{lines:[1,2,3,4],region:5},deg:6})}</div></div>`);
+
+/* 4 standard form + initial tableau */
+S.push(`<div class="kicker">Setup</div><h2>Standard form and the first tableau</h2>
+<div class="row"><div class="card eq" style="font-size:22px;min-width:360px">
+z − 3x<sub>1</sub> − 2x<sub>2</sub> = 0<br>
+x<sub>1</sub> + s<sub>1</sub> = 4<br>2x<sub>1</sub> + x<sub>2</sub> + s<sub>2</sub> = 8<br>x<sub>2</sub> + s<sub>3</sub> = 3<br>−x<sub>1</sub> + x<sub>2</sub> + s<sub>4</sub> = 2</div>
+<div>${tab(T[0],BV[0],{rowAt:[1,2,3,4,5]})}
+<p class="muted" data-f="6" style="margin-top:14px">Starting basis: s<sub>1</sub> = 4, s<sub>2</sub> = 8, s<sub>3</sub> = 3, s<sub>4</sub> = 2. The point sits at (0, 0) with z = 0.</p></div></div>`);
+
+/* iteration slides */
+function iterChoose(k,t,bv,o,gopt,text){
+  return `<div class="kicker">Iteration ${k} · Choose the pivot</div><h2>${o.title}</h2>
+  <div class="row"><div>${tab(t,bv,o)}${legend}<div style="margin-top:14px;max-width:700px">${text}</div></div>
+  <div>${graph(Object.assign({w:450},gopt))}</div></div>`;
+}
+function iterPivot(k,t,bv,o,gopt,text){
+  return `<div class="kicker">Iteration ${k} · Row operations</div><h2>${o.title}</h2>
+  <div class="row"><div>${tab(t,bv,o)}<div style="margin-top:14px;max-width:700px">${text}</div></div>
+  <div>${graph(Object.assign({w:450},gopt))}</div></div>`;
+}
+/* iteration 1 */
+S.push(iterChoose(1,T[0],BV[0],{title:'x<sub>1</sub> enters. Tie in the ratio test.',ent:1,entAt:1,lv:1,lvAt:4,
+  ratios:[null,['4/1 = 4',2,'4:tie 5:win'],['8/2 = 4',2,'4:tie'],['skip, 0',3],['skip, −1',3]],
+  mark:[[1,7,4,'tie'],[2,7,4,'tie']]},
+  {pt:[0,0],z:[['z = 0']]},
+  `<p data-f="1">Most negative z-row value: −3 under x<sub>1</sub>. x<sub>1</sub> enters.</p>
+   <p data-f="2">Ratios: s<sub>1</sub> gives 4, s<sub>2</sub> gives 4.</p>
+   <p data-f="3" class="muted">s<sub>3</sub> and s<sub>4</sub> have 0 and −1 under x<sub>1</sub>. Skip both.</p>
+   <div class="call" data-f="4">Tie: 4 = 4. Pick the upper row, s<sub>1</sub> leaves. s<sub>2</sub> stays in the basis and drops to 0.</div>`));
+S.push(iterPivot(1,T[1],BV[1],{title:'Move to the corner (4, 0)',ops:['R1 + 3R2','R2','R3 − 2R2','R4','R5 + R2'],rowAt:[1,2,3,4,5],
+  bvAdd:[null,'1:ok',null,null,null],mark:[[2,7,6,'deg'],[0,7,5,'ok']]},
+  {pt:[0,0],moves:[[5,[4,0]]],trail:[[[0,0],[4,0],5]],z:[['z = 0',null,5],['z = 12',5]]},
+  `<p data-f="1">Pivot = 1, so R2 stays the same and x<sub>1</sub> takes its place.</p>
+   <p data-f="5">The point slides from (0, 0) to (4, 0). z rises from 0 to 12.</p>
+   <div class="call" data-f="6">Look at row s<sub>2</sub>: a basic variable with value <b>0</b>. A basic variable at 0 is the signature of a degenerate solution.</div>`));
+/* iteration 2 */
+S.push(iterChoose(2,T[1],BV[1],{title:'x<sub>2</sub> enters with a ratio of 0',ent:2,entAt:1,lv:2,lvAt:4,
+  ratios:[null,['skip, 0',2],['0/1 = 0',2,'3:deg 4:win'],['3/1 = 3',2],['6/1 = 6',2]],mark:[[2,7,3,'deg']]},
+  {pt:[4,0],z:[['z = 12']],deg:3},
+  `<p data-f="1">Only negative z-row value: −2 under x<sub>2</sub>. x<sub>2</sub> enters.</p>
+   <p data-f="2">Ratios: 0, 3 and 6. Row x<sub>1</sub> has 0 under x<sub>2</sub>, skip.</p>
+   <div class="call" data-f="3">Smallest ratio: <b>0</b>, from the row where s<sub>2</sub> = 0. x<sub>2</sub> can enter only at value 0.</div>
+   <p data-f="4">s<sub>2</sub> leaves. Pivot = 1.</p>`));
+S.push(iterPivot(2,T[2],BV[2],{title:'A pivot that goes nowhere',ops:['R1 + 2R3','R2','R3','R4 − R3','R5 − R3'],rowAt:[1,2,3,4,5],
+  bvAdd:[null,null,'1:ok',null,null],mark:[[2,7,6,'deg'],[0,7,5,'deg']]},
+  {pt:[4,0],z:[['z = 12']],deg:5},
+  `<p data-f="1">x<sub>2</sub> replaces s<sub>2</sub> in the basis.</p>
+   <div class="call" data-f="5">The basis changed. The point stayed at (4, 0) and z stayed at 12. This is a <b>degenerate pivot</b>: work done, no progress.</div>
+   <p data-f="6">x<sub>2</sub> is basic with value 0. The corner is still degenerate, but the z row now points a new way: −1 under s<sub>1</sub>.</p>`));
+/* iteration 3 */
+S.push(iterChoose(3,T[2],BV[2],{title:'s<sub>1</sub> enters. The point can move again.',ent:3,entAt:1,lv:3,lvAt:4,
+  ratios:[null,['4/1 = 4',2],['skip, −2',3],['3/2 = 1.5',2,'4:win'],['6/3 = 2',2]]},
+  {pt:[4,0],z:[['z = 12']]},
+  `<p data-f="1">Only negative z-row value: −1 under s<sub>1</sub>. s<sub>1</sub> enters.</p>
+   <p data-f="2">Ratios: 4, 1.5 and 2.</p><p data-f="3" class="muted">Row x<sub>2</sub> has −2 under s<sub>1</sub>. Skip.</p>
+   <div class="call t" data-f="4">Smallest ratio: 1.5, positive. s<sub>3</sub> leaves. Pivot = 2, so divide R4 by 2 first.</div>`));
+S.push(iterPivot(3,T[3],BV[3],{title:'Escape to (2.5, 3)',ops:['R1 + R4','R2 − R4','R3 + 2R4','R4 / 2','R5 − 3R4'],rowAt:[2,3,4,1,5],
+  bvAdd:[null,null,null,'1:ok',null],mark:[[0,7,6,'ok']]},
+  {pt:[4,0],moves:[[6,[2.5,3]]],trail:[[[0,0],[4,0]],[[4,0],[2.5,3],6]].map((x,i)=>i===0?[x[0],x[1],null]:x),z:[['z = 12',null,6],['z = 13.5',6]]},
+  `<p data-f="1">Divide the pivot row first: R4 / 2. Then use the new R4 for the other rows.</p>
+   <div class="call t" data-f="6">The point leaves (4, 0) along 2x<sub>1</sub> + x<sub>2</sub> = 8 and stops at (2.5, 3). z rises from 12 to 13.5.</div>`));
+/* optimal */
+S.push(`<div class="kicker">Optimality test</div><h2>No negative values in the z row. Stop.</h2>
+<div class="row"><div>${tab(T[3],BV[3],{mark:[[0,1,1,'ok'],[0,2,1,'ok'],[0,3,1,'ok'],[0,4,1,'ok'],[0,5,1,'ok'],[0,6,1,'ok'],[1,7,2,'ok'],[2,7,2,'ok'],[0,7,2,'ok']]})}
+<div class="row" style="margin-top:22px;gap:24px">
+<div class="card" data-f="2"><div class="muted" style="font-size:15px">Optimal solution</div><div class="eq" style="font-size:30px">x<sub>1</sub> = 2.5, x<sub>2</sub> = 3</div><div class="eq" style="font-size:40px;color:var(--teal)">z = 13.5</div></div>
+<div data-f="3" style="max-width:360px"><p style="font-size:17px">Check: 3(2.5) + 2(3) = 13.5.<br>2.5 ≤ 4, slack 1.5.<br>2(2.5) + 3 = 8, binding.<br>3 ≤ 3, binding.<br>−2.5 + 3 = 0.5 ≤ 2, slack 1.5.</p></div></div></div>
+<div>${graph({w:450,pt:[2.5,3],trail:[[[0,0],[4,0]],[[4,0],[2.5,3]]].map(x=>[x[0],x[1],null]),z:[['z = 13.5']]}).replace(/class="draw"/g,'class="draw show"')}</div></div>`);
+
+/* summary: z history + degeneracy vs cycling */
+const bars=[['Start',0],['Iter 1',12],['Iter 2',12],['Iter 3',13.5]];
+S.push(`<div class="kicker">Take-away</div><h2>Degeneracy stalls. Cycling never ends.</h2>
+<div class="row"><div style="width:520px">
+<svg viewBox="0 0 520 300" width="520" role="img" aria-label="z after each iteration">
+${bars.map(([l,v],i)=>{const hgt=v*16,x=40+i*120;return `<g data-f="${i+1}"><rect x="${x}" y="${250-hgt}" width="80" height="${hgt}" rx="4" fill="${i===2?'var(--coral)':'var(--teal)'}"/><text x="${x+40}" y="${244-hgt}" text-anchor="middle" font-size="18" font-weight="700" fill="var(--ink)">${fmt(v)}</text><text x="${x+40}" y="274" text-anchor="middle" font-size="15" fill="var(--muted)">${l}</text></g>`}).join('')}
+<line x1="20" y1="250" x2="510" y2="250" stroke="var(--ink)"/></svg>
+<p class="muted" data-f="3" style="font-size:17px">Iteration 2 changed the basis but not z.</p></div>
+<div style="max-width:560px">
+<p data-f="5"><b>Degeneracy:</b> a basic variable equals 0. A tie in the ratio test creates the 0, and the next ratio of 0 creates a pivot without movement.</p>
+<p data-f="6"><b>Stalling:</b> one or more pivots with the same z. Here the stall lasted one pivot, then the method escaped.</p>
+<p data-f="7"><b>Cycling:</b> the stall repeats until the method returns to an earlier basis and loops forever. Beale's example needs 4 variables and 3 constraints to do this.</p>
+<div class="call g" data-f="8">Bland's rule (smallest index enters, smallest index leaves on ties) guarantees the simplex method stops.</div>
+</div></div>`);
+
+/* ---- engine ---- */
+const host=document.getElementById('slides');
+S.forEach((h,i)=>{const d=document.createElement('section');d.className='slide';d.innerHTML=h;d.setAttribute('aria-label','Slide '+(i+1));host.appendChild(d)});
+const slides=[...host.children];
+const nF=slides.map(s=>{let m=0;s.querySelectorAll('[data-f]').forEach(e=>m=Math.max(m,+e.dataset.f));s.querySelectorAll('[data-add]').forEach(e=>e.dataset.add.split(' ').forEach(t=>m=Math.max(m,+t.split(':')[0])));s.querySelectorAll('[data-until]').forEach(e=>m=Math.max(m,+e.dataset.until));s.querySelectorAll('[data-steps]').forEach(e=>JSON.parse(e.dataset.steps).forEach(([k])=>m=Math.max(m,k)));return m});
+const total=nF.reduce((a,b)=>a+b+1,0);
+let cs=0,cf=0;
+function apply(){
+  slides.forEach((s,i)=>s.classList.toggle('on',i===cs));
+  const s=slides[cs];
+  s.querySelectorAll('[data-f]').forEach(e=>e.classList.toggle('show',+e.dataset.f<=cf));
+  s.querySelectorAll('[data-until]').forEach(e=>e.classList.toggle('gone',+e.dataset.until<=cf));
+  s.querySelectorAll('[data-add]').forEach(e=>{e.dataset.add.split(' ').forEach(t=>{const[k,c]=t.split(':');e.classList.toggle(c,+k<=cf)})});
+  s.querySelectorAll('[data-steps]').forEach(e=>{const st=JSON.parse(e.dataset.steps);let tr=null;st.forEach(([k,v])=>{if(k<=cf)tr=v});if(!e.dataset.base)e.dataset.base=e.style.transform;e.style.transform=tr||e.dataset.base});
+  const done=nF.slice(0,cs).reduce((a,b)=>a+b+1,0)+cf+1;
+  document.getElementById('fill').style.width=(100*done/total)+'%';
+  document.getElementById('count').textContent=`Slide ${cs+1} / ${S.length}`;
+  document.getElementById('prev').disabled=cs===0&&cf===0;
+  document.getElementById('next').disabled=cs===S.length-1&&cf===nF[cs];
+  try{history.replaceState(null,'','#'+(cs+1))}catch(e){}
+}
+function next(){if(cf<nF[cs])cf++;else if(cs<S.length-1){cs++;cf=0}apply()}
+function prev(){if(cf>0)cf--;else if(cs>0){cs--;cf=nF[cs]}apply()}
+function goSlide(i,full){cs=Math.max(0,Math.min(S.length-1,i));cf=full?nF[cs]:0;apply()}
+document.getElementById('next').onclick=next;document.getElementById('prev').onclick=prev;
+document.addEventListener('keydown',e=>{
+  if(['ArrowRight',' ','PageDown','Enter'].includes(e.key)){if(e.key!=='Enter'||e.target.tagName!=='BUTTON'){e.preventDefault();next()}}
+  else if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();prev()}
+  else if(e.key==='ArrowDown'){e.preventDefault();goSlide(cs+1)}
+  else if(e.key==='ArrowUp'){e.preventDefault();goSlide(cs-1)}
+});
+let tx=null;document.addEventListener('touchstart',e=>{tx=e.touches[0].clientX},{passive:true});
+document.addEventListener('touchend',e=>{if(tx===null)return;const d=e.changedTouches[0].clientX-tx;if(Math.abs(d)>50)(d<0?next:prev)();tx=null},{passive:true});
+function fit(){const v=document.getElementById('vp');const k=Math.min(v.clientWidth/1300,v.clientHeight/780);document.getElementById('stage').style.transform=`translate(-50%,-50%) scale(${k})`}
+addEventListener('resize',fit);fit();
+const h0=parseInt(location.hash.slice(1));goSlide(isNaN(h0)?0:h0-1);
+</script>
+</body>
+</html>
