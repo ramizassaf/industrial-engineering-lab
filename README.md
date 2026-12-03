@@ -21,7 +21,7 @@ Open `index.html` in a modern browser. No build step, server, API key, paid serv
 - Transportation uses a northwest-corner feasible allocation, not a minimum-cost optimization algorithm. Its dummy balancing cells have zero cost; model a penalty explicitly when that is more appropriate.
 - Newsvendor assumes normally distributed demand, a single selling period, no fixed order costs, and price greater than unit cost and salvage value. Expected profit is approximated numerically.
 - M/M/1 assumes one server, Poisson arrivals, exponential service, and steady state. Waiting-time outputs use the same time unit as the input rates.
-- Forecasting is univariate. MAPE is undefined for zero actual observations; use strictly positive observations for meaningful MAPE comparisons.
+- Forecasting is univariate. Observed values must be positive because MAPE is undefined for zero actual observations.
 
 ## Accessibility and language
 
