@@ -142,7 +142,16 @@
   padding:10px 14px; font-family:"SF Mono",Consolas,monospace; font-size:14px; margin:10px 0;
   color:var(--slate); white-space:pre-wrap; }
 
-.calie a.dataset{text-decoration:none}.calie a.dataset:hover{background:#dff0e7}</style>
+.calie a.dataset{text-decoration:none}.calie a.dataset:hover{background:#dff0e7}
+.calie .refs{margin:30px 0 0;padding:18px 22px;border:1px solid var(--rule);border-radius:10px;background:#fbfcfb}
+.calie .refs h2{margin:0 0 10px;font-size:19px;border:0;padding:0}
+.calie .refs ol{margin:0;padding-left:22px}
+.calie .refs li{margin:0 0 10px;font-size:14px;line-height:1.5}
+.calie .refs .apa{display:block;color:#222629}
+.calie .refs .apa a{color:var(--blue);word-break:break-all}
+.calie .refs .note{display:block;color:var(--muted);font-size:13px;margin-top:2px}
+.calie .cite{color:var(--muted);white-space:nowrap}
+</style>
 </head>
 <body>
 <div class="calie">
@@ -222,6 +231,8 @@
       <tbody><tr><td>Referencing correctness</td><td>Relative/absolute used appropriately; no drag errors.</td><td>25%</td></tr><tr><td>Core formulas</td><td>IF, defect ratio, averages all correct.</td><td>25%</td></tr><tr><td>Dynamic arrays</td><td>FILTER/SORT top-performer list works.</td><td>25%</td></tr><tr><td>Formatting & clarity</td><td>Colour convention + conditional formatting applied.</td><td>15%</td></tr><tr><td>Auditability</td><td>Model is clean and easy to follow.</td><td>10%</td></tr></tbody>
     </table>
   </div>
+
+<div class="refs"><h2>References and further reading</h2><ol><li><span class="apa">Winston, W. L. (2022). <i>Microsoft Excel data analysis and business modeling (Office 2021 and Microsoft 365)</i> (7th ed.). Microsoft Press.</span><span class="note">Excel functions, references, lookups and data tables (Chapters 1&ndash;20).</span></li><li><span class="apa">Panko, R. R. (1998). What we know about spreadsheet errors. <i>Journal of End User Computing</i>, <i>10</i>(2), 15&ndash;21. <a href="https://doi.org/10.4018/joeuc.1998040102">https://doi.org/10.4018/joeuc.1998040102</a></span><span class="note">Empirical evidence that about 1% or more of formula cells contain errors, the reason for the lab&rsquo;s checking habits.</span></li><li><span class="apa">Ragsdale, C. T. (2022). <i>Spreadsheet modeling and decision analysis: A practical introduction to business analytics</i> (9th ed.). Cengage Learning.</span><span class="note">Principles of building clear, auditable spreadsheet models.</span></li></ol></div>
 
   <div class="navbar">
     <a href="../Week04/index.html">&larr; Week 4</a>

@@ -1,0 +1,6 @@
+parameter,value
+unit_cost_usd,40
+unit_price_usd,75
+salvage_usd,15
+demand_mean,500
+demand_sd,120

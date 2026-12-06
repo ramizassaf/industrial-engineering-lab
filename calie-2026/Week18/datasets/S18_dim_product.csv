@@ -1,0 +1,5 @@
+product_id,product_name,category,unit_cost_usd,unit_price_usd
+1,P-100 Pump,Hydraulic,42.0,65.0
+2,P-200 Valve,Hydraulic,18.5,31.0
+3,P-300 Gearbox,Drive,76.0,118.0
+4,P-400 Bearing,Drive,9.25,16.0

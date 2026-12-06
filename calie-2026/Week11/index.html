@@ -142,7 +142,16 @@
   padding:10px 14px; font-family:"SF Mono",Consolas,monospace; font-size:14px; margin:10px 0;
   color:var(--slate); white-space:pre-wrap; }
 
-.calie a.dataset{text-decoration:none}.calie a.dataset:hover{background:#dff0e7}</style>
+.calie a.dataset{text-decoration:none}.calie a.dataset:hover{background:#dff0e7}
+.calie .refs{margin:30px 0 0;padding:18px 22px;border:1px solid var(--rule);border-radius:10px;background:#fbfcfb}
+.calie .refs h2{margin:0 0 10px;font-size:19px;border:0;padding:0}
+.calie .refs ol{margin:0;padding-left:22px}
+.calie .refs li{margin:0 0 10px;font-size:14px;line-height:1.5}
+.calie .refs .apa{display:block;color:#222629}
+.calie .refs .apa a{color:var(--blue);word-break:break-all}
+.calie .refs .note{display:block;color:var(--muted);font-size:13px;margin-top:2px}
+.calie .cite{color:var(--muted);white-space:nowrap}
+</style>
 </head>
 <body>
 <div class="calie">
@@ -215,6 +224,8 @@ subject to   corn+soy+fish+premix = 1000
       <tbody><tr><td>Model structure</td><td>Variables, objective, constraints laid out cleanly.</td><td>25%</td></tr><tr><td>Product-mix solution</td><td>Correct optimum + binding constraints.</td><td>25%</td></tr><tr><td>Blending solution</td><td>Meets specs; least cost; correct units.</td><td>25%</td></tr><tr><td>Engine & setup</td><td>Simplex LP, non-negativity set.</td><td>15%</td></tr><tr><td>Interpretation</td><td>Binding constraints explained.</td><td>10%</td></tr></tbody>
     </table>
   </div>
+
+<div class="refs"><h2>References and further reading</h2><ol><li><span class="apa">Dantzig, G. B. (1963). <i>Linear programming and extensions</i>. Princeton University Press.</span><span class="note">Linear programming and the simplex method, the theory behind Solver&rsquo;s Simplex LP engine.</span></li><li><span class="apa">Hillier, F. S., &amp; Lieberman, G. J. (2021). <i>Introduction to operations research</i> (11th ed.). McGraw-Hill Education.</span><span class="note">Product-mix and blending formulations, sensitivity analysis and shadow prices.</span></li><li><span class="apa">Ragsdale, C. T. (2022). <i>Spreadsheet modeling and decision analysis: A practical introduction to business analytics</i> (9th ed.). Cengage Learning.</span><span class="note">Spreadsheet layout for LP models and reading the Solver sensitivity report.</span></li></ol></div>
 
   <div class="navbar">
     <a href="../Week10/index.html">&larr; Week 10</a>

@@ -1,0 +1,5 @@
+machine_id,machine_name,line,purchase_year
+10,CNC-01,Line A,2019
+11,CNC-02,Line A,2021
+12,Assembly-01,Line B,2018
+13,Press-01,Line C,2020

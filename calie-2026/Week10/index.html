@@ -142,7 +142,16 @@
   padding:10px 14px; font-family:"SF Mono",Consolas,monospace; font-size:14px; margin:10px 0;
   color:var(--slate); white-space:pre-wrap; }
 
-.calie a.dataset{text-decoration:none}.calie a.dataset:hover{background:#dff0e7}</style>
+.calie a.dataset{text-decoration:none}.calie a.dataset:hover{background:#dff0e7}
+.calie .refs{margin:30px 0 0;padding:18px 22px;border:1px solid var(--rule);border-radius:10px;background:#fbfcfb}
+.calie .refs h2{margin:0 0 10px;font-size:19px;border:0;padding:0}
+.calie .refs ol{margin:0;padding-left:22px}
+.calie .refs li{margin:0 0 10px;font-size:14px;line-height:1.5}
+.calie .refs .apa{display:block;color:#222629}
+.calie .refs .apa a{color:var(--blue);word-break:break-all}
+.calie .refs .note{display:block;color:var(--muted);font-size:13px;margin-top:2px}
+.calie .cite{color:var(--muted);white-space:nowrap}
+</style>
 </head>
 <body>
 <div class="calie">
@@ -244,6 +253,8 @@ ORDER BY defects DESC;</pre>
       <tbody><tr><td>Join correctness</td><td>Keys matched correctly across tables.</td><td>30%</td></tr><tr><td>Aggregation accuracy</td><td>Grouped metrics and rates correct.</td><td>25%</td></tr><tr><td>Window function</td><td>Running total + cumulative % correct.</td><td>20%</td></tr><tr><td>Cost translation</td><td>Scrap cost computed correctly.</td><td>15%</td></tr><tr><td>Recommendation</td><td>Insight grounded in the Pareto result.</td><td>10%</td></tr></tbody>
     </table>
   </div>
+
+<div class="refs"><h2>References and further reading</h2><ol><li><span class="apa">Elmasri, R., &amp; Navathe, S. B. (2016). <i>Fundamentals of database systems</i> (7th ed.). Pearson.</span><span class="note">Joins, nested queries and aggregation (Chapters 6&ndash;8).</span></li><li><span class="apa">Codd, E. F. (1970). A relational model of data for large shared data banks. <i>Communications of the ACM</i>, <i>13</i>(6), 377&ndash;387. <a href="https://doi.org/10.1145/362384.362685">https://doi.org/10.1145/362384.362685</a></span><span class="note">The join as an operation on relations.</span></li><li><span class="apa">De Feo, J. A. (Ed.). (2017). <i>Juran&rsquo;s quality handbook: The complete guide to performance excellence</i> (7th ed.). McGraw-Hill Education.</span><span class="note">Using a Pareto ranking of cost to select improvement projects.</span></li></ol></div>
 
   <div class="navbar">
     <a href="../Week09/index.html">&larr; Week 9</a>

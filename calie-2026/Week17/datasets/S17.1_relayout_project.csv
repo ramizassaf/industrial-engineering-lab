@@ -1,0 +1,11 @@
+activity,description,predecessors,optimistic_a,most_likely_m,pessimistic_b,crash_time,normal_cost_usd,crash_cost_per_day_usd
+A,Approve layout design,,2,4,6,3,4000,1500
+B,Order and receive conveyors,A,8,10,18,8,22000,1800
+C,Prepare floor and utilities,A,3,5,7,3,9000,1200
+D,Move line 1 machines,C,4,6,14,5,14000,2500
+E,Install conveyors,B;D,3,4,5,3,7000,1600
+F,Train operators,A,5,8,11,6,5000,700
+G,Relocate line 2,D,4,5,12,4,12000,2000
+H,Commission and test,E;G,2,3,4,2,6000,3000
+I,Update SOPs and work instructions,F,2,3,10,3,2500,900
+J,Trial production run,H;I,1,2,3,1,3000,4000
