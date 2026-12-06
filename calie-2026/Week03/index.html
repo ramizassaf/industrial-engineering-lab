@@ -142,6 +142,15 @@
   padding:10px 14px; font-family:"SF Mono",Consolas,monospace; font-size:14px; margin:10px 0;
   color:var(--slate); white-space:pre-wrap; }
 
+
+.calie .refs{margin:30px 0 0;padding:18px 22px;border:1px solid var(--rule);border-radius:10px;background:#fbfcfb}
+.calie .refs h2{margin:0 0 10px;font-size:19px;border:0;padding:0}
+.calie .refs ol{margin:0;padding-left:22px}
+.calie .refs li{margin:0 0 10px;font-size:14px;line-height:1.5}
+.calie .refs .apa{display:block;color:#222629}
+.calie .refs .apa a{color:var(--blue);word-break:break-all}
+.calie .refs .note{display:block;color:var(--muted);font-size:13px;margin-top:2px}
+.calie .cite{color:var(--muted);white-space:nowrap}
 </style>
 </head>
 <body>
@@ -220,6 +229,8 @@ Input: "Reworking a mislabeled box" → </div>
       <tbody><tr><td>Pattern selection</td><td>Correct pattern matched to each problem.</td><td>25%</td></tr><tr><td>Prompt quality</td><td>Clear CTCF structure; constraints explicit.</td><td>25%</td></tr><tr><td>Verification</td><td>AI output checked against own reasoning.</td><td>25%</td></tr><tr><td>Custom assistant</td><td>Working assistant with sensible instructions; tested.</td><td>15%</td></tr><tr><td>Ethical handling</td><td>No confidential data; AI use disclosed.</td><td>10%</td></tr></tbody>
     </table>
   </div>
+
+<div class="refs"><h2>References and further reading</h2><ol><li><span class="apa">Brown, T., Mann, B., Ryder, N., Subbiah, M., Kaplan, J. D., Dhariwal, P., et al. (2020). Language models are few-shot learners. <i>Advances in Neural Information Processing Systems</i>, <i>33</i>, 1877&ndash;1901.</span><span class="note">Why large language models respond to instructions and examples in the prompt (few-shot prompting).</span></li><li><span class="apa">Wei, J., Wang, X., Schuurmans, D., Bosma, M., Ichter, B., Xia, F., Chi, E., Le, Q. V., &amp; Zhou, D. (2022). Chain-of-thought prompting elicits reasoning in large language models. <i>Advances in Neural Information Processing Systems</i>, <i>35</i>, 24824&ndash;24837.</span><span class="note">Evidence that asking for intermediate reasoning steps improves multi-step answers.</span></li><li><span class="apa">White, J., Fu, Q., Hays, S., Sandborn, M., Olea, C., Gilbert, H., Elnashar, A., Spencer-Smith, J., &amp; Schmidt, D. C. (2023). <i>A prompt pattern catalog to enhance prompt engineering with ChatGPT</i> (arXiv:2302.11382). arXiv. <a href="https://doi.org/10.48550/arXiv.2302.11382">https://doi.org/10.48550/arXiv.2302.11382</a></span><span class="note">A catalogue of reusable prompt patterns (persona, template, reflection) used in Section 3.2.</span></li><li><span class="apa">Lewis, P., Perez, E., Piktus, A., Petroni, F., Karpukhin, V., Goyal, N., et al. (2020). Retrieval-augmented generation for knowledge-intensive NLP tasks. <i>Advances in Neural Information Processing Systems</i>, <i>33</i>, 9459&ndash;9474.</span><span class="note">Retrieval-augmented generation: grounding answers in supplied documents.</span></li><li><span class="apa">Ji, Z., Lee, N., Frieske, R., Yu, T., Su, D., Xu, Y., et al. (2023). Survey of hallucination in natural language generation. <i>ACM Computing Surveys</i>, <i>55</i>(12), Article 248. <a href="https://doi.org/10.1145/3571730">https://doi.org/10.1145/3571730</a></span><span class="note">Survey of hallucination: why fluent output can be false, and how it is measured.</span></li><li><span class="apa">National Institute of Standards and Technology. (2023). <i>Artificial intelligence risk management framework (AI RMF 1.0)</i> (NIST AI 100-1). U.S. Department of Commerce. <a href="https://doi.org/10.6028/NIST.AI.100-1">https://doi.org/10.6028/NIST.AI.100-1</a></span><span class="note">Risk-management vocabulary for responsible AI use (govern, map, measure, manage).</span></li></ol></div>
 
   <div class="navbar">
     <a href="../Week02/index.html">&larr; Week 2</a>

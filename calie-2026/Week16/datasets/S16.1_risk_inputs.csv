@@ -1,0 +1,8 @@
+parameter,distribution,p1,p2,p3,notes
+investment_usd,constant,200000.0,,,Up-front cost of the CNC cell (year 0)
+life_years,constant,5.0,,,Economic life; no salvage value
+marr,constant,0.12,,,Minimum attractive rate of return
+capacity_units,constant,9000.0,,,Most units the cell can make in a year
+annual_demand_units,normal,8000.0,1200,,"mean, standard deviation"
+unit_margin_usd,triangular,9.0,12,14,"min, mode, max"
+fixed_cost_usd,uniform,25000.0,35000,,"min, max per year"

@@ -142,7 +142,16 @@
   padding:10px 14px; font-family:"SF Mono",Consolas,monospace; font-size:14px; margin:10px 0;
   color:var(--slate); white-space:pre-wrap; }
 
-.calie a.dataset{text-decoration:none}.calie a.dataset:hover{background:#dff0e7}</style>
+.calie a.dataset{text-decoration:none}.calie a.dataset:hover{background:#dff0e7}
+.calie .refs{margin:30px 0 0;padding:18px 22px;border:1px solid var(--rule);border-radius:10px;background:#fbfcfb}
+.calie .refs h2{margin:0 0 10px;font-size:19px;border:0;padding:0}
+.calie .refs ol{margin:0;padding-left:22px}
+.calie .refs li{margin:0 0 10px;font-size:14px;line-height:1.5}
+.calie .refs .apa{display:block;color:#222629}
+.calie .refs .apa a{color:var(--blue);word-break:break-all}
+.calie .refs .note{display:block;color:var(--muted);font-size:13px;margin-top:2px}
+.calie .cite{color:var(--muted);white-space:nowrap}
+</style>
 </head>
 <body>
 <div class="calie">
@@ -219,6 +228,8 @@
       <tbody><tr><td>Descriptive analysis</td><td>Correct stats + readable histogram.</td><td>20%</td></tr><tr><td>Hypothesis test</td><td>Correct test, p-value, valid conclusion.</td><td>25%</td></tr><tr><td>Regression</td><td>Equation, R², significance, sound prediction.</td><td>25%</td></tr><tr><td>DOE</td><td>Effects + interaction correct; settings justified.</td><td>20%</td></tr><tr><td>Statistical integrity</td><td>No p-hacking; assumptions noted.</td><td>10%</td></tr></tbody>
     </table>
   </div>
+
+<div class="refs"><h2>References and further reading</h2><ol><li><span class="apa">Student. (1908). The probable error of a mean. <i>Biometrika</i>, <i>6</i>(1), 1&ndash;25. <a href="https://doi.org/10.1093/biomet/6.1.1">https://doi.org/10.1093/biomet/6.1.1</a></span><span class="note">The t distribution, the basis of the t-tests in Section 13.2.</span></li><li><span class="apa">Montgomery, D. C., &amp; Runger, G. C. (2018). <i>Applied statistics and probability for engineers</i> (7th ed.). Wiley.</span><span class="note">Hypothesis tests, confidence intervals, regression and ANOVA for engineers.</span></li><li><span class="apa">Montgomery, D. C. (2019). <i>Design and analysis of experiments</i> (10th ed.). Wiley.</span><span class="note">Two-level factorial designs, main effects and interactions (Chapter 6).</span></li></ol></div>
 
   <div class="navbar">
     <a href="../Week12/index.html">&larr; Week 12</a>

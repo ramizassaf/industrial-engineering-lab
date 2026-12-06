@@ -1,0 +1,9 @@
+activity,description,predecessors,normal_time_days,crash_time_days,normal_cost_usd,crash_cost_per_day_usd
+A,Finalise line specification,,5,3,3000,1000
+B,Procure filler machine,A,21,15,60000,1500
+C,Procure capper and labeller,A,14,10,35000,1200
+D,Build platform and utilities,A,10,7,12000,900
+E,Install filler,B;D,6,4,8000,2200
+F,Install capper and labeller,C;D,5,3,6000,1800
+G,Integrate controls (PLC),E;F,7,5,9000,2600
+H,Validation runs,G,4,3,5000,3500

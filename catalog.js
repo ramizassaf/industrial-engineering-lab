@@ -578,15 +578,15 @@ window.IE_CATALOG=[
   "type": "tutorial",
   "modules": [],
   "ar": false,
-  "k": "calie computer applications lab manual excel google sheets power query pivot sql sqlite solver statistics doe engineering economy resume presentation generative ai notion moodle gift cloze test bank solutions تطبيقات الحاسوب",
+  "k": "calie computer applications lab manual forecasting monte carlo cpm pert power bi dax tableau python pandas references excel google sheets power query pivot sql sqlite solver statistics doe engineering economy resume presentation generative ai notion moodle gift cloze test bank solutions تطبيقات الحاسوب",
   "L": {
    "en": {
     "t": "CALIE 2026: Computer Applications Lab for Industrial Engineers",
-    "d": "The full 14-lab course: Excel, Power Query, PivotTables, SQLite, Solver, statistics and DOE, engineering economy, plus career and AI skills. Each lab has datasets, an assessment and a rubric. Includes a 40-question quiz, 8 analytical CLOZE questions and worked solutions."
+    "d": "The full 19-lab course: Excel, Power Query, PivotTables, SQLite, Solver, statistics and DOE, engineering economy, forecasting, Monte Carlo risk, CPM/PERT, Power BI and Tableau, Python, plus career and AI skills. Every lab has annotated academic references. Each lab has datasets, an assessment and a rubric. Includes a 40-question quiz, 8 analytical CLOZE questions and worked solutions."
    },
    "ar": {
     "t": "CALIE 2026: مختبر تطبيقات الحاسوب للمهندسين الصناعيين",
-    "d": "المقرر الكامل في 14 مختبراً: Excel وPower Query والجداول المحورية وSQLite وSolver والإحصاء وتصميم التجارب والاقتصاد الهندسي، إضافة إلى المهارات المهنية والذكاء الاصطناعي. لكل مختبر بيانات ومهمة تقييم وسلّم تصحيح. يتضمن اختباراً من 40 سؤالاً و8 أسئلة CLOZE تحليلية وحلولاً مفصلة. المحتوى باللغة الإنجليزية."
+    "d": "المقرر الكامل في 19 مختبراً: Excel وPower Query والجداول المحورية وSQLite وSolver والإحصاء وتصميم التجارب والاقتصاد الهندسي والتنبؤ بالطلب ومحاكاة مونت كارلو وCPM/PERT وPower BI وTableau وPython، مع مراجع أكاديمية لكل مختبر، إضافة إلى المهارات المهنية والذكاء الاصطناعي. لكل مختبر بيانات ومهمة تقييم وسلّم تصحيح. يتضمن اختباراً من 40 سؤالاً و8 أسئلة CLOZE تحليلية وحلولاً مفصلة. المحتوى باللغة الإنجليزية."
    }
   }
  }

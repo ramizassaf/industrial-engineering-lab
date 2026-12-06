@@ -29,14 +29,14 @@ The `tools/` folder holds 25 standalone pages: games, tutorials, tools and pract
 
 ## CALIE 2026 lab report
 
-CALIE now has its own website at https://ramizassaf.github.io/calie-2026/ (repo `ramizassaf/calie-2026`), and the library entry opens it. `calie-2026/` keeps a copy of the Computer Applications Lab for Industrial Engineers (CALIE), a 14-lab course, for links already shared. The course is in English.
+CALIE now has its own website at https://ramizassaf.github.io/calie-2026/ (repo `ramizassaf/calie-2026`), and the library entry opens it. `calie-2026/` keeps a copy of the Computer Applications Lab for Industrial Engineers (CALIE), a 19-lab course (14 core labs and 5 extension labs), for links already shared. The course is in English.
 
 | Path | Contents |
 |---|---|
-| `calie-2026/index.html` | Lab report: the 14 labs, extra resources, test banks, solutions, dataset index, downloads, Moodle notes |
-| `calie-2026/Week01/` to `Week14/` | One self-contained page per lab (styles and figures embedded) and a `datasets/` folder (61 files in total, including `shopfloor.db`) |
+| `calie-2026/index.html` | Lab report: the 19 labs, extra resources, test banks, solutions, dataset index, downloads, Moodle notes |
+| `calie-2026/Week01/` to `Week19/` | One self-contained page per lab (styles and figures embedded), an annotated reference list, and a `datasets/` folder (76 files in total, including `shopfloor.db`) |
 | `calie-2026/test-banks/` | `quiz-labs1-5.html` (40 questions) and `cloze-analytical.html` (8 CLOZE questions, 48 blanks) with answer keys, plus the Moodle GIFT files and plain-text keys |
-| `calie-2026/solutions.html` | Worked solutions to all 14 assessments |
+| `calie-2026/solutions.html` | Worked solutions to all 19 assessments |
 | `calie-2026/extras/` | Lab 6 extra: Google Sheets for visualisation |
 | `calie-2026/downloads/` | Full manual PDF, solutions PDF, bundle of PDFs and datasets, Moodle package, Lab 4 Notion slides |
 
