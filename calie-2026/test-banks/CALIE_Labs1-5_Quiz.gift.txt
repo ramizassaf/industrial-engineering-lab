@@ -1,0 +1,222 @@
+// ====================================================================
+// CALIE 2026 - Computer Applications Lab for Industrial Engineers
+// QUIZ: Labs 1-5   |   20 True/False + 20 Multiple Choice
+// Moodle GIFT format. Import via: Question bank > Import > GIFT format
+// Tricky items (6 of 40 = 15%) are marked [TRICKY] in the question name.
+// Prepared by Dr. Ramiz Assaf
+// ====================================================================
+
+
+$CATEGORY: CALIE/Labs 1-5/Lab 1 - Resume & LinkedIn
+
+::L1 Resume purpose::A resume should be written as a complete career biography that lists every task you have ever performed. {FALSE#Incorrect. Lab 1 is explicit\: a resume is a marketing document, not a biography. Recruiters scan the top third in seconds, so lead with your strongest evidence.#Correct. The lab states a resume is a marketing document, not a biography. It surfaces technical depth, problem-solving, and measurable impact.}
+
+::L1 PDF export::You should send your resume as a PDF so the layout cannot shift on someone else's machine. {TRUE#Incorrect. Lab 1 says to always send as PDF; a .docx can reflow differently depending on the reader's fonts and software.#Correct. PDF locks the formatting, which is why the lab requires the PDF export as a deliverable.}
+
+::L1 Impact formula::The impact formula taught in Lab 1 is\: action verb + what you did + quantified result. {TRUE#Incorrect. That is exactly the formula in Lab 1\: action verb + what you did + quantified result.#Correct. For example\: "Optimized changeover sequence, cutting setup time 22% and adding 1,800 units/week."}
+
+::L1 GPA rule [TRICKY]::Lab 1 advises listing your GPA on your resume regardless of its value, because omitting it looks dishonest. {FALSE#Incorrect, and this was a tricky item. Lab 1 qualifies the advice\: include GPA only if it is 3.0 or higher. Choosing not to feature a weak metric is not the same as lying.#Correct, and this one is deliberately tricky. Lab 1 says to include GPA only if it is 3.0 or higher. Omitting a low GPA is a normal editorial choice, not dishonesty. Dishonesty would be inventing achievements.}
+
+::L1 Student resume layout::For a student with little work experience, which layout does Lab 1 recommend? {
+    =Lead with Education, then a substantive Projects section # Correct. With little work history you compete on potential\: education first, then a real projects section with tools, method, and outcome.
+    ~Lead with References available on request # "References on request" carries no information and wastes prime space.
+    ~Lead with a long list of hobbies to show personality # Hobbies are not the evidence a recruiter is scanning for.
+    ~Lead with Work Experience, since employers only care about paid roles # Students rarely have paid roles to lead with; the lab says you compete on potential.
+    #### Lab 1, section 1.4\: education-first layout, then projects that prove capability.
+}
+
+::L1 Weak bullet::Which resume bullet best follows the Lab 1 impact formula? {
+    ~Responsible for various duties on the production line # "Responsible for" describes a job description, not an achievement.
+    =Reduced changeover time 22% on a packaging line, adding 1,800 units per week # Correct. Action verb (Reduced), what you did (changeover time on a packaging line), quantified result (22%, 1,800 units/week).
+    ~Helped with the production line and did some analysis # Vague verbs with no measurable outcome. This is the exact bullet the lab asks you to rewrite.
+    ~Hard-working team player who is passionate about manufacturing # Adjectives you cannot back with a number carry no information.
+    #### Lab 1\: every bullet should be action verb + what you did + quantified result.
+}
+
+::L1 LinkedIn headline::Which LinkedIn headline best matches the Lab 1 guidance? {
+    ~Industrial Engineering Student # The lab explicitly calls this out as too thin\: it states a status, not a value.
+    ~Seeking opportunities | Open to work | Hire me # Announces need, not capability. It gives a recruiter nothing to evaluate.
+    =IE student | Lean & simulation | Building data-driven process improvements # Correct. It states specialty plus value, which is exactly the headline upgrade shown in Lab 1.
+    ~Future CEO and visionary leader # Grandiose and unevidenced; it signals nothing about your engineering skill.
+    #### Lab 1, section 1.5\: a headline should state specialty plus value, not just "Student".
+}
+
+::L1 Ethical AI use [TRICKY]::You ask a GenAI tool to improve a weak resume bullet. It returns a polished bullet that adds a specific achievement you never actually accomplished, but which is plausible for your role. According to Lab 1, what should you do? {
+    ~Keep it, and simply disclose at the bottom of the resume that AI assisted with the writing # Disclosure does not make a false claim true. Disclosure addresses authorship, not accuracy.
+    ~Keep it, because AI-suggested wording is now standard practice and recruiters expect polish # Polish is fine; invention is not. The lab draws that line explicitly.
+    ~Keep it but soften the number, so it is only slightly exaggerated rather than fabricated # A softened fabrication is still a fabrication. The test is whether you can defend it in an interview.
+    =Reject the invented achievement; use AI only for clarity, never to fabricate experience # Correct. Lab 1's ethics box\: use AI for clarity, never to fabricate experience. Every claim must be defensible in an interview.
+    #### Lab 1 ethics\: AI may sharpen your wording, but every claim must be something you can defend in an interview.
+}
+
+
+$CATEGORY: CALIE/Labs 1-5/Lab 2 - Presentations
+
+::L2 10-80-10::In the 10-80-10 structure, roughly 80% of the presentation is the main body. {TRUE#Incorrect. Lab 2 allocates 10% introduction, 80% body, 10% conclusion.#Correct. 10% introduction (hook, purpose, agenda), 80% body (3-5 supported points), 10% conclusion with a call to action.}
+
+::L2 Chart titles::Lab 2 recommends that a chart title should simply name the variable being plotted (for example, "Cycle times") and leave the interpretation to the audience. {FALSE#Incorrect. Lab 2's visualization habit is to title the insight, not just the axis. "Station 2 is the bottleneck" beats "Cycle times".#Correct. Lab 2 says the opposite\: the chart is an argument, so the title should state the insight, e.g. "Station 2 is the bottleneck".}
+
+::L2 Audience::Lab 2 says you should design your slides first and only afterwards consider who the audience is. {FALSE#Incorrect. Lab 2 starts with the audience\: who is in the room, what they know, what they care about, and what action you want.#Correct. Section 2.1 is explicit\: start with the audience. Their knowledge and their metric shape everything that follows.}
+
+::L2 AI numbers [TRICKY]::Because a GenAI tool generated the outline and the supporting statistics for your deck, the tool is accountable for any factual errors on your slides. {FALSE#Incorrect, and this item was deliberately tricky. AI can draft, but Lab 2 requires you to verify every generated number. You own what you present.#Correct, and this is a tricky one. Lab 2's ethics box\: verify every AI-generated number before it reaches a slide. The tool is a drafting aid; accountability stays with the presenter.}
+
+::L2 Chart choice trend::You want to show how throughput changed over twelve months. Which chart does Lab 2 point to? {
+    ~Scatter plot # A scatter plot shows the relationship between two variables, not a time trend.
+    ~Pareto chart # A Pareto ranks causes to find the vital few; it is not a time series.
+    ~Pie chart # A pie shows parts of a whole at one moment, not change over time.
+    =Line chart # Correct. Line charts show trends over time, such as throughput or OEE drift.
+    #### Lab 2, section 2.4\: line charts for trends over time.
+}
+
+::L2 Chart choice relationship::You suspect defect rate rises with line speed and want to display that relationship. Which chart fits? {
+    ~Gantt chart # A Gantt shows schedules and task durations.
+    ~Column chart # A column chart compares quantities across categories, not the relationship between two continuous variables.
+    =Scatter plot # Correct. A scatter plot displays the relationship between two variables, the example given in Lab 2 being speed vs defect rate.
+    ~Control chart # A control chart tracks stability of one process over time, not a two-variable relationship.
+    #### Lab 2, section 2.4\: scatter for relationship between variables.
+}
+
+::L2 Q&A technique::According to Lab 2, what should you do when you are asked a question you cannot answer? {
+    ~Guess confidently so you do not appear unprepared # Guessing risks putting a wrong number on the record, which is worse than a gap.
+    =Say you do not know, and offer to follow up # Correct. Lab 2's delivery guidance\: admit what you do not know and offer to follow up.
+    ~Redirect to a different topic without acknowledging the question # Dodging is transparent to an audience and damages credibility.
+    ~Tell the questioner the answer is out of scope # Dismissing a fair question is not the same as honestly not knowing.
+    #### Lab 2, section 2.5\: be honest about gaps and bridge back to your key message.
+}
+
+::L2 GenAI workflow::In the Lab 2 GenAI presentation workflow, what is the human's job at the "Visuals" step? {
+    =Use AI to suggest chart types, then build the real charts yourself # Correct. AI suggests chart types; you build the real charts from real data.
+    ~Skip charts entirely if AI cannot produce them # Nothing in the workflow suggests dropping visuals.
+    ~Ask AI to invent plausible data if you lack real data # Inventing data is a fabrication, which the ethics box forbids.
+    ~Let AI generate the final charts and paste them in unchanged # The workflow table assigns chart building to you, not the tool.
+    #### Lab 2, section 2.6\: AI suggests chart types; you build the real charts.
+}
+
+
+$CATEGORY: CALIE/Labs 1-5/Lab 3 - GenAI & Prompts
+
+::L3 CTCF::The CTCF habit stands for Context, Task, Constraints, Format. {TRUE#Incorrect. CTCF \= Context, Task, Constraints, Format (Lab 3, section 3.2).#Correct. Strong prompts carry all four; miss one and quality drops.}
+
+::L3 Few-shot::Few-shot prompting means asking the model to reason out loud, step by step, before giving its final answer. {FALSE#Incorrect. Step-by-step reasoning is chain-of-thought (pattern 3). Few-shot (pattern 2) gives example input-output pairs, like the waste-category examples in the lab.#Correct. That describes chain-of-thought. Few-shot means supplying several worked input-output examples so the model copies the demonstrated pattern.}
+
+::L3 Confidential data::It is acceptable to paste confidential plant data into any public AI chat tool as long as you delete the chat afterwards. {FALSE#Incorrect. Deleting a chat does not guarantee the data was not retained or used. Check the policy before sharing anything confidential.#Correct. Lab 3's ethics box\: never paste confidential data into a tool whose data-handling policy you have not checked. Deleting a chat does not undo what was transmitted.}
+
+::L3 Model versions::Lab 3 advises you to build your skill around prompt patterns rather than memorising which model is currently best, because rankings drift. {TRUE#Incorrect. Lab 3's "watch out" box says model rankings change every few months; the prompt patterns are the durable skill.#Correct. The "versions drift" box says patterns outlast any single model.}
+
+::L3 Pattern match bottleneck [TRICKY]::You need the model to find the bottleneck of a 3-station line and compute the required cycle time, showing each calculation step. Which prompt pattern does Lab 3 match to this? {
+    ~Structured-output # Structured-output constrains the response shape (e.g. JSON); it is about format, not reasoning.
+    ~Zero-shot # Zero-shot asks directly with no examples and no reasoning scaffold; it suits simple, well-understood tasks.
+    =Chain-of-thought # Correct. Chain-of-thought asks the model to work step by step, which suits math, logic, and multi-step decisions.
+    ~Role prompting # Role prompting assigns a persona to tune depth and tone; it does not by itself force step-by-step arithmetic.
+    #### Lab 3, section 3.2\: chain-of-thought for step-by-step reasoning such as line balancing.
+}
+
+::L3 Structured output::Which prompt is an example of structured-output prompting? {
+    ~Explain takt time in exactly three sentences with one factory analogy # That is constrained prompting\: it limits length and style, but the output is still prose.
+    ~Let us solve this step by step # That is chain-of-thought\: it requests reasoning steps.
+    ~As a Six Sigma Black Belt, explain control charts to a green belt # That is role prompting\: it assigns a persona.
+    =Return only a JSON array; for each task output task, duration_days, predecessor. No prose # Correct. It fixes a machine-readable response shape so the answer drops straight into a tool.
+    #### Lab 3, pattern 8\: ask for a specific machine-readable shape.
+}
+
+::L3 Grounding / RAG::Lab 3 describes "grounding" (RAG) in plain terms as\: {
+    =Letting the tool read your attached files or knowledge base so answers cite your SOPs instead of guessing # Correct. Attach files or a knowledge base and answers become far more reliable for plant-specific questions.
+    ~Restricting the model to answer only in JSON # That is structured-output prompting, a formatting technique.
+    ~Running the model offline on a local machine # Local deployment is a hosting choice, not what grounding means.
+    ~Training your own model from scratch on plant data # Grounding does not retrain the model; it supplies reference material at answer time.
+    #### Lab 3, section 3.4\: grounding means the tool reads your documents before answering.
+}
+
+::L3 Agents [TRICKY]::An AI agent can take steps and use tools to complete a multi-step task on its own. Based on Lab 3, which statement is most accurate? {
+    ~Agents remove the need for human verification, since they check their own work at each step # Self-checking is not the same as being correct. Nothing in the lab licenses dropping human verification.
+    =Agents are powerful but must be supervised closely, because acting on a wrong assumption compounds the error faster than a human would # Correct. Lab 3 is explicit\: powerful, but supervise closely. An agent acting on wrong assumptions errs faster than a human.
+    ~Agents are simply a marketing term for a normal chatbot with a longer context window # The distinction is real\: an agent takes actions and uses tools, not just longer chat.
+    ~Agents cannot use external tools; they only generate text # Tool use is precisely what defines an agent in the lab's description.
+    #### Lab 3, section 3.4\: agents take steps and use tools; supervise closely.
+}
+
+
+$CATEGORY: CALIE/Labs 1-5/Lab 4 - Word/Docs/Notion
+
+::L4 Notion database::In Notion, one database can be displayed as a table, a board, a calendar, or a timeline without duplicating the data. {TRUE#Incorrect. Lab 4, section 4.4\: the same database can appear as a board, calendar, or timeline; the data is entered once.#Correct. One source of truth, many views. That is the core reason the lab includes Notion.}
+
+::L4 Heading styles::An automatic table of contents in Word requires that you apply real heading styles rather than just bolding text. {TRUE#Incorrect. Word builds the TOC from heading styles. Bold text alone carries no structural meaning.#Correct. The TOC is generated from the heading styles; manually bolded text is invisible to it.}
+
+::L4 Database capability::According to the Lab 4 comparison table, Microsoft Word and Google Docs both offer built-in database capability. {FALSE#Incorrect. In the Lab 4 table, only Notion has database capability and task management; Word and Docs do not.#Correct. The comparison table marks database capability and task management as "No" for both Word and Google Docs, and "Yes" only for Notion.}
+
+::L4 Tool selection::You must produce a formal technical report with a letterhead to send to an external client. Which tool does Lab 4 point to? {
+    ~Notion # Notion is for ongoing systems of tasks and records, not precise print-formatted deliverables.
+    =Microsoft Word # Correct. Word is for formal deliverables\: technical reports, proposals, SOPs, letterheads.
+    ~Google Docs # Google Docs shines for real-time shared editing, not formal print layout.
+    ~Any of the three; the lab treats them as interchangeable # The lab's rule of thumb explicitly distinguishes them by purpose.
+    #### Lab 4 rule of thumb\: Word for documents, Docs for shared editing, Notion for systems you maintain over time.
+}
+
+::L4 Takt time formula::Which expression matches the takt time formula given in Lab 4? {
+    =Available time per shift / Customer demand per shift # Correct. Takt \= available time per shift divided by customer demand per shift.
+    ~Customer demand per shift / Available time per shift # This is the reciprocal, which gives demand rate, not takt time.
+    ~Total cycle time / Number of stations # That is an average station time, not takt.
+    ~(USL - LSL) / (6 sigma) # That is process capability Cp, a different formula in the same lab.
+    #### Lab 4, section 4.3\: Takt time \= Available time per shift / Customer demand per shift.
+}
+
+::L4 EOQ::The EOQ formula given in Lab 4 is\: {
+    ~2 · D · S · H # Missing the square root and the division by holding cost.
+    ~D · S / H # Missing the factor of 2 and the square root.
+    ~sqrt( D / (2 · S · H) ) # The terms are inverted inside the root.
+    =sqrt( 2 · D · S / H ) # Correct. EOQ \= square root of (2 D S / H), where D is demand, S is setup/order cost, H is holding cost.
+    #### Lab 4, section 4.3\: EOQ \= sqrt(2 · D · S / H).
+}
+
+::L4 Notion publishing [TRICKY]::Your Lab 4 deliverable requires a Notion course tracker that an external advisor (who has no Notion account and no invitation) can view in a browser. What must you do? {
+    ~Share the page with the advisor's email so they get edit access # Sharing by email requires the advisor to have an account and an invitation; the question rules that out.
+    ~Export the page as a PDF and email it # A PDF export is a static snapshot, not the live published page the deliverable asks for.
+    =Use Share -> Publish to turn the page into a public web link # Correct. Publishing turns the page into a public link that anyone can open, no account or invitation needed. This is exactly the Lab 4 deliverable.
+    ~Nothing extra; any Notion page URL is publicly viewable by default # Notion pages are private by default. An un-published page URL will not open for an outsider.
+    #### Lab 4\: Notion can publish a page as a shareable website; the assessment asks for the published URL.
+}
+
+
+$CATEGORY: CALIE/Labs 1-5/Lab 5 - Excel Foundations
+
+::L5 Absolute reference::In Excel, the reference $B$1 will not change when the formula containing it is copied to another cell. {TRUE#Incorrect. The dollar signs lock both column and row, so $B$1 never shifts when copied.#Correct. Both the column and the row are locked, so it always points to B1.}
+
+::L5 F4 key::In Excel, the only way to add dollar signs to a reference is to type them manually; there is no keyboard shortcut. {FALSE#Incorrect. Lab 5's "watch out" box\: press F4 to cycle reference types. It is the fastest way to add or remove the dollar signs.#Correct. Pressing F4 while editing a reference cycles it through the relative, absolute, and mixed forms.}
+
+::L5 Colour convention::The Lab 5 colour convention shades input cells light yellow and formula cells light green. {TRUE#Incorrect. Lab 5\: inputs light yellow, formulas light green.#Correct. It signals at a glance what is safe to change and what is calculated, which makes a model auditable.}
+
+::L5 COUNTIF::The formula \=COUNTIF(F2\:F100,">10") returns the sum of all values in F2\:F100 that are greater than 10. {FALSE#Incorrect. COUNTIF counts how many cells satisfy the criterion; it does not add their values. SUMIF would return the sum.#Correct. COUNTIF returns the COUNT of cells meeting the criterion, not their sum. To add them up you would use SUMIF.}
+
+::L5 Dynamic arrays::FILTER, SORT and UNIQUE are dynamic-array functions that can spill a self-updating result across several cells. {TRUE#Incorrect. These are the Microsoft 365 dynamic-array functions; they spill results and update themselves.#Correct. The lab's "power move" nests them\: \=SORT(UNIQUE(FILTER(...))) returns a clean, sorted, de-duplicated list in one formula.}
+
+::L5 Drag error::Cell D2 contains \=B2*$C$1 and you drag it down to D3. What does D3 contain? {
+    =\=B3*$C$1 # Correct. B2 is relative so it becomes B3; $C$1 is absolute so it stays locked on C1.
+    ~\=B2*$C$1 # The relative reference B2 must advance to B3 when dragged down one row.
+    ~\=B2*$C$2 # Neither part behaves this way\: B2 advances, $C$1 stays fixed.
+    ~\=B3*$C$2 # The absolute part $C$1 does not shift; only the relative B2 becomes B3.
+    #### Lab 5, section 5.2\: relative references shift when copied; absolute references never do.
+}
+
+::L5 Classification formula::You must label each worker Pass if output exceeds 50 and Fail otherwise. Which formula does Lab 5 use for this? {
+    ~\=XLOOKUP(A2,"Pass","Fail") # XLOOKUP searches a lookup range; those arguments are not valid here.
+    ~\=COUNTIF(A2,">50") # COUNTIF counts cells; it does not return a text label for one row.
+    =\=IF(A2>50,"Pass","Fail") # Correct. IF applies a condition and returns one of two results, the lab's classification example.
+    ~\=SUM(A2>50) # SUM adds numbers; it cannot return a text label.
+    #### Lab 5, section 5.3\: \=IF(A2>50,"Pass","Fail") for classification.
+}
+
+::L5 Production cost::In the S5.1 worked example, product B has 200 units at a $4 unit cost, entered as \=B3*C3. What total does that return? {
+    ~$750 # 750 does not correspond to any row in the worked example.
+    =$800 # Correct. 200 units x $4 \= $800, which is the value shown for product B.
+    ~$900 # 900 is product C\: 150 units at $6.
+    ~$600 # 600 is product A\: 120 units at $5.
+    #### Lab 5, section 5.4\: A \= 600, B \= 800, C \= 900; \=SUM(D2\:D4) totals them.
+}
+
+::L5 Dynamic array nesting::What does \=SORT(UNIQUE(FILTER(A2\:A500, B2\:B500>tolerance))) return? {
+    ~An error, because these three functions cannot be nested # They nest cleanly; this is precisely the lab's "power move".
+    ~The single largest value in column A above the tolerance # It returns a list, not a single maximum; SORT does not reduce to one value.
+    ~A count of the rows in A2\:A500 that exceed the tolerance # None of these three functions counts; COUNTIF or COUNTIFS would do that.
+    =A sorted, de-duplicated list of the items in column A whose column-B value exceeds the tolerance # Correct. FILTER selects the rows over tolerance, UNIQUE removes duplicates, SORT orders the result, all in one self-updating formula.
+    #### Lab 5, dynamic arrays\: FILTER selects, UNIQUE de-duplicates, SORT orders.
+}

@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Week 2 — Building Inspiring Technical Presentations | CALIE 2026</title>
+<style>
+/* CALIE 2026 — Moodle session stylesheet (screen) */
+:root{
+  --green:#2E6B4F; --green-dark:#234f3b; --green-light:#5DA382; --green-pale:#EAF3EE;
+  --slate:#1F3A4D; --amber:#D98A29; --red:#C2412D; --blue:#2C5F8A;
+  --ink:#222629; --muted:#5b6670; --rule:#d7dee2; --code-bg:#1d2b36; --code-ink:#e8eef2;
+}
+*{ box-sizing:border-box; }
+.calie{
+  font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+  color:var(--ink); line-height:1.6; font-size:16px;
+  max-width:880px; margin:0 auto; padding:0 4px 48px;
+}
+.calie h1,.calie h2,.calie h3,.calie h4{ line-height:1.25; }
+
+/* Session header banner */
+.calie .hero{
+  background:linear-gradient(135deg,#234f3b,#2E6B4F 55%,#1F3A4D);
+  color:#fff; border-radius:14px; padding:24px 26px; margin:8px 0 22px;
+  position:relative; overflow:hidden;
+}
+.calie .hero:after{
+  content:""; position:absolute; top:-40px; right:-40px; width:180px; height:180px;
+  border-radius:50%; background:radial-gradient(circle at 30% 30%,rgba(217,138,41,.5),transparent 65%);
+}
+.calie .hero .wk{ font-size:13px; letter-spacing:3px; text-transform:uppercase; color:#bfe3cf; font-weight:700; }
+.calie .hero h1{ margin:6px 0 8px; font-size:28px; }
+.calie .hero .lead{ color:#e3f1ea; margin:0; font-size:16px; max-width:620px; }
+.calie .hero .meta{ margin-top:14px; font-size:13px; color:#cfe6da; }
+
+.calie .skills{ margin:0 0 18px; }
+.calie .skill-badge{ display:inline-block; margin:0 6px 6px 0; padding:4px 11px;
+  background:var(--slate); color:#fff; border-radius:14px; font-size:12px; }
+
+.calie h2{ color:var(--green-dark); font-size:21px; margin:30px 0 10px;
+  border-left:5px solid var(--green-light); padding-left:11px; }
+.calie h3{ color:var(--green-dark); font-size:17px; margin:20px 0 6px; }
+.calie h4{ color:var(--slate); font-size:15px; margin:16px 0 4px; }
+.calie p{ margin:0 0 12px; }
+.calie ul,.calie ol{ margin:0 0 14px; padding-left:24px; }
+.calie li{ margin-bottom:5px; }
+.calie strong{ color:var(--slate); }
+.calie a{ color:var(--blue); }
+.calie .lead{ font-size:17px; color:var(--muted); }
+
+/* Objectives box */
+.calie .ilos{ background:var(--green-pale); border:1px solid var(--green-light);
+  border-radius:12px; padding:16px 20px; margin:0 0 22px; }
+.calie .ilos h3{ margin:0 0 8px; color:var(--green-dark); }
+.calie .ilos ul{ margin:0; }
+
+/* Tables */
+.calie table{ width:100%; border-collapse:collapse; margin:14px 0; font-size:14px; }
+.calie thead th{ background:var(--green); color:#fff; text-align:left; padding:9px 11px; }
+.calie tbody td{ padding:8px 11px; border-bottom:1px solid var(--rule); vertical-align:top; }
+.calie tbody tr:nth-child(even){ background:#f5f8f6; }
+.calie caption{ caption-side:bottom; font-size:12px; color:var(--muted); padding-top:6px; font-style:italic; }
+
+/* Code */
+.calie pre{ background:var(--code-bg); color:var(--code-ink); padding:14px 16px;
+  border-radius:8px; font-size:13.5px; line-height:1.5; overflow-x:auto;
+  border-left:4px solid var(--green-light); margin:12px 0; white-space:pre-wrap; word-break:break-word; }
+.calie pre .cm{ color:#8aa0ad; font-style:italic; }
+.calie code{ background:#eef2f0; color:var(--green-dark); padding:1px 5px; border-radius:4px;
+  font-family:"SF Mono",Consolas,monospace; font-size:13.5px; }
+.calie pre code{ background:none; color:inherit; padding:0; }
+.calie .kbd{ background:#eceff1; border:1px solid #cfd6db; border-bottom-width:2px;
+  border-radius:4px; padding:1px 6px; font-size:12.5px; font-family:monospace; color:#2b3942; }
+
+/* Callouts */
+.calie .box{ border-radius:10px; padding:14px 18px; margin:14px 0; font-size:15px; }
+.calie .box .box-title{ font-weight:700; display:block; margin-bottom:5px;
+  text-transform:uppercase; letter-spacing:.5px; font-size:13px; }
+.calie .box p:last-child{ margin-bottom:0; }
+.calie .tip{ background:var(--green-pale); border-left:5px solid var(--green); }
+.calie .tip .box-title{ color:var(--green-dark); }
+.calie .prompt{ background:#eef4f9; border-left:5px solid var(--blue); }
+.calie .prompt .box-title{ color:var(--blue); }
+.calie .warn{ background:#fdf1e7; border-left:5px solid var(--amber); }
+.calie .warn .box-title{ color:#b06a14; }
+.calie .ethics{ background:#fbecea; border-left:5px solid var(--red); }
+.calie .ethics .box-title{ color:var(--red); }
+.calie .promptline{ font-family:"SF Mono",Consolas,monospace; font-size:13.5px;
+  background:#dce8f2; color:#163a52; padding:10px 12px; border-radius:6px; margin:8px 0; white-space:pre-wrap; }
+
+/* Figures */
+.calie figure{ margin:18px 0; text-align:center; }
+.calie figure img{ max-width:100%; border:1px solid var(--rule); border-radius:8px; }
+.calie figcaption{ font-size:13px; color:var(--muted); margin-top:7px; font-style:italic; }
+
+/* Dataset pills */
+.calie .dataset{ display:inline-block; background:#eef4f1; border:1px solid var(--green-light);
+  color:var(--green-dark); border-radius:6px; padding:2px 8px; font-size:13px;
+  font-family:"SF Mono",Consolas,monospace; font-weight:600; }
+.calie .dataset:before{ content:"DATA "; font-size:10px; letter-spacing:.5px; color:var(--green-light); }
+.calie .ds-line{ font-size:13.5px; color:var(--muted); margin:6px 0 12px; }
+.calie .ds-line .dataset{ margin-right:5px; }
+
+/* Exercise / assessment cards */
+.calie .exercise{ border:1px solid var(--rule); border-top:5px solid var(--green);
+  border-radius:10px; padding:16px 20px; margin:16px 0; background:#fcfdfc; }
+.calie .exercise .ex-head{ display:flex; justify-content:space-between; align-items:baseline;
+  border-bottom:1px solid var(--rule); padding-bottom:8px; margin-bottom:10px; gap:10px; flex-wrap:wrap; }
+.calie .exercise .ex-title{ font-weight:700; color:var(--green-dark); font-size:17px; }
+.calie .exercise .ex-time{ font-size:12px; color:#fff; background:var(--amber);
+  padding:3px 10px; border-radius:12px; font-weight:600; white-space:nowrap; }
+.calie .ex-tag{ font-size:12px; color:var(--muted); text-transform:uppercase; letter-spacing:1px; }
+
+/* Assessment section */
+.calie .assessment{ background:#1F3A4D; color:#eaf1f6; border-radius:14px;
+  padding:6px 24px 20px; margin:30px 0 10px; }
+.calie .assessment h2{ color:#fff; border-left-color:var(--amber); }
+.calie .assessment p,.calie .assessment li{ color:#dbe6ee; }
+.calie .assessment strong{ color:#fff; }
+.calie .assessment .dataset{ background:#2a4a5e; border-color:#4a7d63; color:#cfeadd; }
+.calie .assessment table{ background:#fff; color:var(--ink); border-radius:8px; overflow:hidden; }
+.calie .assessment .deliverables{ background:rgba(255,255,255,.08);
+  border-left:4px solid var(--amber); border-radius:8px; padding:12px 16px; margin:12px 0; }
+
+/* Rubric table */
+.calie .rubric thead th{ background:var(--amber); }
+.calie .rubric td:first-child{ font-weight:600; color:var(--slate); }
+
+/* Nav footer */
+.calie .navbar{ display:flex; justify-content:space-between; margin:34px 0 0;
+  padding-top:16px; border-top:2px solid var(--rule); font-size:14px; }
+.calie .navbar a{ text-decoration:none; color:var(--green-dark); font-weight:600;
+  padding:8px 14px; border:1px solid var(--green-light); border-radius:8px; }
+.calie .navbar a:hover{ background:var(--green-pale); }
+.calie .navbar .disabled{ color:#aab2b8; border-color:#e1e6e9; }
+.calie .footer{ text-align:center; font-size:12.5px; color:var(--muted); margin-top:24px; }
+.calie .checkbox{ list-style:none; padding-left:0; }
+.calie .checkbox li{ padding-left:26px; position:relative; }
+.calie .checkbox li:before{ content:"\2610"; position:absolute; left:0; color:var(--green); font-size:17px; }
+.calie .formula{ background:#f4f7f5; border:1px solid var(--rule); border-radius:6px;
+  padding:10px 14px; font-family:"SF Mono",Consolas,monospace; font-size:14px; margin:10px 0;
+  color:var(--slate); white-space:pre-wrap; }
+
+</style>
+</head>
+<body>
+<div class="calie">
+  <div class="hero">
+    <div class="wk">Week 2 of 14 &nbsp;·&nbsp; CALIE 2026</div>
+    <h1>Building Inspiring Technical Presentations</h1>
+    <p class="lead">An engineer who cannot communicate a solution rarely gets to implement it. Build presentations that move decision-makers with clear structure, clean slides, and honest data.</p>
+    <div class="meta">Computer Applications Lab for Industrial Engineers &nbsp;·&nbsp; An-Najah National University</div>
+  </div>
+
+  <div class="skills"><span class="skill-badge">Communication</span><span class="skill-badge">Slide design</span><span class="skill-badge">Data storytelling</span></div>
+
+  <div class="ilos">
+    <h3>Learning outcomes</h3>
+    <ul><li>Analyze an audience before designing a deck.</li><li>Apply the 10–80–10 structure and slide-design principles.</li><li>Choose the right chart for a given message.</li><li>Use a 7-step GenAI workflow to draft and refine a talk.</li></ul>
+  </div>
+
+  <p class="ds-line">No dataset required this week.</p>
+
+  
+<h2>2.1 Start with the audience</h2>
+<table><thead><tr><th style="width:34%">Question</th><th>Why it shapes the deck</th></tr></thead><tbody>
+<tr><td>Who is in the room?</td><td>Executives want outcomes; engineers want method; clients want value.</td></tr>
+<tr><td>What do they know?</td><td>Sets how much theory you keep and how many terms you define.</td></tr>
+<tr><td>What do they care about?</td><td>Cost, risk, quality, or speed. Lead with their metric.</td></tr>
+<tr><td>What action do you want?</td><td>Approval, budget, a decision. The whole deck points here.</td></tr>
+</tbody></table>
+
+<h2>2.2 Structure that holds attention</h2>
+<ul>
+<li><strong>Introduction (10%).</strong> A hook, your purpose, a one-line agenda.</li>
+<li><strong>Body (80%).</strong> Three to five points, each backed by data, an example, or a short case.</li>
+<li><strong>Conclusion (10%).</strong> Restate the message; give one clear call to action.</li>
+</ul>
+<p>Alternative shapes: <strong>Problem–Solution</strong> for proposals, <strong>Chronological</strong> for project recaps, <strong>Comparison</strong> for current-vs-proposed pitches.</p>
+
+<h2>2.3 Slide design principles</h2>
+<table><thead><tr><th style="width:24%">Principle</th><th>In practice</th></tr></thead><tbody>
+<tr><td><strong>Simplicity</strong></td><td>One idea per slide.</td></tr>
+<tr><td><strong>Consistency</strong></td><td>One color scheme, one font family, aligned elements.</td></tr>
+<tr><td><strong>Contrast</strong></td><td>Dark text on light; reserve an accent color for the key point.</td></tr>
+<tr><td><strong>Hierarchy</strong></td><td>Size and position guide the eye.</td></tr>
+</tbody></table>
+<p>Text discipline: short lines, minimum 24&nbsp;pt body text, sans-serif fonts, generous white space.</p>
+
+<h2>2.4 Data visualization for engineers</h2>
+<table><thead><tr><th style="width:22%">Chart</th><th style="width:40%">Best for</th><th>IE example</th></tr></thead><tbody>
+<tr><td>Bar / Column</td><td>Comparing quantities</td><td>Output by line, defects by type</td></tr>
+<tr><td>Line</td><td>Trends over time</td><td>Throughput, OEE drift</td></tr>
+<tr><td>Scatter</td><td>Relationship between variables</td><td>Speed vs defect rate</td></tr>
+<tr><td>Pareto</td><td>The vital few</td><td>Defect root-cause ranking</td></tr>
+<tr><td>Gantt</td><td>Schedules</td><td>Project and maintenance plans</td></tr>
+</tbody></table>
+<div class="box tip"><span class="box-title">Visualization habit</span>Give each chart a title that states the insight ("Station 2 is the bottleneck"), not just the variable.</div>
+
+<h2>2.5 Delivery</h2>
+<ul>
+<li>Moderate pace, deliberate pauses, no filler words.</li>
+<li>Steady eye contact, open gestures, purposeful movement.</li>
+<li>Wrap data in a short narrative; use an analogy for the hardest concept.</li>
+<li>For Q&amp;A: anticipate, rephrase to confirm, bridge back to your message; admit what you do not know.</li>
+</ul>
+
+<h2>2.6 GenAI presentation workflow</h2>
+<table><thead><tr><th style="width:30%">Step</th><th>Use AI to…</th><th>You still…</th></tr></thead><tbody>
+<tr><td>Outline</td><td>generate a first structure</td><td>reshape to your argument</td></tr>
+<tr><td>Content</td><td>draft examples</td><td>check accuracy</td></tr>
+<tr><td>Visuals</td><td>suggest chart types</td><td>build the real charts</td></tr>
+<tr><td>Narrative</td><td>brainstorm analogies</td><td>pick what fits your voice</td></tr>
+<tr><td>Q&amp;A prep</td><td>predict questions</td><td>write your own answers</td></tr>
+</tbody></table>
+<div class="box prompt"><span class="box-title">AI Prompt</span><div class="promptline">Act as a presentation coach for industrial engineers. Create a 6-slide outline for a 5-minute talk on reducing setup time with SMED. Audience: plant managers. For each slide give a takeaway-style title and three bullets.</div></div>
+<div class="box ethics"><span class="box-title">Ethics &amp; integrity</span>Verify every AI-generated number before it reaches a slide. Be transparent about AI assistance when asked.</div>
+
+
+  <div class="assessment">
+    <h2>Assessment — Practical Task</h2>
+    <p>Design, build, and deliver a focused 5-minute technical presentation with at least one data visualization.</p>
+    
+<ol>
+<li>Pick an IE topic (lean, Six Sigma, ergonomics, or a project you ran).</li>
+<li>Outline with 10–80–10. Build 5–7 slides applying the design principles.</li>
+<li>Include at least one data visualization with an insight-stating title.</li>
+<li>Present to peers, gather feedback, and note two improvements.</li>
+</ol>
+    <div class="deliverables">
+      <strong>Submit:</strong>
+      <ul><li>A 5–7 slide deck (PDF or PPTX).</li><li>One data visualization with a takeaway title.</li><li>A 150-word reflection on delivery feedback.</li></ul>
+    </div>
+    <h3 style="color:#fff;">Grading rubric</h3>
+    <table class="rubric">
+      <thead><tr><th style="width:28%">Criterion</th><th>What good looks like</th><th style="width:12%">Weight</th></tr></thead>
+      <tbody><tr><td>Structure & flow</td><td>Clear 10–80–10; logical, audience-tuned.</td><td>25%</td></tr><tr><td>Slide design</td><td>Simple, consistent, readable, uncluttered.</td><td>25%</td></tr><tr><td>Data visualization</td><td>Right chart type with takeaway title.</td><td>20%</td></tr><tr><td>Delivery</td><td>Pace, eye contact, narrative, handled Q&A.</td><td>20%</td></tr><tr><td>Reflection</td><td>Specific, actionable self-critique.</td><td>10%</td></tr></tbody>
+    </table>
+  </div>
+
+  <div class="navbar">
+    <a href="../Week01/index.html">&larr; Week 1</a>
+    <a href="../index.html">All weeks</a>
+    <a href="../Week03/index.html">Week 3 &rarr;</a>
+  </div>
+  <div class="footer">CALIE 2026 Edition · Prepared by Dr. Ramiz Assaf · Department of Industrial Engineering</div>
+</div>
+</body>
+</html>

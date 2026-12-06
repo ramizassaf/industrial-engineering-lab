@@ -1,0 +1,13 @@
+Temperature,Pressure,Yield_pct,Replicate
+Low,Low,40.4,1
+Low,Low,43.2,2
+Low,Low,41.1,3
+High,Low,56.4,1
+High,Low,54.3,2
+High,Low,54.2,3
+Low,High,48.0,1
+Low,High,49.2,2
+Low,High,48.4,3
+High,High,76.1,1
+High,High,79.5,2
+High,High,77.0,3

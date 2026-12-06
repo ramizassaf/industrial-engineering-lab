@@ -1,0 +1,13 @@
+Feed_Rate,Tool_Speed,Surface_Quality,Replicate
+Low,Low,60.4,1
+Low,Low,59.3,2
+Low,Low,61.2,3
+High,Low,70.3,1
+High,Low,70.2,2
+High,Low,73.7,3
+Low,High,65.1,1
+Low,High,59.8,2
+Low,High,64.2,3
+High,High,70.0,1
+High,High,71.6,2
+High,High,70.2,3

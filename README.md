@@ -25,6 +25,22 @@ The `tools/` folder holds 25 standalone pages: games, tutorials, tools and pract
 | Work measurement and cost estimation | `work-sampling-lab` (tool), `shift-planner-time-study` (game), `labor-analysis-lab` (practice), `cost-detective` (game), `plant-shift-material-cost` (game), `material-cost-lab` (game), `ledger-quest` (game) |
 | Quality | `scrap-vs-rework` (tutorial) |
 | Engineering economics | `financial-decisions-lab` (game), `break-even-location` (tool) |
+| Computer applications | `calie-2026` (course, in its own folder) |
+
+## CALIE 2026 lab report
+
+`calie-2026/` holds the Computer Applications Lab for Industrial Engineers (CALIE), a 14-lab course. Open `calie-2026/index.html`. The library lists it under Computer applications. The course is in English.
+
+| Path | Contents |
+|---|---|
+| `calie-2026/index.html` | Lab report: the 14 labs, extra resources, test banks, solutions, dataset index, downloads, Moodle notes |
+| `calie-2026/Week01/` to `Week14/` | One self-contained page per lab (styles and figures embedded) and a `datasets/` folder (61 files in total, including `shopfloor.db`) |
+| `calie-2026/test-banks/` | `quiz-labs1-5.html` (40 questions) and `cloze-analytical.html` (8 CLOZE questions, 48 blanks) with answer keys, plus the Moodle GIFT files and plain-text keys |
+| `calie-2026/solutions.html` | Worked solutions to all 14 assessments |
+| `calie-2026/extras/` | Lab 6 extra: Google Sheets for visualisation |
+| `calie-2026/downloads/` | Full manual PDF, solutions PDF, bundle of PDFs and datasets, Moodle package, Lab 4 Notion slides |
+
+The test-bank pages and solutions include answer keys and are public.
 
 ### Add a tool
 

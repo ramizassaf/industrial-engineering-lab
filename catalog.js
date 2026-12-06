@@ -34,6 +34,11 @@ window.IE_TOPICS=[
   "id": "econ",
   "en": "Engineering economics",
   "ar": "الاقتصاد الهندسي"
+ },
+ {
+  "id": "apps",
+  "en": "Computer applications",
+  "ar": "تطبيقات الحاسوب"
  }
 ];
 window.IE_TYPES=[
@@ -563,6 +568,25 @@ window.IE_CATALOG=[
    "ar": {
     "t": "أداة نقطة التعادل لاختيار الموقع",
     "d": "أدخل التكلفة الثابتة والمتغيرة لكل بديل. تحدد الأداة البديل الأقل تكلفة عند كل حجم، وكميات التعادل بين البدائل. بواجهة ثنائية اللغة."
+   }
+  }
+ },
+ {
+  "id": "calie-2026",
+  "file": "calie-2026/index.html",
+  "topic": "apps",
+  "type": "tutorial",
+  "modules": [],
+  "ar": false,
+  "k": "calie computer applications lab manual excel google sheets power query pivot sql sqlite solver statistics doe engineering economy resume presentation generative ai notion moodle gift cloze test bank solutions تطبيقات الحاسوب",
+  "L": {
+   "en": {
+    "t": "CALIE 2026: Computer Applications Lab for Industrial Engineers",
+    "d": "The full 14-lab course: Excel, Power Query, PivotTables, SQLite, Solver, statistics and DOE, engineering economy, plus career and AI skills. Each lab has datasets, an assessment and a rubric. Includes a 40-question quiz, 8 analytical CLOZE questions and worked solutions."
+   },
+   "ar": {
+    "t": "CALIE 2026: مختبر تطبيقات الحاسوب للمهندسين الصناعيين",
+    "d": "المقرر الكامل في 14 مختبراً: Excel وPower Query والجداول المحورية وSQLite وSolver والإحصاء وتصميم التجارب والاقتصاد الهندسي، إضافة إلى المهارات المهنية والذكاء الاصطناعي. لكل مختبر بيانات ومهمة تقييم وسلّم تصحيح. يتضمن اختباراً من 40 سؤالاً و8 أسئلة CLOZE تحليلية وحلولاً مفصلة. المحتوى باللغة الإنجليزية."
    }
   }
  }

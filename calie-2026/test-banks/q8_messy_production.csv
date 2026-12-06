@@ -1,0 +1,11 @@
+Line,Shift,Product,Units,Defects
+Line A, Day,P-100,520,12
+line a,Day,P-100,480,9
+Line A,Night,P-200,610,20
+Line B,Day,P-100,540,15
+Line B,Night,P-200,575,18
+Line B,Night,P-200,575,18
+Line C,Day ,P-300,300,6
+Line C,Night,P-300,,4
+Line A,Day,P-200,495,11
+Line C,Day,P-100,410,

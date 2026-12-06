@@ -1,0 +1,61 @@
+Date,Line,Cause,Downtime_min
+2026-01-02,Line C,Changeover,37
+2026-02-16,Line A,Quality stop,14
+2026-01-06,Line A,Material wait,36
+2026-03-01,Line A,Material wait,16
+2026-02-14,Line C,Adjustment,52
+2026-02-01,Line B,Breakdown,56
+2026-02-12,Line A,Material wait,65
+2026-02-20,Line B,Adjustment,19
+2026-01-20,Line C,Breakdown,59
+2026-03-09,Line A,Adjustment,62
+2026-03-31,Line A,Breakdown,19
+2026-02-02,Line A,Quality stop,67
+2026-03-08,Line B,Material wait,21
+2026-01-06,Line B,Quality stop,24
+2026-02-04,Line B,Adjustment,34
+2026-02-20,Line B,Changeover,62
+2026-03-13,Line B,Quality stop,30
+2026-01-28,Line C,Material wait,61
+2026-01-23,Line C,Breakdown,55
+2026-03-19,Line C,Quality stop,45
+2026-01-26,Line A,Breakdown,43
+2026-01-19,Line B,Changeover,39
+2026-03-11,Line C,Quality stop,36
+2026-01-08,Line A,Adjustment,26
+2026-03-04,Line B,Quality stop,47
+2026-02-12,Line C,Breakdown,8
+2026-03-12,Line B,Changeover,31
+2026-03-18,Line C,Breakdown,36
+2026-02-05,Line A,Material wait,65
+2026-01-23,Line B,Breakdown,67
+2026-01-17,Line A,Quality stop,57
+2026-03-06,Line C,Breakdown,17
+2026-02-09,Line A,Changeover,60
+2026-03-14,Line C,Quality stop,60
+2026-03-08,Line C,Quality stop,74
+2026-03-31,Line A,Adjustment,47
+2026-03-18,Line A,Changeover,53
+2026-03-24,Line C,Adjustment,27
+2026-03-23,Line B,Changeover,50
+2026-03-23,Line B,Adjustment,40
+2026-03-31,Line B,Material wait,58
+2026-02-04,Line C,Changeover,9
+2026-01-29,Line B,Quality stop,49
+2026-02-23,Line C,Adjustment,46
+2026-03-17,Line B,Quality stop,71
+2026-01-17,Line A,Material wait,74
+2026-03-31,Line A,Quality stop,33
+2026-01-28,Line C,Quality stop,41
+2026-01-26,Line A,Changeover,30
+2026-02-05,Line A,Changeover,8
+2026-01-01,Line C,Material wait,11
+2026-02-05,Line A,Adjustment,11
+2026-01-13,Line C,Material wait,71
+2026-03-14,Line A,Changeover,33
+2026-03-11,Line B,Changeover,10
+2026-02-26,Line B,Quality stop,24
+2026-03-14,Line B,Quality stop,68
+2026-01-15,Line B,Material wait,57
+2026-01-24,Line C,Breakdown,29
+2026-03-21,Line A,Breakdown,29
