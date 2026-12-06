@@ -1,0 +1,9 @@
+Parameter,Value
+Defender_current_value,15000
+Defender_annual_cost,9000
+Defender_remaining_life,3
+Challenger_cost,40000
+Challenger_annual_cost,4500
+Challenger_life,8
+Challenger_salvage,6000
+MARR_pct,12

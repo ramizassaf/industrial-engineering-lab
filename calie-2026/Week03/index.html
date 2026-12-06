@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Week 3 — Generative AI &amp; Prompt Engineering (2026) | CALIE 2026</title>
+<style>
+/* CALIE 2026 — Moodle session stylesheet (screen) */
+:root{
+  --green:#2E6B4F; --green-dark:#234f3b; --green-light:#5DA382; --green-pale:#EAF3EE;
+  --slate:#1F3A4D; --amber:#D98A29; --red:#C2412D; --blue:#2C5F8A;
+  --ink:#222629; --muted:#5b6670; --rule:#d7dee2; --code-bg:#1d2b36; --code-ink:#e8eef2;
+}
+*{ box-sizing:border-box; }
+.calie{
+  font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+  color:var(--ink); line-height:1.6; font-size:16px;
+  max-width:880px; margin:0 auto; padding:0 4px 48px;
+}
+.calie h1,.calie h2,.calie h3,.calie h4{ line-height:1.25; }
+
+/* Session header banner */
+.calie .hero{
+  background:linear-gradient(135deg,#234f3b,#2E6B4F 55%,#1F3A4D);
+  color:#fff; border-radius:14px; padding:24px 26px; margin:8px 0 22px;
+  position:relative; overflow:hidden;
+}
+.calie .hero:after{
+  content:""; position:absolute; top:-40px; right:-40px; width:180px; height:180px;
+  border-radius:50%; background:radial-gradient(circle at 30% 30%,rgba(217,138,41,.5),transparent 65%);
+}
+.calie .hero .wk{ font-size:13px; letter-spacing:3px; text-transform:uppercase; color:#bfe3cf; font-weight:700; }
+.calie .hero h1{ margin:6px 0 8px; font-size:28px; }
+.calie .hero .lead{ color:#e3f1ea; margin:0; font-size:16px; max-width:620px; }
+.calie .hero .meta{ margin-top:14px; font-size:13px; color:#cfe6da; }
+
+.calie .skills{ margin:0 0 18px; }
+.calie .skill-badge{ display:inline-block; margin:0 6px 6px 0; padding:4px 11px;
+  background:var(--slate); color:#fff; border-radius:14px; font-size:12px; }
+
+.calie h2{ color:var(--green-dark); font-size:21px; margin:30px 0 10px;
+  border-left:5px solid var(--green-light); padding-left:11px; }
+.calie h3{ color:var(--green-dark); font-size:17px; margin:20px 0 6px; }
+.calie h4{ color:var(--slate); font-size:15px; margin:16px 0 4px; }
+.calie p{ margin:0 0 12px; }
+.calie ul,.calie ol{ margin:0 0 14px; padding-left:24px; }
+.calie li{ margin-bottom:5px; }
+.calie strong{ color:var(--slate); }
+.calie a{ color:var(--blue); }
+.calie .lead{ font-size:17px; color:var(--muted); }
+
+/* Objectives box */
+.calie .ilos{ background:var(--green-pale); border:1px solid var(--green-light);
+  border-radius:12px; padding:16px 20px; margin:0 0 22px; }
+.calie .ilos h3{ margin:0 0 8px; color:var(--green-dark); }
+.calie .ilos ul{ margin:0; }
+
+/* Tables */
+.calie table{ width:100%; border-collapse:collapse; margin:14px 0; font-size:14px; }
+.calie thead th{ background:var(--green); color:#fff; text-align:left; padding:9px 11px; }
+.calie tbody td{ padding:8px 11px; border-bottom:1px solid var(--rule); vertical-align:top; }
+.calie tbody tr:nth-child(even){ background:#f5f8f6; }
+.calie caption{ caption-side:bottom; font-size:12px; color:var(--muted); padding-top:6px; font-style:italic; }
+
+/* Code */
+.calie pre{ background:var(--code-bg); color:var(--code-ink); padding:14px 16px;
+  border-radius:8px; font-size:13.5px; line-height:1.5; overflow-x:auto;
+  border-left:4px solid var(--green-light); margin:12px 0; white-space:pre-wrap; word-break:break-word; }
+.calie pre .cm{ color:#8aa0ad; font-style:italic; }
+.calie code{ background:#eef2f0; color:var(--green-dark); padding:1px 5px; border-radius:4px;
+  font-family:"SF Mono",Consolas,monospace; font-size:13.5px; }
+.calie pre code{ background:none; color:inherit; padding:0; }
+.calie .kbd{ background:#eceff1; border:1px solid #cfd6db; border-bottom-width:2px;
+  border-radius:4px; padding:1px 6px; font-size:12.5px; font-family:monospace; color:#2b3942; }
+
+/* Callouts */
+.calie .box{ border-radius:10px; padding:14px 18px; margin:14px 0; font-size:15px; }
+.calie .box .box-title{ font-weight:700; display:block; margin-bottom:5px;
+  text-transform:uppercase; letter-spacing:.5px; font-size:13px; }
+.calie .box p:last-child{ margin-bottom:0; }
+.calie .tip{ background:var(--green-pale); border-left:5px solid var(--green); }
+.calie .tip .box-title{ color:var(--green-dark); }
+.calie .prompt{ background:#eef4f9; border-left:5px solid var(--blue); }
+.calie .prompt .box-title{ color:var(--blue); }
+.calie .warn{ background:#fdf1e7; border-left:5px solid var(--amber); }
+.calie .warn .box-title{ color:#b06a14; }
+.calie .ethics{ background:#fbecea; border-left:5px solid var(--red); }
+.calie .ethics .box-title{ color:var(--red); }
+.calie .promptline{ font-family:"SF Mono",Consolas,monospace; font-size:13.5px;
+  background:#dce8f2; color:#163a52; padding:10px 12px; border-radius:6px; margin:8px 0; white-space:pre-wrap; }
+
+/* Figures */
+.calie figure{ margin:18px 0; text-align:center; }
+.calie figure img{ max-width:100%; border:1px solid var(--rule); border-radius:8px; }
+.calie figcaption{ font-size:13px; color:var(--muted); margin-top:7px; font-style:italic; }
+
+/* Dataset pills */
+.calie .dataset{ display:inline-block; background:#eef4f1; border:1px solid var(--green-light);
+  color:var(--green-dark); border-radius:6px; padding:2px 8px; font-size:13px;
+  font-family:"SF Mono",Consolas,monospace; font-weight:600; }
+.calie .dataset:before{ content:"DATA "; font-size:10px; letter-spacing:.5px; color:var(--green-light); }
+.calie .ds-line{ font-size:13.5px; color:var(--muted); margin:6px 0 12px; }
+.calie .ds-line .dataset{ margin-right:5px; }
+
+/* Exercise / assessment cards */
+.calie .exercise{ border:1px solid var(--rule); border-top:5px solid var(--green);
+  border-radius:10px; padding:16px 20px; margin:16px 0; background:#fcfdfc; }
+.calie .exercise .ex-head{ display:flex; justify-content:space-between; align-items:baseline;
+  border-bottom:1px solid var(--rule); padding-bottom:8px; margin-bottom:10px; gap:10px; flex-wrap:wrap; }
+.calie .exercise .ex-title{ font-weight:700; color:var(--green-dark); font-size:17px; }
+.calie .exercise .ex-time{ font-size:12px; color:#fff; background:var(--amber);
+  padding:3px 10px; border-radius:12px; font-weight:600; white-space:nowrap; }
+.calie .ex-tag{ font-size:12px; color:var(--muted); text-transform:uppercase; letter-spacing:1px; }
+
+/* Assessment section */
+.calie .assessment{ background:#1F3A4D; color:#eaf1f6; border-radius:14px;
+  padding:6px 24px 20px; margin:30px 0 10px; }
+.calie .assessment h2{ color:#fff; border-left-color:var(--amber); }
+.calie .assessment p,.calie .assessment li{ color:#dbe6ee; }
+.calie .assessment strong{ color:#fff; }
+.calie .assessment .dataset{ background:#2a4a5e; border-color:#4a7d63; color:#cfeadd; }
+.calie .assessment table{ background:#fff; color:var(--ink); border-radius:8px; overflow:hidden; }
+.calie .assessment .deliverables{ background:rgba(255,255,255,.08);
+  border-left:4px solid var(--amber); border-radius:8px; padding:12px 16px; margin:12px 0; }
+
+/* Rubric table */
+.calie .rubric thead th{ background:var(--amber); }
+.calie .rubric td:first-child{ font-weight:600; color:var(--slate); }
+
+/* Nav footer */
+.calie .navbar{ display:flex; justify-content:space-between; margin:34px 0 0;
+  padding-top:16px; border-top:2px solid var(--rule); font-size:14px; }
+.calie .navbar a{ text-decoration:none; color:var(--green-dark); font-weight:600;
+  padding:8px 14px; border:1px solid var(--green-light); border-radius:8px; }
+.calie .navbar a:hover{ background:var(--green-pale); }
+.calie .navbar .disabled{ color:#aab2b8; border-color:#e1e6e9; }
+.calie .footer{ text-align:center; font-size:12.5px; color:var(--muted); margin-top:24px; }
+.calie .checkbox{ list-style:none; padding-left:0; }
+.calie .checkbox li{ padding-left:26px; position:relative; }
+.calie .checkbox li:before{ content:"\2610"; position:absolute; left:0; color:var(--green); font-size:17px; }
+.calie .formula{ background:#f4f7f5; border:1px solid var(--rule); border-radius:6px;
+  padding:10px 14px; font-family:"SF Mono",Consolas,monospace; font-size:14px; margin:10px 0;
+  color:var(--slate); white-space:pre-wrap; }
+
+</style>
+</head>
+<body>
+<div class="calie">
+  <div class="hero">
+    <div class="wk">Week 3 of 14 &nbsp;·&nbsp; CALIE 2026</div>
+    <h1>Generative AI &amp; Prompt Engineering (2026)</h1>
+    <p class="lead">Generative AI is now a standard engineering tool. Map the 2026 landscape, master eight prompt patterns, and build IE-specific prompt recipes you can verify and reuse.</p>
+    <div class="meta">Computer Applications Lab for Industrial Engineers &nbsp;·&nbsp; An-Najah National University</div>
+  </div>
+
+  <div class="skills"><span class="skill-badge">GenAI literacy</span><span class="skill-badge">Prompt engineering</span><span class="skill-badge">AI for IE workflows</span></div>
+
+  <div class="ilos">
+    <h3>Learning outcomes</h3>
+    <ul><li>Compare leading 2026 AI tools and match them to IE tasks.</li><li>Apply eight prompt patterns to engineering problems.</li><li>Write CTCF-structured prompts that produce verifiable output.</li><li>Describe agents, custom assistants, and grounding (RAG) for IE.</li></ul>
+  </div>
+
+  <p class="ds-line">No dataset required this week.</p>
+
+  
+<h2>3.1 The 2026 tool landscape</h2>
+<p>Treat any version number as a snapshot. As of mid-2026, four model families lead general work: OpenAI's GPT-5.5, Anthropic's Claude Opus 4.8, Google's Gemini 3.1 Pro, and xAI's Grok 4.3.</p>
+<table><thead><tr><th style="width:20%">Tool</th><th style="width:30%">Strong at</th><th>IE use</th></tr></thead><tbody>
+<tr><td><strong>ChatGPT</strong></td><td>Everyday default, coding, agentic tasks</td><td>SOP drafting, documentation, debugging</td></tr>
+<tr><td><strong>Claude</strong></td><td>Long-context analysis, technical writing</td><td>Process analysis, reports, model building</td></tr>
+<tr><td><strong>Gemini</strong></td><td>Reasoning, huge multimodal context</td><td>Data-heavy research, document reasoning</td></tr>
+<tr><td><strong>Copilot</strong></td><td>Office &amp; GitHub workflows</td><td>Excel, Word, PowerPoint automation</td></tr>
+<tr><td><strong>Perplexity</strong></td><td>Cited research answers</td><td>Literature scans, sourcing specs</td></tr>
+</tbody></table>
+<div class="box warn"><span class="box-title">Watch out — versions drift</span>Model rankings change every few months. Build skill around prompt patterns; they outlast any model. Confirm data-handling policy before sharing company data.</div>
+
+<h2>3.2 Eight prompt patterns</h2>
+<h3>1. Zero-shot</h3><div class="promptline">Classify this maintenance log as routine, urgent, or safety-critical: "Conveyor motor bearing running hot, slight burning smell."</div>
+<h3>2. Few-shot</h3><div class="promptline">Input: "Machine idle waiting for parts" → Waiting waste
+Input: "Operator walks to fetch tools" → Motion waste
+Input: "Reworking a mislabeled box" → </div>
+<h3>3. Chain-of-thought</h3><div class="promptline">A line has 3 stations at 45s, 60s, 40s. Work step by step: find the bottleneck, the max hourly throughput, and the cycle time needed for 50 units/hour.</div>
+<h3>4. Role prompting</h3><div class="promptline">As a Six Sigma Black Belt, explain when to use a control chart vs a run chart to a new green belt, with one example each.</div>
+<h3>5. Task decomposition</h3><div class="promptline">Analyze a supplier quality report. Break into steps: 1) defect trends, 2) top contributors, 3) out-of-spec items, 4) two actions. Do step 1 first and wait.</div>
+<h3>6. Constrained prompting</h3><div class="promptline">Explain takt time: exactly three sentences, words a first-year student understands, include one factory analogy.</div>
+<h3>7. Iterative refinement</h3><p>Start simple, evaluate, then steer with follow-ups. Treat the chat as a loop.</p>
+<h3>8. Structured-output</h3><div class="promptline">Return only a JSON array. For each task output {"task","duration_days","predecessor"}. No prose, no fences.</div>
+<div class="box tip"><span class="box-title">The CTCF habit</span>Strong prompts carry <strong>Context, Task, Constraints, Format</strong>. Miss one and quality drops.</div>
+
+<h2>3.3 IE prompt recipe library</h2>
+<div class="box prompt"><span class="box-title">Line balancing</span><div class="promptline">Act as a manufacturing engineer. Given station times [45,60,40,35]s and a target of 55 units/hour, calculate takt time, identify the bottleneck, and propose two rebalancing options with the math.</div></div>
+<div class="box prompt"><span class="box-title">Root-cause (5 Whys)</span><div class="promptline">Facilitate a 5 Whys for: "Finished goods failed final inspection for loose fasteners." Ask one why at a time, then summarize the root cause and a countermeasure.</div></div>
+
+<h2>3.4 Agents and custom assistants</h2>
+<ul>
+<li><strong>Custom assistants</strong> (custom GPTs, Claude Projects, Gemini Gems): a chat pre-loaded with your instructions and reference files. Build one that knows your plant's terms and report format.</li>
+<li><strong>Agents:</strong> AI that takes steps and uses tools to finish multi-step tasks. Powerful, but supervise closely.</li>
+</ul>
+<div class="box tip"><span class="box-title">Grounding (RAG), plainly</span>When a tool lets you attach files or a knowledge base, use it: answers cite your SOPs and specs instead of guessing, and become far more reliable.</div>
+<div class="box ethics"><span class="box-title">Ethics &amp; integrity</span>Never paste confidential data into a tool whose policy you have not checked. Verify every number. Cite AI assistance in academic work.</div>
+
+
+  <div class="assessment">
+    <h2>Assessment — Practical Task</h2>
+    <p>Solve three IE problems with three different prompt patterns, then build and test a custom IE assistant.</p>
+    
+<ol>
+<li><strong>Line balancing (chain-of-thought):</strong> find the bottleneck and max throughput for stations at 45/60/40s; verify the arithmetic yourself.</li>
+<li><strong>Ergonomics (role):</strong> as an ergonomics specialist, give three same-day adjustments for a packer with wrist pain, ranked by impact.</li>
+<li><strong>Sampling (constrained):</strong> design a QC sampling plan (100 units/hour, &lt;1% defects, 1 inspector, 2 min/unit) with exact numbers.</li>
+<li>Build a custom "IE Tutor" assistant that always shows formulas and uses metric units; test it twice.</li>
+</ol>
+    <div class="deliverables">
+      <strong>Submit:</strong>
+      <ul><li>A document with each problem, the prompt used, the AI output, and your verification.</li><li>A screenshot or description of a working custom assistant and two test results.</li></ul>
+    </div>
+    <h3 style="color:#fff;">Grading rubric</h3>
+    <table class="rubric">
+      <thead><tr><th style="width:28%">Criterion</th><th>What good looks like</th><th style="width:12%">Weight</th></tr></thead>
+      <tbody><tr><td>Pattern selection</td><td>Correct pattern matched to each problem.</td><td>25%</td></tr><tr><td>Prompt quality</td><td>Clear CTCF structure; constraints explicit.</td><td>25%</td></tr><tr><td>Verification</td><td>AI output checked against own reasoning.</td><td>25%</td></tr><tr><td>Custom assistant</td><td>Working assistant with sensible instructions; tested.</td><td>15%</td></tr><tr><td>Ethical handling</td><td>No confidential data; AI use disclosed.</td><td>10%</td></tr></tbody>
+    </table>
+  </div>
+
+  <div class="navbar">
+    <a href="../Week02/index.html">&larr; Week 2</a>
+    <a href="../index.html">All weeks</a>
+    <a href="../Week04/index.html">Week 4 &rarr;</a>
+  </div>
+  <div class="footer">CALIE 2026 Edition · Prepared by Dr. Ramiz Assaf · Department of Industrial Engineering</div>
+</div>
+</body>
+</html>

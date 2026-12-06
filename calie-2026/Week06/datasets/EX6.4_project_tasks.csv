@@ -1,0 +1,6 @@
+Task,Start_Day,Duration_Days,Depends_On
+Define scope,1,2,
+Collect data,3,4,Define scope
+Analyze process,6,4,Collect data
+Pilot change,10,5,Analyze process
+Validate results,15,3,Pilot change

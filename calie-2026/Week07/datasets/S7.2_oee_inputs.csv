@@ -1,0 +1,4 @@
+Line,Planned_Time_min,Downtime_min,Ideal_Cycle_s,Total_Count,Good_Count
+Line A,480,40,12,2100,2040
+Line B,480,65,15,1700,1620
+Line C,480,90,18,1300,1180

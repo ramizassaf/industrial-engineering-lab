@@ -1,0 +1,825 @@
+==============================================================================
+CALIE 2026 - QUIZ ANSWER KEY WITH FEEDBACK
+Labs 1-5  |  20 True/False + 20 Multiple Choice  |  40 questions
+Prepared by Dr. Ramiz Assaf - Department of Industrial Engineering
+==============================================================================
+
+HOW TO USE
+------------------------------------------------------------------------------
+Import CALIE_Labs1-5_Quiz.gift.txt into Moodle:
+  Question bank  >  Import  >  choose 'GIFT format'  >  upload the file.
+Feedback for every option is already embedded in the GIFT file, so students
+see it automatically on review. This key is for you (and for manual marking).
+
+TRICKY ITEMS (6 of 40 = 15%)
+------------------------------------------------------------------------------
+  TF04  L1 GPA rule [TRICKY]
+  MC04  L1 Ethical AI use [TRICKY]
+  TF08  L2 AI numbers [TRICKY]
+  MC09  L3 Pattern match bottleneck [TRICKY]
+  MC12  L3 Agents [TRICKY]
+  MC16  L4 Notion publishing [TRICKY]
+
+These are designed to punish pattern-matching rather than understanding:
+  TF04  plausible ethics-sounding rule that inverts the lab's actual GPA advice
+  MC04  AI 'polish' vs AI 'fabrication' - disclosure does not fix a false claim
+  TF08  tempting to offload accountability to the AI tool
+  MC12  agents: self-checking is not the same as being correct
+  MC16  Notion sharing vs publishing - a private URL will not open for an outsider
+  MC09  chain-of-thought vs role prompting, easy to confuse
+
+SCORING SUGGESTION
+------------------------------------------------------------------------------
+  40 questions x 1 mark = 40 marks. Tricky items carry the same weight;
+  they discriminate, they should not be double-penalised.
+
+
+==============================================================================
+LAB 1 - RESUME & LINKEDIN
+==============================================================================
+
+TF01  [True/False]
+------------------------------------------------------------------------------
+Q: A resume should be written as a complete career biography that lists every
+   task you have ever performed.
+
+ANSWER: FALSE
+
+Feedback if correct:
+   Correct. The lab states a resume is a marketing document, not a
+   biography. It surfaces technical depth, problem-solving, and measurable
+   impact.
+Feedback if incorrect:
+   Incorrect. Lab 1 is explicit: a resume is a marketing document, not a
+   biography. Recruiters scan the top third in seconds, so lead with your
+   strongest evidence.
+
+TF02  [True/False]
+------------------------------------------------------------------------------
+Q: You should send your resume as a PDF so the layout cannot shift on someone
+   else's machine.
+
+ANSWER: TRUE
+
+Feedback if correct:
+   Correct. PDF locks the formatting, which is why the lab requires the
+   PDF export as a deliverable.
+Feedback if incorrect:
+   Incorrect. Lab 1 says to always send as PDF; a .docx can reflow
+   differently depending on the reader's fonts and software.
+
+TF03  [True/False]
+------------------------------------------------------------------------------
+Q: The impact formula taught in Lab 1 is: action verb + what you did +
+   quantified result.
+
+ANSWER: TRUE
+
+Feedback if correct:
+   Correct. For example: "Optimized changeover sequence, cutting setup
+   time 22% and adding 1,800 units/week."
+Feedback if incorrect:
+   Incorrect. That is exactly the formula in Lab 1: action verb + what you
+   did + quantified result.
+
+TF04  [True/False]   *** TRICKY ***
+------------------------------------------------------------------------------
+Q: Lab 1 advises listing your GPA on your resume regardless of its value,
+   because omitting it looks dishonest.
+
+ANSWER: FALSE
+
+Feedback if correct:
+   Correct, and this one is deliberately tricky. Lab 1 says to include GPA
+   only if it is 3.0 or higher. Omitting a low GPA is a normal editorial
+   choice, not dishonesty. Dishonesty would be inventing achievements.
+Feedback if incorrect:
+   Incorrect, and this was a tricky item. Lab 1 qualifies the advice:
+   include GPA only if it is 3.0 or higher. Choosing not to feature a weak
+   metric is not the same as lying.
+
+MC01  [Multiple Choice]
+------------------------------------------------------------------------------
+Q: For a student with little work experience, which layout does Lab 1
+   recommend?
+
+  >> A. Lead with Education, then a substantive Projects section
+     B. Lead with References available on request
+     C. Lead with a long list of hobbies to show personality
+     D. Lead with Work Experience, since employers only care about paid roles
+
+ANSWER: A
+
+Per-option feedback:
+   A. Correct. With little work history you compete on potential:
+      education first, then a real projects section with tools, method,
+      and outcome.
+   B. "References on request" carries no information and wastes prime
+      space.
+   C. Hobbies are not the evidence a recruiter is scanning for.
+   D. Students rarely have paid roles to lead with; the lab says you
+      compete on potential.
+General feedback:
+   Lab 1, section 1.4: education-first layout, then projects that prove
+   capability.
+
+MC02  [Multiple Choice]
+------------------------------------------------------------------------------
+Q: Which resume bullet best follows the Lab 1 impact formula?
+
+     A. Responsible for various duties on the production line
+  >> B. Reduced changeover time 22% on a packaging line, adding 1,800 units per week
+     C. Helped with the production line and did some analysis
+     D. Hard-working team player who is passionate about manufacturing
+
+ANSWER: B
+
+Per-option feedback:
+   A. "Responsible for" describes a job description, not an achievement.
+   B. Correct. Action verb (Reduced), what you did (changeover time on a
+      packaging line), quantified result (22%, 1,800 units/week).
+   C. Vague verbs with no measurable outcome. This is the exact bullet the
+      lab asks you to rewrite.
+   D. Adjectives you cannot back with a number carry no information.
+General feedback:
+   Lab 1: every bullet should be action verb + what you did + quantified
+   result.
+
+MC03  [Multiple Choice]
+------------------------------------------------------------------------------
+Q: Which LinkedIn headline best matches the Lab 1 guidance?
+
+     A. Industrial Engineering Student
+     B. Seeking opportunities | Open to work | Hire me
+  >> C. IE student | Lean & simulation | Building data-driven process improvements
+     D. Future CEO and visionary leader
+
+ANSWER: C
+
+Per-option feedback:
+   A. The lab explicitly calls this out as too thin: it states a status,
+      not a value.
+   B. Announces need, not capability. It gives a recruiter nothing to
+      evaluate.
+   C. Correct. It states specialty plus value, which is exactly the
+      headline upgrade shown in Lab 1.
+   D. Grandiose and unevidenced; it signals nothing about your engineering
+      skill.
+General feedback:
+   Lab 1, section 1.5: a headline should state specialty plus value, not
+   just "Student".
+
+MC04  [Multiple Choice]   *** TRICKY ***
+------------------------------------------------------------------------------
+Q: You ask a GenAI tool to improve a weak resume bullet. It returns a
+   polished bullet that adds a specific achievement you never actually
+   accomplished, but which is plausible for your role. According to Lab 1,
+   what should you do?
+
+     A. Keep it, and simply disclose at the bottom of the resume that AI assisted with the writing
+     B. Keep it, because AI-suggested wording is now standard practice and recruiters expect polish
+     C. Keep it but soften the number, so it is only slightly exaggerated rather than fabricated
+  >> D. Reject the invented achievement; use AI only for clarity, never to fabricate experience
+
+ANSWER: D
+
+Per-option feedback:
+   A. Disclosure does not make a false claim true. Disclosure addresses
+      authorship, not accuracy.
+   B. Polish is fine; invention is not. The lab draws that line
+      explicitly.
+   C. A softened fabrication is still a fabrication. The test is whether
+      you can defend it in an interview.
+   D. Correct. Lab 1's ethics box: use AI for clarity, never to fabricate
+      experience. Every claim must be defensible in an interview.
+General feedback:
+   Lab 1 ethics: AI may sharpen your wording, but every claim must be
+   something you can defend in an interview.
+
+==============================================================================
+LAB 2 - PRESENTATIONS
+==============================================================================
+
+TF05  [True/False]
+------------------------------------------------------------------------------
+Q: In the 10-80-10 structure, roughly 80% of the presentation is the main
+   body.
+
+ANSWER: TRUE
+
+Feedback if correct:
+   Correct. 10% introduction (hook, purpose, agenda), 80% body (3-5
+   supported points), 10% conclusion with a call to action.
+Feedback if incorrect:
+   Incorrect. Lab 2 allocates 10% introduction, 80% body, 10% conclusion.
+
+TF06  [True/False]
+------------------------------------------------------------------------------
+Q: Lab 2 recommends that a chart title should simply name the variable being
+   plotted (for example, "Cycle times") and leave the interpretation to
+   the audience.
+
+ANSWER: FALSE
+
+Feedback if correct:
+   Correct. Lab 2 says the opposite: the chart is an argument, so the
+   title should state the insight, e.g. "Station 2 is the bottleneck".
+Feedback if incorrect:
+   Incorrect. Lab 2's visualization habit is to title the insight, not
+   just the axis. "Station 2 is the bottleneck" beats "Cycle times".
+
+TF07  [True/False]
+------------------------------------------------------------------------------
+Q: Lab 2 says you should design your slides first and only afterwards
+   consider who the audience is.
+
+ANSWER: FALSE
+
+Feedback if correct:
+   Correct. Section 2.1 is explicit: start with the audience. Their
+   knowledge and their metric shape everything that follows.
+Feedback if incorrect:
+   Incorrect. Lab 2 starts with the audience: who is in the room, what
+   they know, what they care about, and what action you want.
+
+TF08  [True/False]   *** TRICKY ***
+------------------------------------------------------------------------------
+Q: Because a GenAI tool generated the outline and the supporting statistics
+   for your deck, the tool is accountable for any factual errors on your
+   slides.
+
+ANSWER: FALSE
+
+Feedback if correct:
+   Correct, and this is a tricky one. Lab 2's ethics box: verify every AI-
+   generated number before it reaches a slide. The tool is a drafting aid;
+   accountability stays with the presenter.
+Feedback if incorrect:
+   Incorrect, and this item was deliberately tricky. AI can draft, but Lab
+   2 requires you to verify every generated number. You own what you
+   present.
+
+MC05  [Multiple Choice]
+------------------------------------------------------------------------------
+Q: You want to show how throughput changed over twelve months. Which chart
+   does Lab 2 point to?
+
+     A. Scatter plot
+     B. Pareto chart
+     C. Pie chart
+  >> D. Line chart
+
+ANSWER: D
+
+Per-option feedback:
+   A. A scatter plot shows the relationship between two variables, not a
+      time trend.
+   B. A Pareto ranks causes to find the vital few; it is not a time
+      series.
+   C. A pie shows parts of a whole at one moment, not change over time.
+   D. Correct. Line charts show trends over time, such as throughput or
+      OEE drift.
+General feedback:
+   Lab 2, section 2.4: line charts for trends over time.
+
+MC06  [Multiple Choice]
+------------------------------------------------------------------------------
+Q: You suspect defect rate rises with line speed and want to display that
+   relationship. Which chart fits?
+
+     A. Gantt chart
+     B. Column chart
+  >> C. Scatter plot
+     D. Control chart
+
+ANSWER: C
+
+Per-option feedback:
+   A. A Gantt shows schedules and task durations.
+   B. A column chart compares quantities across categories, not the
+      relationship between two continuous variables.
+   C. Correct. A scatter plot displays the relationship between two
+      variables, the example given in Lab 2 being speed vs defect rate.
+   D. A control chart tracks stability of one process over time, not a
+      two-variable relationship.
+General feedback:
+   Lab 2, section 2.4: scatter for relationship between variables.
+
+MC07  [Multiple Choice]
+------------------------------------------------------------------------------
+Q: According to Lab 2, what should you do when you are asked a question you
+   cannot answer?
+
+     A. Guess confidently so you do not appear unprepared
+  >> B. Say you do not know, and offer to follow up
+     C. Redirect to a different topic without acknowledging the question
+     D. Tell the questioner the answer is out of scope
+
+ANSWER: B
+
+Per-option feedback:
+   A. Guessing risks putting a wrong number on the record, which is worse
+      than a gap.
+   B. Correct. Lab 2's delivery guidance: admit what you do not know and
+      offer to follow up.
+   C. Dodging is transparent to an audience and damages credibility.
+   D. Dismissing a fair question is not the same as honestly not knowing.
+General feedback:
+   Lab 2, section 2.5: be honest about gaps and bridge back to your key
+   message.
+
+MC08  [Multiple Choice]
+------------------------------------------------------------------------------
+Q: In the Lab 2 GenAI presentation workflow, what is the human's job at the
+   "Visuals" step?
+
+  >> A. Use AI to suggest chart types, then build the real charts yourself
+     B. Skip charts entirely if AI cannot produce them
+     C. Ask AI to invent plausible data if you lack real data
+     D. Let AI generate the final charts and paste them in unchanged
+
+ANSWER: A
+
+Per-option feedback:
+   A. Correct. AI suggests chart types; you build the real charts from
+      real data.
+   B. Nothing in the workflow suggests dropping visuals.
+   C. Inventing data is a fabrication, which the ethics box forbids.
+   D. The workflow table assigns chart building to you, not the tool.
+General feedback:
+   Lab 2, section 2.6: AI suggests chart types; you build the real charts.
+
+==============================================================================
+LAB 3 - GENAI & PROMPTS
+==============================================================================
+
+TF09  [True/False]
+------------------------------------------------------------------------------
+Q: The CTCF habit stands for Context, Task, Constraints, Format.
+
+ANSWER: TRUE
+
+Feedback if correct:
+   Correct. Strong prompts carry all four; miss one and quality drops.
+Feedback if incorrect:
+   Incorrect. CTCF = Context, Task, Constraints, Format (Lab 3, section
+   3.2).
+
+TF10  [True/False]
+------------------------------------------------------------------------------
+Q: Few-shot prompting means asking the model to reason out loud, step by
+   step, before giving its final answer.
+
+ANSWER: FALSE
+
+Feedback if correct:
+   Correct. That describes chain-of-thought. Few-shot means supplying
+   several worked input-output examples so the model copies the
+   demonstrated pattern.
+Feedback if incorrect:
+   Incorrect. Step-by-step reasoning is chain-of-thought (pattern 3). Few-
+   shot (pattern 2) gives example input-output pairs, like the waste-
+   category examples in the lab.
+
+TF11  [True/False]
+------------------------------------------------------------------------------
+Q: It is acceptable to paste confidential plant data into any public AI chat
+   tool as long as you delete the chat afterwards.
+
+ANSWER: FALSE
+
+Feedback if correct:
+   Correct. Lab 3's ethics box: never paste confidential data into a tool
+   whose data-handling policy you have not checked. Deleting a chat does
+   not undo what was transmitted.
+Feedback if incorrect:
+   Incorrect. Deleting a chat does not guarantee the data was not retained
+   or used. Check the policy before sharing anything confidential.
+
+TF12  [True/False]
+------------------------------------------------------------------------------
+Q: Lab 3 advises you to build your skill around prompt patterns rather than
+   memorising which model is currently best, because rankings drift.
+
+ANSWER: TRUE
+
+Feedback if correct:
+   Correct. The "versions drift" box says patterns outlast any single
+   model.
+Feedback if incorrect:
+   Incorrect. Lab 3's "watch out" box says model rankings change every few
+   months; the prompt patterns are the durable skill.
+
+MC09  [Multiple Choice]   *** TRICKY ***
+------------------------------------------------------------------------------
+Q: You need the model to find the bottleneck of a 3-station line and compute
+   the required cycle time, showing each calculation step. Which prompt
+   pattern does Lab 3 match to this?
+
+     A. Structured-output
+     B. Zero-shot
+  >> C. Chain-of-thought
+     D. Role prompting
+
+ANSWER: C
+
+Per-option feedback:
+   A. Structured-output constrains the response shape (e.g. JSON); it is
+      about format, not reasoning.
+   B. Zero-shot asks directly with no examples and no reasoning scaffold;
+      it suits simple, well-understood tasks.
+   C. Correct. Chain-of-thought asks the model to work step by step, which
+      suits math, logic, and multi-step decisions.
+   D. Role prompting assigns a persona to tune depth and tone; it does not
+      by itself force step-by-step arithmetic.
+General feedback:
+   Lab 3, section 3.2: chain-of-thought for step-by-step reasoning such as
+   line balancing.
+
+MC10  [Multiple Choice]
+------------------------------------------------------------------------------
+Q: Which prompt is an example of structured-output prompting?
+
+     A. Explain takt time in exactly three sentences with one factory analogy
+     B. Let us solve this step by step
+     C. As a Six Sigma Black Belt, explain control charts to a green belt
+  >> D. Return only a JSON array; for each task output task, duration_days, predecessor. No prose
+
+ANSWER: D
+
+Per-option feedback:
+   A. That is constrained prompting: it limits length and style, but the
+      output is still prose.
+   B. That is chain-of-thought: it requests reasoning steps.
+   C. That is role prompting: it assigns a persona.
+   D. Correct. It fixes a machine-readable response shape so the answer
+      drops straight into a tool.
+General feedback:
+   Lab 3, pattern 8: ask for a specific machine-readable shape.
+
+MC11  [Multiple Choice]
+------------------------------------------------------------------------------
+Q: Lab 3 describes "grounding" (RAG) in plain terms as:
+
+  >> A. Letting the tool read your attached files or knowledge base so answers cite your SOPs instead of guessing
+     B. Restricting the model to answer only in JSON
+     C. Running the model offline on a local machine
+     D. Training your own model from scratch on plant data
+
+ANSWER: A
+
+Per-option feedback:
+   A. Correct. Attach files or a knowledge base and answers become far
+      more reliable for plant-specific questions.
+   B. That is structured-output prompting, a formatting technique.
+   C. Local deployment is a hosting choice, not what grounding means.
+   D. Grounding does not retrain the model; it supplies reference material
+      at answer time.
+General feedback:
+   Lab 3, section 3.4: grounding means the tool reads your documents
+   before answering.
+
+MC12  [Multiple Choice]   *** TRICKY ***
+------------------------------------------------------------------------------
+Q: An AI agent can take steps and use tools to complete a multi-step task on
+   its own. Based on Lab 3, which statement is most accurate?
+
+     A. Agents remove the need for human verification, since they check their own work at each step
+  >> B. Agents are powerful but must be supervised closely, because acting on a wrong assumption compounds the error faster than a human would
+     C. Agents are simply a marketing term for a normal chatbot with a longer context window
+     D. Agents cannot use external tools; they only generate text
+
+ANSWER: B
+
+Per-option feedback:
+   A. Self-checking is not the same as being correct. Nothing in the lab
+      licenses dropping human verification.
+   B. Correct. Lab 3 is explicit: powerful, but supervise closely. An
+      agent acting on wrong assumptions errs faster than a human.
+   C. The distinction is real: an agent takes actions and uses tools, not
+      just longer chat.
+   D. Tool use is precisely what defines an agent in the lab's
+      description.
+General feedback:
+   Lab 3, section 3.4: agents take steps and use tools; supervise closely.
+
+==============================================================================
+LAB 4 - WORD/DOCS/NOTION
+==============================================================================
+
+TF13  [True/False]
+------------------------------------------------------------------------------
+Q: In Notion, one database can be displayed as a table, a board, a calendar,
+   or a timeline without duplicating the data.
+
+ANSWER: TRUE
+
+Feedback if correct:
+   Correct. One source of truth, many views. That is the core reason the
+   lab includes Notion.
+Feedback if incorrect:
+   Incorrect. Lab 4, section 4.4: the same database can appear as a board,
+   calendar, or timeline; the data is entered once.
+
+TF14  [True/False]
+------------------------------------------------------------------------------
+Q: An automatic table of contents in Word requires that you apply real
+   heading styles rather than just bolding text.
+
+ANSWER: TRUE
+
+Feedback if correct:
+   Correct. The TOC is generated from the heading styles; manually bolded
+   text is invisible to it.
+Feedback if incorrect:
+   Incorrect. Word builds the TOC from heading styles. Bold text alone
+   carries no structural meaning.
+
+TF15  [True/False]
+------------------------------------------------------------------------------
+Q: According to the Lab 4 comparison table, Microsoft Word and Google Docs
+   both offer built-in database capability.
+
+ANSWER: FALSE
+
+Feedback if correct:
+   Correct. The comparison table marks database capability and task
+   management as "No" for both Word and Google Docs, and "Yes" only for
+   Notion.
+Feedback if incorrect:
+   Incorrect. In the Lab 4 table, only Notion has database capability and
+   task management; Word and Docs do not.
+
+MC13  [Multiple Choice]
+------------------------------------------------------------------------------
+Q: You must produce a formal technical report with a letterhead to send to an
+   external client. Which tool does Lab 4 point to?
+
+     A. Notion
+  >> B. Microsoft Word
+     C. Google Docs
+     D. Any of the three; the lab treats them as interchangeable
+
+ANSWER: B
+
+Per-option feedback:
+   A. Notion is for ongoing systems of tasks and records, not precise
+      print-formatted deliverables.
+   B. Correct. Word is for formal deliverables: technical reports,
+      proposals, SOPs, letterheads.
+   C. Google Docs shines for real-time shared editing, not formal print
+      layout.
+   D. The lab's rule of thumb explicitly distinguishes them by purpose.
+General feedback:
+   Lab 4 rule of thumb: Word for documents, Docs for shared editing,
+   Notion for systems you maintain over time.
+
+MC14  [Multiple Choice]
+------------------------------------------------------------------------------
+Q: Which expression matches the takt time formula given in Lab 4?
+
+  >> A. Available time per shift / Customer demand per shift
+     B. Customer demand per shift / Available time per shift
+     C. Total cycle time / Number of stations
+     D. (USL - LSL) / (6 sigma)
+
+ANSWER: A
+
+Per-option feedback:
+   A. Correct. Takt = available time per shift divided by customer demand
+      per shift.
+   B. This is the reciprocal, which gives demand rate, not takt time.
+   C. That is an average station time, not takt.
+   D. That is process capability Cp, a different formula in the same lab.
+General feedback:
+   Lab 4, section 4.3: Takt time = Available time per shift / Customer
+   demand per shift.
+
+MC15  [Multiple Choice]
+------------------------------------------------------------------------------
+Q: The EOQ formula given in Lab 4 is:
+
+     A. 2 · D · S · H
+     B. D · S / H
+     C. sqrt( D / (2 · S · H) )
+  >> D. sqrt( 2 · D · S / H )
+
+ANSWER: D
+
+Per-option feedback:
+   A. Missing the square root and the division by holding cost.
+   B. Missing the factor of 2 and the square root.
+   C. The terms are inverted inside the root.
+   D. Correct. EOQ = square root of (2 D S / H), where D is demand, S is
+      setup/order cost, H is holding cost.
+General feedback:
+   Lab 4, section 4.3: EOQ = sqrt(2 · D · S / H).
+
+MC16  [Multiple Choice]   *** TRICKY ***
+------------------------------------------------------------------------------
+Q: Your Lab 4 deliverable requires a Notion course tracker that an external
+   advisor (who has no Notion account and no invitation) can view in a
+   browser. What must you do?
+
+     A. Share the page with the advisor's email so they get edit access
+     B. Export the page as a PDF and email it
+  >> C. Use Share -> Publish to turn the page into a public web link
+     D. Nothing extra; any Notion page URL is publicly viewable by default
+
+ANSWER: C
+
+Per-option feedback:
+   A. Sharing by email requires the advisor to have an account and an
+      invitation; the question rules that out.
+   B. A PDF export is a static snapshot, not the live published page the
+      deliverable asks for.
+   C. Correct. Publishing turns the page into a public link that anyone
+      can open, no account or invitation needed. This is exactly the Lab 4
+      deliverable.
+   D. Notion pages are private by default. An un-published page URL will
+      not open for an outsider.
+General feedback:
+   Lab 4: Notion can publish a page as a shareable website; the assessment
+   asks for the published URL.
+
+==============================================================================
+LAB 5 - EXCEL FOUNDATIONS
+==============================================================================
+
+TF16  [True/False]
+------------------------------------------------------------------------------
+Q: In Excel, the reference $B$1 will not change when the formula containing
+   it is copied to another cell.
+
+ANSWER: TRUE
+
+Feedback if correct:
+   Correct. Both the column and the row are locked, so it always points to
+   B1.
+Feedback if incorrect:
+   Incorrect. The dollar signs lock both column and row, so $B$1 never
+   shifts when copied.
+
+TF17  [True/False]
+------------------------------------------------------------------------------
+Q: In Excel, the only way to add dollar signs to a reference is to type them
+   manually; there is no keyboard shortcut.
+
+ANSWER: FALSE
+
+Feedback if correct:
+   Correct. Pressing F4 while editing a reference cycles it through the
+   relative, absolute, and mixed forms.
+Feedback if incorrect:
+   Incorrect. Lab 5's "watch out" box: press F4 to cycle reference types.
+   It is the fastest way to add or remove the dollar signs.
+
+TF18  [True/False]
+------------------------------------------------------------------------------
+Q: The Lab 5 colour convention shades input cells light yellow and formula
+   cells light green.
+
+ANSWER: TRUE
+
+Feedback if correct:
+   Correct. It signals at a glance what is safe to change and what is
+   calculated, which makes a model auditable.
+Feedback if incorrect:
+   Incorrect. Lab 5: inputs light yellow, formulas light green.
+
+TF19  [True/False]
+------------------------------------------------------------------------------
+Q: The formula =COUNTIF(F2:F100,">10") returns the sum of all values in
+   F2:F100 that are greater than 10.
+
+ANSWER: FALSE
+
+Feedback if correct:
+   Correct. COUNTIF returns the COUNT of cells meeting the criterion, not
+   their sum. To add them up you would use SUMIF.
+Feedback if incorrect:
+   Incorrect. COUNTIF counts how many cells satisfy the criterion; it does
+   not add their values. SUMIF would return the sum.
+
+TF20  [True/False]
+------------------------------------------------------------------------------
+Q: FILTER, SORT and UNIQUE are dynamic-array functions that can spill a self-
+   updating result across several cells.
+
+ANSWER: TRUE
+
+Feedback if correct:
+   Correct. The lab's "power move" nests them: =SORT(UNIQUE(FILTER(...)))
+   returns a clean, sorted, de-duplicated list in one formula.
+Feedback if incorrect:
+   Incorrect. These are the Microsoft 365 dynamic-array functions; they
+   spill results and update themselves.
+
+MC17  [Multiple Choice]
+------------------------------------------------------------------------------
+Q: Cell D2 contains =B2*$C$1 and you drag it down to D3. What does D3
+   contain?
+
+  >> A. =B3*$C$1
+     B. =B2*$C$1
+     C. =B2*$C$2
+     D. =B3*$C$2
+
+ANSWER: A
+
+Per-option feedback:
+   A. Correct. B2 is relative so it becomes B3; $C$1 is absolute so it
+      stays locked on C1.
+   B. The relative reference B2 must advance to B3 when dragged down one
+      row.
+   C. Neither part behaves this way: B2 advances, $C$1 stays fixed.
+   D. The absolute part $C$1 does not shift; only the relative B2 becomes
+      B3.
+General feedback:
+   Lab 5, section 5.2: relative references shift when copied; absolute
+   references never do.
+
+MC18  [Multiple Choice]
+------------------------------------------------------------------------------
+Q: You must label each worker Pass if output exceeds 50 and Fail otherwise.
+   Which formula does Lab 5 use for this?
+
+     A. =XLOOKUP(A2,"Pass","Fail")
+     B. =COUNTIF(A2,">50")
+  >> C. =IF(A2>50,"Pass","Fail")
+     D. =SUM(A2>50)
+
+ANSWER: C
+
+Per-option feedback:
+   A. XLOOKUP searches a lookup range; those arguments are not valid here.
+   B. COUNTIF counts cells; it does not return a text label for one row.
+   C. Correct. IF applies a condition and returns one of two results, the
+      lab's classification example.
+   D. SUM adds numbers; it cannot return a text label.
+General feedback:
+   Lab 5, section 5.3: =IF(A2>50,"Pass","Fail") for classification.
+
+MC19  [Multiple Choice]
+------------------------------------------------------------------------------
+Q: In the S5.1 worked example, product B has 200 units at a $4 unit cost,
+   entered as =B3*C3. What total does that return?
+
+     A. $750
+  >> B. $800
+     C. $900
+     D. $600
+
+ANSWER: B
+
+Per-option feedback:
+   A. 750 does not correspond to any row in the worked example.
+   B. Correct. 200 units x $4 = $800, which is the value shown for product
+      B.
+   C. 900 is product C: 150 units at $6.
+   D. 600 is product A: 120 units at $5.
+General feedback:
+   Lab 5, section 5.4: A = 600, B = 800, C = 900; =SUM(D2:D4) totals them.
+
+MC20  [Multiple Choice]
+------------------------------------------------------------------------------
+Q: What does =SORT(UNIQUE(FILTER(A2:A500, B2:B500>tolerance))) return?
+
+     A. An error, because these three functions cannot be nested
+     B. The single largest value in column A above the tolerance
+     C. A count of the rows in A2:A500 that exceed the tolerance
+  >> D. A sorted, de-duplicated list of the items in column A whose column-B value exceeds the tolerance
+
+ANSWER: D
+
+Per-option feedback:
+   A. They nest cleanly; this is precisely the lab's "power move".
+   B. It returns a list, not a single maximum; SORT does not reduce to one
+      value.
+   C. None of these three functions counts; COUNTIF or COUNTIFS would do
+      that.
+   D. Correct. FILTER selects the rows over tolerance, UNIQUE removes
+      duplicates, SORT orders the result, all in one self-updating
+      formula.
+General feedback:
+   Lab 5, dynamic arrays: FILTER selects, UNIQUE de-duplicates, SORT
+   orders.
+
+
+==============================================================================
+QUICK ANSWER GRID
+==============================================================================
+
+TRUE/FALSE
+   TF01: F    TF02: T    TF03: T    TF04: F*   TF05: T 
+   TF06: F    TF07: F    TF08: F*   TF09: T    TF10: F 
+   TF11: F    TF12: T    TF13: T    TF14: T    TF15: F 
+   TF16: T    TF17: F    TF18: T    TF19: F    TF20: T 
+
+MULTIPLE CHOICE
+   MC01: A    MC02: B    MC03: C    MC04: D*   MC05: D 
+   MC06: C    MC07: B    MC08: A    MC09: C*   MC10: D 
+   MC11: A    MC12: B*   MC13: B    MC14: A    MC15: D 
+   MC16: C*   MC17: A    MC18: C    MC19: B    MC20: D 
+
+   * = tricky item

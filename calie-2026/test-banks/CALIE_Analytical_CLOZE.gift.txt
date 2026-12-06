@@ -1,0 +1,41 @@
+// ====================================================================
+// CALIE 2026 — Analytical CLOZE question bank
+// 8 questions, each with 6 analytical sub-questions (mostly NUMERICAL).
+// Numeric tolerance = 5% of each answer. Import: Question bank >
+// Import > GIFT format. Sub-questions auto-file under CALIE/Analytical CLOZE/<topic>.
+// Prepared by Dr. Ramiz Assaf
+// ====================================================================
+
+
+$CATEGORY: CALIE/Analytical CLOZE/Engineering Economy
+
+::EngEcon 1 — Project cash-flow analysis::[html]<p><b>EngEcon 1 — Project cash-flow analysis</b></p><p>A packaging machine costs $90,000. It returns a net benefit of $24,000 per year for 6 years; at the end of year 6 it is also sold for a salvage of $12,000. The firm's MARR is 10%.</p>\n<b>a) Present worth of the benefits only</b> (years 1-6, incl. salvage), to the nearest dollar: {1:NUMERICAL:=111299.94:5564.997}<br><b>b) Net Present Value at 10%</b>: {1:NUMERICAL:=21299.94:1064.997}<br><b>c) Internal Rate of Return</b> (enter % , e.g. 17.3): {1:NUMERICAL:=17.33:0.8665}<br><b>d) Simple payback period</b> (years, fractional): {1:NUMERICAL:=3.75:0.1875}<br><b>e) Equivalent Annual Worth</b> of the project at 10%: {1:NUMERICAL:=4890.62:244.531}<br><b>f) Decision</b>: on the IRR vs MARR rule the project is {1:MULTICHOICE:=Accepted (IRR 17.3% > MARR 10%)~Rejected (IRR < MARR)~Indifferent (IRR \= MARR)~Cannot be judged from IRR}
+
+::EngEcon 2 — Depreciation & replacement::[html]<p><b>EngEcon 2 — Depreciation & replacement</b></p><p>An asset costs $120,000, has a salvage value of $15,000, and a useful life of 8 years. For the replacement part, treat the same asset as a challenger with $8,000/yr operating cost and MARR 12%.</p>\n<b>a) Straight-line annual depreciation</b>: {1:NUMERICAL:=13125:656.25}<br><b>b) Double-declining-balance depreciation in year 1</b>: {1:NUMERICAL:=30000:1500}<br><b>c) Double-declining-balance depreciation in year 2</b>: {1:NUMERICAL:=22500:1125}<br><b>d) Sum-of-years-digits depreciation in year 1</b>: {1:NUMERICAL:=23333.33:1166.6665}<br><b>e) Book value after 3 years under straight-line</b>: {1:NUMERICAL:=80625:4031.25}<br><b>f) Equivalent Annual Cost of the challenger at 12%</b> (capital recovery + O&M − salvage credit): {1:NUMERICAL:=30936.8:1546.84}
+
+
+$CATEGORY: CALIE/Analytical CLOZE/Linear Programming
+
+::LP 1 — Product-mix optimisation::[html]<p><b>LP 1 — Product-mix optimisation</b></p><p>Maximise profit Z \= 40A + 30B subject to machine hours 2A + 1B ≤ 100 and material 1A + 3B ≤ 90, with A,B ≥ 0.</p>\n<b>a) Optimal quantity of A</b>: {1:NUMERICAL:=42:2.1}<br><b>b) Optimal quantity of B</b>: {1:NUMERICAL:=16:0.8}<br><b>c) Maximum profit Z</b>: {1:NUMERICAL:=2160:108}<br><b>d) Machine hours consumed at the optimum</b>: {1:NUMERICAL:=100:5}<br><b>e) Shadow price of one more machine hour</b> (extra profit per hour): {1:NUMERICAL:=18:0.9}<br><b>f) At the optimum the binding constraints are</b> {1:MULTICHOICE:=Both machine hours and material (both fully used)~Machine hours only~Material only~Neither (interior optimum)}
+
+::LP 2 — Transportation & sensitivity::[html]<p><b>LP 2 — Transportation & sensitivity</b></p><p>Two plants ship to three warehouses. Unit costs: Plant1 \= [8,6,10]; Plant2 \= [9,12,4] to WH1,WH2,WH3. Supplies: Plant1 \= 120, Plant2 \= 80. Demands: WH1 \= 70, WH2 \= 60, WH3 \= 70. (Supply \= demand \= 200.)</p>\n<b>a) Is the problem balanced?</b> {1:MULTICHOICE:=Yes — total supply 200 \= total demand 200~No — supply exceeds demand~No — demand exceeds supply~Cannot tell}<br><b>b) Minimum total shipping cost</b>: {1:NUMERICAL:=1210:60.5}<br><b>c) Units shipped Plant1 → WH2 in the optimal plan</b>: {1:NUMERICAL:=60:3}<br><b>d) Units shipped Plant2 → WH3 in the optimal plan</b>: {1:NUMERICAL:=70:3.5}<br><b>e) Total units leaving Plant2</b>: {1:NUMERICAL:=80:4}<br><b>f) Extra cost of moving one unit of demand from WH3 to WH1</b> (re-optimised): {1:NUMERICAL:=5:0.25}
+
+
+$CATEGORY: CALIE/Analytical CLOZE/Statistics
+
+::Statistics 1 — Hypothesis test & regression::[html]<p><b>Statistics 1 — Hypothesis test & regression</b></p><p>Cycle times (s) before a process change: 52,48,55,51,49,53,50,54,47,52. After: 46,44,48,45,43,47,45,46,42,44. Separately, a regression of yield (y) on temperature (x) uses x \= 150,160,170,180,190,200 and y \= 42,46,49,55,58,63.</p>\n<b>a) Mean of the BEFORE sample</b>: {1:NUMERICAL:=51.1:2.555}<br><b>b) Difference in means (before − after)</b>: {1:NUMERICAL:=6.1:0.305}<br><b>c) Two-sample t statistic</b> (pooled): {1:NUMERICAL:=6.07:0.3035}<br><b>d) At α \= 0.05 the difference is</b> {1:MULTICHOICE:=Statistically significant (p ≈ 0.00001 < 0.05)~Not significant (p > 0.05)~Significant only at α \= 0.01~Impossible to determine}<br><b>e) Regression slope (yield per °C)</b>: {1:NUMERICAL:=0.42:0.021}<br><b>f) Predicted yield at x \= 175 °C</b>: {1:NUMERICAL:=52.17:2.6085}
+
+
+$CATEGORY: CALIE/Analytical CLOZE/SQL
+
+::SQL 1 — Shop-floor query analysis::[html]<p><b>SQL 1 — Shop-floor query analysis</b></p><p>Using shopfloor.db (fact table production_runs with 500 rows joined to products, machines, operators). Work out the value each query would return.</p>\n<b>a) SELECT COUNT(*) FROM production_runs</b>: {1:NUMERICAL:=500:25}<br><b>b) SELECT SUM(units_produced) FROM production_runs</b>: {1:NUMERICAL:=86428:4321.4}<br><b>c) SELECT 100.0*SUM(defects)/SUM(units_produced) …</b> (overall defect rate %, 3 d.p.): {1:NUMERICAL:=2.888:0.1444}<br><b>d) SELECT COUNT(*) FROM products</b>: {1:NUMERICAL:=4:0.2}<br><b>e) Number of runs whose defect rate exceeds 5%</b> (WHERE 1.0*defects/units_produced > 0.05): {1:NUMERICAL:=60:3}<br><b>f) After joining to products and grouping, the product with the most units produced is</b> {1:MULTICHOICE:=P-200 Valve (23,754 units)~P-100 Pump~P-300 Gearbox~P-400 Bearing}
+
+
+$CATEGORY: CALIE/Analytical CLOZE/Root Finding
+
+::Root-finding — Quartic by bisection & Newton::[html]<p><b>Root-finding — Quartic by bisection & Newton</b></p><p>Consider f(x) \= x⁴ − 10x³ + 35x² − 50x + 24. Its derivative is f′(x) \= 4x³ − 30x² + 70x − 50. Analyse a root near x \= 4.</p>\n<b>a) f(0)</b>: {1:NUMERICAL:=24:1.2}<br><b>b) f(2.5)</b>: {1:NUMERICAL:=0.5625:0.05}<br><b>c) Bisection on [3.6, 4.3]: value of the FIRST midpoint</b>: {1:NUMERICAL:=3.95:0.1975}<br><b>d) Newton–Raphson from x₀ \= 4.3: value of x₁ after ONE step</b>: {1:NUMERICAL:=4.0934:0.2047}<br><b>e) Sum of all four roots</b> (Vieta, −b/a): {1:NUMERICAL:=10:0.5}<br><b>f) Product of all four roots</b> (e/a): {1:NUMERICAL:=24:1.2}
+
+
+$CATEGORY: CALIE/Analytical CLOZE/Data Analysis
+
+::Data analysis — Power Query cleaning & PivotTable::[html]<p><b>Data analysis — Power Query cleaning & PivotTable</b></p><p>A raw production export (q8_messy_production.csv) has 10 data rows with problems: inconsistent Line text ("Line A" vs "line a"), stray spaces ("Day ", " Day"), one EXACT duplicate row (Line B / Night / P-200 / 575 / 18), and two blank numeric cells. You clean it in Power Query (trim, standardise case, remove duplicates) then summarise with a PivotTable. In a PivotTable SUM, blank cells contribute nothing.</p>\n<b>a) Rows remaining after removing the exact duplicate</b> (from 10): {1:NUMERICAL:=9:0.45}<br><b>b) Distinct Line values after cleaning the text</b>: {1:NUMERICAL:=3:0.15}<br><b>c) Grand total Units after cleaning</b> (blanks ignored): {1:NUMERICAL:=3930:196.5}<br><b>d) Grand total Defects after cleaning</b>: {1:NUMERICAL:=95:4.75}<br><b>e) Total Units for Line A</b> (all shifts, after case-merge): {1:NUMERICAL:=2105:105.25}<br><b>f) Defect rate for Line B</b> (%, after de-duplication): {1:NUMERICAL:=2.96:0.148}
