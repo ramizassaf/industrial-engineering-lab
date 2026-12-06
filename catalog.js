@@ -573,7 +573,7 @@ window.IE_CATALOG=[
  },
  {
   "id": "calie-2026",
-  "file": "calie-2026/index.html",
+  "file": "https://ramizassaf.github.io/calie-2026/",
   "topic": "apps",
   "type": "tutorial",
   "modules": [],
