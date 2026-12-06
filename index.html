@@ -211,6 +211,15 @@ footer a{color:var(--green);font-weight:600}
       <ul class="topics" id="topics"></ul>
     </section>
 
+    <section class="section" aria-labelledby="courseTitle">
+      <h2 id="courseTitle" data-i="courseTitle"></h2>
+      <p class="sub" data-i="courseSub"></p>
+      <div class="cta">
+        <a class="btn primary" href="https://ramizassaf.github.io/calie-2026/" data-i="courseSite"></a>
+        <a class="btn ghost" href="https://github.com/ramizassaf/calie-2026" data-i="courseRepo"></a>
+      </div>
+    </section>
+
     <section class="section" aria-labelledby="instTitle">
       <h2 id="instTitle" data-i="instTitle"></h2>
       <p class="sub" data-i="instSub"></p>
@@ -239,10 +248,12 @@ en:{
   tie:(a,b,z)=>`Corners ${a} and ${b} tie, so every plan on the edge between them earns <bdi dir=ltr>Z = <b>${z}</b></bdi>. That is a case of multiple optima.`,
   zero:"With zero profit on both products, every feasible plan ties at Z = 0.",
   more:"Open the full LP solver",
-  topicsTitle:"Seven topics, every tool",topicsSub:"Pick a topic, then open a tool. Each one opens inside the lab and saves your progress on your device.",
+  topicsTitle:"Eight topics, every tool",topicsSub:"Pick a topic, then open a tool. Each one opens inside the lab and saves your progress on your device.",
   lgGame:"Game",lgOther:"Tool, tutorial or practice set",
   count:(n,g)=>`${n} ${n===1?"tool":"tools"}${g?`, ${g} ${g===1?"game":"games"}`:""}`,
   filter:"Filter in the library",
+  courseTitle:"A full course: CALIE 2026",courseSub:"The Computer Applications Lab for Industrial Engineers has 14 labs on Excel, Power Query, SQLite, Solver, statistics and engineering economy, with datasets, test banks and worked solutions. It has its own website and repository. The course is in English.",
+  courseSite:"Open the CALIE 2026 website",courseRepo:"CALIE 2026 on GitHub",
   instTitle:"For instructors",instSub:"Use the lab in class or assign a tool as homework.",
   facts:[
     ["Share one link","Students open any tool on a phone or a laptop. No install, no account."],
@@ -264,10 +275,12 @@ ar:{
   tie:(a,b,z)=>`يتساوى الركنان ${a} و${b}، فكل خطة على الضلع بينهما تحقق <bdi dir=ltr>Z = <b>${z}</b></bdi>. هذه حالة حلول مثلى متعددة.`,
   zero:"عندما يكون ربح المنتجين صفراً، تتساوى كل الخطط الممكنة عند <bdi dir=ltr>Z = 0</bdi>.",
   more:"افتح أداة الحل البياني الكاملة",
-  topicsTitle:"سبعة مواضيع وكل الأدوات",topicsSub:"اختر موضوعاً ثم افتح أداة. تُفتح كل أداة داخل المختبر ويُحفظ تقدمك على جهازك.",
+  topicsTitle:"ثمانية مواضيع وكل الأدوات",topicsSub:"اختر موضوعاً ثم افتح أداة. تُفتح كل أداة داخل المختبر ويُحفظ تقدمك على جهازك.",
   lgGame:"لعبة",lgOther:"أداة أو درس أو مجموعة تمارين",
   count:(n,g)=>`${arCount(n,["أداة واحدة","أداتان","أدوات","أداة"])}${g?`، ${arCount(g,["لعبة واحدة","لعبتان","ألعاب","لعبة"])}`:""}`,
   filter:"صفِّ في المكتبة",
+  courseTitle:"مساق كامل: CALIE 2026",courseSub:"مختبر تطبيقات الحاسوب للمهندسين الصناعيين: 14 مختبراً في Excel وPower Query وSQLite وSolver والإحصاء والاقتصاد الهندسي، مع البيانات وبنوك الأسئلة والحلول المفصلة. له موقعه ومستودعه الخاصان. المحتوى باللغة الإنجليزية.",
+  courseSite:"افتح موقع CALIE 2026",courseRepo:"CALIE 2026 على GitHub",
   instTitle:"للمدرّسين",instSub:"استخدم المختبر في المحاضرة أو كلّف الطلبة بأداة كواجب.",
   facts:[
     ["رابط واحد يكفي","يفتح الطلبة أي أداة من الهاتف أو الحاسوب. لا تثبيت ولا حساب."],
@@ -286,7 +299,8 @@ const GLYPH={
   sim:'<path d="M6 44H62"/><path d="M10 44V36H17V44M17 44V24H24V44M24 44V12H31V44M31 44V8H38V44M38 44V20H45V44M45 44V30H52V44M52 44V38H59V44" fill="currentColor" fill-opacity=".14"/>',
   work:'<circle cx="34" cy="28" r="16"/><path d="M30 6H38M34 6V12M46 14L49 11"/><path d="M34 28V18M34 28L41 33"/><path d="M12 22H4M14 30H6M14 38H8" opacity=".6"/>',
   quality:'<path d="M4 10H62M4 40H62" stroke-dasharray="4 3" opacity=".7"/><path d="M4 25H62" opacity=".35"/><path d="M6 26L14 20L22 30L30 22L38 28L46 16L54 7"/><circle cx="54" cy="7" r="3" fill="currentColor"/>',
-  econ:'<path d="M4 26H62"/><path d="M10 26V44M8 41L10 44L12 41"/><path d="M22 26V12M20 15L22 12L24 15M34 26V12M32 15L34 12L36 15M46 26V12M44 15L46 12L48 15M58 26V4M56 7L58 4L60 7"/>'
+  econ:'<path d="M4 26H62"/><path d="M10 26V44M8 41L10 44L12 41"/><path d="M22 26V12M20 15L22 12L24 15M34 26V12M32 15L34 12L36 15M46 26V12M44 15L46 12L48 15M58 26V4M56 7L58 4L60 7"/>',
+  apps:'<rect x="4" y="5" width="58" height="39" rx="3"/><path d="M4 15H62"/><path d="M4 25H32M4 35H32M18 15V44M32 15V44" opacity=".6"/><path d="M38 40H58"/><path d="M41 40V32H46V40M49 40V26H54V40" fill="currentColor" fill-opacity=".14"/>'
 };
 
 const $=s=>document.querySelector(s);
