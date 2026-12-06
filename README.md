@@ -29,7 +29,7 @@ The `tools/` folder holds 25 standalone pages: games, tutorials, tools and pract
 
 ## CALIE 2026 lab report
 
-`calie-2026/` holds the Computer Applications Lab for Industrial Engineers (CALIE), a 14-lab course. Open `calie-2026/index.html`. The library lists it under Computer applications. The course is in English.
+CALIE now has its own website at https://ramizassaf.github.io/calie-2026/ (repo `ramizassaf/calie-2026`), and the library entry opens it. `calie-2026/` keeps a copy of the Computer Applications Lab for Industrial Engineers (CALIE), a 14-lab course, for links already shared. The course is in English.
 
 | Path | Contents |
 |---|---|
