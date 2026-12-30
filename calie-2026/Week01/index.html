@@ -142,7 +142,7 @@
   padding:10px 14px; font-family:"SF Mono",Consolas,monospace; font-size:14px; margin:10px 0;
   color:var(--slate); white-space:pre-wrap; }
 
-
+.calie a.dataset{text-decoration:none}.calie a.dataset:hover{background:#dff0e7}
 .calie .refs{margin:30px 0 0;padding:18px 22px;border:1px solid var(--rule);border-radius:10px;background:#fbfcfb}
 .calie .refs h2{margin:0 0 10px;font-size:19px;border:0;padding:0}
 .calie .refs ol{margin:0;padding-left:22px}
@@ -151,6 +151,33 @@
 .calie .refs .apa a{color:var(--blue);word-break:break-all}
 .calie .refs .note{display:block;color:var(--muted);font-size:13px;margin-top:2px}
 .calie .cite{color:var(--muted);white-space:nowrap}
+
+.calie .datacard{border:1px solid var(--rule);border-left:5px solid var(--blue);border-radius:6px;padding:12px 16px;margin:18px 0;background:#f6f9fc}
+.calie .datacard h3{margin:0 0 6px;font-size:1.02em;color:var(--blue)}
+.calie .datacard table{margin:6px 0 0;font-size:.92em}
+.calie .datacard .links a{margin-right:14px;white-space:nowrap}
+.calie .activity{border:1px solid var(--rule);border-left:5px solid var(--green);border-radius:6px;padding:14px 18px;margin:22px 0;background:#fbfdfb}
+.calie .activity h2{margin-top:4px}
+.calie .activity .meta-line{color:var(--muted);font-size:.92em;margin:-4px 0 10px}
+.calie ol.steps{padding-left:22px}
+.calie ol.steps>li{margin:0 0 12px}
+.calie .check{display:block;margin:5px 0 0;padding:5px 10px;background:var(--green-pale);border-radius:4px;font-size:.93em}
+.calie .check:before{content:"Checkpoint  ";font-weight:700;color:var(--green-dark)}
+.calie .ai-act{border:1px solid var(--rule);border-left:5px solid var(--amber);border-radius:6px;padding:14px 18px;margin:22px 0;background:#fffaf3}
+.calie .ai-act h2{margin-top:4px}
+.calie .mistakes{border-left:5px solid var(--red);padding:10px 16px;margin:22px 0;background:#fdf5f3;border-radius:6px}
+.calie .mistakes h2{margin-top:4px}
+.calie .mistakes dt{font-weight:700;margin-top:8px}
+.calie .mistakes dd{margin:2px 0 0 0}
+.calie .exit{border:1px dashed var(--slate);padding:12px 16px;margin:22px 0;border-radius:6px}
+.calie .exit h2{margin-top:4px}
+.calie .exit ol>li{margin-bottom:8px}
+.calie .exit .opts{display:block;color:var(--muted);font-size:.93em}
+.calie figure{margin:16px 0;text-align:center}
+.calie figure img{max-width:100%;height:auto}
+.calie figcaption{font-size:.9em;color:var(--muted);margin-top:4px}
+.calie code{overflow-wrap:anywhere}
+.calie li,.calie p,.calie td{overflow-wrap:break-word}
 </style>
 </head>
 <body>
@@ -166,10 +193,12 @@
 
   <div class="ilos">
     <h3>Learning outcomes</h3>
-    <ul><li>Structure a one-page IE resume around quantified impact.</li><li>Write achievement bullets using the action-verb + result formula.</li><li>Optimize a LinkedIn profile for networking and visibility.</li><li>Use GenAI ethically to refine professional writing.</li></ul>
+    <ul><li>Structure a one-page IE resume around quantified impact.</li><li>Write achievement bullets using the action-verb + result formula.</li><li>Optimize a LinkedIn profile for networking and visibility.</li><li>Use GenAI ethically to refine professional writing.</li><li>Use an AI assistant to tailor a resume while checking every claim it adds.</li></ul>
   </div>
 
-  <p class="ds-line">No dataset required this week.</p>
+  
+
+<p class="ds-line">No dataset required this week.</p>
 
   
 <h2>1.1 Why a resume matters</h2>
@@ -218,11 +247,19 @@
 <h2>1.6 Ethical AI polish</h2>
 <div class="box prompt"><span class="box-title">AI Prompt</span><div class="promptline">Rewrite this resume bullet for an IE internship. Keep it under 25 words, start with a strong action verb, preserve any numbers, and do not invent achievements.
 Bullet: "Helped with the production line and did some analysis."</div></div>
-<div class="box ethics"><span class="box-title">Ethics &amp; integrity</span>Use AI for clarity, never to fabricate experience. Every claim must be defensible in an interview.</div>
+<div class="box ethics"><span class="box-title">Ethics &amp; integrity</span>Use AI for clarity, never to fabricate experience. Every claim must be defensible in an interview.</div><div class="activity"><h2>Activity 1A: From a list of duties to a one-page IE resume</h2><p class="meta-line">Guided activity · about 80 minutes · follow along in class</p><p>Bring your current CV or a list of your courses, projects and jobs. Work in pairs for the review steps.</p><ol class="steps"><li>Pick one real IE job posting (quality, supply chain, data analysis or production). Copy it into a document and highlight every skill, tool and method it names.<span class="check">At least eight highlighted keywords (for example Lean, SPC, Excel, Power BI, root-cause analysis).</span></li><li>Write your contact line, a three-sentence summary aimed at that posting, and your education entry.<span class="check">Summary under 60 words, one number with a unit, the target role named.</span></li><li>List three projects or jobs. Rewrite each bullet with the impact formula: action verb + what you did + measured result.<span class="check">Every bullet starts with a verb and at least two contain a number.</span></li><li>Build the skills section from the posting's keywords that you can defend in an interview. Delete any you cannot.</li><li>Export as PDF. Check: one page, readable fonts at 10 to 12 pt, no photo, consistent dates.<span class="check">The PDF opens on a phone with the layout unchanged.</span></li><li>Swap with your partner and score each other with the rubric below. Fix the two lowest-scoring criteria.<span class="check">Both resumes improve by at least one rubric level on the two criteria fixed.</span></li><li>Update your LinkedIn headline and About section to match the resume's target.<span class="check">Headline under 220 characters, naming a specialty and a value.</span></li></ol></div><div class="ai-act"><h2>Activity 1B: AI as editor, you as fact-checker</h2>
+<ol class="steps">
+<li>Give an AI assistant your resume (remove your phone number and address first) and the job posting. Ask: <i>"Tailor my resume to this posting. Do not add anything I did not do."</i></li>
+<li>Compare line by line. Mark every change as <b>wording</b> (acceptable), <b>new claim</b> (a skill, number or achievement you did not give it) or <b>exaggeration</b>. Assistants add plausible numbers even when told not to.</li>
+<li>Ask it to run an applicant-tracking check: which keywords from the posting are missing? Add only those that are true.</li>
+<li>Keep the AI-use disclosure from the front matter in your submission: what you used it for, and what you checked.</li>
+</ol>
+<p>The test from Section 1.6 applies to every AI suggestion: can you defend this line in an interview?</p></div><div class="mistakes"><h2>Common mistakes</h2><dl><dt>Duties instead of results</dt><dd>"Responsible for inventory" says what the job was, not what you achieved. Use the impact formula.</dd><dt>One resume for every job</dt><dd>Recruiters and applicant-tracking systems look for the posting's own keywords. Tailor the summary and skills each time.</dd><dt>Numbers you cannot explain</dt><dd>An interviewer will ask how you measured a 30% saving. Every number needs a method behind it.</dd><dt>Accepting AI additions</dt><dd>An assistant may insert skills or results that sound right. Delete anything you did not do.</dd></dl></div><div class="exit"><h2>Exit ticket</h2><p>Answer these in Moodle before you leave (10 minutes). The quiz marks itself; the answers are not in this book.</p><ol><li>Which bullet follows the impact formula?<span class="opts">Reduced changeover time 22% by resequencing setup steps &nbsp;/&nbsp; Responsible for changeovers &nbsp;/&nbsp; Hard-working team player &nbsp;/&nbsp; Worked on a Six Sigma project</span></li><li>An AI assistant adds "Saved $40,000 a year" to your project bullet. You never measured savings. What do you do?<span class="opts">Delete it &nbsp;/&nbsp; Keep it; it sounds plausible &nbsp;/&nbsp; Round it to $40k &nbsp;/&nbsp; Move it to the summary</span></li><li>Picking time fell from 4.0 to 3.1 minutes per order. What is the reduction in percent (one decimal)?</li><li>Why send a resume as a PDF?<span class="opts">The layout cannot shift on the reader&#x27;s device &nbsp;/&nbsp; PDFs are shorter &nbsp;/&nbsp; Recruiters cannot read Word files &nbsp;/&nbsp; It hides spelling errors</span></li><li>For a student with little work experience, which sections should lead?<span class="opts">Education and projects &nbsp;/&nbsp; Hobbies and references &nbsp;/&nbsp; Awards and interests &nbsp;/&nbsp; Objective and references</span></li></ol></div>
 
-
-  <div class="assessment">
+<div class="assessment">
     <h2>Assessment — Practical Task</h2>
+
+    
     <p>Produce a complete, recruiter-ready application package and optimize your live LinkedIn profile.</p>
     
 <ol>
@@ -239,12 +276,13 @@ Bullet: "Helped with the production line and did some analysis."</div></div>
       <thead><tr><th style="width:28%">Criterion</th><th>What good looks like</th><th style="width:12%">Weight</th></tr></thead>
       <tbody><tr><td>Resume structure & completeness</td><td>All 8 sections present, logically ordered, one page.</td><td>25%</td></tr><tr><td>Impact & quantification</td><td>Bullets use action verbs; ≥3 quantified achievements.</td><td>30%</td></tr><tr><td>LinkedIn optimization</td><td>Headline, About, and featured project all upgraded.</td><td>25%</td></tr><tr><td>Formatting & professionalism</td><td>Consistent, clean, PDF export, error-free.</td><td>10%</td></tr><tr><td>Ethical AI reflection</td><td>Clear, honest note on AI use and edits made.</td><td>10%</td></tr></tbody>
     </table>
+  
   </div>
 
 <div class="refs"><h2>References and further reading</h2><ol><li><span class="apa">Cole, M. S., Rubin, R. S., Feild, H. S., &amp; Giles, W. F. (2007). Recruiters&rsquo; perceptions and use of applicant r&eacute;sum&eacute; information: Screening the recent graduate. <i>Applied Psychology</i>, <i>56</i>(2), 319&ndash;343.</span><span class="note">Evidence on which r&eacute;sum&eacute; items recruiters use to screen graduates (Section 1.1).</span></li><li><span class="apa">Ladders, Inc. (2018). <i>Eye-tracking study</i> [Research report]. Ladders.</span><span class="note">Industry eye-tracking study behind the &ldquo;seconds per resume&rdquo; screening figure; treat as practitioner evidence.</span></li><li><span class="apa">Markel, M., &amp; Selber, S. A. (2021). <i>Technical communication</i> (13th ed.). Bedford/St. Martin&rsquo;s.</span><span class="note">Chapters on r&eacute;sum&eacute;s and job-application letters; the source for the impact-bullet structure.</span></li></ol></div>
 
   <div class="navbar">
-    <span class="disabled">&larr; Start</span>
+    <span></span>
     <a href="../index.html">All weeks</a>
     <a href="../Week02/index.html">Week 2 &rarr;</a>
   </div>

@@ -142,7 +142,7 @@
   padding:10px 14px; font-family:"SF Mono",Consolas,monospace; font-size:14px; margin:10px 0;
   color:var(--slate); white-space:pre-wrap; }
 
-
+.calie a.dataset{text-decoration:none}.calie a.dataset:hover{background:#dff0e7}
 .calie .refs{margin:30px 0 0;padding:18px 22px;border:1px solid var(--rule);border-radius:10px;background:#fbfcfb}
 .calie .refs h2{margin:0 0 10px;font-size:19px;border:0;padding:0}
 .calie .refs ol{margin:0;padding-left:22px}
@@ -151,6 +151,33 @@
 .calie .refs .apa a{color:var(--blue);word-break:break-all}
 .calie .refs .note{display:block;color:var(--muted);font-size:13px;margin-top:2px}
 .calie .cite{color:var(--muted);white-space:nowrap}
+
+.calie .datacard{border:1px solid var(--rule);border-left:5px solid var(--blue);border-radius:6px;padding:12px 16px;margin:18px 0;background:#f6f9fc}
+.calie .datacard h3{margin:0 0 6px;font-size:1.02em;color:var(--blue)}
+.calie .datacard table{margin:6px 0 0;font-size:.92em}
+.calie .datacard .links a{margin-right:14px;white-space:nowrap}
+.calie .activity{border:1px solid var(--rule);border-left:5px solid var(--green);border-radius:6px;padding:14px 18px;margin:22px 0;background:#fbfdfb}
+.calie .activity h2{margin-top:4px}
+.calie .activity .meta-line{color:var(--muted);font-size:.92em;margin:-4px 0 10px}
+.calie ol.steps{padding-left:22px}
+.calie ol.steps>li{margin:0 0 12px}
+.calie .check{display:block;margin:5px 0 0;padding:5px 10px;background:var(--green-pale);border-radius:4px;font-size:.93em}
+.calie .check:before{content:"Checkpoint  ";font-weight:700;color:var(--green-dark)}
+.calie .ai-act{border:1px solid var(--rule);border-left:5px solid var(--amber);border-radius:6px;padding:14px 18px;margin:22px 0;background:#fffaf3}
+.calie .ai-act h2{margin-top:4px}
+.calie .mistakes{border-left:5px solid var(--red);padding:10px 16px;margin:22px 0;background:#fdf5f3;border-radius:6px}
+.calie .mistakes h2{margin-top:4px}
+.calie .mistakes dt{font-weight:700;margin-top:8px}
+.calie .mistakes dd{margin:2px 0 0 0}
+.calie .exit{border:1px dashed var(--slate);padding:12px 16px;margin:22px 0;border-radius:6px}
+.calie .exit h2{margin-top:4px}
+.calie .exit ol>li{margin-bottom:8px}
+.calie .exit .opts{display:block;color:var(--muted);font-size:.93em}
+.calie figure{margin:16px 0;text-align:center}
+.calie figure img{max-width:100%;height:auto}
+.calie figcaption{font-size:.9em;color:var(--muted);margin-top:4px}
+.calie code{overflow-wrap:anywhere}
+.calie li,.calie p,.calie td{overflow-wrap:break-word}
 </style>
 </head>
 <body>
@@ -166,10 +193,12 @@
 
   <div class="ilos">
     <h3>Learning outcomes</h3>
-    <ul><li>Analyze an audience before designing a deck.</li><li>Apply the 10–80–10 structure and slide-design principles.</li><li>Choose the right chart for a given message.</li><li>Use a 7-step GenAI workflow to draft and refine a talk.</li></ul>
+    <ul><li>Analyze an audience before designing a deck.</li><li>Apply the 10–80–10 structure and slide-design principles.</li><li>Choose the right chart for a given message.</li><li>Use a 7-step GenAI workflow to draft and refine a talk.</li><li>Turn an AI-drafted outline into an assertion-evidence talk and check every number it shows.</li></ul>
   </div>
 
-  <p class="ds-line">No dataset required this week.</p>
+  
+
+<p class="ds-line">No dataset required this week.</p>
 
   
 <h2>2.1 Start with the audience</h2>
@@ -224,11 +253,18 @@
 <tr><td>Q&amp;A prep</td><td>predict questions</td><td>write your own answers</td></tr>
 </tbody></table>
 <div class="box prompt"><span class="box-title">AI Prompt</span><div class="promptline">Act as a presentation coach for industrial engineers. Create a 6-slide outline for a 5-minute talk on reducing setup time with SMED. Audience: plant managers. For each slide give a takeaway-style title and three bullets.</div></div>
-<div class="box ethics"><span class="box-title">Ethics &amp; integrity</span>Verify every AI-generated number before it reaches a slide. Be transparent about AI assistance when asked.</div>
+<div class="box ethics"><span class="box-title">Ethics &amp; integrity</span>Verify every AI-generated number before it reaches a slide. Be transparent about AI assistance when asked.</div><div class="activity"><h2>Activity 2A: A three-minute talk on a real finding</h2><p class="meta-line">Guided activity · about 80 minutes · follow along in class</p><p>Use one finding from the AI4I or Steel Energy data (the Lab 4 and Lab 5 checkpoints give you numbers). You will present to the group at the end.</p><ol class="steps"><li>Write the finding as one sentence with a number, for example: "L-variant products fail at 1.9 times the rate of H products."<span class="check">One sentence, one number, one comparison.</span></li><li>Plan three slides: the question, the evidence, the recommendation. Write each slide title as a full-sentence assertion.<span class="check">Three titles that read as a summary when read alone.</span></li><li>Build the evidence slide with one chart and no bullet list. Remove gridlines, legends you do not need and 3-D effects.<span class="check">The chart can be read from the back of the room.</span></li><li>Rehearse aloud with a timer. Cut until you finish in 3 minutes.<span class="check">Time between 2:45 and 3:00.</span></li><li>Present to the group. Each listener writes the one sentence they remember.<span class="check">At least half the listeners write your finding.</span></li></ol></div><div class="ai-act"><h2>Activity 2B: AI drafts the outline, you build the argument</h2>
+<ol class="steps">
+<li>Ask an AI assistant: <i>"Draft a 3-slide outline for a 3-minute talk to plant managers on this finding: [your sentence]."</i></li>
+<li>Rewrite each of its titles as an assertion. AI outlines usually produce topic titles ("Introduction", "Results") and bullet lists.</li>
+<li>Ask it to generate the chart from your data (if it can run code), then check every number on the chart against your source.</li>
+<li>Ask it to play a sceptical manager and ask you three hard questions. Prepare an answer to each.</li>
+</ol></div><div class="mistakes"><h2>Common mistakes</h2><dl><dt>Topic titles</dt><dd>"Results" tells the audience nothing. Write the result as the title.</dd><dt>Reading the slides</dt><dd>If the slide holds the script, the audience reads ahead and stops listening. Put the words in your notes.</dd><dt>Too many numbers</dt><dd>One chart, one message per slide. Move the tables to a backup slide.</dd><dt>No rehearsal with a timer</dt><dd>Talks run 30% to 50% over time without rehearsal. Time every run.</dd></dl></div><div class="exit"><h2>Exit ticket</h2><p>Answer these in Moodle before you leave (10 minutes). The quiz marks itself; the answers are not in this book.</p><ol><li>Which is an assertion-evidence slide title?<span class="opts">Overstrain failures rise sharply above 200 minutes of tool wear &nbsp;/&nbsp; Results &nbsp;/&nbsp; Tool wear analysis &nbsp;/&nbsp; Data and methods</span></li><li>Where should the full script of your talk be?<span class="opts">In the speaker notes &nbsp;/&nbsp; On the slides as bullets &nbsp;/&nbsp; In the chart title &nbsp;/&nbsp; Nowhere; improvise</span></li><li>A 3-minute talk with an average of 45 seconds per slide has how many slides?</li><li>An AI-made chart shows a 3.9% failure rate; your source says 3.92%. What do you do?<span class="opts">Check the source and label precision consistently &nbsp;/&nbsp; Ignore it &nbsp;/&nbsp; Use 4% everywhere &nbsp;/&nbsp; Remove the chart</span></li><li>What should the evidence slide contain?<span class="opts">One chart that proves the title &nbsp;/&nbsp; Five bullet points &nbsp;/&nbsp; The full data table &nbsp;/&nbsp; A photo of the plant</span></li></ol></div>
 
-
-  <div class="assessment">
+<div class="assessment">
     <h2>Assessment — Practical Task</h2>
+
+    
     <p>Design, build, and deliver a focused 5-minute technical presentation with at least one data visualization.</p>
     
 <ol>
@@ -246,6 +282,7 @@
       <thead><tr><th style="width:28%">Criterion</th><th>What good looks like</th><th style="width:12%">Weight</th></tr></thead>
       <tbody><tr><td>Structure & flow</td><td>Clear 10–80–10; logical, audience-tuned.</td><td>25%</td></tr><tr><td>Slide design</td><td>Simple, consistent, readable, uncluttered.</td><td>25%</td></tr><tr><td>Data visualization</td><td>Right chart type with takeaway title.</td><td>20%</td></tr><tr><td>Delivery</td><td>Pace, eye contact, narrative, handled Q&A.</td><td>20%</td></tr><tr><td>Reflection</td><td>Specific, actionable self-critique.</td><td>10%</td></tr></tbody>
     </table>
+  
   </div>
 
 <div class="refs"><h2>References and further reading</h2><ol><li><span class="apa">Alley, M., &amp; Neeley, K. A. (2005). Discovering the power of PowerPoint: Rethinking the design of presentation slides from a skillful user&rsquo;s perspective. In <i>Proceedings of the 2005 ASEE Annual Conference &amp; Exposition</i> (pp. 10.1083.1&ndash;10.1083.16). American Society for Engineering Education. <a href="https://doi.org/10.18260/1-2--14488">https://doi.org/10.18260/1-2--14488</a></span><span class="note">The assertion&ndash;evidence slide structure: a sentence headline supported by visual evidence (Section 2.2).</span></li><li><span class="apa">Alley, M. (2013). <i>The craft of scientific presentations</i> (2nd ed.). Springer.</span><span class="note">Book-length treatment of speech, structure, slides and delivery for technical talks.</span></li><li><span class="apa">Reynolds, G. (2020). <i>Presentation Zen: Simple ideas on presentation design and delivery</i> (3rd ed.). New Riders.</span><span class="note">Design principles for simple slides: signal-to-noise, white space, picture superiority.</span></li><li><span class="apa">Duarte, N. (2008). <i>slide:ology: The art and science of creating great presentations</i>. O&rsquo;Reilly Media.</span><span class="note">Visual design of slides: layout, colour and diagram types.</span></li></ol></div>

@@ -151,6 +151,33 @@
 .calie .refs .apa a{color:var(--blue);word-break:break-all}
 .calie .refs .note{display:block;color:var(--muted);font-size:13px;margin-top:2px}
 .calie .cite{color:var(--muted);white-space:nowrap}
+
+.calie .datacard{border:1px solid var(--rule);border-left:5px solid var(--blue);border-radius:6px;padding:12px 16px;margin:18px 0;background:#f6f9fc}
+.calie .datacard h3{margin:0 0 6px;font-size:1.02em;color:var(--blue)}
+.calie .datacard table{margin:6px 0 0;font-size:.92em}
+.calie .datacard .links a{margin-right:14px;white-space:nowrap}
+.calie .activity{border:1px solid var(--rule);border-left:5px solid var(--green);border-radius:6px;padding:14px 18px;margin:22px 0;background:#fbfdfb}
+.calie .activity h2{margin-top:4px}
+.calie .activity .meta-line{color:var(--muted);font-size:.92em;margin:-4px 0 10px}
+.calie ol.steps{padding-left:22px}
+.calie ol.steps>li{margin:0 0 12px}
+.calie .check{display:block;margin:5px 0 0;padding:5px 10px;background:var(--green-pale);border-radius:4px;font-size:.93em}
+.calie .check:before{content:"Checkpoint  ";font-weight:700;color:var(--green-dark)}
+.calie .ai-act{border:1px solid var(--rule);border-left:5px solid var(--amber);border-radius:6px;padding:14px 18px;margin:22px 0;background:#fffaf3}
+.calie .ai-act h2{margin-top:4px}
+.calie .mistakes{border-left:5px solid var(--red);padding:10px 16px;margin:22px 0;background:#fdf5f3;border-radius:6px}
+.calie .mistakes h2{margin-top:4px}
+.calie .mistakes dt{font-weight:700;margin-top:8px}
+.calie .mistakes dd{margin:2px 0 0 0}
+.calie .exit{border:1px dashed var(--slate);padding:12px 16px;margin:22px 0;border-radius:6px}
+.calie .exit h2{margin-top:4px}
+.calie .exit ol>li{margin-bottom:8px}
+.calie .exit .opts{display:block;color:var(--muted);font-size:.93em}
+.calie figure{margin:16px 0;text-align:center}
+.calie figure img{max-width:100%;height:auto}
+.calie figcaption{font-size:.9em;color:var(--muted);margin-top:4px}
+.calie code{overflow-wrap:anywhere}
+.calie li,.calie p,.calie td{overflow-wrap:break-word}
 </style>
 </head>
 <body>
@@ -166,10 +193,12 @@
 
   <div class="ilos">
     <h3>Learning outcomes</h3>
-    <ul><li>Enable Solver and structure a model (variables, objective, constraints).</li><li>Solve a product-mix LP and identify binding constraints.</li><li>Solve a blending LP meeting spec minimums at least cost.</li><li>Choose the correct solving engine.</li></ul>
+    <ul><li>Enable Solver and structure a model (variables, objective, constraints).</li><li>Solve a product-mix LP and identify binding constraints.</li><li>Solve a blending LP meeting spec minimums at least cost.</li><li>Choose the correct solving engine.</li><li>Check an AI-written LP formulation and its claimed optimum with Solver.</li></ul>
   </div>
 
-  <p class="ds-line">This week's files (in the <code>datasets</code> folder): <a class="dataset" href="datasets/S10.1_productmix.csv" download>S10.1_productmix.csv</a> <a class="dataset" href="datasets/S10.1_productmix_limits.csv" download>S10.1_productmix_limits.csv</a> <a class="dataset" href="datasets/S10.2_blending_ingredients.csv" download>S10.2_blending_ingredients.csv</a> <a class="dataset" href="datasets/S10.2_blending_requirements.csv" download>S10.2_blending_requirements.csv</a> <a class="dataset" href="datasets/EX10.1_productmix3.csv" download>EX10.1_productmix3.csv</a> <a class="dataset" href="datasets/EX10.1_productmix3_limits.csv" download>EX10.1_productmix3_limits.csv</a> <a class="dataset" href="datasets/EX10.2_alloy_blend.csv" download>EX10.2_alloy_blend.csv</a> <a class="dataset" href="datasets/EX10.2_alloy_spec.csv" download>EX10.2_alloy_spec.csv</a></p>
+  
+
+<p class="ds-line">This week's files (in the <code>datasets</code> folder): <a class="dataset" href="datasets/S10.1_productmix.csv" download>S10.1_productmix.csv</a> <a class="dataset" href="datasets/S10.1_productmix_limits.csv" download>S10.1_productmix_limits.csv</a> <a class="dataset" href="datasets/S10.2_blending_ingredients.csv" download>S10.2_blending_ingredients.csv</a> <a class="dataset" href="datasets/S10.2_blending_requirements.csv" download>S10.2_blending_requirements.csv</a> <a class="dataset" href="datasets/EX10.1_productmix3.csv" download>EX10.1_productmix3.csv</a> <a class="dataset" href="datasets/EX10.1_productmix3_limits.csv" download>EX10.1_productmix3_limits.csv</a> <a class="dataset" href="datasets/EX10.2_alloy_blend.csv" download>EX10.2_alloy_blend.csv</a> <a class="dataset" href="datasets/EX10.2_alloy_spec.csv" download>EX10.2_alloy_spec.csv</a></p>
 
   
 <h2>11.1 Turn on Solver</h2>
@@ -202,11 +231,18 @@ subject to   corn+soy+fish+premix = 1000
              16·corn + 13·soy + 14·fish ≥ 14000    (energy)
              all ≥ 0</div>
 <div class="box tip"><span class="box-title">Answer to check against</span>Least-cost blend ≈ <strong>629&nbsp;kg corn + 371&nbsp;kg soy</strong>, about <strong>$393</strong>/batch. Protein is the binding constraint.</div>
-<div class="box warn"><span class="box-title">Watch out — units</span>Protein is a percentage but the batch is in kg. Write the constraint in one consistent unit (% × kg).</div>
+<div class="box warn"><span class="box-title">Watch out — units</span>Protein is a percentage but the batch is in kg. Write the constraint in one consistent unit (% × kg).</div><div class="activity"><h2>Activity 11A: Build, solve and read two models</h2><p class="meta-line">Guided activity · about 85 minutes · follow along in class</p><p>Set up each model in the four-block layout of Section 11.2 (inputs, decision cells, objective, constraints) before you open Solver.</p><ol class="steps"><li>Open <code>S10.1_productmix.csv</code> and the limits file. Lay out profits, resource use and availability as inputs (yellow).</li><li>Decision cells A and B (start at 0). Objective =SUMPRODUCT(profits, decisions). Constraint usage =SUMPRODUCT(row, decisions).<span class="check">With A = 10 and B = 10 typed in, profit is 800, labour 30 and material 40.</span></li><li>Solver: maximise profit, change the decision cells, usage ≤ available, Make Unconstrained Variables Non-Negative, Simplex LP.<span class="check">A = 18, B = 14, profit = 1,240.</span></li><li>Ask for the Sensitivity Report. Read the shadow prices of labour and material.<span class="check">Labour $8 per hour, material $14 per kg.</span></li><li>Interpret: one more kg of material raises profit by $14, within the allowable increase. Test it: change material to 61 and re-solve.<span class="check">Profit 1,254.</span></li><li>Blending: set up the feed mix from the two blending files with the batch constraint as an equality.</li><li>Solve with Simplex LP, minimising cost.<span class="check">Corn 628.57 kg, soy 371.43 kg, fish and premix 0, cost $392.86.</span></li><li>Read the protein shadow price from the Sensitivity Report and convert it to dollars per percentage point of protein in the batch.<span class="check">0.00714 $ per %·kg, so about $7.14 per extra percentage point of protein.</span></li></ol></div><div class="ai-act"><h2>Activity 11B: AI formulates, Solver decides</h2>
+<ol class="steps">
+<li>Give an AI assistant the word problem in Exercise EX10.1 (three products, two machines) and ask: <i>"Formulate this as a linear program and solve it."</i></li>
+<li>Check its formulation line by line: decision variables, objective, every constraint, non-negativity.</li>
+<li>Solve its formulation in Excel Solver. If its stated optimum differs from Solver's, find the error. Assistants often solve LPs by reasoning instead of computing, and the vertex they name is not always optimal.</li>
+<li>Record the prompt, its model, Solver's answer and your verdict in the AI log.</li>
+</ol></div><div class="mistakes"><h2>Common mistakes</h2><dl><dt>Forgetting non-negativity</dt><dd>Solver returns negative production. Tick Make Unconstrained Variables Non-Negative.</dd><dt>GRG Nonlinear on a linear model</dt><dd>Use Simplex LP for linear models: it is exact, faster and gives full sensitivity output.</dd><dt>Units mixed in a constraint</dt><dd>Protein in percent times kilograms is not kilograms of protein. Write each constraint with its units.</dd><dt>Reading a shadow price outside its range</dt><dd>A shadow price holds only within the allowable increase and decrease. Beyond it, re-solve.</dd></dl></div><div class="exit"><h2>Exit ticket</h2><p>Answer these in Moodle before you leave (10 minutes). The quiz marks itself; the answers are not in this book.</p><ol><li>Which Solver method suits a linear model?<span class="opts">Simplex LP &nbsp;/&nbsp; GRG Nonlinear &nbsp;/&nbsp; Evolutionary &nbsp;/&nbsp; Goal Seek</span></li><li>In the product-mix model, what is the shadow price of labour in $ per hour?</li><li>Profit is 30A + 50B. What is the profit at A = 18, B = 14?</li><li>A constraint is binding at the optimum. Its slack is…<span class="opts">zero &nbsp;/&nbsp; positive &nbsp;/&nbsp; negative &nbsp;/&nbsp; equal to the shadow price</span></li><li>An AI assistant states an LP optimum without computing it. What do you do?<span class="opts">Solve its formulation in Solver and compare &nbsp;/&nbsp; Accept it &nbsp;/&nbsp; Ask it again &nbsp;/&nbsp; Round the answer</span></li></ol></div>
 
-
-  <div class="assessment">
+<div class="assessment">
     <h2>Assessment — Practical Task</h2>
+
+    
     <p>Build and solve a three-product mix and an alloy-blending model.</p>
     
 <p class="ds-line">Datasets: <a class="dataset" href="datasets/EX10.1_productmix3.csv" download>EX10.1_productmix3.csv</a> <a class="dataset" href="datasets/EX10.1_productmix3_limits.csv" download>EX10.1_productmix3_limits.csv</a> <a class="dataset" href="datasets/EX10.2_alloy_blend.csv" download>EX10.2_alloy_blend.csv</a> <a class="dataset" href="datasets/EX10.2_alloy_spec.csv" download>EX10.2_alloy_spec.csv</a></p>
@@ -223,6 +259,7 @@ subject to   corn+soy+fish+premix = 1000
       <thead><tr><th style="width:28%">Criterion</th><th>What good looks like</th><th style="width:12%">Weight</th></tr></thead>
       <tbody><tr><td>Model structure</td><td>Variables, objective, constraints laid out cleanly.</td><td>25%</td></tr><tr><td>Product-mix solution</td><td>Correct optimum + binding constraints.</td><td>25%</td></tr><tr><td>Blending solution</td><td>Meets specs; least cost; correct units.</td><td>25%</td></tr><tr><td>Engine & setup</td><td>Simplex LP, non-negativity set.</td><td>15%</td></tr><tr><td>Interpretation</td><td>Binding constraints explained.</td><td>10%</td></tr></tbody>
     </table>
+  
   </div>
 
 <div class="refs"><h2>References and further reading</h2><ol><li><span class="apa">Dantzig, G. B. (1963). <i>Linear programming and extensions</i>. Princeton University Press.</span><span class="note">Linear programming and the simplex method, the theory behind Solver&rsquo;s Simplex LP engine.</span></li><li><span class="apa">Hillier, F. S., &amp; Lieberman, G. J. (2021). <i>Introduction to operations research</i> (11th ed.). McGraw-Hill Education.</span><span class="note">Product-mix and blending formulations, sensitivity analysis and shadow prices.</span></li><li><span class="apa">Ragsdale, C. T. (2022). <i>Spreadsheet modeling and decision analysis: A practical introduction to business analytics</i> (9th ed.). Cengage Learning.</span><span class="note">Spreadsheet layout for LP models and reading the Solver sensitivity report.</span></li></ol></div>

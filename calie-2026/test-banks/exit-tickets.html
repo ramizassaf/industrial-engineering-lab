@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Exit tickets | Week 1 — Resume Writing &amp; LinkedIn for Industrial Engineers | CALIE 2026</title>
+<style>
+/* CALIE 2026 — Moodle session stylesheet (screen) */
+:root{
+  --green:#2E6B4F; --green-dark:#234f3b; --green-light:#5DA382; --green-pale:#EAF3EE;
+  --slate:#1F3A4D; --amber:#D98A29; --red:#C2412D; --blue:#2C5F8A;
+  --ink:#222629; --muted:#5b6670; --rule:#d7dee2; --code-bg:#1d2b36; --code-ink:#e8eef2;
+}
+*{ box-sizing:border-box; }
+.calie{
+  font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+  color:var(--ink); line-height:1.6; font-size:16px;
+  max-width:880px; margin:0 auto; padding:0 4px 48px;
+}
+.calie h1,.calie h2,.calie h3,.calie h4{ line-height:1.25; }
+
+/* Session header banner */
+.calie .hero{
+  background:linear-gradient(135deg,#234f3b,#2E6B4F 55%,#1F3A4D);
+  color:#fff; border-radius:14px; padding:24px 26px; margin:8px 0 22px;
+  position:relative; overflow:hidden;
+}
+.calie .hero:after{
+  content:""; position:absolute; top:-40px; right:-40px; width:180px; height:180px;
+  border-radius:50%; background:radial-gradient(circle at 30% 30%,rgba(217,138,41,.5),transparent 65%);
+}
+.calie .hero .wk{ font-size:13px; letter-spacing:3px; text-transform:uppercase; color:#bfe3cf; font-weight:700; }
+.calie .hero h1{ margin:6px 0 8px; font-size:28px; }
+.calie .hero .lead{ color:#e3f1ea; margin:0; font-size:16px; max-width:620px; }
+.calie .hero .meta{ margin-top:14px; font-size:13px; color:#cfe6da; }
+
+.calie .skills{ margin:0 0 18px; }
+.calie .skill-badge{ display:inline-block; margin:0 6px 6px 0; padding:4px 11px;
+  background:var(--slate); color:#fff; border-radius:14px; font-size:12px; }
+
+.calie h2{ color:var(--green-dark); font-size:21px; margin:30px 0 10px;
+  border-left:5px solid var(--green-light); padding-left:11px; }
+.calie h3{ color:var(--green-dark); font-size:17px; margin:20px 0 6px; }
+.calie h4{ color:var(--slate); font-size:15px; margin:16px 0 4px; }
+.calie p{ margin:0 0 12px; }
+.calie ul,.calie ol{ margin:0 0 14px; padding-left:24px; }
+.calie li{ margin-bottom:5px; }
+.calie strong{ color:var(--slate); }
+.calie a{ color:var(--blue); }
+.calie .lead{ font-size:17px; color:var(--muted); }
+
+/* Objectives box */
+.calie .ilos{ background:var(--green-pale); border:1px solid var(--green-light);
+  border-radius:12px; padding:16px 20px; margin:0 0 22px; }
+.calie .ilos h3{ margin:0 0 8px; color:var(--green-dark); }
+.calie .ilos ul{ margin:0; }
+
+/* Tables */
+.calie table{ width:100%; border-collapse:collapse; margin:14px 0; font-size:14px; }
+.calie thead th{ background:var(--green); color:#fff; text-align:left; padding:9px 11px; }
+.calie tbody td{ padding:8px 11px; border-bottom:1px solid var(--rule); vertical-align:top; }
+.calie tbody tr:nth-child(even){ background:#f5f8f6; }
+.calie caption{ caption-side:bottom; font-size:12px; color:var(--muted); padding-top:6px; font-style:italic; }
+
+/* Code */
+.calie pre{ background:var(--code-bg); color:var(--code-ink); padding:14px 16px;
+  border-radius:8px; font-size:13.5px; line-height:1.5; overflow-x:auto;
+  border-left:4px solid var(--green-light); margin:12px 0; white-space:pre-wrap; word-break:break-word; }
+.calie pre .cm{ color:#8aa0ad; font-style:italic; }
+.calie code{ background:#eef2f0; color:var(--green-dark); padding:1px 5px; border-radius:4px;
+  font-family:"SF Mono",Consolas,monospace; font-size:13.5px; }
+.calie pre code{ background:none; color:inherit; padding:0; }
+.calie .kbd{ background:#eceff1; border:1px solid #cfd6db; border-bottom-width:2px;
+  border-radius:4px; padding:1px 6px; font-size:12.5px; font-family:monospace; color:#2b3942; }
+
+/* Callouts */
+.calie .box{ border-radius:10px; padding:14px 18px; margin:14px 0; font-size:15px; }
+.calie .box .box-title{ font-weight:700; display:block; margin-bottom:5px;
+  text-transform:uppercase; letter-spacing:.5px; font-size:13px; }
+.calie .box p:last-child{ margin-bottom:0; }
+.calie .tip{ background:var(--green-pale); border-left:5px solid var(--green); }
+.calie .tip .box-title{ color:var(--green-dark); }
+.calie .prompt{ background:#eef4f9; border-left:5px solid var(--blue); }
+.calie .prompt .box-title{ color:var(--blue); }
+.calie .warn{ background:#fdf1e7; border-left:5px solid var(--amber); }
+.calie .warn .box-title{ color:#b06a14; }
+.calie .ethics{ background:#fbecea; border-left:5px solid var(--red); }
+.calie .ethics .box-title{ color:var(--red); }
+.calie .promptline{ font-family:"SF Mono",Consolas,monospace; font-size:13.5px;
+  background:#dce8f2; color:#163a52; padding:10px 12px; border-radius:6px; margin:8px 0; white-space:pre-wrap; }
+
+/* Figures */
+.calie figure{ margin:18px 0; text-align:center; }
+.calie figure img{ max-width:100%; border:1px solid var(--rule); border-radius:8px; }
+.calie figcaption{ font-size:13px; color:var(--muted); margin-top:7px; font-style:italic; }
+
+/* Dataset pills */
+.calie .dataset{ display:inline-block; background:#eef4f1; border:1px solid var(--green-light);
+  color:var(--green-dark); border-radius:6px; padding:2px 8px; font-size:13px;
+  font-family:"SF Mono",Consolas,monospace; font-weight:600; }
+.calie .dataset:before{ content:"DATA "; font-size:10px; letter-spacing:.5px; color:var(--green-light); }
+.calie .ds-line{ font-size:13.5px; color:var(--muted); margin:6px 0 12px; }
+.calie .ds-line .dataset{ margin-right:5px; }
+
+/* Exercise / assessment cards */
+.calie .exercise{ border:1px solid var(--rule); border-top:5px solid var(--green);
+  border-radius:10px; padding:16px 20px; margin:16px 0; background:#fcfdfc; }
+.calie .exercise .ex-head{ display:flex; justify-content:space-between; align-items:baseline;
+  border-bottom:1px solid var(--rule); padding-bottom:8px; margin-bottom:10px; gap:10px; flex-wrap:wrap; }
+.calie .exercise .ex-title{ font-weight:700; color:var(--green-dark); font-size:17px; }
+.calie .exercise .ex-time{ font-size:12px; color:#fff; background:var(--amber);
+  padding:3px 10px; border-radius:12px; font-weight:600; white-space:nowrap; }
+.calie .ex-tag{ font-size:12px; color:var(--muted); text-transform:uppercase; letter-spacing:1px; }
+
+/* Assessment section */
+.calie .assessment{ background:#1F3A4D; color:#eaf1f6; border-radius:14px;
+  padding:6px 24px 20px; margin:30px 0 10px; }
+.calie .assessment h2{ color:#fff; border-left-color:var(--amber); }
+.calie .assessment p,.calie .assessment li{ color:#dbe6ee; }
+.calie .assessment strong{ color:#fff; }
+.calie .assessment .dataset{ background:#2a4a5e; border-color:#4a7d63; color:#cfeadd; }
+.calie .assessment table{ background:#fff; color:var(--ink); border-radius:8px; overflow:hidden; }
+.calie .assessment .deliverables{ background:rgba(255,255,255,.08);
+  border-left:4px solid var(--amber); border-radius:8px; padding:12px 16px; margin:12px 0; }
+
+/* Rubric table */
+.calie .rubric thead th{ background:var(--amber); }
+.calie .rubric td:first-child{ font-weight:600; color:var(--slate); }
+
+/* Nav footer */
+.calie .navbar{ display:flex; justify-content:space-between; margin:34px 0 0;
+  padding-top:16px; border-top:2px solid var(--rule); font-size:14px; }
+.calie .navbar a{ text-decoration:none; color:var(--green-dark); font-weight:600;
+  padding:8px 14px; border:1px solid var(--green-light); border-radius:8px; }
+.calie .navbar a:hover{ background:var(--green-pale); }
+.calie .navbar .disabled{ color:#aab2b8; border-color:#e1e6e9; }
+.calie .footer{ text-align:center; font-size:12.5px; color:var(--muted); margin-top:24px; }
+.calie .checkbox{ list-style:none; padding-left:0; }
+.calie .checkbox li{ padding-left:26px; position:relative; }
+.calie .checkbox li:before{ content:"\2610"; position:absolute; left:0; color:var(--green); font-size:17px; }
+.calie .formula{ background:#f4f7f5; border:1px solid var(--rule); border-radius:6px;
+  padding:10px 14px; font-family:"SF Mono",Consolas,monospace; font-size:14px; margin:10px 0;
+  color:var(--slate); white-space:pre-wrap; }
+
+.calie a.dataset{text-decoration:none}.calie a.dataset:hover{background:#dff0e7}
+.calie .refs{margin:30px 0 0;padding:18px 22px;border:1px solid var(--rule);border-radius:10px;background:#fbfcfb}
+.calie .refs h2{margin:0 0 10px;font-size:19px;border:0;padding:0}
+.calie .refs ol{margin:0;padding-left:22px}
+.calie .refs li{margin:0 0 10px;font-size:14px;line-height:1.5}
+.calie .refs .apa{display:block;color:#222629}
+.calie .refs .apa a{color:var(--blue);word-break:break-all}
+.calie .refs .note{display:block;color:var(--muted);font-size:13px;margin-top:2px}
+.calie .cite{color:var(--muted);white-space:nowrap}
+
+.calie .datacard{border:1px solid var(--rule);border-left:5px solid var(--blue);border-radius:6px;padding:12px 16px;margin:18px 0;background:#f6f9fc}
+.calie .datacard h3{margin:0 0 6px;font-size:1.02em;color:var(--blue)}
+.calie .datacard table{margin:6px 0 0;font-size:.92em}
+.calie .datacard .links a{margin-right:14px;white-space:nowrap}
+.calie .activity{border:1px solid var(--rule);border-left:5px solid var(--green);border-radius:6px;padding:14px 18px;margin:22px 0;background:#fbfdfb}
+.calie .activity h2{margin-top:4px}
+.calie .activity .meta-line{color:var(--muted);font-size:.92em;margin:-4px 0 10px}
+.calie ol.steps{padding-left:22px}
+.calie ol.steps>li{margin:0 0 12px}
+.calie .check{display:block;margin:5px 0 0;padding:5px 10px;background:var(--green-pale);border-radius:4px;font-size:.93em}
+.calie .check:before{content:"Checkpoint  ";font-weight:700;color:var(--green-dark)}
+.calie .ai-act{border:1px solid var(--rule);border-left:5px solid var(--amber);border-radius:6px;padding:14px 18px;margin:22px 0;background:#fffaf3}
+.calie .ai-act h2{margin-top:4px}
+.calie .mistakes{border-left:5px solid var(--red);padding:10px 16px;margin:22px 0;background:#fdf5f3;border-radius:6px}
+.calie .mistakes h2{margin-top:4px}
+.calie .mistakes dt{font-weight:700;margin-top:8px}
+.calie .mistakes dd{margin:2px 0 0 0}
+.calie .exit{border:1px dashed var(--slate);padding:12px 16px;margin:22px 0;border-radius:6px}
+.calie .exit h2{margin-top:4px}
+.calie .exit ol>li{margin-bottom:8px}
+.calie .exit .opts{display:block;color:var(--muted);font-size:.93em}
+.calie figure{margin:16px 0;text-align:center}
+.calie figure img{max-width:100%;height:auto}
+.calie figcaption{font-size:.9em;color:var(--muted);margin-top:4px}
+.calie code{overflow-wrap:anywhere}
+.calie li,.calie p,.calie td{overflow-wrap:break-word}
+</style>
+</head>
+<body>
+<div class="calie"><div class="hero"><div class="wk">Test banks</div><h1>Exit tickets for all 19 labs</h1><p class="lead">Five auto-marked questions per lab, 95 in all, written for the end of each session. Answers open under each question.</p></div>
+<p>Moodle files: <a href="CALIE_ExitTickets.gift.txt" download>CALIE_ExitTickets.gift.txt</a> (import with Question bank &gt; Import &gt; GIFT; one category per lab) and <a href="CALIE_ExitTickets_KEY.txt" download>CALIE_ExitTickets_KEY.txt</a>.</p>
+<h2>Lab 1: Resume Writing &amp; LinkedIn for Industrial Engineers</h2><ol><li><p>Which bullet follows the impact formula?</p><ol type="A"><li>Reduced changeover time 22% by resequencing setup steps</li><li>Responsible for changeovers</li><li>Hard-working team player</li><li>Worked on a Six Sigma project</li></ol><details><summary>Answer</summary><p>Reduced changeover time 22% by resequencing setup steps</p></details></li><li><p>An AI assistant adds "Saved $40,000 a year" to your project bullet. You never measured savings. What do you do?</p><ol type="A"><li>Delete it</li><li>Keep it; it sounds plausible</li><li>Round it to $40k</li><li>Move it to the summary</li></ol><details><summary>Answer</summary><p>Delete it</p></details></li><li><p>Picking time fell from 4.0 to 3.1 minutes per order. What is the reduction in percent (one decimal)?</p><details><summary>Answer</summary><p>22.5 (± 0.05)</p></details></li><li><p>Why send a resume as a PDF?</p><ol type="A"><li>The layout cannot shift on the reader&#x27;s device</li><li>PDFs are shorter</li><li>Recruiters cannot read Word files</li><li>It hides spelling errors</li></ol><details><summary>Answer</summary><p>The layout cannot shift on the reader&#x27;s device</p></details></li><li><p>For a student with little work experience, which sections should lead?</p><ol type="A"><li>Education and projects</li><li>Hobbies and references</li><li>Awards and interests</li><li>Objective and references</li></ol><details><summary>Answer</summary><p>Education and projects</p></details></li></ol><h2>Lab 2: Building Inspiring Technical Presentations</h2><ol><li><p>Which is an assertion-evidence slide title?</p><ol type="A"><li>Overstrain failures rise sharply above 200 minutes of tool wear</li><li>Results</li><li>Tool wear analysis</li><li>Data and methods</li></ol><details><summary>Answer</summary><p>Overstrain failures rise sharply above 200 minutes of tool wear</p></details></li><li><p>Where should the full script of your talk be?</p><ol type="A"><li>In the speaker notes</li><li>On the slides as bullets</li><li>In the chart title</li><li>Nowhere; improvise</li></ol><details><summary>Answer</summary><p>In the speaker notes</p></details></li><li><p>A 3-minute talk with an average of 45 seconds per slide has how many slides?</p><details><summary>Answer</summary><p>4 (± 0)</p></details></li><li><p>An AI-made chart shows a 3.9% failure rate; your source says 3.92%. What do you do?</p><ol type="A"><li>Check the source and label precision consistently</li><li>Ignore it</li><li>Use 4% everywhere</li><li>Remove the chart</li></ol><details><summary>Answer</summary><p>Check the source and label precision consistently</p></details></li><li><p>What should the evidence slide contain?</p><ol type="A"><li>One chart that proves the title</li><li>Five bullet points</li><li>The full data table</li><li>A photo of the plant</li></ol><details><summary>Answer</summary><p>One chart that proves the title</p></details></li></ol><h2>Lab 3: Word, Google Docs &amp; Notion for Engineers</h2><ol><li><p>Why use heading styles instead of bold text?</p><ol type="A"><li>They build the table of contents and navigation</li><li>They print faster</li><li>They use less space</li><li>Bold text cannot be copied</li></ol><details><summary>Answer</summary><p>They build the table of contents and navigation</p></details></li><li><p>An AI assistant gives you a reference with a DOI. What must you do before citing it?</p><ol type="A"><li>Open it and check it supports the claim</li><li>Nothing; DOIs are always valid</li><li>Check only the year</li><li>Cite it as AI-generated</li></ol><details><summary>Answer</summary><p>Open it and check it supports the claim</p></details></li><li><p>Which section of a technical report is written last?</p><ol type="A"><li>Summary</li><li>Method</li><li>Results</li><li>References</li></ol><details><summary>Answer</summary><p>Summary</p></details></li><li><p>In Notion, a task list with Status, Owner and Due fields is best built as…</p><ol type="A"><li>a database</li><li>a bulleted list</li><li>a toggle</li><li>a callout</li></ol><details><summary>Answer</summary><p>a database</p></details></li><li><p>A summary limit is 120 words; your draft has 168. How many words must you cut?</p><details><summary>Answer</summary><p>48 (± 0)</p></details></li></ol><h2>Lab 4: Excel I: Tables, References and Formulas</h2><ol><li><p>You copy <code>=B2*$C$1</code> from D2 to D3. What does D3 contain?</p><ol type="A"><li>=B3*$C$1</li><li>=B3*$C$2</li><li>=B2*$C$1</li><li>=C3*$D$1</li></ol><details><summary>Answer</summary><p>=B3*$C$1</p></details></li><li><p>Power P = T × n × 2π/60. Compute P in watts for T = 50 N·m and n = 1,500 rpm (one decimal).</p><details><summary>Answer</summary><p>7854.0 (± 0.5)</p></details></li><li><p>Which function counts the rows where Type is "M" and Machine failure is 1?</p><ol type="A"><li>COUNTIFS</li><li>COUNTIF</li><li>SUMIF</li><li>COUNTA</li></ol><details><summary>Answer</summary><p>COUNTIFS</p></details></li><li><p>In AI4I, how many runs meet the heat-dissipation rule (dT &lt; 8.6 K and speed &lt; 1,380 rpm)?</p><details><summary>Answer</summary><p>115 (± 0)</p></details></li><li><p>Variant L has 235 failures in 6,000 runs and H has 21 in 1,003. Which statement is correct?</p><ol type="A"><li>L fails at about 1.9 times the rate of H</li><li>L fails 11 times as often as H</li><li>H fails more often than L</li><li>The rates cannot be compared</li></ol><details><summary>Answer</summary><p>L fails at about 1.9 times the rate of H</p></details></li></ol><h2>Lab 5: Excel II: Dynamic Arrays, GROUPBY, LAMBDA and the Excel Agent</h2><ol><li><p>Which formula returns one row per month with the monthly sum of Usage_kWh?</p><ol type="A"><li>=GROUPBY(tblSteel[Month],tblSteel[Usage_kWh],SUM)</li><li>=UNIQUE(tblSteel[Month])</li><li>=SUMIF(tblSteel[Month],1,tblSteel[Usage_kWh])</li><li>=SORT(tblSteel[Usage_kWh])</li></ol><details><summary>Answer</summary><p>=GROUPBY(tblSteel[Month],tblSteel[Usage_kWh],SUM)</p></details></li><li><p>A formula shows #SPILL!. What is the most likely cause?</p><ol type="A"><li>Cells in the spill range are not empty</li><li>The function is misspelled</li><li>A number is divided by zero</li><li>The Table has no headers</li></ol><details><summary>Answer</summary><p>Cells in the spill range are not empty</p></details></li><li><p>P = 3 kWh and Q = 4 kVarh in an interval. What is the power factor in percent?</p><details><summary>Answer</summary><p>60 (± 0)</p></details></li><li><p>Which month (1 to 12) has the largest total Usage_kWh in the Steel Energy data?</p><details><summary>Answer</summary><p>1 (± 0)</p></details></li><li><p>You import 15/03/2018 on a computer set to US English by double-clicking the CSV. What happens?</p><ol type="A"><li>It stays as text</li><li>It becomes 15 March 2018</li><li>It becomes 3 May 2018</li><li>Excel asks for the format</li></ol><details><summary>Answer</summary><p>It stays as text</p></details></li></ol><h2>Lab 6: Charts for Engineers: Pareto, Control Charts and Trends</h2><ol><li><p>Which chart answers "which few causes account for most defects?"</p><ol type="A"><li>Pareto chart</li><li>Histogram</li><li>Scatter plot</li><li>Pie chart</li></ol><details><summary>Answer</summary><p>Pareto chart</p></details></li><li><p>For subgroups of five, X&#772;&#772; = 40 and R&#772; = 20. Compute the UCL of the X&#772; chart (A2 = 0.577).</p><details><summary>Answer</summary><p>51.54 (± 0.05)</p></details></li><li><p>The largest bar in a Pareto chart is "Other". What should you do?</p><ol type="A"><li>Improve the classification and show Other last</li><li>Act on Other first</li><li>Delete Other from the data</li><li>Switch to a pie chart</li></ol><details><summary>Answer</summary><p>Improve the classification and show Other last</p></details></li><li><p>Why are the process-temperature control limits in Activity 6A so tight?</p><ol type="A"><li>The variable drifts slowly, so within-subgroup ranges are tiny</li><li>The subgroups are too large</li><li>Temperature is measured in kelvin</li><li>A2 is wrong for n = 5</li></ol><details><summary>Answer</summary><p>The variable drifts slowly, so within-subgroup ranges are tiny</p></details></li><li><p>How many K_Scatch faults in the Steel Plates data are on grade A400?</p><details><summary>Answer</summary><p>390 (± 0)</p></details></li></ol><h2>Lab 7: PivotTables, Dashboards and OEE</h2><ol><li><p>Which PivotTable option shows each load type's energy as a share of the month's total?</p><ol type="A"><li>Show Values As &gt; % of Row Total</li><li>Summarize Values By &gt; Count</li><li>Group &gt; Months</li><li>Refresh</li></ol><details><summary>Answer</summary><p>Show Values As &gt; % of Row Total</p></details></li><li><p>Planned time 480 min, downtime 60 min. What is availability in percent (one decimal)?</p><details><summary>Answer</summary><p>87.5 (± 0.05)</p></details></li><li><p>Availability 90%, performance 95%, quality 98%. What is OEE in percent (one decimal)?</p><details><summary>Answer</summary><p>83.8 (± 0.05)</p></details></li><li><p>A line's performance comes out at 102%. What does it mean?</p><ol type="A"><li>The input data are wrong</li><li>The line beat its target</li><li>OEE must be capped at 100%</li><li>Quality is overstated</li></ol><details><summary>Answer</summary><p>The input data are wrong</p></details></li><li><p>At which weekday hour (0 to 23) is the steel plant's average load highest?</p><details><summary>Answer</summary><p>9 (± 0)</p></details></li></ol><h2>Lab 8: Power Query: Cleaning and Combining Real Data</h2><ol><li><p>Which Power Query operation adds November 2011 rows under November 2010 rows?</p><ol type="A"><li>Append</li><li>Merge</li><li>Unpivot</li><li>Group By</li></ol><details><summary>Answer</summary><p>Append</p></details></li><li><p>A left outer merge of sales with a region lookup leaves some Region cells null. What is the cause?</p><ol type="A"><li>Those countries are missing from the lookup</li><li>The merge type was wrong</li><li>Power Query dropped rows</li><li>Revenue is zero for those rows</li></ol><details><summary>Answer</summary><p>Those countries are missing from the lookup</p></details></li><li><p>After removing cancellations from the November 2010 file, how many rows remain?</p><details><summary>Answer</summary><p>76821 (± 0)</p></details></li><li><p>Why must Invoice be set to Text before filtering?</p><ol type="A"><li>Invoices with a C prefix fail as numbers</li><li>Text loads faster</li><li>Power Query cannot filter numbers</li><li>It removes duplicates</li></ol><details><summary>Answer</summary><p>Invoices with a C prefix fail as numbers</p></details></li><li><p>The full Online Retail II file has 1,067,371 rows. How do you analyse all of it in Excel?</p><ol type="A"><li>Load to the Data Model as connection only</li><li>Paste it into two sheets</li><li>Delete half the rows</li><li>Save as .xlsb</li></ol><details><summary>Answer</summary><p>Load to the Data Model as connection only</p></details></li></ol><h2>Lab 9: SQL I: Database Design and Single-Table Queries</h2><ol><li><p>Which clause filters groups after aggregation?</p><ol type="A"><li>HAVING</li><li>WHERE</li><li>ORDER BY</li><li>LIMIT</li></ol><details><summary>Answer</summary><p>HAVING</p></details></li><li><p>order_items.order_id refers to orders.order_id. In order_items it is a…</p><ol type="A"><li>foreign key</li><li>primary key</li><li>composite key</li><li>index</li></ol><details><summary>Answer</summary><p>foreign key</p></details></li><li><p>How many rows does the orders table of dataco.sqlite contain?</p><details><summary>Answer</summary><p>65752 (± 0)</p></details></li><li><p>First Class has the highest late rate in DataCo. Why?</p><ol type="A"><li>It promises 1 day and takes 2</li><li>Its markets are far away</li><li>It carries heavier products</li><li>Its customers are corporate</li></ol><details><summary>Answer</summary><p>It promises 1 day and takes 2</p></details></li><li><p>Why does the course database store dates as YYYY-MM-DD?</p><ol type="A"><li>So text sorting gives date order</li><li>SQLite requires it</li><li>It uses less space</li><li>Excel cannot read other formats</li></ol><details><summary>Answer</summary><p>So text sorting gives date order</p></details></li></ol><h2>Lab 10: SQL II: Joins, CTEs and Window Functions</h2><ol><li><p>You need every market, including those with no target. Which join?</p><ol type="A"><li>LEFT JOIN from markets to targets</li><li>INNER JOIN</li><li>CROSS JOIN</li><li>JOIN on market and target</li></ol><details><summary>Answer</summary><p>LEFT JOIN from markets to targets</p></details></li><li><p>Which function returns the previous month's revenue on each row?</p><ol type="A"><li>LAG</li><li>LEAD</li><li>RANK</li><li>ROW_NUMBER</li></ol><details><summary>Answer</summary><p>LAG</p></details></li><li><p>In SQLite, what does SELECT 3/4; return?</p><details><summary>Answer</summary><p>0 (± 0)</p></details></li><li><p>How many products are needed to reach 80% of DataCo revenue (Pareto query)?</p><details><summary>Answer</summary><p>8 (± 0)</p></details></li><li><p>Revenue by department requires joining order_items to…</p><ol type="A"><li>products, categories and departments</li><li>orders and customers</li><li>departments only</li><li>categories only</li></ol><details><summary>Answer</summary><p>products, categories and departments</p></details></li></ol><h2>Lab 11: Optimization with Solver — Part 1: Product Mix &amp; Blending</h2><ol><li><p>Which Solver method suits a linear model?</p><ol type="A"><li>Simplex LP</li><li>GRG Nonlinear</li><li>Evolutionary</li><li>Goal Seek</li></ol><details><summary>Answer</summary><p>Simplex LP</p></details></li><li><p>In the product-mix model, what is the shadow price of labour in $ per hour?</p><details><summary>Answer</summary><p>8 (± 0)</p></details></li><li><p>Profit is 30A + 50B. What is the profit at A = 18, B = 14?</p><details><summary>Answer</summary><p>1240 (± 0)</p></details></li><li><p>A constraint is binding at the optimum. Its slack is…</p><ol type="A"><li>zero</li><li>positive</li><li>negative</li><li>equal to the shadow price</li></ol><details><summary>Answer</summary><p>zero</p></details></li><li><p>An AI assistant states an LP optimum without computing it. What do you do?</p><ol type="A"><li>Solve its formulation in Solver and compare</li><li>Accept it</li><li>Ask it again</li><li>Round the answer</li></ol><details><summary>Answer</summary><p>Solve its formulation in Solver and compare</p></details></li></ol><h2>Lab 12: Optimization with Solver — Part 2: Transportation, Assignment &amp; Sensitivity</h2><ol><li><p>What is the minimum total cost of the S10.3 transportation problem in $?</p><details><summary>Answer</summary><p>2260 (± 0)</p></details></li><li><p>What is the minimum total time of the S10.4 assignment in minutes?</p><details><summary>Answer</summary><p>36 (± 0)</p></details></li><li><p>Total supply is 280 and demand 300. What do you add?</p><ol type="A"><li>A dummy source of 20 units</li><li>A dummy destination of 20 units</li><li>Nothing</li><li>A constraint forcing equality</li></ol><details><summary>Answer</summary><p>A dummy source of 20 units</p></details></li><li><p>A route has a reduced cost of $3. This means…</p><ol type="A"><li>its unit cost must fall by $3 before it is used</li><li>it carries 3 units</li><li>it saves $3 per unit</li><li>it is binding</li></ol><details><summary>Answer</summary><p>its unit cost must fall by $3 before it is used</p></details></li><li><p>In an n × n assignment model, each row and each column of decision cells sums to…</p><ol type="A"><li>1</li><li>n</li><li>0</li><li>the cost</li></ol><details><summary>Answer</summary><p>1</p></details></li></ol><h2>Lab 13: Statistics and Design of Experiments in Excel</h2><ol><li><p>Which test checks whether failure rate depends on product type?</p><ol type="A"><li>Chi-square test of independence</li><li>Paired t-test</li><li>One-way ANOVA</li><li>Regression</li></ol><details><summary>Answer</summary><p>Chi-square test of independence</p></details></li><li><p>ANOVA on torque by type gives p = 0.88. At α = 0.05 you…</p><ol type="A"><li>fail to reject H0</li><li>reject H0</li><li>accept H1</li><li>need a larger α</li></ol><details><summary>Answer</summary><p>fail to reject H0</p></details></li><li><p>What R² does the eight-variable concrete regression give (three decimals)?</p><details><summary>Answer</summary><p>0.616 (± 0.001)</p></details></li><li><p>Cell means: LL 40, HL 50, LH 45, HH 65. Compute the interaction effect, [(HH + LL) − (HL + LH)]/2.</p><details><summary>Answer</summary><p>5 (± 0)</p></details></li><li><p>Replacing age with ln(age) in the concrete regression…</p><ol type="A"><li>raises R² because strength levels off with age</li><li>lowers R²</li><li>makes no difference</li><li>is not allowed</li></ol><details><summary>Answer</summary><p>raises R² because strength levels off with age</p></details></li></ol><h2>Lab 14: Engineering Economy in Excel</h2><ol><li><p>Which formula gives NPV when B2 holds the year-0 investment and B3:B7 years 1 to 5?</p><ol type="A"><li>=NPV(r,B3:B7)+B2</li><li>=NPV(r,B2:B7)</li><li>=NPV(r,B2:B7)+B2</li><li>=PV(r,5,B3)</li></ol><details><summary>Answer</summary><p>=NPV(r,B3:B7)+B2</p></details></li><li><p>Straight-line depreciation: cost 80,000, salvage 8,000, life 5 years. Annual depreciation in $?</p><details><summary>Answer</summary><p>14400 (± 0)</p></details></li><li><p>Cumulative cash flow is −5,000 after year 3 and year 4 brings 20,000. Payback in years?</p><details><summary>Answer</summary><p>3.25 (± 0)</p></details></li><li><p>Project B has higher NPV and higher IRR than A at MARR 10%. Which do you choose if they are mutually exclusive with equal lives?</p><ol type="A"><li>B</li><li>A</li><li>Both</li><li>Neither</li></ol><details><summary>Answer</summary><p>B</p></details></li><li><p>For a 5-year loan with monthly payments at 7.5% a year, the PMT rate argument is…</p><ol type="A"><li>7.5%/12</li><li>7.5%</li><li>7.5%*12</li><li>0.075/60</li></ol><details><summary>Answer</summary><p>7.5%/12</p></details></li></ol><h2>Lab 15: Demand and Load Forecasting in Excel</h2><ol><li><p>Which forecast repeats the value from the same weekday last week?</p><ol type="A"><li>Seasonal naive</li><li>Naive</li><li>Moving average</li><li>Holt</li></ol><details><summary>Answer</summary><p>Seasonal naive</p></details></li><li><p>Actuals 100, 200, 300; forecasts 110, 180, 330. Compute WAPE in percent.</p><details><summary>Answer</summary><p>10.0 (± 0.05)</p></details></li><li><p>Why is MAPE a poor measure for the daily energy series?</p><ol type="A"><li>Small Sunday values inflate percentage errors</li><li>It ignores the sign</li><li>It needs a season</li><li>It cannot be computed in Excel</li></ol><details><summary>Answer</summary><p>Small Sunday values inflate percentage errors</p></details></li><li><p>SES with α = 0.3: previous forecast 1,000, actual 1,200. What is the next forecast?</p><details><summary>Answer</summary><p>1060 (± 0)</p></details></li><li><p>A tracking signal of −11 means the forecast is…</p><ol type="A"><li>consistently too high</li><li>consistently too low</li><li>unbiased</li><li>too smooth</li></ol><details><summary>Answer</summary><p>consistently too high</p></details></li></ol><h2>Lab 16: Monte Carlo Risk Analysis in Excel</h2><ol><li><p>Which Excel formula draws a whole number from 2 to 6 with equal chances, given u in A2?</p><ol type="A"><li>=2+INT(A2*5)</li><li>=2+INT(A2*4)</li><li>=RANDBETWEEN(2,6)*A2</li><li>=INT(A2*6)</li></ol><details><summary>Answer</summary><p>=2+INT(A2*5)</p></details></li><li><p>Price 50, cost 20, salvage 10. Compute the newsvendor critical ratio (three decimals).</p><details><summary>Answer</summary><p>0.75 (± 0.001)</p></details></li><li><p>The average lead time is 5.3 days. What can you say about a 7-day promise?</p><ol type="A"><li>Nothing about its risk until you look at the distribution</li><li>It is always met</li><li>It is met half the time</li><li>It is never met</li></ol><details><summary>Answer</summary><p>Nothing about its risk until you look at the distribution</p></details></li><li><p>In 1,000 trials, 145 exceed the promise. What is the estimated probability, in percent?</p><details><summary>Answer</summary><p>14.5 (± 0)</p></details></li><li><p>Why does the course give frozen uniforms instead of RAND()?</p><ol type="A"><li>So results are reproducible and checkable</li><li>RAND is inaccurate</li><li>Excel limits RAND to 100 cells</li><li>Frozen numbers are more random</li></ol><details><summary>Answer</summary><p>So results are reproducible and checkable</p></details></li></ol><h2>Lab 17: Project Scheduling with CPM and PERT</h2><ol><li><p>PERT expected time for a = 2, m = 4, b = 12 (days)?</p><details><summary>Answer</summary><p>5 (± 0)</p></details></li><li><p>Critical path mean 27 days, σ = 2.38. Probability of finishing in 28 days (three decimals)?</p><details><summary>Answer</summary><p>0.663 (± 0.002)</p></details></li><li><p>An activity has slack 3 days. Crashing it by 2 days shortens the project by…</p><ol type="A"><li>0 days</li><li>2 days</li><li>3 days</li><li>1 day</li></ol><details><summary>Answer</summary><p>0 days</p></details></li><li><p>Which path is critical?</p><ol type="A"><li>The longest path through the network</li><li>The cheapest path</li><li>The path with most activities</li><li>The path with highest variance</li></ol><details><summary>Answer</summary><p>The longest path through the network</p></details></li><li><p>Why does PERT tend to overstate the probability of on-time completion?</p><ol type="A"><li>It ignores near-critical paths that may become critical</li><li>It uses the normal distribution</li><li>It adds variances</li><li>It uses three estimates</li></ol><details><summary>Answer</summary><p>It ignores near-critical paths that may become critical</p></details></li></ol><h2>Lab 18: Business Intelligence with Power BI and Tableau</h2><ol><li><p>Which DAX function counts orders correctly in fact_sales?</p><ol type="A"><li>DISTINCTCOUNT(fact_sales[order_id])</li><li>COUNTROWS(fact_sales)</li><li>COUNT(fact_sales[item_id])</li><li>SUM(fact_sales[quantity])</li></ol><details><summary>Answer</summary><p>DISTINCTCOUNT(fact_sales[order_id])</p></details></li><li><p>Why does the model need dim_date?</p><ol type="A"><li>Time-intelligence functions need a gap-free date table</li><li>Power BI cannot read dates in facts</li><li>It reduces file size</li><li>Relationships need text keys</li></ol><details><summary>Answer</summary><p>Time-intelligence functions need a gap-free date table</p></details></li><li><p>Revenue 1,100 and Revenue PY 1,000. What is YoY % (in percent)?</p><details><summary>Answer</summary><p>10 (± 0)</p></details></li><li><p>In a star schema, the table with one row per order line and the numbers is the…</p><ol type="A"><li>fact table</li><li>dimension table</li><li>date table</li><li>bridge table</li></ol><details><summary>Answer</summary><p>fact table</p></details></li><li><p>A dashboard shows USCA revenue down 99.5% in 2017. What should you do first?</p><ol type="A"><li>Check whether the market field covers the same scope each year</li><li>Publish it as a key finding</li><li>Delete USCA from the model</li><li>Switch to a pie chart</li></ol><details><summary>Answer</summary><p>Check whether the market field covers the same scope each year</p></details></li></ol><h2>Lab 19: Python for Industrial Engineering Data</h2><ol><li><p>Which pandas call gives the failure rate by product type?</p><ol type="A"><li>ai4i.groupby(&quot;Type&quot;).MF.mean()</li><li>ai4i.Type.mean()</li><li>ai4i.describe()</li><li>ai4i[&quot;MF&quot;].groupby()</li></ol><details><summary>Answer</summary><p>ai4i.groupby(&quot;Type&quot;).MF.mean()</p></details></li><li><p>How do you read a single-file Kaggle download URL into pandas?</p><ol type="A"><li>pd.read_csv(url, compression=&quot;zip&quot;)</li><li>pd.read_excel(url)</li><li>pd.read_json(url)</li><li>pd.read_csv(url, sep=&quot;zip&quot;)</li></ol><details><summary>Answer</summary><p>pd.read_csv(url, compression=&quot;zip&quot;)</p></details></li><li><p>How many rows does the AI4I power-failure rule flag?</p><details><summary>Answer</summary><p>95 (± 0)</p></details></li><li><p>Why subtract 15 minutes from the Steel Energy time stamps?</p><ol type="A"><li>Each stamp marks the end of its interval</li><li>The data are in UTC</li><li>To remove duplicates</li><li>pandas requires it</li></ol><details><summary>Answer</summary><p>Each stamp marks the end of its interval</p></details></li><li><p>What does MCP do for an AI assistant?</p><ol type="A"><li>Connects it to tools and data sources in a standard way</li><li>Makes it answer faster</li><li>Checks its answers for errors</li><li>Translates code between languages</li></ol><details><summary>Answer</summary><p>Connects it to tools and data sources in a standard way</p></details></li></ol><div class="footer">CALIE 2026 Edition · Prepared by Dr. Ramiz Assaf · Department of Industrial Engineering</div></div>
+</body>
+</html>
