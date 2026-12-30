@@ -151,6 +151,33 @@
 .calie .refs .apa a{color:var(--blue);word-break:break-all}
 .calie .refs .note{display:block;color:var(--muted);font-size:13px;margin-top:2px}
 .calie .cite{color:var(--muted);white-space:nowrap}
+
+.calie .datacard{border:1px solid var(--rule);border-left:5px solid var(--blue);border-radius:6px;padding:12px 16px;margin:18px 0;background:#f6f9fc}
+.calie .datacard h3{margin:0 0 6px;font-size:1.02em;color:var(--blue)}
+.calie .datacard table{margin:6px 0 0;font-size:.92em}
+.calie .datacard .links a{margin-right:14px;white-space:nowrap}
+.calie .activity{border:1px solid var(--rule);border-left:5px solid var(--green);border-radius:6px;padding:14px 18px;margin:22px 0;background:#fbfdfb}
+.calie .activity h2{margin-top:4px}
+.calie .activity .meta-line{color:var(--muted);font-size:.92em;margin:-4px 0 10px}
+.calie ol.steps{padding-left:22px}
+.calie ol.steps>li{margin:0 0 12px}
+.calie .check{display:block;margin:5px 0 0;padding:5px 10px;background:var(--green-pale);border-radius:4px;font-size:.93em}
+.calie .check:before{content:"Checkpoint  ";font-weight:700;color:var(--green-dark)}
+.calie .ai-act{border:1px solid var(--rule);border-left:5px solid var(--amber);border-radius:6px;padding:14px 18px;margin:22px 0;background:#fffaf3}
+.calie .ai-act h2{margin-top:4px}
+.calie .mistakes{border-left:5px solid var(--red);padding:10px 16px;margin:22px 0;background:#fdf5f3;border-radius:6px}
+.calie .mistakes h2{margin-top:4px}
+.calie .mistakes dt{font-weight:700;margin-top:8px}
+.calie .mistakes dd{margin:2px 0 0 0}
+.calie .exit{border:1px dashed var(--slate);padding:12px 16px;margin:22px 0;border-radius:6px}
+.calie .exit h2{margin-top:4px}
+.calie .exit ol>li{margin-bottom:8px}
+.calie .exit .opts{display:block;color:var(--muted);font-size:.93em}
+.calie figure{margin:16px 0;text-align:center}
+.calie figure img{max-width:100%;height:auto}
+.calie figcaption{font-size:.9em;color:var(--muted);margin-top:4px}
+.calie code{overflow-wrap:anywhere}
+.calie li,.calie p,.calie td{overflow-wrap:break-word}
 </style>
 </head>
 <body>
@@ -166,10 +193,12 @@
 
   <div class="ilos">
     <h3>Learning outcomes</h3>
-    <ul><li>Model and solve a transportation problem.</li><li>Model an assignment problem with binary variables.</li><li>Check and fix supply/demand balance.</li><li>Read shadow prices and act on them.</li></ul>
+    <ul><li>Model and solve a transportation problem.</li><li>Model an assignment problem with binary variables.</li><li>Check and fix supply/demand balance.</li><li>Read shadow prices and act on them.</li><li>Test an AI explanation of a sensitivity report by re-solving the model.</li></ul>
   </div>
 
-  <p class="ds-line">This week's files (in the <code>datasets</code> folder): <a class="dataset" href="datasets/S10.3_transport_costs.csv" download>S10.3_transport_costs.csv</a> <a class="dataset" href="datasets/S10.3_transport_supply.csv" download>S10.3_transport_supply.csv</a> <a class="dataset" href="datasets/S10.3_transport_demand.csv" download>S10.3_transport_demand.csv</a> <a class="dataset" href="datasets/S10.4_assignment_times.csv" download>S10.4_assignment_times.csv</a> <a class="dataset" href="datasets/EX10.3_transport_costs.csv" download>EX10.3_transport_costs.csv</a> <a class="dataset" href="datasets/EX10.3_transport_supply.csv" download>EX10.3_transport_supply.csv</a> <a class="dataset" href="datasets/EX10.3_transport_demand.csv" download>EX10.3_transport_demand.csv</a> <a class="dataset" href="datasets/EX10.4_assignment_times.csv" download>EX10.4_assignment_times.csv</a></p>
+  
+
+<p class="ds-line">This week's files (in the <code>datasets</code> folder): <a class="dataset" href="datasets/S10.3_transport_costs.csv" download>S10.3_transport_costs.csv</a> <a class="dataset" href="datasets/S10.3_transport_supply.csv" download>S10.3_transport_supply.csv</a> <a class="dataset" href="datasets/S10.3_transport_demand.csv" download>S10.3_transport_demand.csv</a> <a class="dataset" href="datasets/S10.4_assignment_times.csv" download>S10.4_assignment_times.csv</a> <a class="dataset" href="datasets/EX10.3_transport_costs.csv" download>EX10.3_transport_costs.csv</a> <a class="dataset" href="datasets/EX10.3_transport_supply.csv" download>EX10.3_transport_supply.csv</a> <a class="dataset" href="datasets/EX10.3_transport_demand.csv" download>EX10.3_transport_demand.csv</a> <a class="dataset" href="datasets/EX10.4_assignment_times.csv" download>EX10.4_assignment_times.csv</a></p>
 
   
 <h2>12.1 Problem type 3 — Transportation</h2>
@@ -202,11 +231,17 @@
 <tr><td><strong>Allowable range</strong></td><td>How far a coefficient can change before the solution structure shifts.</td></tr>
 </tbody></table>
 <div class="box tip"><span class="box-title">Why shadow prices matter</span>If labor's shadow price is $20/hour, one extra hour adds $20 of profit. That is the most you should pay for overtime.</div>
-<div class="box ethics"><span class="box-title">Ethics &amp; integrity</span>A model is only as honest as its assumptions. State costs and constraints; never present a Solver answer as fact without them.</div>
+<div class="box ethics"><span class="box-title">Ethics &amp; integrity</span>A model is only as honest as its assumptions. State costs and constraints; never present a Solver answer as fact without them.</div><div class="activity"><h2>Activity 12A: Transportation, assignment and the sensitivity report</h2><p class="meta-line">Guided activity · about 85 minutes · follow along in class</p><p>Both models use a block of decision cells shaped like the cost table. Build them so that changing the data changes nothing else.</p><ol class="steps"><li>Open the three S10.3 transport files. Put the 3 × 4 cost table, supplies and demands on one sheet. Add a 3 × 4 block of shipment cells.<span class="check">Total supply 300 = total demand 300: the problem is balanced.</span></li><li>Row sums ≤ supply, column sums = demand. Objective =SUMPRODUCT(costs, shipments), minimise, Simplex LP.<span class="check">Minimum cost $2,260.</span></li><li>Read the shipping plan.<span class="check">Plant 1 → B 70, C 50; Plant 2 → A 70, C 10; Plant 3 → B 20, D 80.</span></li><li>Change Plant 3's supply to 90. What does Solver report, and how do you fix the model?<span class="check">Infeasible: demand exceeds supply. Add a dummy plant with 10 units at zero cost (or high penalty) to see which warehouse goes short.</span></li><li>Restore the data. Assignment: 4 × 4 times from S10.4, binary decision cells, each row and column sums to 1, minimise total time.<span class="check">W1→T4, W2→T2, W3→T3, W4→T1; 36 minutes.</span></li><li>Remove the binary constraint and re-solve with Simplex LP.<span class="check">Still 36 minutes with 0/1 values: assignment problems have integer corner solutions.</span></li><li>Sensitivity: on the transport model, read the reduced cost of the Plant 3 → WH_A route.<span class="check">Reduced cost $5: the route's cost must fall from $14 to below $9 per unit before it enters the plan.</span></li></ol></div><div class="ai-act"><h2>Activity 12B: Explain the sensitivity report, then test the explanation</h2>
+<ol class="steps">
+<li>Paste your transport Sensitivity Report into an AI assistant and ask: <i>"Explain this report to a logistics manager in five bullet points."</i></li>
+<li>Pick two of its claims (for example, "increasing Plant 1's supply by 10 saves $X") and test each by changing the data and re-solving.</li>
+<li>Record which claims held and which did not. A shadow price only holds within its allowable range; check whether the assistant said so.</li>
+</ol></div><div class="mistakes"><h2>Common mistakes</h2><dl><dt>Unbalanced problem without a dummy</dt><dd>Solver reports infeasible. Add a dummy source or destination with zero cost.</dd><dt>Equality where ≤ is meant</dt><dd>Supply constraints as equalities force every plant to ship everything, raising cost.</dd><dt>Forgetting that assignment is binary</dt><dd>Without binary or the 0/1 structure, fractional assignments can appear in variants of the problem.</dd><dt>Over-reading a shadow price</dt><dd>It is a rate valid over a range, not a promise for any change.</dd></dl></div><div class="exit"><h2>Exit ticket</h2><p>Answer these in Moodle before you leave (10 minutes). The quiz marks itself; the answers are not in this book.</p><ol><li>What is the minimum total cost of the S10.3 transportation problem in $?</li><li>What is the minimum total time of the S10.4 assignment in minutes?</li><li>Total supply is 280 and demand 300. What do you add?<span class="opts">A dummy source of 20 units &nbsp;/&nbsp; A dummy destination of 20 units &nbsp;/&nbsp; Nothing &nbsp;/&nbsp; A constraint forcing equality</span></li><li>A route has a reduced cost of $3. This means…<span class="opts">its unit cost must fall by $3 before it is used &nbsp;/&nbsp; it carries 3 units &nbsp;/&nbsp; it saves $3 per unit &nbsp;/&nbsp; it is binding</span></li><li>In an n × n assignment model, each row and each column of decision cells sums to…<span class="opts">1 &nbsp;/&nbsp; n &nbsp;/&nbsp; 0 &nbsp;/&nbsp; the cost</span></li></ol></div>
 
-
-  <div class="assessment">
+<div class="assessment">
     <h2>Assessment — Practical Task</h2>
+
+    
     <p>Solve a transportation and an assignment problem, then interpret a sensitivity report.</p>
     
 <p class="ds-line">Datasets: <span class="dataset">EX10.3_transport_costs/supply/demand.csv</span> <a class="dataset" href="datasets/EX10.4_assignment_times.csv" download>EX10.4_assignment_times.csv</a></p>
@@ -224,6 +259,7 @@
       <thead><tr><th style="width:28%">Criterion</th><th>What good looks like</th><th style="width:12%">Weight</th></tr></thead>
       <tbody><tr><td>Transportation solution</td><td>Correct least-cost plan; balance handled.</td><td>30%</td></tr><tr><td>Assignment solution</td><td>Binary model correct; one-to-one enforced.</td><td>30%</td></tr><tr><td>Sensitivity reading</td><td>Shadow price interpreted correctly.</td><td>25%</td></tr><tr><td>Setup & engine</td><td>Simplex LP, constraints correct.</td><td>15%</td></tr></tbody>
     </table>
+  
   </div>
 
 <div class="refs"><h2>References and further reading</h2><ol><li><span class="apa">Hitchcock, F. L. (1941). The distribution of a product from several sources to numerous localities. <i>Journal of Mathematics and Physics</i>, <i>20</i>(1&ndash;4), 224&ndash;230. <a href="https://doi.org/10.1002/sapm1941201224">https://doi.org/10.1002/sapm1941201224</a></span><span class="note">The original formulation of the transportation problem.</span></li><li><span class="apa">Kuhn, H. W. (1955). The Hungarian method for the assignment problem. <i>Naval Research Logistics Quarterly</i>, <i>2</i>(1&ndash;2), 83&ndash;97. <a href="https://doi.org/10.1002/nav.3800020109">https://doi.org/10.1002/nav.3800020109</a></span><span class="note">The Hungarian method for the assignment problem.</span></li><li><span class="apa">Hillier, F. S., &amp; Lieberman, G. J. (2021). <i>Introduction to operations research</i> (11th ed.). McGraw-Hill Education.</span><span class="note">Transportation and assignment models as special LPs (Chapter 9).</span></li></ol></div>

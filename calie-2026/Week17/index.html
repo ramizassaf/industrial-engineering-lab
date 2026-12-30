@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lab 17 · Project Scheduling with CPM and PERT | CALIE 2026</title>
+<title>Week 17 — Project Scheduling with CPM and PERT | CALIE 2026</title>
 <style>
 /* CALIE 2026 — Moodle session stylesheet (screen) */
 :root{
@@ -151,6 +151,33 @@
 .calie .refs .apa a{color:var(--blue);word-break:break-all}
 .calie .refs .note{display:block;color:var(--muted);font-size:13px;margin-top:2px}
 .calie .cite{color:var(--muted);white-space:nowrap}
+
+.calie .datacard{border:1px solid var(--rule);border-left:5px solid var(--blue);border-radius:6px;padding:12px 16px;margin:18px 0;background:#f6f9fc}
+.calie .datacard h3{margin:0 0 6px;font-size:1.02em;color:var(--blue)}
+.calie .datacard table{margin:6px 0 0;font-size:.92em}
+.calie .datacard .links a{margin-right:14px;white-space:nowrap}
+.calie .activity{border:1px solid var(--rule);border-left:5px solid var(--green);border-radius:6px;padding:14px 18px;margin:22px 0;background:#fbfdfb}
+.calie .activity h2{margin-top:4px}
+.calie .activity .meta-line{color:var(--muted);font-size:.92em;margin:-4px 0 10px}
+.calie ol.steps{padding-left:22px}
+.calie ol.steps>li{margin:0 0 12px}
+.calie .check{display:block;margin:5px 0 0;padding:5px 10px;background:var(--green-pale);border-radius:4px;font-size:.93em}
+.calie .check:before{content:"Checkpoint  ";font-weight:700;color:var(--green-dark)}
+.calie .ai-act{border:1px solid var(--rule);border-left:5px solid var(--amber);border-radius:6px;padding:14px 18px;margin:22px 0;background:#fffaf3}
+.calie .ai-act h2{margin-top:4px}
+.calie .mistakes{border-left:5px solid var(--red);padding:10px 16px;margin:22px 0;background:#fdf5f3;border-radius:6px}
+.calie .mistakes h2{margin-top:4px}
+.calie .mistakes dt{font-weight:700;margin-top:8px}
+.calie .mistakes dd{margin:2px 0 0 0}
+.calie .exit{border:1px dashed var(--slate);padding:12px 16px;margin:22px 0;border-radius:6px}
+.calie .exit h2{margin-top:4px}
+.calie .exit ol>li{margin-bottom:8px}
+.calie .exit .opts{display:block;color:var(--muted);font-size:.93em}
+.calie figure{margin:16px 0;text-align:center}
+.calie figure img{max-width:100%;height:auto}
+.calie figcaption{font-size:.9em;color:var(--muted);margin-top:4px}
+.calie code{overflow-wrap:anywhere}
+.calie li,.calie p,.calie td{overflow-wrap:break-word}
 </style>
 </head>
 <body>
@@ -166,10 +193,12 @@
 
   <div class="ilos">
     <h3>Learning outcomes</h3>
-    <ul><li>Turn an activity list with predecessors into a network.</li><li>Compute ES, EF, LS, LF and slack, and identify the critical path.</li><li>Estimate PERT expected times and variances and the probability of meeting a due date.</li><li>Formulate and solve the time and cost trade-off as a linear program.</li><li>Explain why PERT underestimates project length when paths merge.</li></ul>
+    <ul><li>Turn an activity list with predecessors into a network.</li><li>Compute ES, EF, LS, LF and slack, and identify the critical path.</li><li>Estimate PERT expected times and variances and the probability of meeting a due date.</li><li>Formulate and solve the time and cost trade-off as a linear program.</li><li>Explain why PERT underestimates project length when paths merge.</li><li>Check an AI-built schedule and crashing advice against a forward and backward pass.</li></ul>
   </div>
 
-  <p class="ds-line">This week's files (in the <code>datasets</code> folder): <a class="dataset" href="datasets/S17.1_relayout_project.csv" download>S17.1_relayout_project.csv</a> <a class="dataset" href="datasets/EX17.1_packaging_line.csv" download>EX17.1_packaging_line.csv</a></p>
+  
+
+<p class="ds-line">This week's files (in the <code>datasets</code> folder): <a class="dataset" href="datasets/S17.1_relayout_project.csv" download>S17.1_relayout_project.csv</a> <a class="dataset" href="datasets/EX17.1_packaging_line.csv" download>EX17.1_packaging_line.csv</a></p>
 
 
 <h2>17.1 From a task list to a network</h2>
@@ -213,11 +242,19 @@ Subject to:          sⱼ ≥ sᵢ + tᵢ − xᵢ         for every precedence 
                      0 ≤ xᵢ ≤ tᵢ − crash timeᵢ</div>
 <table><thead><tr><th>Target (days)</th><th>Extra cost</th><th>Crash plan</th></tr></thead><tbody><tr><td>26</td><td>$1,200</td><td>C by 1 d</td></tr><tr><td>25</td><td>$2,400</td><td>C by 2 d</td></tr><tr><td>24</td><td>$3,900</td><td>A by 1 d, C by 2 d</td></tr></tbody></table>
 <p>The first days are cheap: C costs $1,200 a day and sits on both the critical path and the 25-day path. Going to 24 days forces a second activity, because A–C–D–E–H–J then becomes critical too.</p>
-<div class="box ethics"><span class="box-title">Ethics &amp; integrity</span>Crashing usually means overtime. Report who carries the extra hours and check them against labour rules and fatigue limits before you call a plan the cheapest.</div>
+<div class="box ethics"><span class="box-title">Ethics &amp; integrity</span>Crashing usually means overtime. Report who carries the extra hours and check them against labour rules and fatigue limits before you call a plan the cheapest.</div><div class="ai-act"><h2>Activity 17B: AI builds the schedule, the forward pass checks it</h2>
+<ol class="steps">
+<li>Give an AI assistant the activity list of <code>S17.1_relayout_project.csv</code> and ask for the critical path, the expected duration and the probability of finishing in 28 days.</li>
+<li>Compare with your results: critical path A–C–D–G–H–J, 27 days, σ = 2.380, P(T ≤ 28) = 0.663.</li>
+<li>If it differs, find the step: wrong expected times (a + 4m + b)/6, a missed predecessor, or variances summed over the wrong path.</li>
+<li>Ask it to suggest which activities to crash first. Check its answer against the crash costs: the cheapest activity per day <i>on the critical path</i> goes first, and a new critical path may appear.</li>
+<li>Record the prompts, answers and verdicts in the AI log.</li>
+</ol></div><div class="mistakes"><h2>Common mistakes</h2><dl><dt>Missing a predecessor</dt><dd>One missed link shortens the network and hides the true critical path. Check each activity against its list.</dd><dt>Crashing an activity off the critical path</dt><dd>It costs money and saves no time. Crash only critical activities, then recheck the paths.</dd><dt>Summing all variances</dt><dd>Project variance is the sum along the critical path only.</dd><dt>Trusting PERT&#x27;s probability too much</dt><dd>PERT ignores near-critical paths, so it overstates the chance of finishing on time. Simulate (Lab 16) when paths are close.</dd></dl></div><div class="exit"><h2>Exit ticket</h2><p>Answer these in Moodle before you leave (10 minutes). The quiz marks itself; the answers are not in this book.</p><ol><li>PERT expected time for a = 2, m = 4, b = 12 (days)?</li><li>Critical path mean 27 days, σ = 2.38. Probability of finishing in 28 days (three decimals)?</li><li>An activity has slack 3 days. Crashing it by 2 days shortens the project by…<span class="opts">0 days &nbsp;/&nbsp; 2 days &nbsp;/&nbsp; 3 days &nbsp;/&nbsp; 1 day</span></li><li>Which path is critical?<span class="opts">The longest path through the network &nbsp;/&nbsp; The cheapest path &nbsp;/&nbsp; The path with most activities &nbsp;/&nbsp; The path with highest variance</span></li><li>Why does PERT tend to overstate the probability of on-time completion?<span class="opts">It ignores near-critical paths that may become critical &nbsp;/&nbsp; It uses the normal distribution &nbsp;/&nbsp; It adds variances &nbsp;/&nbsp; It uses three estimates</span></li></ol></div>
 
-
-  <div class="assessment">
+<div class="assessment">
     <h2>Assessment — Practical Task</h2>
+
+    
     <p>Schedule a packaging-line installation, find its critical path and plan the cheapest way to meet a deadline.</p>
 <p class="ds-line">File: <a class="dataset" href="datasets/EX17.1_packaging_line.csv" download>EX17.1_packaging_line.csv</a></p>
 <ol>
@@ -237,6 +274,7 @@ Subject to:          sⱼ ≥ sᵢ + tᵢ − xᵢ         for every precedence 
       <thead><tr><th style="width:28%">Criterion</th><th>What good looks like</th><th style="width:12%">Weight</th></tr></thead>
       <tbody><tr><td>Network</td><td>Correct precedence and a readable diagram.</td><td>15%</td></tr><tr><td>Forward/backward pass</td><td>ES, EF, LS, LF and slack correct; critical path named.</td><td>30%</td></tr><tr><td>Crashing model</td><td>LP formulated correctly; costs and plans correct.</td><td>30%</td></tr><tr><td>Software check</td><td>ProjectLibre or Project output matches the Excel result.</td><td>10%</td></tr><tr><td>Recommendation</td><td>Deadline, cost and risks stated clearly.</td><td>15%</td></tr></tbody>
     </table>
+  
   </div>
 
 <div class="refs"><h2>References and further reading</h2><ol><li><span class="apa">Kelley, J. E., Jr., &amp; Walker, M. R. (1959). Critical-path planning and scheduling. In <i>Proceedings of the Eastern Joint Computer Conference</i> (pp. 160&ndash;173). Association for Computing Machinery.</span><span class="note">The critical path method and the time&ndash;cost trade-off.</span></li><li><span class="apa">Malcolm, D. G., Roseboom, J. H., Clark, C. E., &amp; Fazar, W. (1959). Application of a technique for research and development program evaluation. <i>Operations Research</i>, <i>7</i>(5), 646&ndash;669. <a href="https://doi.org/10.1287/opre.7.5.646">https://doi.org/10.1287/opre.7.5.646</a></span><span class="note">The original PERT paper: three time estimates and the probability of meeting a date.</span></li><li><span class="apa">Hillier, F. S., &amp; Lieberman, G. J. (2021). <i>Introduction to operations research</i> (11th ed.). McGraw-Hill Education.</span><span class="note">Project scheduling with PERT/CPM and crashing as a linear program (Chapter 10).</span></li><li><span class="apa">Kerzner, H. (2022). <i>Project management: A systems approach to planning, scheduling, and controlling</i> (13th ed.). Wiley.</span><span class="note">Network scheduling in practice: float, crashing and schedule control.</span></li><li><span class="apa">Project Management Institute. (2021). <i>A guide to the project management body of knowledge (PMBOK guide)</i> (7th ed.). Project Management Institute.</span><span class="note">Standard vocabulary for schedules, baselines and performance domains.</span></li></ol></div>

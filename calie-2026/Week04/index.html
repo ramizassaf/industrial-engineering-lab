@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Week 4 — Word, Google Docs &amp; Notion for Engineers | CALIE 2026</title>
+<title>Week 4 — Excel I: Tables, References and Formulas | CALIE 2026</title>
 <style>
 /* CALIE 2026 — Moodle session stylesheet (screen) */
 :root{
@@ -142,7 +142,7 @@
   padding:10px 14px; font-family:"SF Mono",Consolas,monospace; font-size:14px; margin:10px 0;
   color:var(--slate); white-space:pre-wrap; }
 
-
+.calie a.dataset{text-decoration:none}.calie a.dataset:hover{background:#dff0e7}
 .calie .refs{margin:30px 0 0;padding:18px 22px;border:1px solid var(--rule);border-radius:10px;background:#fbfcfb}
 .calie .refs h2{margin:0 0 10px;font-size:19px;border:0;padding:0}
 .calie .refs ol{margin:0;padding-left:22px}
@@ -151,82 +151,122 @@
 .calie .refs .apa a{color:var(--blue);word-break:break-all}
 .calie .refs .note{display:block;color:var(--muted);font-size:13px;margin-top:2px}
 .calie .cite{color:var(--muted);white-space:nowrap}
+
+.calie .datacard{border:1px solid var(--rule);border-left:5px solid var(--blue);border-radius:6px;padding:12px 16px;margin:18px 0;background:#f6f9fc}
+.calie .datacard h3{margin:0 0 6px;font-size:1.02em;color:var(--blue)}
+.calie .datacard table{margin:6px 0 0;font-size:.92em}
+.calie .datacard .links a{margin-right:14px;white-space:nowrap}
+.calie .activity{border:1px solid var(--rule);border-left:5px solid var(--green);border-radius:6px;padding:14px 18px;margin:22px 0;background:#fbfdfb}
+.calie .activity h2{margin-top:4px}
+.calie .activity .meta-line{color:var(--muted);font-size:.92em;margin:-4px 0 10px}
+.calie ol.steps{padding-left:22px}
+.calie ol.steps>li{margin:0 0 12px}
+.calie .check{display:block;margin:5px 0 0;padding:5px 10px;background:var(--green-pale);border-radius:4px;font-size:.93em}
+.calie .check:before{content:"Checkpoint  ";font-weight:700;color:var(--green-dark)}
+.calie .ai-act{border:1px solid var(--rule);border-left:5px solid var(--amber);border-radius:6px;padding:14px 18px;margin:22px 0;background:#fffaf3}
+.calie .ai-act h2{margin-top:4px}
+.calie .mistakes{border-left:5px solid var(--red);padding:10px 16px;margin:22px 0;background:#fdf5f3;border-radius:6px}
+.calie .mistakes h2{margin-top:4px}
+.calie .mistakes dt{font-weight:700;margin-top:8px}
+.calie .mistakes dd{margin:2px 0 0 0}
+.calie .exit{border:1px dashed var(--slate);padding:12px 16px;margin:22px 0;border-radius:6px}
+.calie .exit h2{margin-top:4px}
+.calie .exit ol>li{margin-bottom:8px}
+.calie .exit .opts{display:block;color:var(--muted);font-size:.93em}
+.calie figure{margin:16px 0;text-align:center}
+.calie figure img{max-width:100%;height:auto}
+.calie figcaption{font-size:.9em;color:var(--muted);margin-top:4px}
+.calie code{overflow-wrap:anywhere}
+.calie li,.calie p,.calie td{overflow-wrap:break-word}
 </style>
 </head>
 <body>
 <div class="calie">
   <div class="hero">
     <div class="wk">Week 4 of 14 &nbsp;·&nbsp; CALIE 2026</div>
-    <h1>Word, Google Docs &amp; Notion for Engineers</h1>
-    <p class="lead">Good engineering needs good documentation. Compare three core tools and build real artifacts: a formatted technical report, equations, and a published project tracker.</p>
+    <h1>Excel I: Tables, References and Formulas</h1>
+    <p class="lead">Every model in this course stands on clean data, correct references and formulas you can check. You will rebuild the failure rules of a real benchmark dataset and prove each formula against the recorded answer.</p>
     <div class="meta">Computer Applications Lab for Industrial Engineers &nbsp;·&nbsp; An-Najah National University</div>
   </div>
 
-  <div class="skills"><span class="skill-badge">Documentation</span><span class="skill-badge">Collaboration</span><span class="skill-badge">Project organization</span></div>
+  <div class="skills"><span class="skill-badge">Excel Tables</span><span class="skill-badge">Cell referencing</span><span class="skill-badge">COUNTIFS and XLOOKUP</span><span class="skill-badge">Checking against ground truth</span></div>
 
   <div class="ilos">
     <h3>Learning outcomes</h3>
-    <ul><li>Choose the right tool for a documentation job.</li><li>Build a structured technical report with styles and a TOC.</li><li>Typeset IE equations with an equation editor.</li><li>Create and publish a Notion project database.</li></ul>
+    <ul><li>Convert raw data into an Excel Table and write formulas with structured references.</li><li>Use relative, absolute and mixed references, keeping every parameter in one input block.</li><li>Apply IF, AND, OR, COUNTIFS, AVERAGEIFS, SUMIFS and XLOOKUP to engineering data.</li><li>Verify a formula against a known result, and audit a formula written by an AI assistant.</li></ul>
   </div>
 
-  <p class="ds-line">No dataset required this week.</p>
+  <div class="datacard"><h3>Data for this lab</h3><p style="margin:0 0 4px;font-size:.92em">Download the files directly (no account needed) or from the Kaggle page with a free Kaggle account; the files are identical. Read the data card before you start.</p><table><thead><tr><th style="width:44%">Dataset</th><th>Files to download</th></tr></thead><tbody><tr><td><b>AI4I 2020 Predictive Maintenance Dataset</b><br><a href="https://www.kaggle.com/datasets/stephanmatzka/predictive-maintenance-dataset-ai4i-2020">Kaggle page</a> · <a href="https://ramizassaf.github.io/calie-2026/data/ai4i2020/README.md">data card</a> · <a href="https://github.com/ramizassaf/calie-2026/tree/main/data/ai4i2020">repository</a></td><td><a href="https://ramizassaf.github.io/calie-2026/data/ai4i2020/ai4i2020.csv">ai4i2020.csv</a> <span style="color:#5b6670">(the full dataset)</span></td></tr></tbody></table><p style="margin:6px 0 0;font-size:.85em">Sources: Matzka, S. (2020). AI4I 2020 Predictive Maintenance Dataset [Dataset]. UCI Machine Learning Repository. https://doi.org/10.24432/C5HS5C (CC BY 4.0 (as published on UCI by the author))</p></div>
 
-  
-<h2>4.1 Three tools, three jobs</h2>
-<table><thead><tr><th style="width:18%">Tool</th><th style="width:34%">Best for</th><th>IE application</th></tr></thead><tbody>
-<tr><td><strong>Word</strong></td><td>Formal documents, templates, mail merge</td><td>Technical reports, proposals, SOPs</td></tr>
-<tr><td><strong>Google Docs</strong></td><td>Cloud access, version history, co-editing</td><td>Remote team writing, audit trails</td></tr>
-<tr><td><strong>Notion</strong></td><td>Databases, task management</td><td>Project tracking, SOP libraries</td></tr>
-</tbody></table>
-<table><thead><tr><th>Feature</th><th>Word</th><th>Google Docs</th><th>Notion</th></tr></thead><tbody>
-<tr><td>Accessibility</td><td>Offline + online</td><td>Online only</td><td>Online + offline</td></tr>
-<tr><td>Version control</td><td>Basic</td><td>Advanced</td><td>Advanced</td></tr>
-<tr><td>Database capability</td><td>No</td><td>No</td><td>Yes</td></tr>
-<tr><td>Task management</td><td>No</td><td>No</td><td>Yes</td></tr>
-</tbody></table>
-<div class="box tip"><span class="box-title">Pick by purpose</span>Word for formal deliverables, Google Docs for shared editing, Notion for ongoing systems of tasks and records.</div>
 
-<h2>4.2 A technical report in Word</h2>
-<ol>
-<li>Apply heading styles so the structure is real, not just bold text.</li>
-<li>Insert an automatic table of contents from those styles.</li>
-<li>Use tables for data, captioned figures for charts, consistent numbering.</li>
-<li>Add page numbers and a header with the project name.</li>
-<li>Save a reusable template.</li>
+<h2>4.1 Why spreadsheet models fail</h2>
+<p>Field audits of real spreadsheets find errors in about 1% or more of formula cells, and most large models contain at least one (Panko, 1998). The errors are rarely hard maths. They are a missing <code>$</code>, a range that stops one row short, or a number typed over a formula. This lab teaches habits that make those errors visible: data held in an Excel <b>Table</b>, inputs kept in one labelled block, and every result checked against a value you know.</p>
+<div class="box tip"><span class="box-title">The colour convention</span>Shade input cells light yellow and formula cells light green. A reader then knows which cells are safe to change, and you can spot a typed-over formula at a glance.</div>
+
+<h2>4.2 The dataset: a milling machine with five ways to fail</h2>
+<p>The AI4I 2020 dataset holds 10,000 production runs of a milling machine. Each row records the product quality variant (L, M or H), air and process temperature in kelvin, spindle speed, torque and accumulated tool wear, then whether the machine failed. The author generated the data from five published failure rules modelled on a real process (Matzka, 2020). That is what makes it a good first dataset: you can rebuild three of the rules in Excel and check your formulas against the answer the author recorded.</p>
+<table><thead><tr><th style="width:18%">Mode</th><th>Rule in the source paper</th><th style="width:14%">Rows</th></tr></thead><tbody>
+<tr><td>HDF heat dissipation</td><td>process minus air temperature below 8.6 K <b>and</b> speed below 1,380 rpm</td><td>115</td></tr>
+<tr><td>PWF power</td><td>power (torque × angular speed) below 3,500 W <b>or</b> above 9,000 W</td><td>95</td></tr>
+<tr><td>OSF overstrain</td><td>tool wear × torque above 11,000 (L), 12,000 (M) or 13,000 (H) min·N·m</td><td>98</td></tr>
+<tr><td>TWF tool wear</td><td>tool replaced or failed at a random wear between 200 and 240 min</td><td>46</td></tr>
+<tr><td>RNF random</td><td>0.1% chance on any run</td><td>19</td></tr>
+</tbody></table>
+<p>Read the data card before you start. It explains why the mode columns add to more than the 339 failed rows.</p>
+
+<h2>4.3 Excel Tables and structured references</h2>
+<p>Select any cell in the data and press <span class="kbd">Ctrl</span>+<span class="kbd">T</span>. Excel turns the range into a Table: headers stay visible, new rows are picked up by every formula, and a column you add fills itself down. Name the Table on the <b>Table Design</b> tab (this lab uses <code>tblMill</code>).</p>
+<p>Inside a Table, formulas use names instead of addresses. <code>=[@Torque_Nm]</code> means "the torque in this row"; <code>=AVERAGE(tblMill[Torque_Nm])</code> means "the whole torque column".</p>
+<p>AI4I's headers carry units in brackets, such as <code>Torque [Nm]</code>. Inside a formula Excel then needs an apostrophe before each bracket (<code>[@[Torque '[Nm']]]</code>), which is easy to get wrong. Rename the headers before you write any formula: <code>Air_K</code>, <code>Process_K</code>, <code>Speed_rpm</code>, <code>Torque_Nm</code>, <code>Wear_min</code>. Short names that keep the unit are a habit worth keeping.</p>
+
+<h2>4.4 Cell references: relative, absolute and mixed</h2>
+<table><thead><tr><th style="width:16%">Type</th><th style="width:16%">Syntax</th><th>What happens when you copy it</th></tr></thead><tbody>
+<tr><td>Relative</td><td><code>A2</code></td><td>Row and column both shift</td></tr>
+<tr><td>Absolute</td><td><code>$B$2</code></td><td>Never shifts: use it for a parameter such as a limit or a price</td></tr>
+<tr><td>Mixed</td><td><code>$A2</code> or <code>B$1</code></td><td>One part locked: use it in a two-way table</td></tr>
+</tbody></table>
+<p>Put every threshold from the failure rules in a labelled input block (8.6 K, 1,380 rpm, 3,500 W, 9,000 W) and point formulas at it with absolute references. When an engineer asks "what if the power limit were 9,500 W?", you change one yellow cell.</p>
+<div class="box warn"><span class="box-title">Watch out</span>Press <span class="kbd">F4</span> while the cursor is on a reference to cycle <code>B2</code> → <code>$B$2</code> → <code>B$2</code> → <code>$B2</code>. A missing <code>$</code> is the most common error in this course.</div>
+
+<h2>4.5 Core functions for engineering data</h2>
+<table><thead><tr><th style="width:24%">Function</th><th style="width:38%">Example on tblMill</th><th>Returns</th></tr></thead><tbody>
+<tr><td><code>IF</code>, <code>AND</code>, <code>OR</code></td><td><code>=IF(AND(dT&lt;$B$2, speed&lt;$B$3),1,0)</code></td><td>1 when both conditions hold</td></tr>
+<tr><td><code>COUNTIFS</code></td><td><code>=COUNTIFS(tblMill[Type],"L",tblMill[Machine failure],1)</code></td><td>235 failed L runs</td></tr>
+<tr><td><code>AVERAGEIFS</code></td><td><code>=AVERAGEIFS(tblMill[Torque_Nm],tblMill[Machine failure],1)</code></td><td>50.17 N·m</td></tr>
+<tr><td><code>SUMIFS</code></td><td><code>=SUMIFS(tblMill[TWF],tblMill[Type],"H")</code></td><td>tool-wear failures on H</td></tr>
+<tr><td><code>XLOOKUP</code></td><td><code>=XLOOKUP([@Type],Limits[Type],Limits[Strain limit])</code></td><td>the overstrain limit for this row's variant</td></tr>
+<tr><td><code>ROUND</code></td><td><code>=ROUND([@Power_W],0)</code></td><td>a value rounded for display; keep full precision for tests</td></tr>
+</tbody></table>
+
+<h2>4.6 Worked example: power and the power-failure rule</h2>
+<p>Mechanical power is torque times angular speed: P = T × n × 2π / 60, with T in N·m and n in rpm, giving watts. For row 1 (product M14860): P = 42.8 × 1551 × 2π / 60 = <b>6,951.6 W</b>, inside the 3,500 to 9,000 W band, so no power failure. Across all 10,000 runs the mean power is 6,279.7 W and the highest is 10,469.9 W (UDI 9085). Flagging every run outside the band with <code>=IF(OR([@Power_W]&lt;$B$4,[@Power_W]&gt;$B$5),1,0)</code> and summing the column gives <b>95</b>, exactly the 95 power failures the author recorded. When your count matches the source, your formula and your references are right.</p>
+<div class="activity"><h2>Activity 4A: Rebuild the AI4I failure rules</h2><p class="meta-line">Guided activity · about 75 minutes · follow along in class</p><p>You will reproduce three of the author's failure rules with formulas and prove each one against the recorded flags. Keep the workbook: Lab 5 and Lab 6 reuse it.</p><ol class="steps"><li>Download <code>ai4i2020.csv</code> from the data card above and open it in Excel. Press <span class="kbd">Ctrl</span>+<span class="kbd">T</span>, confirm that the table has headers, and name it <code>tblMill</code>. Rename the five measurement headers to <code>Air_K</code>, <code>Process_K</code>, <code>Speed_rpm</code>, <code>Torque_Nm</code> and <code>Wear_min</code>.<span class="check">The Table spans A1:N10001: 14 columns and 10,000 data rows under one header row.</span></li><li>Insert a new sheet called <code>Inputs</code>. Type the labels and values: B2 = 8.6 (K), B3 = 1380 (rpm), B4 = 3500 (W), B5 = 9000 (W). Shade B2:B5 yellow. Below, build a small Table <code>Limits</code> with Type = L, M, H and Strain limit = 11000, 12000, 13000.</li><li>Back in tblMill, add a column <code>dT_K</code> with <code>=[@Process_K]-[@Air_K]</code>. The column fills itself.<span class="check">Row 1 shows 10.5. The column average is 10.001 K.</span></li><li>Add <code>Power_W</code> with <code>=[@Torque_Nm]*[@Speed_rpm]*2*PI()/60</code>.<span class="check">Row 1 shows 6,951.6; the largest value in the column is 10,469.9.</span></li><li>Add <code>HDF_rule</code>: <code>=IF(AND([@dT_K]&lt;Inputs!$B$2,[@Speed_rpm]&lt;Inputs!$B$3),1,0)</code>. Sum the column in a cell below the Table.<span class="check">The sum is 115, equal to <code>=SUM(tblMill[HDF])</code>.</span></li><li>Add <code>PWF_rule</code> using <code>OR</code> and the two power limits in Inputs!B4:B5.<span class="check">The sum is 95.</span></li><li>Add <code>Strain</code> = tool wear × torque, then <code>OSF_rule</code>: <code>=IF([@Strain]&gt;XLOOKUP([@Type],Limits[Type],Limits[Strain limit]),1,0)</code>.<span class="check">Row 1 strain is 0 (new tool). The OSF_rule sum is 98.</span></li><li>On a new sheet <code>Summary</code>, list L, M and H in A2:A4. In B2 count runs with <code>=COUNTIFS(tblMill[Type],A2)</code>, in C2 failures with <code>=COUNTIFS(tblMill[Type],A2,tblMill[Machine failure],1)</code>, and in D2 the rate <code>=C2/B2</code> formatted as a percentage. Fill down.<span class="check">L: 235 of 6,000 = 3.92%. M: 83 = 2.77%. H: 21 = 2.09%. Overall 3.39%.</span></li><li>Test the model. Change Inputs!B5 from 9000 to 9500 and watch PWF_rule fall. Undo the change. Then type a number over one PWF_rule cell and see that the colour convention makes it stand out. Undo again.<span class="check">After 9500 the PWF_rule sum drops; after undo it is back to 95.</span></li><li>Write one sentence under the summary: which variant fails most often, and by how much compared with H?<span class="check">L fails 1.9 times as often as H (3.92% against 2.09%).</span></li></ol></div><div class="ai-act"><h2>Activity 4B: Ask an AI assistant, then audit it</h2>
+<p>Use Copilot in Excel on <code>tblMill</code>, or upload <code>ai4i2020.csv</code> to a chat assistant with data analysis. Apply the AI working rules in the front matter.</p>
+<ol class="steps">
+<li>Ask: <i>"How many runs had a power failure, and what rule defines a power failure in this dataset?"</i> Compare the count with your Activity 4A checkpoint (95). If the assistant did not state the 3,500 W and 9,000 W limits, ask where its rule came from.</li>
+<li>Ask: <i>"Write an Excel formula for a column that flags overstrain failure, using the limits for L, M and H."</i> Paste the formula into a copy of tblMill. Select the cell and use <b>Formulas &gt; Trace Precedents</b>. Check that every reference points where you expect and that the limit is not typed inside the formula as a constant.</li>
+<li>Ask: <i>"Which product type fails most often?"</i> Check whether the answer uses counts or rates. Counts favour L only because L has 6,000 of the 10,000 runs.</li>
+<li>Record the three prompts, the answers and your verdict (correct, partly correct, wrong) in the AI log on a new sheet. This log is part of the assessment.</li>
 </ol>
+<p>What you should find: assistants usually get the counts right when they can run code on the file, often hard-code the limits inside formulas, and sometimes rank variants by count instead of rate. Your checkpoints are the ground truth.</p></div><div class="mistakes"><h2>Common mistakes</h2><dl><dt>Absolute reference left relative</dt><dd>Your HDF_rule sum is 0 or wildly off after you fill down. One of the limits was referenced as <code>Inputs!B2</code> instead of <code>Inputs!$B$2</code>. Inside a Table this happens only when you point to cells outside it.</dd><dt>Counting failure modes instead of failed runs</dt><dd>Summing the five mode columns gives 373, not 339. Some runs fail in two modes and some RNF flags have Machine failure = 0. Use the Machine failure column for failure rates.</dd><dt>Comparing counts across groups of different size</dt><dd>L has the most failures (235) because it has 60% of the runs. Compare rates, not counts.</dd><dt>Numbers stored as text</dt><dd>A green triangle in the corner of a cell, or a SUM of 0, means Excel read the column as text. This happens when a CSV uses a decimal comma or the system locale differs. Use Data &gt; From Text/CSV and set the locale.</dd></dl></div><div class="exit"><h2>Exit ticket</h2><p>Answer these in Moodle before you leave (10 minutes). The quiz marks itself; the answers are not in this book.</p><ol><li>You copy <code>=B2*$C$1</code> from D2 to D3. What does D3 contain?<span class="opts">=B3*$C$1 &nbsp;/&nbsp; =B3*$C$2 &nbsp;/&nbsp; =B2*$C$1 &nbsp;/&nbsp; =C3*$D$1</span></li><li>Power P = T × n × 2π/60. Compute P in watts for T = 50 N·m and n = 1,500 rpm (one decimal).</li><li>Which function counts the rows where Type is "M" and Machine failure is 1?<span class="opts">COUNTIFS &nbsp;/&nbsp; COUNTIF &nbsp;/&nbsp; SUMIF &nbsp;/&nbsp; COUNTA</span></li><li>In AI4I, how many runs meet the heat-dissipation rule (dT &lt; 8.6 K and speed &lt; 1,380 rpm)?</li><li>Variant L has 235 failures in 6,000 runs and H has 21 in 1,003. Which statement is correct?<span class="opts">L fails at about 1.9 times the rate of H &nbsp;/&nbsp; L fails 11 times as often as H &nbsp;/&nbsp; H fails more often than L &nbsp;/&nbsp; The rates cannot be compared</span></li></ol></div>
 
-<h2>4.3 Equations for engineers</h2>
-<div class="formula">Takt time = Available time per shift / Customer demand per shift</div>
-<div class="formula">EOQ = sqrt( 2 · D · S / H )</div>
-<div class="formula">Process capability Cp = (USL − LSL) / (6σ)</div>
-<p>Type each in the equation editor, then add a one-line explanation of its variables.</p>
-
-<h2>4.4 Notion as a project system</h2>
-<p>A Notion database of tasks can become a board, calendar, or timeline from the same data: one source of truth, many views. Notion can publish a page as a shareable website.</p>
-<div class="box prompt"><span class="box-title">AI Prompt</span><div class="promptline">Create a section outline for a technical report on a drive-through simulation study. Include the standard IE report sections and one sentence on each.</div></div>
-
-
-  <div class="assessment">
+<div class="assessment">
     <h2>Assessment — Practical Task</h2>
-    <p>Build a documentation set demonstrating all three tools.</p>
-    
+
+<p>Build a tool-wear risk sheet on the AI4I data that a maintenance planner could use.</p>
 <ol>
-<li>Draft a 2-page Word report using heading styles, an auto TOC, a table, and a captioned figure.</li>
-<li>Build a Notion database (Course/Code/Status/Credits/Notes), switch between Table and Board views, and publish it.</li>
-<li>Create a one-page equation document with three IE equations and short explanations.</li>
+<li>Start from your Activity 4A workbook. Keep the colour convention and the Inputs sheet.</li>
+<li>Make a band table for tool wear (0-49, 50-99, 100-149, 150-199, 200-253 min). For each band use <code>COUNTIFS</code> to count runs and failures and compute the failure rate.</li>
+<li>Use <code>AVERAGEIFS</code> to show the average torque and process temperature of failed and non-failed runs.</li>
+<li>Add a lookup cell: the planner types a Product ID (for example L47181) and <code>XLOOKUP</code> returns its type, tool wear, power and whether it failed.</li>
+<li>Write three sentences of findings under the table, each with a number.</li>
+<li>Include the AI log from Activity 4B.</li>
 </ol>
-    <div class="deliverables">
-      <strong>Submit:</strong>
-      <ul><li>A 2-page Word technical report (PDF) with TOC, a table, and a captioned figure.</li><li>A published Notion course/project tracker URL.</li><li>A one-page equation document with three IE formulas explained.</li></ul>
-    </div>
-    <h3 style="color:#fff;">Grading rubric</h3>
-    <table class="rubric">
-      <thead><tr><th style="width:28%">Criterion</th><th>What good looks like</th><th style="width:12%">Weight</th></tr></thead>
-      <tbody><tr><td>Word report quality</td><td>Styles, auto TOC, table, captioned figure present.</td><td>30%</td></tr><tr><td>Notion database</td><td>Correct fields, multiple views, published link works.</td><td>30%</td></tr><tr><td>Equation document</td><td>Three correct equations, clearly explained.</td><td>25%</td></tr><tr><td>Professional polish</td><td>Consistent, error-free, well-formatted.</td><td>15%</td></tr></tbody>
-    </table>
+<div class="deliverables"><strong>Submit:</strong><ul><li>One .xlsx with sheets tblMill, Inputs, Summary, Bands, Lookup and AI log.</li><li>Findings typed on the Bands sheet.</li></ul></div><h3 style="color:#fff;">Grading rubric</h3><table class="rubric"><thead><tr><th style="width:28%">Criterion</th><th>What good looks like</th><th style="width:12%">Weight</th></tr></thead><tbody><tr><td>References and structure</td><td>Inputs block used through absolute references; Table and structured references; no hard-coded limits.</td><td>25%</td></tr><tr><td>Correct results</td><td>Band counts and rates correct; failure-mode checks match the source flags.</td><td>30%</td></tr><tr><td>Lookup</td><td>XLOOKUP returns the right row and handles an unknown ID with a message.</td><td>15%</td></tr><tr><td>Findings</td><td>Three sentences, each with a number and a unit; rates not counts.</td><td>15%</td></tr><tr><td>AI log</td><td>Three prompts, answers and a justified verdict for each.</td><td>15%</td></tr></tbody></table>
+
   </div>
 
-<div class="refs"><h2>References and further reading</h2><ol><li><span class="apa">Markel, M., &amp; Selber, S. A. (2021). <i>Technical communication</i> (13th ed.). Bedford/St. Martin&rsquo;s.</span><span class="note">Planning, documenting and managing technical work; templates for project documents.</span></li><li><span class="apa">Project Management Institute. (2021). <i>A guide to the project management body of knowledge (PMBOK guide)</i> (7th ed.). Project Management Institute.</span><span class="note">Vocabulary for scope, schedule and stakeholders used in the Notion project workspace.</span></li></ol></div>
+<div class="refs"><h2>References and further reading</h2><ol><li><span class="apa">Winston, W. L. (2022). <i>Microsoft Excel data analysis and business modeling (Office 2021 and Microsoft 365)</i> (7th ed.). Microsoft Press.</span><span class="note">Excel functions, references, lookups and data tables (Chapters 1&ndash;20).</span></li><li><span class="apa">Panko, R. R. (1998). What we know about spreadsheet errors. <i>Journal of End User Computing</i>, <i>10</i>(2), 15&ndash;21. <a href="https://doi.org/10.4018/joeuc.1998040102">https://doi.org/10.4018/joeuc.1998040102</a></span><span class="note">Empirical evidence that about 1% or more of formula cells contain errors, the reason for the lab&rsquo;s checking habits.</span></li><li><span class="apa">Ragsdale, C. T. (2022). <i>Spreadsheet modeling and decision analysis: A practical introduction to business analytics</i> (9th ed.). Cengage Learning.</span><span class="note">Principles of building clear, auditable spreadsheet models.</span></li><li><span class="apa">Matzka, S. (2020). Explainable artificial intelligence for predictive maintenance applications. In <i>2020 Third International Conference on Artificial Intelligence for Industries (AI4I)</i> (pp. 69&ndash;74). IEEE. <a href="https://doi.org/10.1109/AI4I49448.2020.00023">https://doi.org/10.1109/AI4I49448.2020.00023</a></span><span class="note">The AI4I 2020 dataset and the five failure rules rebuilt in Activity 4A.</span></li></ol></div>
 
   <div class="navbar">
     <a href="../Week03/index.html">&larr; Week 3</a>

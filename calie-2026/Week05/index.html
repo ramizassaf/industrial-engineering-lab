@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Week 5 — Excel Foundations: Data, References &amp; Formulas | CALIE 2026</title>
+<title>Week 5 — Excel II: Dynamic Arrays, GROUPBY, LAMBDA and the Excel Agent | CALIE 2026</title>
 <style>
 /* CALIE 2026 — Moodle session stylesheet (screen) */
 :root{
@@ -151,88 +151,113 @@
 .calie .refs .apa a{color:var(--blue);word-break:break-all}
 .calie .refs .note{display:block;color:var(--muted);font-size:13px;margin-top:2px}
 .calie .cite{color:var(--muted);white-space:nowrap}
+
+.calie .datacard{border:1px solid var(--rule);border-left:5px solid var(--blue);border-radius:6px;padding:12px 16px;margin:18px 0;background:#f6f9fc}
+.calie .datacard h3{margin:0 0 6px;font-size:1.02em;color:var(--blue)}
+.calie .datacard table{margin:6px 0 0;font-size:.92em}
+.calie .datacard .links a{margin-right:14px;white-space:nowrap}
+.calie .activity{border:1px solid var(--rule);border-left:5px solid var(--green);border-radius:6px;padding:14px 18px;margin:22px 0;background:#fbfdfb}
+.calie .activity h2{margin-top:4px}
+.calie .activity .meta-line{color:var(--muted);font-size:.92em;margin:-4px 0 10px}
+.calie ol.steps{padding-left:22px}
+.calie ol.steps>li{margin:0 0 12px}
+.calie .check{display:block;margin:5px 0 0;padding:5px 10px;background:var(--green-pale);border-radius:4px;font-size:.93em}
+.calie .check:before{content:"Checkpoint  ";font-weight:700;color:var(--green-dark)}
+.calie .ai-act{border:1px solid var(--rule);border-left:5px solid var(--amber);border-radius:6px;padding:14px 18px;margin:22px 0;background:#fffaf3}
+.calie .ai-act h2{margin-top:4px}
+.calie .mistakes{border-left:5px solid var(--red);padding:10px 16px;margin:22px 0;background:#fdf5f3;border-radius:6px}
+.calie .mistakes h2{margin-top:4px}
+.calie .mistakes dt{font-weight:700;margin-top:8px}
+.calie .mistakes dd{margin:2px 0 0 0}
+.calie .exit{border:1px dashed var(--slate);padding:12px 16px;margin:22px 0;border-radius:6px}
+.calie .exit h2{margin-top:4px}
+.calie .exit ol>li{margin-bottom:8px}
+.calie .exit .opts{display:block;color:var(--muted);font-size:.93em}
+.calie figure{margin:16px 0;text-align:center}
+.calie figure img{max-width:100%;height:auto}
+.calie figcaption{font-size:.9em;color:var(--muted);margin-top:4px}
+.calie code{overflow-wrap:anywhere}
+.calie li,.calie p,.calie td{overflow-wrap:break-word}
 </style>
 </head>
 <body>
 <div class="calie">
   <div class="hero">
     <div class="wk">Week 5 of 14 &nbsp;·&nbsp; CALIE 2026</div>
-    <h1>Excel Foundations: Data, References &amp; Formulas</h1>
-    <p class="lead">Excel is the foundation for computation in industrial engineering. Master referencing and core formulas here, because optimization, statistics, and dashboards all stand on this base.</p>
+    <h1>Excel II: Dynamic Arrays, GROUPBY, LAMBDA and the Excel Agent</h1>
+    <p class="lead">Modern Excel summarises a whole table in one formula, lets you write your own functions, and ships with an AI agent that builds sheets for you. You will use all three on a year of steel-plant energy data, and learn to check what the agent produces.</p>
     <div class="meta">Computer Applications Lab for Industrial Engineers &nbsp;·&nbsp; An-Najah National University</div>
   </div>
 
-  <div class="skills"><span class="skill-badge">Excel core</span><span class="skill-badge">Cell referencing</span><span class="skill-badge">Dynamic arrays</span></div>
+  <div class="skills"><span class="skill-badge">Dynamic arrays</span><span class="skill-badge">GROUPBY and PIVOTBY</span><span class="skill-badge">LET and LAMBDA</span><span class="skill-badge">Auditing AI-built sheets</span></div>
 
   <div class="ilos">
     <h3>Learning outcomes</h3>
-    <ul><li>Apply relative, absolute, and mixed references correctly.</li><li>Use core IE functions (IF, COUNTIF, XLOOKUP, INDEX/MATCH).</li><li>Use dynamic-array functions (FILTER, SORT, UNIQUE).</li><li>Build a clean, auditable production-cost model.</li></ul>
+    <ul><li>Import a CSV with the correct locale and explain what goes wrong when it is not set.</li><li>Summarise data with UNIQUE, SORT, FILTER, TAKE, GROUPBY and PIVOTBY using spill references.</li><li>Simplify formulas with LET and define a reusable function with LAMBDA.</li><li>Direct the Excel agent with a plan, then audit its output against independent results.</li></ul>
   </div>
 
-  <p class="ds-line">This week's files (in the <code>datasets</code> folder): <a class="dataset" href="datasets/S5.1_production_cost.csv" download>S5.1_production_cost.csv</a> <a class="dataset" href="datasets/EX5.1_production_grid.csv" download>EX5.1_production_grid.csv</a> <a class="dataset" href="datasets/EX5.2_worker_performance.csv" download>EX5.2_worker_performance.csv</a></p>
+  <div class="datacard"><h3>Data for this lab</h3><p style="margin:0 0 4px;font-size:.92em">Download the files directly (no account needed) or from the Kaggle page with a free Kaggle account; the files are identical. Read the data card before you start.</p><table><thead><tr><th style="width:44%">Dataset</th><th>Files to download</th></tr></thead><tbody><tr><td><b>Steel Industry Energy Consumption (DAEWOO Steel, 2018)</b><br><a href="https://www.kaggle.com/datasets/csafrit2/steel-industry-energy-consumption">Kaggle page</a> · <a href="https://ramizassaf.github.io/calie-2026/data/steel-energy/README.md">data card</a> · <a href="https://github.com/ramizassaf/calie-2026/tree/main/data/steel-energy">repository</a></td><td><a href="https://ramizassaf.github.io/calie-2026/data/steel-energy/Steel_industry_data.csv">Steel_industry_data.csv</a> <span style="color:#5b6670">(the full 15-minute dataset)</span><br><a href="https://ramizassaf.github.io/calie-2026/data/steel-energy/steel_energy_daily.csv">steel_energy_daily.csv</a> <span style="color:#5b6670">(DERIVED)</span></td></tr><tr><td><b>AI4I 2020 Predictive Maintenance Dataset</b><br><a href="https://www.kaggle.com/datasets/stephanmatzka/predictive-maintenance-dataset-ai4i-2020">Kaggle page</a> · <a href="https://ramizassaf.github.io/calie-2026/data/ai4i2020/README.md">data card</a> · <a href="https://github.com/ramizassaf/calie-2026/tree/main/data/ai4i2020">repository</a></td><td><a href="https://ramizassaf.github.io/calie-2026/data/ai4i2020/ai4i2020.csv">ai4i2020.csv</a> <span style="color:#5b6670">(the full dataset)</span></td></tr></tbody></table><p style="margin:6px 0 0;font-size:.85em">Sources: V E, S., Shin, C., &amp; Cho, Y. (2021). Steel Industry Energy Consumption [Dataset]. UCI Machine Learning Repository. https://doi.org/10.24432/C52G8C (CC BY 4.0 (UCI)) Matzka, S. (2020). AI4I 2020 Predictive Maintenance Dataset [Dataset]. UCI Machine Learning Repository. https://doi.org/10.24432/C5HS5C (CC BY 4.0 (as published on UCI by the author))</p></div>
 
-  
-<h2>5.1 Formatting essentials</h2>
-<table><thead><tr><th style="width:28%">Feature</th><th style="width:34%">Purpose</th><th>Use case</th></tr></thead><tbody>
-<tr><td>Bold / color</td><td>Readability</td><td>Highlight KPIs</td></tr>
-<tr><td>Number formatting</td><td>Currency, %, scientific</td><td>Cost, efficiency, defect rates</td></tr>
-<tr><td>Conditional formatting</td><td>Auto-color by rule</td><td>Flag high defect rates</td></tr>
+
+<h2>5.1 Formulas that return a whole table</h2>
+<p>Since 2020, Excel formulas can return many values at once. Type <code>=UNIQUE(tblMill[Type])</code> in one cell and the three variants <b>spill</b> into the cells below. A spilled range has a blue border, and you refer to all of it with a hash: <code>=COUNTA(F2#)</code>. If anything blocks the spill area, the formula shows <code>#SPILL!</code> until you clear it.</p>
+<table><thead><tr><th style="width:22%">Function</th><th style="width:40%">Example</th><th>What it returns</th></tr></thead><tbody>
+<tr><td><code>UNIQUE</code></td><td><code>=UNIQUE(tblMill[Type])</code></td><td>each distinct value once</td></tr>
+<tr><td><code>SORT</code>, <code>SORTBY</code></td><td><code>=SORTBY(tblDay[Date],tblDay[Usage_kWh],-1)</code></td><td>dates ordered by usage, largest first</td></tr>
+<tr><td><code>FILTER</code></td><td><code>=FILTER(tblDay,tblDay[WeekStatus]="Weekend")</code></td><td>only the weekend rows</td></tr>
+<tr><td><code>TAKE</code></td><td><code>=TAKE(SORT(tblDay,2,-1),5)</code></td><td>the first 5 rows of the sorted table</td></tr>
+<tr><td><code>GROUPBY</code></td><td><code>=GROUPBY(tblSteel[Month],tblSteel[Usage_kWh],SUM)</code></td><td>one row per month with its total</td></tr>
+<tr><td><code>PIVOTBY</code></td><td><code>=PIVOTBY(tblSteel[Month],tblSteel[Load_Type],tblSteel[Usage_kWh],SUM)</code></td><td>months down, load types across</td></tr>
 </tbody></table>
-<div class="box tip"><span class="box-title">A colour convention that prevents errors</span>Shade input cells light yellow and formula cells light green. Anyone opening your model sees what is safe to change.</div>
+<p><code>GROUPBY</code> and <code>PIVOTBY</code> became generally available in Microsoft 365 in September 2024, in Excel for Windows, Mac and the web. One-time-purchase versions such as Excel 2021 do not have them. If your Excel lacks them, build the same summary with a PivotTable (Lab 7) and check it against the same checkpoints.</p>
 
-<h2>5.2 Cell referencing</h2>
-<table><thead><tr><th style="width:16%">Type</th><th style="width:18%">Syntax</th><th style="width:30%">Behavior</th><th>Example</th></tr></thead><tbody>
-<tr><td>Relative</td><td><code>A1</code></td><td>Shifts when copied</td><td><code>=A1+B1</code> → <code>=A2+B2</code></td></tr>
-<tr><td>Absolute</td><td><code>$A$1</code></td><td>Never shifts</td><td>Always points to A1</td></tr>
-<tr><td>Mixed</td><td><code>$A1</code>/<code>A$1</code></td><td>Locks one part</td><td>Cost matrices</td></tr>
-</tbody></table>
-<p>Worked example: lock the unit price with <code>$B$1</code> so <code>=A2*$B$1</code> multiplies each quantity by the same fixed price.</p>
-<div class="box warn"><span class="box-title">Watch out</span>The most common Excel bug is a missing <code>$</code>. Press <span class="kbd">F4</span> to cycle reference types.</div>
+<h2>5.2 The dataset: one year of electricity at a steel plant</h2>
+<p>The Steel Energy dataset records electricity use at a small steel plant in South Korea every 15 minutes through 2018: 35,040 readings (Sathishkumar et al., 2021). Each row gives energy used in kWh, reactive energy, CO2 and a load type (light, medium or maximum). Energy is an IE cost lever: the plant used 959,637 kWh in the year, an average draw of 109.5 kW.</p>
+<div class="box warn"><span class="box-title">Read the dates correctly</span>The file writes dates as day/month/year. If you double-click the CSV on a computer set to US English, Excel reads 01/02/2018 as 2 January, and leaves 13/01/2018 as text because there is no month 13. In this file 13,824 rows would be silently misdated and 21,216 left as text. Always use <b>Data &gt; From Text/CSV</b> and set <b>File Origin</b> or locale to English (United Kingdom).</div>
 
-<h2>5.3 Core formulas</h2>
-<table><thead><tr><th style="width:30%">Function</th><th style="width:38%">Example</th><th>Use</th></tr></thead><tbody>
-<tr><td><code>SUM</code></td><td><code>=SUM(B2:B10)</code></td><td>Total cost</td></tr>
-<tr><td><code>IF</code></td><td><code>=IF(A2&gt;50,"Pass","Fail")</code></td><td>Classification</td></tr>
-<tr><td><code>COUNTIF</code></td><td><code>=COUNTIF(F2:F100,"&gt;10")</code></td><td>Count high defects</td></tr>
-<tr><td><code>XLOOKUP</code></td><td><code>=XLOOKUP(E2,A:A,C:C)</code></td><td>Fetch costs</td></tr>
-<tr><td><code>INDEX+MATCH</code></td><td><code>=INDEX(B2:B10,MATCH(E2,A2:A10,0))</code></td><td>Flexible lookup</td></tr>
-</tbody></table>
-<h3>Dynamic-array functions (365)</h3>
-<div class="box tip"><span class="box-title">Power move</span><code>=SORT(UNIQUE(FILTER(A2:A500, B2:B500&gt;tolerance)))</code> returns a clean, sorted, de-duplicated list of items over tolerance, in one self-updating formula.</div>
+<h2>5.3 LET: name the parts of a long formula</h2>
+<p><code>LET</code> names intermediate results inside one formula, so each is computed once and the formula reads like a calculation sheet:</p>
+<div class="formula">=LET(kwh, SUM(tblSteel[Usage_kWh]),
+     hours, 365*24,
+     kwh / hours)            → average draw in kW: 109.55</div>
 
-<h2>5.4 Worked example — production cost</h2>
-<p class="ds-line">Dataset: <a class="dataset" href="datasets/S5.1_production_cost.csv" download>S5.1_production_cost.csv</a></p>
-<table><thead><tr><th>Product</th><th>Units</th><th>Unit cost ($)</th><th>Total ($)</th></tr></thead><tbody>
-<tr><td>A</td><td>120</td><td>5</td><td><code>=B2*C2</code> → 600</td></tr>
-<tr><td>B</td><td>200</td><td>4</td><td><code>=B3*C3</code> → 800</td></tr>
-<tr><td>C</td><td>150</td><td>6</td><td><code>=B4*C4</code> → 900</td></tr>
-</tbody></table>
-<p>Use <code>=SUM(D2:D4)</code> for the total, then conditional-format the highest cost.</p>
+<h2>5.4 LAMBDA: write your own function</h2>
+<p><code>LAMBDA</code> turns a formula into a reusable function. Define it once in <b>Formulas &gt; Name Manager</b> and call it like any built-in function. Power factor is a good first example. It measures how much of the current does useful work: PF = P / √(P² + Q²), with P the active energy and Q the reactive energy in the same interval.</p>
+<div class="formula">Name:  PowerFactor
+Refers to:  =LAMBDA(p, q, IF(p+q=0, NA(), 100*p/SQRT(p^2+q^2)))
+Use:  =PowerFactor([@Usage_kWh], [@[Lagging_Current_Reactive.Power_kVarh]])</div>
+<p>For the first reading, PowerFactor(3.17, 2.95) = 73.21, and the file's own <code>Lagging_Current_Power_Factor</code> says 73.21. Applied to all 35,040 rows, your function matches the file to within 0.01 on every row except the 1 reading where both P and Q are zero. That row is why the <code>IF</code> is there.</p>
 
-
-  <div class="assessment">
-    <h2>Assessment — Practical Task</h2>
-    <p>Build a clean, formula-driven worker-performance analysis.</p>
-    
-<p class="ds-line">Datasets: <a class="dataset" href="datasets/EX5.1_production_grid.csv" download>EX5.1_production_grid.csv</a> <a class="dataset" href="datasets/EX5.2_worker_performance.csv" download>EX5.2_worker_performance.csv</a></p>
-<ol>
-<li>Open the worker-performance dataset. Apply the input/formula colour convention.</li>
-<li>Compute average output, defect ratio (<code>=Defects/Output</code>), and a Pass/Fail classification with <code>IF</code>.</li>
-<li>Build a "top performers" list using <code>FILTER</code> and <code>SORT</code>.</li>
-<li>Add conditional formatting to color high performers green. Demonstrate one absolute reference in a cost calc using the production grid.</li>
+<h2>5.5 The Excel agent: fast, but you are the checker</h2>
+<p>Copilot in Excel now includes an agent that plans and carries out multi-step work in your workbook: it adds sheets, writes formulas, builds PivotTables and charts. <b>Plan mode</b> shows the steps it intends to take before it changes anything. Microsoft reported that its agent completed 57.2% of the tasks in the SpreadsheetBench benchmark. That is impressive, and it also means a large share of multi-step tasks still end with something wrong. Treat every agent-built sheet as a draft from a fast junior colleague: read the plan, then check the result against a value you computed yourself. Activity 5B practises exactly that.</p>
+<div class="activity"><h2>Activity 5A: A year of plant energy in ten formulas</h2><p class="meta-line">Guided activity · about 80 minutes · follow along in class</p><p>Each step is one formula. Because the results spill, the whole summary updates if the data change.</p><ol class="steps"><li>Open a blank workbook. Use <b>Data &gt; From Text/CSV</b>, select <code>Steel_industry_data.csv</code>, set the locale to English (United Kingdom) and choose <b>Load</b>. Rename the resulting Table <code>tblSteel</code>.<span class="check">35,040 rows. The first date reads 01/01/2018 00:15 and the last 31/12/2018 00:00, both as real dates (right-aligned).</span></li><li>Add a column <code>Month</code> with <code>=MONTH([@date])</code>.<span class="check">Values 1 to 12; row 96 (the 00:00 reading of 1 January) still shows 1.</span></li><li>On a sheet <code>Summary</code>, type <code>=GROUPBY(tblSteel[Month],tblSteel[Usage_kWh],SUM)</code> in A2.<span class="check">January 126,238.29 kWh is the largest month; September 57,883.07 kWh is the smallest. The grand total row shows 959,636.71.</span></li><li>In E2, type <code>=PIVOTBY(tblSteel[Month],tblSteel[Load_Type],tblSteel[Usage_kWh],SUM)</code>.<span class="check">January: Light 27,061.75, Maximum 42,503.57, Medium 56,672.97 kWh.</span></li><li>Below the pivot, compute the share of annual energy used at Maximum_Load with <code>=SUMIFS(tblSteel[Usage_kWh],tblSteel[Load_Type],"Maximum_Load")/SUM(tblSteel[Usage_kWh])</code>. Then compute its share of time with <code>COUNTIFS</code>.<span class="check">Maximum_Load uses 44.9% of the energy in 20.8% of the intervals.</span></li><li>Define the <code>PowerFactor</code> LAMBDA in Name Manager as in Section 5.4. Add a column <code>PF_check</code> = PowerFactor(...) minus the file's Lagging_Current_Power_Factor, and count rows where the absolute difference exceeds 0.01 with <code>=SUM(--(ABS(tblSteel[PF_check])&gt;0.01))</code>.<span class="check">0 rows, plus 1 row showing #N/A (the zero reading). Row 1 PowerFactor is 73.21.</span></li><li>Import <code>steel_energy_daily.csv</code> the same way as <code>tblDay</code>. Type <code>=GROUPBY(tblDay[Day_of_week],tblDay[Usage_kWh],AVERAGE)</code>.<span class="check">Thursday has the highest average (3,370.76 kWh); Sunday the lowest (724.38 kWh).</span></li><li>List the five highest-usage days with <code>=TAKE(SORTBY(tblDay[[Date]:[Usage_kWh]],tblDay[Usage_kWh],-1),5)</code>.<span class="check">The top day is 2018-01-18 with 7,353.84 kWh; four of the five are in January.</span></li><li>Use <code>LET</code> to compute the weekend share of annual energy in one formula, naming <code>wk</code> as the FILTER of weekend usage and <code>tot</code> as the total.<span class="check">12.2% of the year's energy falls on weekends.</span></li><li>Reuse the AI4I Table from Lab 4. Type <code>=GROUPBY(tblMill[Type],tblMill[Machine failure],AVERAGE)</code> and format as a percentage.<span class="check">H 2.09%, L 3.92%, M 2.77%: the same rates you built with COUNTIFS in Lab 4, in one formula.</span></li></ol></div><div class="ai-act"><h2>Activity 5B: Let the agent build it, then audit it</h2>
+<p>Use Copilot in Excel (agent mode, with Plan mode on) on your <code>tblSteel</code> workbook. If you do not have Copilot, upload the CSV to a chat assistant that can run code and ask it for Excel formulas instead.</p>
+<ol class="steps">
+<li>Prompt: <i>"Create a new sheet with monthly electricity use by load type, the share of energy at maximum load for each month, and a clustered column chart."</i> Read the plan before you approve it. Note any step you do not understand.</li>
+<li>When it finishes, compare three numbers with your Activity 5A checkpoints: the January total (126,238.29), the January Maximum_Load energy (42,503.57) and the annual Maximum_Load share (44.9%).</li>
+<li>Click three of the cells it wrote. Are they formulas or typed values? Do they reference tblSteel or a copied range? Did it read the dates as day/month?</li>
+<li>Ask it to explain one formula in plain words. Check the explanation against what the formula actually does.</li>
+<li>Write a five-line audit note: what it got right, what it got wrong, and what you changed. Add it to your AI log.</li>
 </ol>
-    <div class="deliverables">
-      <strong>Submit:</strong>
-      <ul><li>An .xlsx with the input/formula colour convention applied.</li><li>Average output, defect ratio, Pass/Fail classification.</li><li>A FILTER/SORT 'top performers' list and conditional formatting.</li></ul>
-    </div>
-    <h3 style="color:#fff;">Grading rubric</h3>
-    <table class="rubric">
-      <thead><tr><th style="width:28%">Criterion</th><th>What good looks like</th><th style="width:12%">Weight</th></tr></thead>
-      <tbody><tr><td>Referencing correctness</td><td>Relative/absolute used appropriately; no drag errors.</td><td>25%</td></tr><tr><td>Core formulas</td><td>IF, defect ratio, averages all correct.</td><td>25%</td></tr><tr><td>Dynamic arrays</td><td>FILTER/SORT top-performer list works.</td><td>25%</td></tr><tr><td>Formatting & clarity</td><td>Colour convention + conditional formatting applied.</td><td>15%</td></tr><tr><td>Auditability</td><td>Model is clean and easy to follow.</td><td>10%</td></tr></tbody>
-    </table>
+<p>A common failure: if the agent or a chat tool parses the dates with the wrong locale, every monthly total moves. Your GROUPBY checkpoint catches it at once.</p></div><div class="mistakes"><h2>Common mistakes</h2><dl><dt>Dates read in the wrong order</dt><dd>Monthly totals look reasonable but do not match the checkpoints, and some dates are left-aligned text. Re-import with the UK locale.</dd><dt>#SPILL!</dt><dd>Something sits in the cells a dynamic array needs. Clear the range below or to the right of the formula.</dd><dt>Summing a spilled range by its first cell</dt><dd><code>=SUM(A2)</code> adds one cell. Use the spill reference <code>=SUM(A2#)</code>, or a column of it with <code>INDEX(A2#,,2)</code>.</dd><dt>A LAMBDA that fails on edge cases</dt><dd>PowerFactor without the IF returns #DIV/0! on the zero reading. Test a custom function on the extreme rows, not only on row 1.</dd><dt>Trusting agent output because it looks finished</dt><dd>Formatting and a chart are not evidence. Compare at least one number with a value you computed independently.</dd></dl></div><div class="exit"><h2>Exit ticket</h2><p>Answer these in Moodle before you leave (10 minutes). The quiz marks itself; the answers are not in this book.</p><ol><li>Which formula returns one row per month with the monthly sum of Usage_kWh?<span class="opts">=GROUPBY(tblSteel[Month],tblSteel[Usage_kWh],SUM) &nbsp;/&nbsp; =UNIQUE(tblSteel[Month]) &nbsp;/&nbsp; =SUMIF(tblSteel[Month],1,tblSteel[Usage_kWh]) &nbsp;/&nbsp; =SORT(tblSteel[Usage_kWh])</span></li><li>A formula shows #SPILL!. What is the most likely cause?<span class="opts">Cells in the spill range are not empty &nbsp;/&nbsp; The function is misspelled &nbsp;/&nbsp; A number is divided by zero &nbsp;/&nbsp; The Table has no headers</span></li><li>P = 3 kWh and Q = 4 kVarh in an interval. What is the power factor in percent?</li><li>Which month (1 to 12) has the largest total Usage_kWh in the Steel Energy data?</li><li>You import 15/03/2018 on a computer set to US English by double-clicking the CSV. What happens?<span class="opts">It stays as text &nbsp;/&nbsp; It becomes 15 March 2018 &nbsp;/&nbsp; It becomes 3 May 2018 &nbsp;/&nbsp; Excel asks for the format</span></li></ol></div>
+
+<div class="assessment">
+    <h2>Assessment — Practical Task</h2>
+
+<p>Prepare an energy brief for the plant manager in one workbook, built only with formulas that spill.</p>
+<ol>
+<li>From tblSteel, a monthly table of energy by load type (PIVOTBY) and a monthly CO2 total (GROUPBY).</li>
+<li>A weekday profile: average daily energy by day of week, sorted Monday to Sunday (use SORTBY with a helper list).</li>
+<li>A custom LAMBDA of your choice (for example kWh to cost at a tariff in an input cell, or average kW in a period) used at least twice.</li>
+<li>A <b>LET</b> formula that returns the single most useful number for the manager, with a one-line label.</li>
+<li>An agent or AI-built sheet from Activity 5B, with your audit note and the corrections you made.</li>
+<li>Three findings, each with a number and a unit.</li>
+</ol>
+<div class="deliverables"><strong>Submit:</strong><ul><li>One .xlsx with tblSteel, tblDay, Summary, Agent and AI log sheets.</li></ul></div><h3 style="color:#fff;">Grading rubric</h3><table class="rubric"><thead><tr><th style="width:28%">Criterion</th><th>What good looks like</th><th style="width:12%">Weight</th></tr></thead><tbody><tr><td>Correct summaries</td><td>PIVOTBY and GROUPBY results match the checkpoints; dates imported correctly.</td><td>30%</td></tr><tr><td>Modern formulas</td><td>Spill references, LET and a working LAMBDA with an edge-case guard.</td><td>25%</td></tr><tr><td>AI audit</td><td>Plan reviewed; at least three numbers checked; errors found and fixed or explained.</td><td>25%</td></tr><tr><td>Findings</td><td>Three findings with numbers and units that a manager can act on.</td><td>20%</td></tr></tbody></table>
+
   </div>
 
-<div class="refs"><h2>References and further reading</h2><ol><li><span class="apa">Winston, W. L. (2022). <i>Microsoft Excel data analysis and business modeling (Office 2021 and Microsoft 365)</i> (7th ed.). Microsoft Press.</span><span class="note">Excel functions, references, lookups and data tables (Chapters 1&ndash;20).</span></li><li><span class="apa">Panko, R. R. (1998). What we know about spreadsheet errors. <i>Journal of End User Computing</i>, <i>10</i>(2), 15&ndash;21. <a href="https://doi.org/10.4018/joeuc.1998040102">https://doi.org/10.4018/joeuc.1998040102</a></span><span class="note">Empirical evidence that about 1% or more of formula cells contain errors, the reason for the lab&rsquo;s checking habits.</span></li><li><span class="apa">Ragsdale, C. T. (2022). <i>Spreadsheet modeling and decision analysis: A practical introduction to business analytics</i> (9th ed.). Cengage Learning.</span><span class="note">Principles of building clear, auditable spreadsheet models.</span></li></ol></div>
+<div class="refs"><h2>References and further reading</h2><ol><li><span class="apa">Winston, W. L. (2022). <i>Microsoft Excel data analysis and business modeling (Office 2021 and Microsoft 365)</i> (7th ed.). Microsoft Press.</span><span class="note">Dynamic arrays, LET, LAMBDA and the Data Model (Chapters 1&ndash;20, 38&ndash;40).</span></li><li><span class="apa">Sathishkumar, V. E., Shin, C., &amp; Cho, Y. (2021). Efficient energy consumption prediction model for a data analytic-enabled industry building in a smart city. <i>Building Research &amp; Information</i>, <i>49</i>(1), 127&ndash;143. <a href="https://doi.org/10.1080/09613218.2020.1809983">https://doi.org/10.1080/09613218.2020.1809983</a></span><span class="note">The steel-plant energy dataset used in this lab, and the load types it records.</span></li><li><span class="apa">Panko, R. R. (1998). What we know about spreadsheet errors. <i>Journal of End User Computing</i>, <i>10</i>(2), 15&ndash;21. <a href="https://doi.org/10.4018/joeuc.1998040102">https://doi.org/10.4018/joeuc.1998040102</a></span><span class="note">Spreadsheet error rates: the reason every AI-built summary is audited.</span></li></ol></div>
 
   <div class="navbar">
     <a href="../Week04/index.html">&larr; Week 4</a>

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Week 8 — Power Query: Clean &amp; Automate Data | CALIE 2026</title>
+<title>Week 8 — Power Query: Cleaning and Combining Real Data | CALIE 2026</title>
 <style>
 /* CALIE 2026 — Moodle session stylesheet (screen) */
 :root{
@@ -151,77 +151,103 @@
 .calie .refs .apa a{color:var(--blue);word-break:break-all}
 .calie .refs .note{display:block;color:var(--muted);font-size:13px;margin-top:2px}
 .calie .cite{color:var(--muted);white-space:nowrap}
+
+.calie .datacard{border:1px solid var(--rule);border-left:5px solid var(--blue);border-radius:6px;padding:12px 16px;margin:18px 0;background:#f6f9fc}
+.calie .datacard h3{margin:0 0 6px;font-size:1.02em;color:var(--blue)}
+.calie .datacard table{margin:6px 0 0;font-size:.92em}
+.calie .datacard .links a{margin-right:14px;white-space:nowrap}
+.calie .activity{border:1px solid var(--rule);border-left:5px solid var(--green);border-radius:6px;padding:14px 18px;margin:22px 0;background:#fbfdfb}
+.calie .activity h2{margin-top:4px}
+.calie .activity .meta-line{color:var(--muted);font-size:.92em;margin:-4px 0 10px}
+.calie ol.steps{padding-left:22px}
+.calie ol.steps>li{margin:0 0 12px}
+.calie .check{display:block;margin:5px 0 0;padding:5px 10px;background:var(--green-pale);border-radius:4px;font-size:.93em}
+.calie .check:before{content:"Checkpoint  ";font-weight:700;color:var(--green-dark)}
+.calie .ai-act{border:1px solid var(--rule);border-left:5px solid var(--amber);border-radius:6px;padding:14px 18px;margin:22px 0;background:#fffaf3}
+.calie .ai-act h2{margin-top:4px}
+.calie .mistakes{border-left:5px solid var(--red);padding:10px 16px;margin:22px 0;background:#fdf5f3;border-radius:6px}
+.calie .mistakes h2{margin-top:4px}
+.calie .mistakes dt{font-weight:700;margin-top:8px}
+.calie .mistakes dd{margin:2px 0 0 0}
+.calie .exit{border:1px dashed var(--slate);padding:12px 16px;margin:22px 0;border-radius:6px}
+.calie .exit h2{margin-top:4px}
+.calie .exit ol>li{margin-bottom:8px}
+.calie .exit .opts{display:block;color:var(--muted);font-size:.93em}
+.calie figure{margin:16px 0;text-align:center}
+.calie figure img{max-width:100%;height:auto}
+.calie figcaption{font-size:.9em;color:var(--muted);margin-top:4px}
+.calie code{overflow-wrap:anywhere}
+.calie li,.calie p,.calie td{overflow-wrap:break-word}
 </style>
 </head>
 <body>
 <div class="calie">
   <div class="hero">
     <div class="wk">Week 8 of 14 &nbsp;·&nbsp; CALIE 2026</div>
-    <h1>Power Query: Clean &amp; Automate Data</h1>
-    <p class="lead">Real shop-floor data is messy. Power Query records your cleaning steps once and replays them on every refresh. The difference between an hour of manual cleanup and a single button press.</p>
+    <h1>Power Query: Cleaning and Combining Real Data</h1>
+    <p class="lead">Most analysis time goes on cleaning. Power Query records every cleaning step so that next month's data clean themselves at a click. You will clean a month of real wholesale transactions, add a second year, and analyse a file too big for a worksheet.</p>
     <div class="meta">Computer Applications Lab for Industrial Engineers &nbsp;·&nbsp; An-Najah National University</div>
   </div>
 
-  <div class="skills"><span class="skill-badge">Power Query</span><span class="skill-badge">ETL</span><span class="skill-badge">Data cleaning</span><span class="skill-badge">Automation</span></div>
+  <div class="skills"><span class="skill-badge">Power Query</span><span class="skill-badge">Data cleaning</span><span class="skill-badge">Append and merge</span><span class="skill-badge">Data Model</span></div>
 
   <div class="ilos">
     <h3>Learning outcomes</h3>
-    <ul><li>Explain the ETL pattern and the Applied Steps panel.</li><li>Clean a messy export: remove rows, split columns, fix types.</li><li>Unpivot wide data into tidy form.</li><li>Combine a folder of files and merge a lookup table.</li></ul>
+    <ul><li>Import data with Power Query and set column types deliberately.</li><li>Apply and justify a reproducible cleaning recipe, checking row counts after each step.</li><li>Combine tables with Append, Merge and Unpivot, and detect missing keys.</li><li>Analyse a dataset larger than a worksheet through the Data Model, and test AI-written M code.</li></ul>
   </div>
 
-  <p class="ds-line">This week's files (in the <code>datasets</code> folder): <a class="dataset" href="datasets/S8.1_messy_export.csv" download>S8.1_messy_export.csv</a> <a class="dataset" href="datasets/S8.2_monthly_output_wide.csv" download>S8.2_monthly_output_wide.csv</a> <a class="dataset" href="datasets/EX8.1_messy_inspection.csv" download>EX8.1_messy_inspection.csv</a> <a class="dataset" href="datasets/EX8.2_monthly_output_wide.csv" download>EX8.2_monthly_output_wide.csv</a> <a class="dataset" href="datasets/EX8.3_parts_jan.csv" download>EX8.3_parts_jan.csv</a> <a class="dataset" href="datasets/EX8.3_parts_feb.csv" download>EX8.3_parts_feb.csv</a> <a class="dataset" href="datasets/EX8.3_parts_mar.csv" download>EX8.3_parts_mar.csv</a> <a class="dataset" href="datasets/EX8.3_supplier_lookup.csv" download>EX8.3_supplier_lookup.csv</a></p>
+  <div class="datacard"><h3>Data for this lab</h3><p style="margin:0 0 4px;font-size:.92em">Download the files directly (no account needed) or from the Kaggle page with a free Kaggle account; the files are identical. Read the data card before you start.</p><table><thead><tr><th style="width:44%">Dataset</th><th>Files to download</th></tr></thead><tbody><tr><td><b>Online Retail II (UK gift retailer, Dec 2009 to Dec 2011)</b><br><a href="https://www.kaggle.com/datasets/mashlyn/online-retail-ii-uci">Kaggle page</a> · <a href="https://ramizassaf.github.io/calie-2026/data/online-retail-ii/README.md">data card</a> · <a href="https://github.com/ramizassaf/calie-2026/tree/main/data/online-retail-ii">repository</a></td><td><a href="https://ramizassaf.github.io/calie-2026/data/online-retail-ii/online_retail_2010-11.csv">online_retail_2010-11.csv</a> <span style="color:#5b6670">(DERIVED)</span><br><a href="https://ramizassaf.github.io/calie-2026/data/online-retail-ii/online_retail_2011-11.csv">online_retail_2011-11.csv</a> <span style="color:#5b6670">(DERIVED)</span><br><a href="https://ramizassaf.github.io/calie-2026/data/online-retail-ii/country_region.csv">country_region.csv</a> <span style="color:#5b6670">(COURSE FILE)</span><br><a href="https://ramizassaf.github.io/calie-2026/data/online-retail-ii/online_retail_II.csv.zip">online_retail_II.csv.zip</a> <span style="color:#5b6670">(the full dataset as one CSV)</span></td></tr><tr><td><b>Steel Plates Faults</b><br><a href="https://www.kaggle.com/datasets/uciml/faulty-steel-plates">Kaggle page</a> · <a href="https://ramizassaf.github.io/calie-2026/data/steel-plates/README.md">data card</a> · <a href="https://github.com/ramizassaf/calie-2026/tree/main/data/steel-plates">repository</a></td><td><a href="https://ramizassaf.github.io/calie-2026/data/steel-plates/faults.csv">faults.csv</a> <span style="color:#5b6670">(the full dataset)</span></td></tr></tbody></table><p style="margin:6px 0 0;font-size:.85em">Sources: Chen, D. (2012). Online Retail II [Dataset]. UCI Machine Learning Repository. https://doi.org/10.24432/C5CG6D (CC BY 4.0 (UCI); CC0 on Kaggle) Buscema, M., Terzi, S., &amp; Tastle, W. (2010). Steel Plates Faults [Dataset]. UCI Machine Learning Repository. https://doi.org/10.24432/C5J88N (CC BY 4.0 (UCI))</p></div>
 
-  
-<h2>8.1 The ETL idea</h2>
-<p>Power Query follows <strong>Extract, Transform, Load</strong>. Every transform is recorded as a step you can edit, reorder, and rerun.</p>
-<table><thead><tr><th style="width:20%">Stage</th><th>What happens</th><th>IE example</th></tr></thead><tbody>
-<tr><td><strong>Extract</strong></td><td>Pull from files, folders, web, databases</td><td>Daily CSV exports from a PLC</td></tr>
-<tr><td><strong>Transform</strong></td><td>Clean, reshape, combine</td><td>Remove headers, split codes, fix types</td></tr>
-<tr><td><strong>Load</strong></td><td>Return to a sheet or data model</td><td>A tidy table ready to pivot</td></tr>
+
+<h2>8.1 Why Power Query</h2>
+<p>Real data arrive dirty. The Online Retail II file holds every line sold by a UK gift wholesaler over two years: 1,067,371 rows, more than the 1,048,576 rows an Excel sheet can hold (Chen et al., 2012). It contains cancelled invoices, duplicate lines, postage and fee lines that are not products, zero prices, and thousands of lines with no customer number. Cleaning that by hand would take a day and could not be repeated.</p>
+<p>Power Query (<b>Data &gt; Get Data</b>) records each cleaning step as you click. The steps appear in the <b>Applied Steps</b> pane and are saved as a script in the M language. Next month, you point the query at the new file and press <b>Refresh</b>: every step runs again. The goal of every query is tidy data: one row per observation, one column per variable (Wickham, 2014).</p>
+
+<h2>8.2 A cleaning recipe you can defend</h2>
+<p>The order of steps matters, and each step should have a reason you can state. For November 2010 this recipe gives:</p>
+<table><thead><tr><th style="width:5%">#</th><th style="width:36%">Step</th><th>Reason</th><th style="width:16%">Rows left</th></tr></thead><tbody>
+<tr><td>0</td><td>Load the file; set Invoice and StockCode to <b>Text</b></td><td>Invoice numbers such as C530012 are text; as numbers they fail to load</td><td>78,015</td></tr>
+<tr><td>1</td><td>Remove invoices starting with C</td><td>Cancellations are not sales</td><td>76,821</td></tr>
+<tr><td>2</td><td>Remove duplicate rows</td><td>The same line recorded twice</td><td>75,392</td></tr>
+<tr><td>3</td><td>Keep Quantity &gt; 0 and Price &gt; 0</td><td>Adjustments and free samples</td><td>75,035</td></tr>
+<tr><td>4</td><td>Keep StockCodes that start with a digit</td><td>Removes POST, M, DOT, C2, D, BANK CHARGES and similar non-product lines</td><td>74,757</td></tr>
+<tr><td>5</td><td>Add Revenue = Quantity × Price</td><td>The measure for analysis</td><td>74,757</td></tr>
 </tbody></table>
-<div class="box tip"><span class="box-title">The payoff: refresh, don't rebuild</span>Next week's file only needs <strong>Data → Refresh All</strong>. Every step re-applies automatically.</div>
+<p>Step 4 is a judgement call. The rule also drops 16 lines of gift-set and sample codes that might be products. Write the rule down, report how many rows it removes, and keep it the same every month. A rule applied consistently is worth more than a perfect rule applied once.</p>
+<div class="box tip"><span class="box-title">Missing customers are not dirty data</span>16,040 clean lines (19.1% of revenue) have no Customer ID. They are real sales to unregistered buyers. Keep them for revenue; filter them out only when you analyse customers.</div>
 
-<h2>8.2 The transforms you will use most</h2>
-<p class="ds-line">Worked datasets: <a class="dataset" href="datasets/S8.1_messy_export.csv" download>S8.1_messy_export.csv</a> <a class="dataset" href="datasets/S8.2_monthly_output_wide.csv" download>S8.2_monthly_output_wide.csv</a></p>
-<table><thead><tr><th style="width:26%">Transform</th><th style="width:38%">What it does</th><th>When</th></tr></thead><tbody>
-<tr><td>Remove rows/columns</td><td>Drop junk headers</td><td>Title rows on top</td></tr>
-<tr><td>Change type</td><td>Set text/number/date</td><td>Numbers stored as text</td></tr>
-<tr><td>Split column</td><td>Break one field into several</td><td>"D04-Misalignment" → code + name</td></tr>
-<tr><td>Unpivot columns</td><td>Wide → tall (tidy)</td><td>Months as columns → one date column</td></tr>
-<tr><td>Merge queries</td><td>Join on a key (like VLOOKUP)</td><td>Add supplier names</td></tr>
-<tr><td>Append queries</td><td>Stack same-column tables</td><td>Combine 12 monthly files</td></tr>
+<h2>8.3 Append, Merge and Unpivot</h2>
+<table><thead><tr><th style="width:16%">Operation</th><th style="width:34%">What it does</th><th>Example in this lab</th></tr></thead><tbody>
+<tr><td>Append</td><td>stacks tables with the same columns (more rows)</td><td>November 2010 + November 2011</td></tr>
+<tr><td>Merge</td><td>joins a column from another table by a key (more columns), like XLOOKUP for whole tables</td><td>add Region from country_region.csv by Country</td></tr>
+<tr><td>Unpivot</td><td>turns many columns into attribute/value rows</td><td>the seven 0/1 fault columns of Steel Plates into one Fault_Type column</td></tr>
 </tbody></table>
-<div class="box warn"><span class="box-title">Unpivot is the one to learn</span>Months across the top are unreadable for pivots. Unpivot turns those columns into an attribute (month) and a value. Tidy data is what every chart wants.</div>
+<p>A <b>left outer</b> merge keeps every sales row and fills Region where the country is found in the lookup. The lookup deliberately leaves out "Unspecified", so 103 appended rows end with an empty Region. That is what a real lookup gap looks like: filter for nulls after every merge.</p>
 
-<h2>8.3 Combine a folder of files</h2>
-<p>Point Power Query at a folder of identically-structured files (Get Data → From Folder) and it appends them all. Drop next month's export in, hit Refresh, done.</p>
-
-<h2>8.4 A note on M</h2>
-<pre><span class="cm">// keep only rows where Defects > 0</span>
-= Table.SelectRows(Source, each [Defects] &gt; 0)</pre>
-<div class="box ethics"><span class="box-title">Ethics &amp; integrity</span>Cleaning is not editing. Fix formatting and types, but never silently delete records that disagree with your hypothesis. The Applied Steps panel is your audit trail.</div>
-
-
-  <div class="assessment">
-    <h2>Assessment — Practical Task</h2>
-    <p>Build a refreshable cleaning-and-combining pipeline with Power Query.</p>
-    
-<p class="ds-line">Datasets: <a class="dataset" href="datasets/EX8.1_messy_inspection.csv" download>EX8.1_messy_inspection.csv</a> <a class="dataset" href="datasets/EX8.2_monthly_output_wide.csv" download>EX8.2_monthly_output_wide.csv</a> <span class="dataset">EX8.3_parts_jan/feb/mar.csv</span> <a class="dataset" href="datasets/EX8.3_supplier_lookup.csv" download>EX8.3_supplier_lookup.csv</a></p>
-<ol>
-<li>Clean the messy inspection export: split the code column into Code and Name, fix data types, load to a sheet.</li>
-<li>Unpivot the wide monthly-output table into Line, Month, Output; then group by quarter.</li>
-<li>Append the three monthly part files, merge the supplier lookup by part code, and group by supplier to total defects.</li>
-<li>Add a fourth conceptual file scenario and confirm Refresh re-applies all steps.</li>
+<h2>8.4 When the data do not fit in a sheet</h2>
+<p>Load a query as <b>Connection only</b> and tick <b>Add this data to the Data Model</b>. The rows live in Excel's compressed in-memory engine, not on a sheet, and a PivotTable can summarise all 1,067,371 rows. Applying the same recipe to the full file leaves 1,003,214 rows and 19,642,692.15 GBP of revenue.</p>
+<div class="activity"><h2>Activity 8A: Clean a month of real sales, then add a year</h2><p class="meta-line">Guided activity · about 90 minutes · follow along in class</p><p>Every step below is recorded in Applied Steps. Check the row count after each one: it is the fastest way to catch a wrong filter.</p><ol class="steps"><li><b>Data &gt; Get Data &gt; From File &gt; From Text/CSV</b>, choose <code>online_retail_2010-11.csv</code>, then <b>Transform Data</b>. In the editor, set Invoice and StockCode to Text, InvoiceDate to Date/Time and Customer ID to Whole Number.<span class="check">The preview shows 8 columns; after loading, the Table has 78,015 rows.</span></li><li>Filter Invoice: <b>Text Filters &gt; Does Not Begin With</b> "C".<span class="check">76,821 rows (1,194 cancellation lines removed).</span></li><li>Select all columns (<span class="kbd">Ctrl</span>+<span class="kbd">A</span> on the headers) &gt; <b>Remove Rows &gt; Remove Duplicates</b>.<span class="check">75,392 rows.</span></li><li>Filter Quantity &gt; 0 and Price &gt; 0.<span class="check">75,035 rows.</span></li><li>Keep product codes: <b>Add Column &gt; Custom Column</b> named IsProduct with <code>Text.Contains("0123456789", Text.Start([StockCode],1))</code>, filter it to TRUE, then remove the column.<span class="check">74,757 rows.</span></li><li>Add Revenue: <b>Add Column &gt; Custom Column</b> <code>[Quantity]*[Price]</code>, type Decimal Number. Rename the query <code>Nov2010</code> and <b>Close &amp; Load</b>.<span class="check">Sum of Revenue = 1,429,553.47 GBP from 2,719 invoices.</span></li><li>Group By in Power Query: right-click Nov2010 &gt; Reference, then <b>Transform &gt; Group By</b> Country, Sum of Revenue, sorted descending.<span class="check">United Kingdom 1,245,612.72 GBP (87.1% of 28 countries).</span></li><li>Append: load <code>online_retail_2011-11.csv</code> as a connection-only query with the same type steps. Then <b>Home &gt; Append Queries as New</b> with both <i>raw</i> queries, and apply the cleaning steps 2 to 6 to the appended query (or reference the Nov2010 steps by duplicating them).<span class="check">Appended raw rows 162,726; after cleaning 156,483; November 2011 revenue 1,452,112.69 GBP, up 1.6% on November 2010.</span></li><li>Merge: load <code>country_region.csv</code>. In the appended query, <b>Home &gt; Merge Queries</b> on Country, Left Outer, expand Region. Filter Region for null.<span class="check">103 rows have no region (Country = Unspecified). Europe revenue across both Novembers: 251,624.31 GBP.</span></li><li>Unpivot: load <code>faults.csv</code>, select the seven fault columns, <b>Transform &gt; Unpivot Columns</b>, filter Value = 1, keep Attribute and rename it Fault_Type.<span class="check">1,941 rows, one per plate, matching the Lab 6 Pareto counts.</span></li></ol></div><div class="ai-act"><h2>Activity 8B: Let AI write the M code, then test it</h2>
+<ol class="steps">
+<li>Open <b>Home &gt; Advanced Editor</b> on your Nov2010 query and copy the M code. Paste it into an AI assistant and ask: <i>"Explain each step of this Power Query M code in one line."</i> Check each explanation against what you clicked.</li>
+<li>Ask: <i>"Write M code for a step that removes rows where Description is empty or contains the word 'damaged' (any case)."</i> Paste it as a new step. Record the row count before and after.</li>
+<li>Ask for an M function that applies the whole cleaning recipe to any month's file. Test it on <code>online_retail_2011-11.csv</code>: it must return 81,726 rows. If it does not, find the step that differs.</li>
+<li>Record prompts, code and test results in the AI log.</li>
 </ol>
-    <div class="deliverables">
-      <strong>Submit:</strong>
-      <ul><li>A cleaned query from a messy export (split codes, fixed types).</li><li>An unpivoted tidy monthly-output table.</li><li>A combined-folder query merged with a supplier lookup, grouped by supplier.</li></ul>
-    </div>
-    <h3 style="color:#fff;">Grading rubric</h3>
-    <table class="rubric">
-      <thead><tr><th style="width:28%">Criterion</th><th>What good looks like</th><th style="width:12%">Weight</th></tr></thead>
-      <tbody><tr><td>Cleaning steps</td><td>Split, type fixes, header handling correct.</td><td>25%</td></tr><tr><td>Unpivot</td><td>Tidy long format produced correctly.</td><td>25%</td></tr><tr><td>Append & merge</td><td>Folder combine + lookup join correct.</td><td>25%</td></tr><tr><td>Refreshability</td><td>Pipeline re-runs cleanly on new data.</td><td>15%</td></tr><tr><td>Documentation</td><td>Applied Steps named and logical.</td><td>10%</td></tr></tbody>
-    </table>
+<p>M is a language that AI assistants write reasonably well, but they often guess column types or step names. The row count is your test.</p></div><div class="mistakes"><h2>Common mistakes</h2><dl><dt>Invoice typed as number</dt><dd>Rows with a C prefix turn into errors and silently disappear when you remove errors, so cancellations vanish without being counted. Set Invoice to Text first.</dd><dt>Removing duplicates on one column</dt><dd>Selecting only Invoice before Remove Duplicates keeps one line per invoice and destroys the data. Select all columns.</dd><dt>Cleaning steps in a different order</dt><dd>The counts in Section 8.2 assume this order. Removing duplicates after the positive-quantity filter gives a different count. State your order.</dd><dt>Merge without checking for nulls</dt><dd>A left outer merge never warns about missing keys. Filter the new column for null every time.</dd><dt>Loading a million rows to a sheet</dt><dd>Excel stops at 1,048,576 rows and drops the rest. Use Connection only plus the Data Model.</dd></dl></div><div class="exit"><h2>Exit ticket</h2><p>Answer these in Moodle before you leave (10 minutes). The quiz marks itself; the answers are not in this book.</p><ol><li>Which Power Query operation adds November 2011 rows under November 2010 rows?<span class="opts">Append &nbsp;/&nbsp; Merge &nbsp;/&nbsp; Unpivot &nbsp;/&nbsp; Group By</span></li><li>A left outer merge of sales with a region lookup leaves some Region cells null. What is the cause?<span class="opts">Those countries are missing from the lookup &nbsp;/&nbsp; The merge type was wrong &nbsp;/&nbsp; Power Query dropped rows &nbsp;/&nbsp; Revenue is zero for those rows</span></li><li>After removing cancellations from the November 2010 file, how many rows remain?</li><li>Why must Invoice be set to Text before filtering?<span class="opts">Invoices with a C prefix fail as numbers &nbsp;/&nbsp; Text loads faster &nbsp;/&nbsp; Power Query cannot filter numbers &nbsp;/&nbsp; It removes duplicates</span></li><li>The full Online Retail II file has 1,067,371 rows. How do you analyse all of it in Excel?<span class="opts">Load to the Data Model as connection only &nbsp;/&nbsp; Paste it into two sheets &nbsp;/&nbsp; Delete half the rows &nbsp;/&nbsp; Save as .xlsb</span></li></ol></div>
+
+<div class="assessment">
+    <h2>Assessment — Practical Task</h2>
+
+<p>Deliver a refreshable sales-cleaning pipeline and a one-page analysis.</p>
+<ol>
+<li>One query that applies the Section 8.2 recipe, written so that changing the source file name is the only edit needed for a new month. Show the row count after each step in a small table.</li>
+<li>The appended November 2010 + 2011 query merged with country_region.csv, with nulls handled (map Unspecified to "Unknown").</li>
+<li>A PivotTable from the result: revenue by region and year, and the top 10 products by quantity in each November.</li>
+<li>The full file loaded to the Data Model, with revenue by year and the cleaned row count.</li>
+<li>Three findings with numbers, and the AI log from Activity 8B.</li>
+</ol>
+<div class="deliverables"><strong>Submit:</strong><ul><li>One .xlsx with the queries, the PivotTables and the step-count table.</li><li>The M code of the main query pasted in a text box or a .txt file.</li></ul></div><h3 style="color:#fff;">Grading rubric</h3><table class="rubric"><thead><tr><th style="width:28%">Criterion</th><th>What good looks like</th><th style="width:12%">Weight</th></tr></thead><tbody><tr><td>Cleaning recipe</td><td>Correct order and types; counts match the checkpoints; each step has a stated reason.</td><td>30%</td></tr><tr><td>Append, merge, unpivot</td><td>Correct joins; nulls found and handled.</td><td>20%</td></tr><tr><td>Scale</td><td>Full file analysed through the Data Model.</td><td>15%</td></tr><tr><td>Analysis</td><td>PivotTables answer the questions; three numeric findings.</td><td>20%</td></tr><tr><td>AI log</td><td>M code tested by row counts; errors found and fixed.</td><td>15%</td></tr></tbody></table>
+
   </div>
 
 <div class="refs"><h2>References and further reading</h2><ol><li><span class="apa">Puls, K., &amp; Escobar, M. (2021). <i>Master your data with Power Query in Excel and Power BI</i> (2nd ed.). Holy Macro! Books.</span><span class="note">Power Query steps for importing, cleaning, unpivoting and appending data.</span></li><li><span class="apa">Wickham, H. (2014). Tidy data. <i>Journal of Statistical Software</i>, <i>59</i>(10), 1&ndash;23. <a href="https://doi.org/10.18637/jss.v059.i10">https://doi.org/10.18637/jss.v059.i10</a></span><span class="note">Tidy-data principles: one variable per column, one observation per row (the goal of every query).</span></li></ol></div>

@@ -151,6 +151,33 @@
 .calie .refs .apa a{color:var(--blue);word-break:break-all}
 .calie .refs .note{display:block;color:var(--muted);font-size:13px;margin-top:2px}
 .calie .cite{color:var(--muted);white-space:nowrap}
+
+.calie .datacard{border:1px solid var(--rule);border-left:5px solid var(--blue);border-radius:6px;padding:12px 16px;margin:18px 0;background:#f6f9fc}
+.calie .datacard h3{margin:0 0 6px;font-size:1.02em;color:var(--blue)}
+.calie .datacard table{margin:6px 0 0;font-size:.92em}
+.calie .datacard .links a{margin-right:14px;white-space:nowrap}
+.calie .activity{border:1px solid var(--rule);border-left:5px solid var(--green);border-radius:6px;padding:14px 18px;margin:22px 0;background:#fbfdfb}
+.calie .activity h2{margin-top:4px}
+.calie .activity .meta-line{color:var(--muted);font-size:.92em;margin:-4px 0 10px}
+.calie ol.steps{padding-left:22px}
+.calie ol.steps>li{margin:0 0 12px}
+.calie .check{display:block;margin:5px 0 0;padding:5px 10px;background:var(--green-pale);border-radius:4px;font-size:.93em}
+.calie .check:before{content:"Checkpoint  ";font-weight:700;color:var(--green-dark)}
+.calie .ai-act{border:1px solid var(--rule);border-left:5px solid var(--amber);border-radius:6px;padding:14px 18px;margin:22px 0;background:#fffaf3}
+.calie .ai-act h2{margin-top:4px}
+.calie .mistakes{border-left:5px solid var(--red);padding:10px 16px;margin:22px 0;background:#fdf5f3;border-radius:6px}
+.calie .mistakes h2{margin-top:4px}
+.calie .mistakes dt{font-weight:700;margin-top:8px}
+.calie .mistakes dd{margin:2px 0 0 0}
+.calie .exit{border:1px dashed var(--slate);padding:12px 16px;margin:22px 0;border-radius:6px}
+.calie .exit h2{margin-top:4px}
+.calie .exit ol>li{margin-bottom:8px}
+.calie .exit .opts{display:block;color:var(--muted);font-size:.93em}
+.calie figure{margin:16px 0;text-align:center}
+.calie figure img{max-width:100%;height:auto}
+.calie figcaption{font-size:.9em;color:var(--muted);margin-top:4px}
+.calie code{overflow-wrap:anywhere}
+.calie li,.calie p,.calie td{overflow-wrap:break-word}
 </style>
 </head>
 <body>
@@ -166,10 +193,12 @@
 
   <div class="ilos">
     <h3>Learning outcomes</h3>
-    <ul><li>Apply NPV, IRR, and payback to a project decision.</li><li>Compare projects, including unequal lives.</li><li>Build depreciation schedules (SLN, DDB, SYD).</li><li>Construct a loan amortization table.</li></ul>
+    <ul><li>Apply NPV, IRR, and payback to a project decision.</li><li>Compare projects, including unequal lives.</li><li>Build depreciation schedules (SLN, DDB, SYD).</li><li>Construct a loan amortization table.</li><li>Detect the cash-flow convention errors that AI-written financial formulas often contain.</li></ul>
   </div>
 
-  <p class="ds-line">This week's files (in the <code>datasets</code> folder): <a class="dataset" href="datasets/S12.1_cashflows.csv" download>S12.1_cashflows.csv</a> <a class="dataset" href="datasets/S12.2_two_projects.csv" download>S12.2_two_projects.csv</a> <a class="dataset" href="datasets/S12.3_depreciation_asset.csv" download>S12.3_depreciation_asset.csv</a> <a class="dataset" href="datasets/S12.4_loan_inputs.csv" download>S12.4_loan_inputs.csv</a> <a class="dataset" href="datasets/EX12.1_cashflows.csv" download>EX12.1_cashflows.csv</a> <a class="dataset" href="datasets/EX12.2_replacement.csv" download>EX12.2_replacement.csv</a> <a class="dataset" href="datasets/EX12.3_capital_projects.csv" download>EX12.3_capital_projects.csv</a> <a class="dataset" href="datasets/EX12.4_depreciation.csv" download>EX12.4_depreciation.csv</a></p>
+  
+
+<p class="ds-line">This week's files (in the <code>datasets</code> folder): <a class="dataset" href="datasets/S12.1_cashflows.csv" download>S12.1_cashflows.csv</a> <a class="dataset" href="datasets/S12.2_two_projects.csv" download>S12.2_two_projects.csv</a> <a class="dataset" href="datasets/S12.3_depreciation_asset.csv" download>S12.3_depreciation_asset.csv</a> <a class="dataset" href="datasets/S12.4_loan_inputs.csv" download>S12.4_loan_inputs.csv</a> <a class="dataset" href="datasets/EX12.1_cashflows.csv" download>EX12.1_cashflows.csv</a> <a class="dataset" href="datasets/EX12.2_replacement.csv" download>EX12.2_replacement.csv</a> <a class="dataset" href="datasets/EX12.3_capital_projects.csv" download>EX12.3_capital_projects.csv</a> <a class="dataset" href="datasets/EX12.4_depreciation.csv" download>EX12.4_depreciation.csv</a></p>
 
   
 <h2>14.1 Money has a time value</h2>
@@ -207,11 +236,18 @@
 Interest portion  =IPMT(7.5%/12, period, 5*12, -120000)
 Principal portion =PPMT(7.5%/12, period, 5*12, -120000)</pre>
 <div class="box tip"><span class="box-title">Answer to check against</span>$120,000 at 7.5% over 5 years monthly ≈ <strong>$2,404.55/month</strong>, ~<strong>$24,273 total interest</strong>.</div>
-<div class="box ethics"><span class="box-title">Ethics &amp; integrity</span>Financial models persuade. Disclose your MARR, cash flows, and their source. This material is educational, not financial advice.</div>
+<div class="box ethics"><span class="box-title">Ethics &amp; integrity</span>Financial models persuade. Disclose your MARR, cash flows, and their source. This material is educational, not financial advice.</div><div class="activity"><h2>Activity 14A: Four calculations every engineer is asked for</h2><p class="meta-line">Guided activity · about 85 minutes · follow along in class</p><p>Use Excel's financial functions and check each one against a hand calculation for one period.</p><ol class="steps"><li>Open <code>S12.1_cashflows.csv</code>. Compute NPV at 10% with <code>=NPV(10%,B3:B7)+B2</code>. Note that Excel's NPV discounts its first value one year.<span class="check">NPV = $14,149.99.</span></li><li>Compute IRR with <code>=IRR(B2:B7)</code> and payback from the cumulative cash flow.<span class="check">IRR = 19.44%; cumulative −$5,000 after year 3, so payback 3.25 years.</span></li><li>Open <code>S12.2_two_projects.csv</code>. Compute NPV and IRR for A and B.<span class="check">A: $8,234.16 and 15.24%; B: $13,493.27 and 19.67%.</span></li><li>Draw the NPV profile of both projects for rates 0% to 25% with a Data Table and a line chart.<span class="check">B lies above A across the useful range.</span></li><li>Open <code>S12.3_depreciation_asset.csv</code>. Build SLN, DDB and SYD schedules for 5 years.<span class="check">SLN $14,400 a year; DDB year 1 $32,000, year 5 $2,368; SYD year 1 $24,000.</span></li><li>Check that each method's total depreciation equals cost − salvage.<span class="check">$72,000 for all three.</span></li><li>Open <code>S12.4_loan_inputs.csv</code>. Monthly payment with <code>=PMT(7.5%/12,60,-120000)</code>, then a 60-row amortisation table with IPMT and PPMT.<span class="check">Payment $2,404.55; month 1 interest $750.00 and principal $1,654.55; total interest $24,273.23.</span></li></ol></div><div class="ai-act"><h2>Activity 14B: Ask AI for the NPV, then find the convention it used</h2>
+<ol class="steps">
+<li>Give an AI assistant the S12.1 cash flows and ask for the NPV at 10% and the Excel formula.</li>
+<li>Check its formula: does it include the year-0 flow inside <code>NPV()</code>? That common error discounts the investment one year and overstates NPV.</li>
+<li>Compute the size of the error with the wrong formula and explain it in one sentence.</li>
+<li>Ask it to recommend A or B. Does it mention unequal lives, risk or the MARR, or only compare NPVs?</li>
+</ol></div><div class="mistakes"><h2>Common mistakes</h2><dl><dt>Year 0 inside NPV()</dt><dd>=NPV(r, B2:B7) discounts the investment by one year. Add the year-0 flow outside: =NPV(r, B3:B7) + B2.</dd><dt>Monthly payment with an annual rate</dt><dd>PMT needs the rate per period: 7.5%/12 and 60 periods.</dd><dt>Comparing NPVs over different lives</dt><dd>Use annual worth or a common horizon when lives differ.</dd><dt>Sign conventions</dt><dd>PMT returns a negative number for a positive principal. Be consistent and label cash out as negative.</dd></dl></div><div class="exit"><h2>Exit ticket</h2><p>Answer these in Moodle before you leave (10 minutes). The quiz marks itself; the answers are not in this book.</p><ol><li>Which formula gives NPV when B2 holds the year-0 investment and B3:B7 years 1 to 5?<span class="opts">=NPV(r,B3:B7)+B2 &nbsp;/&nbsp; =NPV(r,B2:B7) &nbsp;/&nbsp; =NPV(r,B2:B7)+B2 &nbsp;/&nbsp; =PV(r,5,B3)</span></li><li>Straight-line depreciation: cost 80,000, salvage 8,000, life 5 years. Annual depreciation in $?</li><li>Cumulative cash flow is −5,000 after year 3 and year 4 brings 20,000. Payback in years?</li><li>Project B has higher NPV and higher IRR than A at MARR 10%. Which do you choose if they are mutually exclusive with equal lives?<span class="opts">B &nbsp;/&nbsp; A &nbsp;/&nbsp; Both &nbsp;/&nbsp; Neither</span></li><li>For a 5-year loan with monthly payments at 7.5% a year, the PMT rate argument is…<span class="opts">7.5%/12 &nbsp;/&nbsp; 7.5% &nbsp;/&nbsp; 7.5%*12 &nbsp;/&nbsp; 0.075/60</span></li></ol></div>
 
-
-  <div class="assessment">
+<div class="assessment">
     <h2>Assessment — Practical Task</h2>
+
+    
     <p>Evaluate real capital decisions with discounted cash-flow analysis.</p>
     
 <p class="ds-line">Datasets: <a class="dataset" href="datasets/EX12.1_cashflows.csv" download>EX12.1_cashflows.csv</a> <a class="dataset" href="datasets/EX12.2_replacement.csv" download>EX12.2_replacement.csv</a> <a class="dataset" href="datasets/EX12.3_capital_projects.csv" download>EX12.3_capital_projects.csv</a> <a class="dataset" href="datasets/EX12.4_depreciation.csv" download>EX12.4_depreciation.csv</a></p>
@@ -230,6 +266,7 @@ Principal portion =PPMT(7.5%/12, period, 5*12, -120000)</pre>
       <thead><tr><th style="width:28%">Criterion</th><th>What good looks like</th><th style="width:12%">Weight</th></tr></thead>
       <tbody><tr><td>NPV/IRR correctness</td><td>Correct values; time-zero handled right.</td><td>30%</td></tr><tr><td>Replacement analysis</td><td>Annual-equivalent comparison correct.</td><td>25%</td></tr><tr><td>Capital budgeting</td><td>Ranking + budget-constrained choice sound.</td><td>20%</td></tr><tr><td>Depreciation</td><td>Both schedules correct and compared.</td><td>15%</td></tr><tr><td>Decision & disclosure</td><td>Clear recommendation; assumptions stated.</td><td>10%</td></tr></tbody>
     </table>
+  
   </div>
 
 <div class="refs"><h2>References and further reading</h2><ol><li><span class="apa">Park, C. S. (2016). <i>Contemporary engineering economics</i> (6th ed.). Pearson.</span><span class="note">Time value of money, NPV, IRR, depreciation and replacement analysis.</span></li><li><span class="apa">Blank, L., &amp; Tarquin, A. (2024). <i>Engineering economy</i> (9th ed.). McGraw Hill.</span><span class="note">Spreadsheet functions for engineering economy and the comparison of alternatives.</span></li><li><span class="apa">Winston, W. L. (2022). <i>Microsoft Excel data analysis and business modeling (Office 2021 and Microsoft 365)</i> (7th ed.). Microsoft Press.</span><span class="note">Excel financial functions (NPV, IRR, PMT) and their timing conventions.</span></li></ol></div>

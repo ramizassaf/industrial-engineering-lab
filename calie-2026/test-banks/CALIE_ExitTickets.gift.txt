@@ -1,0 +1,229 @@
+// CALIE 2026 v2 · Exit tickets for all 19 labs · import: Question bank > Import > GIFT
+
+$CATEGORY: $course$/CALIE 2026/Lab 01 exit ticket
+
+::Lab 01 X1::[html]Which bullet follows the impact formula? {=Reduced changeover time 22% by resequencing setup steps ~Responsible for changeovers ~Hard-working team player ~Worked on a Six Sigma project}
+
+::Lab 01 X2::[html]An AI assistant adds "Saved $40,000 a year" to your project bullet. You never measured savings. What do you do? {=Delete it ~Keep it; it sounds plausible ~Round it to $40k ~Move it to the summary}
+
+::Lab 01 X3::[html]Picking time fell from 4.0 to 3.1 minutes per order. What is the reduction in percent (one decimal)? {#22.5:0.05}
+
+::Lab 01 X4::[html]Why send a resume as a PDF? {=The layout cannot shift on the reader's device ~PDFs are shorter ~Recruiters cannot read Word files ~It hides spelling errors}
+
+::Lab 01 X5::[html]For a student with little work experience, which sections should lead? {=Education and projects ~Hobbies and references ~Awards and interests ~Objective and references}
+
+$CATEGORY: $course$/CALIE 2026/Lab 02 exit ticket
+
+::Lab 02 X1::[html]Which is an assertion-evidence slide title? {=Overstrain failures rise sharply above 200 minutes of tool wear ~Results ~Tool wear analysis ~Data and methods}
+
+::Lab 02 X2::[html]Where should the full script of your talk be? {=In the speaker notes ~On the slides as bullets ~In the chart title ~Nowhere; improvise}
+
+::Lab 02 X3::[html]A 3-minute talk with an average of 45 seconds per slide has how many slides? {#4:0}
+
+::Lab 02 X4::[html]An AI-made chart shows a 3.9% failure rate; your source says 3.92%. What do you do? {=Check the source and label precision consistently ~Ignore it ~Use 4% everywhere ~Remove the chart}
+
+::Lab 02 X5::[html]What should the evidence slide contain? {=One chart that proves the title ~Five bullet points ~The full data table ~A photo of the plant}
+
+$CATEGORY: $course$/CALIE 2026/Lab 03 exit ticket
+
+::Lab 03 X1::[html]Why use heading styles instead of bold text? {=They build the table of contents and navigation ~They print faster ~They use less space ~Bold text cannot be copied}
+
+::Lab 03 X2::[html]An AI assistant gives you a reference with a DOI. What must you do before citing it? {=Open it and check it supports the claim ~Nothing; DOIs are always valid ~Check only the year ~Cite it as AI-generated}
+
+::Lab 03 X3::[html]Which section of a technical report is written last? {=Summary ~Method ~Results ~References}
+
+::Lab 03 X4::[html]In Notion, a task list with Status, Owner and Due fields is best built as… {=a database ~a bulleted list ~a toggle ~a callout}
+
+::Lab 03 X5::[html]A summary limit is 120 words; your draft has 168. How many words must you cut? {#48:0}
+
+$CATEGORY: $course$/CALIE 2026/Lab 04 exit ticket
+
+::Lab 04 X1::[html]You copy <code>\=B2*$C$1</code> from D2 to D3. What does D3 contain? {=\=B3*$C$1 ~\=B3*$C$2 ~\=B2*$C$1 ~\=C3*$D$1}
+
+::Lab 04 X2::[html]Power P \= T × n × 2π/60. Compute P in watts for T \= 50 N·m and n \= 1,500 rpm (one decimal). {#7854.0:0.5}
+
+::Lab 04 X3::[html]Which function counts the rows where Type is "M" and Machine failure is 1? {=COUNTIFS ~COUNTIF ~SUMIF ~COUNTA}
+
+::Lab 04 X4::[html]In AI4I, how many runs meet the heat-dissipation rule (dT &lt; 8.6 K and speed &lt; 1,380 rpm)? {#115:0}
+
+::Lab 04 X5::[html]Variant L has 235 failures in 6,000 runs and H has 21 in 1,003. Which statement is correct? {=L fails at about 1.9 times the rate of H ~L fails 11 times as often as H ~H fails more often than L ~The rates cannot be compared}
+
+$CATEGORY: $course$/CALIE 2026/Lab 05 exit ticket
+
+::Lab 05 X1::[html]Which formula returns one row per month with the monthly sum of Usage_kWh? {=\=GROUPBY(tblSteel[Month],tblSteel[Usage_kWh],SUM) ~\=UNIQUE(tblSteel[Month]) ~\=SUMIF(tblSteel[Month],1,tblSteel[Usage_kWh]) ~\=SORT(tblSteel[Usage_kWh])}
+
+::Lab 05 X2::[html]A formula shows \#SPILL!. What is the most likely cause? {=Cells in the spill range are not empty ~The function is misspelled ~A number is divided by zero ~The Table has no headers}
+
+::Lab 05 X3::[html]P \= 3 kWh and Q \= 4 kVarh in an interval. What is the power factor in percent? {#60:0}
+
+::Lab 05 X4::[html]Which month (1 to 12) has the largest total Usage_kWh in the Steel Energy data? {#1:0}
+
+::Lab 05 X5::[html]You import 15/03/2018 on a computer set to US English by double-clicking the CSV. What happens? {=It stays as text ~It becomes 15 March 2018 ~It becomes 3 May 2018 ~Excel asks for the format}
+
+$CATEGORY: $course$/CALIE 2026/Lab 06 exit ticket
+
+::Lab 06 X1::[html]Which chart answers "which few causes account for most defects?" {=Pareto chart ~Histogram ~Scatter plot ~Pie chart}
+
+::Lab 06 X2::[html]For subgroups of five, X&\#772;&\#772; \= 40 and R&\#772; \= 20. Compute the UCL of the X&\#772; chart (A2 \= 0.577). {#51.54:0.05}
+
+::Lab 06 X3::[html]The largest bar in a Pareto chart is "Other". What should you do? {=Improve the classification and show Other last ~Act on Other first ~Delete Other from the data ~Switch to a pie chart}
+
+::Lab 06 X4::[html]Why are the process-temperature control limits in Activity 6A so tight? {=The variable drifts slowly, so within-subgroup ranges are tiny ~The subgroups are too large ~Temperature is measured in kelvin ~A2 is wrong for n \= 5}
+
+::Lab 06 X5::[html]How many K_Scatch faults in the Steel Plates data are on grade A400? {#390:0}
+
+$CATEGORY: $course$/CALIE 2026/Lab 07 exit ticket
+
+::Lab 07 X1::[html]Which PivotTable option shows each load type's energy as a share of the month's total? {=Show Values As &gt; % of Row Total ~Summarize Values By &gt; Count ~Group &gt; Months ~Refresh}
+
+::Lab 07 X2::[html]Planned time 480 min, downtime 60 min. What is availability in percent (one decimal)? {#87.5:0.05}
+
+::Lab 07 X3::[html]Availability 90%, performance 95%, quality 98%. What is OEE in percent (one decimal)? {#83.8:0.05}
+
+::Lab 07 X4::[html]A line's performance comes out at 102%. What does it mean? {=The input data are wrong ~The line beat its target ~OEE must be capped at 100% ~Quality is overstated}
+
+::Lab 07 X5::[html]At which weekday hour (0 to 23) is the steel plant's average load highest? {#9:0}
+
+$CATEGORY: $course$/CALIE 2026/Lab 08 exit ticket
+
+::Lab 08 X1::[html]Which Power Query operation adds November 2011 rows under November 2010 rows? {=Append ~Merge ~Unpivot ~Group By}
+
+::Lab 08 X2::[html]A left outer merge of sales with a region lookup leaves some Region cells null. What is the cause? {=Those countries are missing from the lookup ~The merge type was wrong ~Power Query dropped rows ~Revenue is zero for those rows}
+
+::Lab 08 X3::[html]After removing cancellations from the November 2010 file, how many rows remain? {#76821:0}
+
+::Lab 08 X4::[html]Why must Invoice be set to Text before filtering? {=Invoices with a C prefix fail as numbers ~Text loads faster ~Power Query cannot filter numbers ~It removes duplicates}
+
+::Lab 08 X5::[html]The full Online Retail II file has 1,067,371 rows. How do you analyse all of it in Excel? {=Load to the Data Model as connection only ~Paste it into two sheets ~Delete half the rows ~Save as .xlsb}
+
+$CATEGORY: $course$/CALIE 2026/Lab 09 exit ticket
+
+::Lab 09 X1::[html]Which clause filters groups after aggregation? {=HAVING ~WHERE ~ORDER BY ~LIMIT}
+
+::Lab 09 X2::[html]order_items.order_id refers to orders.order_id. In order_items it is a… {=foreign key ~primary key ~composite key ~index}
+
+::Lab 09 X3::[html]How many rows does the orders table of dataco.sqlite contain? {#65752:0}
+
+::Lab 09 X4::[html]First Class has the highest late rate in DataCo. Why? {=It promises 1 day and takes 2 ~Its markets are far away ~It carries heavier products ~Its customers are corporate}
+
+::Lab 09 X5::[html]Why does the course database store dates as YYYY-MM-DD? {=So text sorting gives date order ~SQLite requires it ~It uses less space ~Excel cannot read other formats}
+
+$CATEGORY: $course$/CALIE 2026/Lab 10 exit ticket
+
+::Lab 10 X1::[html]You need every market, including those with no target. Which join? {=LEFT JOIN from markets to targets ~INNER JOIN ~CROSS JOIN ~JOIN on market and target}
+
+::Lab 10 X2::[html]Which function returns the previous month's revenue on each row? {=LAG ~LEAD ~RANK ~ROW_NUMBER}
+
+::Lab 10 X3::[html]In SQLite, what does SELECT 3/4; return? {#0:0}
+
+::Lab 10 X4::[html]How many products are needed to reach 80% of DataCo revenue (Pareto query)? {#8:0}
+
+::Lab 10 X5::[html]Revenue by department requires joining order_items to… {=products, categories and departments ~orders and customers ~departments only ~categories only}
+
+$CATEGORY: $course$/CALIE 2026/Lab 11 exit ticket
+
+::Lab 11 X1::[html]Which Solver method suits a linear model? {=Simplex LP ~GRG Nonlinear ~Evolutionary ~Goal Seek}
+
+::Lab 11 X2::[html]In the product-mix model, what is the shadow price of labour in $ per hour? {#8:0}
+
+::Lab 11 X3::[html]Profit is 30A + 50B. What is the profit at A \= 18, B \= 14? {#1240:0}
+
+::Lab 11 X4::[html]A constraint is binding at the optimum. Its slack is… {=zero ~positive ~negative ~equal to the shadow price}
+
+::Lab 11 X5::[html]An AI assistant states an LP optimum without computing it. What do you do? {=Solve its formulation in Solver and compare ~Accept it ~Ask it again ~Round the answer}
+
+$CATEGORY: $course$/CALIE 2026/Lab 12 exit ticket
+
+::Lab 12 X1::[html]What is the minimum total cost of the S10.3 transportation problem in $? {#2260:0}
+
+::Lab 12 X2::[html]What is the minimum total time of the S10.4 assignment in minutes? {#36:0}
+
+::Lab 12 X3::[html]Total supply is 280 and demand 300. What do you add? {=A dummy source of 20 units ~A dummy destination of 20 units ~Nothing ~A constraint forcing equality}
+
+::Lab 12 X4::[html]A route has a reduced cost of $3. This means… {=its unit cost must fall by $3 before it is used ~it carries 3 units ~it saves $3 per unit ~it is binding}
+
+::Lab 12 X5::[html]In an n × n assignment model, each row and each column of decision cells sums to… {=1 ~n ~0 ~the cost}
+
+$CATEGORY: $course$/CALIE 2026/Lab 13 exit ticket
+
+::Lab 13 X1::[html]Which test checks whether failure rate depends on product type? {=Chi-square test of independence ~Paired t-test ~One-way ANOVA ~Regression}
+
+::Lab 13 X2::[html]ANOVA on torque by type gives p \= 0.88. At α \= 0.05 you… {=fail to reject H0 ~reject H0 ~accept H1 ~need a larger α}
+
+::Lab 13 X3::[html]What R² does the eight-variable concrete regression give (three decimals)? {#0.616:0.001}
+
+::Lab 13 X4::[html]Cell means\: LL 40, HL 50, LH 45, HH 65. Compute the interaction effect, [(HH + LL) − (HL + LH)]/2. {#5:0}
+
+::Lab 13 X5::[html]Replacing age with ln(age) in the concrete regression… {=raises R² because strength levels off with age ~lowers R² ~makes no difference ~is not allowed}
+
+$CATEGORY: $course$/CALIE 2026/Lab 14 exit ticket
+
+::Lab 14 X1::[html]Which formula gives NPV when B2 holds the year-0 investment and B3\:B7 years 1 to 5? {=\=NPV(r,B3\:B7)+B2 ~\=NPV(r,B2\:B7) ~\=NPV(r,B2\:B7)+B2 ~\=PV(r,5,B3)}
+
+::Lab 14 X2::[html]Straight-line depreciation\: cost 80,000, salvage 8,000, life 5 years. Annual depreciation in $? {#14400:0}
+
+::Lab 14 X3::[html]Cumulative cash flow is −5,000 after year 3 and year 4 brings 20,000. Payback in years? {#3.25:0}
+
+::Lab 14 X4::[html]Project B has higher NPV and higher IRR than A at MARR 10%. Which do you choose if they are mutually exclusive with equal lives? {=B ~A ~Both ~Neither}
+
+::Lab 14 X5::[html]For a 5-year loan with monthly payments at 7.5% a year, the PMT rate argument is… {=7.5%/12 ~7.5% ~7.5%*12 ~0.075/60}
+
+$CATEGORY: $course$/CALIE 2026/Lab 15 exit ticket
+
+::Lab 15 X1::[html]Which forecast repeats the value from the same weekday last week? {=Seasonal naive ~Naive ~Moving average ~Holt}
+
+::Lab 15 X2::[html]Actuals 100, 200, 300; forecasts 110, 180, 330. Compute WAPE in percent. {#10.0:0.05}
+
+::Lab 15 X3::[html]Why is MAPE a poor measure for the daily energy series? {=Small Sunday values inflate percentage errors ~It ignores the sign ~It needs a season ~It cannot be computed in Excel}
+
+::Lab 15 X4::[html]SES with α \= 0.3\: previous forecast 1,000, actual 1,200. What is the next forecast? {#1060:0}
+
+::Lab 15 X5::[html]A tracking signal of −11 means the forecast is… {=consistently too high ~consistently too low ~unbiased ~too smooth}
+
+$CATEGORY: $course$/CALIE 2026/Lab 16 exit ticket
+
+::Lab 16 X1::[html]Which Excel formula draws a whole number from 2 to 6 with equal chances, given u in A2? {=\=2+INT(A2*5) ~\=2+INT(A2*4) ~\=RANDBETWEEN(2,6)*A2 ~\=INT(A2*6)}
+
+::Lab 16 X2::[html]Price 50, cost 20, salvage 10. Compute the newsvendor critical ratio (three decimals). {#0.75:0.001}
+
+::Lab 16 X3::[html]The average lead time is 5.3 days. What can you say about a 7-day promise? {=Nothing about its risk until you look at the distribution ~It is always met ~It is met half the time ~It is never met}
+
+::Lab 16 X4::[html]In 1,000 trials, 145 exceed the promise. What is the estimated probability, in percent? {#14.5:0}
+
+::Lab 16 X5::[html]Why does the course give frozen uniforms instead of RAND()? {=So results are reproducible and checkable ~RAND is inaccurate ~Excel limits RAND to 100 cells ~Frozen numbers are more random}
+
+$CATEGORY: $course$/CALIE 2026/Lab 17 exit ticket
+
+::Lab 17 X1::[html]PERT expected time for a \= 2, m \= 4, b \= 12 (days)? {#5:0}
+
+::Lab 17 X2::[html]Critical path mean 27 days, σ \= 2.38. Probability of finishing in 28 days (three decimals)? {#0.663:0.002}
+
+::Lab 17 X3::[html]An activity has slack 3 days. Crashing it by 2 days shortens the project by… {=0 days ~2 days ~3 days ~1 day}
+
+::Lab 17 X4::[html]Which path is critical? {=The longest path through the network ~The cheapest path ~The path with most activities ~The path with highest variance}
+
+::Lab 17 X5::[html]Why does PERT tend to overstate the probability of on-time completion? {=It ignores near-critical paths that may become critical ~It uses the normal distribution ~It adds variances ~It uses three estimates}
+
+$CATEGORY: $course$/CALIE 2026/Lab 18 exit ticket
+
+::Lab 18 X1::[html]Which DAX function counts orders correctly in fact_sales? {=DISTINCTCOUNT(fact_sales[order_id]) ~COUNTROWS(fact_sales) ~COUNT(fact_sales[item_id]) ~SUM(fact_sales[quantity])}
+
+::Lab 18 X2::[html]Why does the model need dim_date? {=Time-intelligence functions need a gap-free date table ~Power BI cannot read dates in facts ~It reduces file size ~Relationships need text keys}
+
+::Lab 18 X3::[html]Revenue 1,100 and Revenue PY 1,000. What is YoY % (in percent)? {#10:0}
+
+::Lab 18 X4::[html]In a star schema, the table with one row per order line and the numbers is the… {=fact table ~dimension table ~date table ~bridge table}
+
+::Lab 18 X5::[html]A dashboard shows USCA revenue down 99.5% in 2017. What should you do first? {=Check whether the market field covers the same scope each year ~Publish it as a key finding ~Delete USCA from the model ~Switch to a pie chart}
+
+$CATEGORY: $course$/CALIE 2026/Lab 19 exit ticket
+
+::Lab 19 X1::[html]Which pandas call gives the failure rate by product type? {=ai4i.groupby("Type").MF.mean() ~ai4i.Type.mean() ~ai4i.describe() ~ai4i["MF"].groupby()}
+
+::Lab 19 X2::[html]How do you read a single-file Kaggle download URL into pandas? {=pd.read_csv(url, compression\="zip") ~pd.read_excel(url) ~pd.read_json(url) ~pd.read_csv(url, sep\="zip")}
+
+::Lab 19 X3::[html]How many rows does the AI4I power-failure rule flag? {#95:0}
+
+::Lab 19 X4::[html]Why subtract 15 minutes from the Steel Energy time stamps? {=Each stamp marks the end of its interval ~The data are in UTC ~To remove duplicates ~pandas requires it}
+
+::Lab 19 X5::[html]What does MCP do for an AI assistant? {=Connects it to tools and data sources in a standard way ~Makes it answer faster ~Checks its answers for errors ~Translates code between languages}

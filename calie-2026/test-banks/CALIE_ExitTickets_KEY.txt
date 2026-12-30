@@ -1,0 +1,134 @@
+CALIE 2026 · Exit-ticket answer key
+
+Lab 1
+  X1.1  Reduced changeover time 22% by resequencing setup steps
+  X1.2  Delete it
+  X1.3  22.5  (tolerance 0.05)
+  X1.4  The layout cannot shift on the reader's device
+  X1.5  Education and projects
+
+Lab 2
+  X2.1  Overstrain failures rise sharply above 200 minutes of tool wear
+  X2.2  In the speaker notes
+  X2.3  4  (tolerance 0)
+  X2.4  Check the source and label precision consistently
+  X2.5  One chart that proves the title
+
+Lab 3
+  X3.1  They build the table of contents and navigation
+  X3.2  Open it and check it supports the claim
+  X3.3  Summary
+  X3.4  a database
+  X3.5  48  (tolerance 0)
+
+Lab 4
+  X4.1  =B3*$C$1
+  X4.2  7854.0  (tolerance 0.5)
+  X4.3  COUNTIFS
+  X4.4  115  (tolerance 0)
+  X4.5  L fails at about 1.9 times the rate of H
+
+Lab 5
+  X5.1  =GROUPBY(tblSteel[Month],tblSteel[Usage_kWh],SUM)
+  X5.2  Cells in the spill range are not empty
+  X5.3  60  (tolerance 0)
+  X5.4  1  (tolerance 0)
+  X5.5  It stays as text
+
+Lab 6
+  X6.1  Pareto chart
+  X6.2  51.54  (tolerance 0.05)
+  X6.3  Improve the classification and show Other last
+  X6.4  The variable drifts slowly, so within-subgroup ranges are tiny
+  X6.5  390  (tolerance 0)
+
+Lab 7
+  X7.1  Show Values As > % of Row Total
+  X7.2  87.5  (tolerance 0.05)
+  X7.3  83.8  (tolerance 0.05)
+  X7.4  The input data are wrong
+  X7.5  9  (tolerance 0)
+
+Lab 8
+  X8.1  Append
+  X8.2  Those countries are missing from the lookup
+  X8.3  76821  (tolerance 0)
+  X8.4  Invoices with a C prefix fail as numbers
+  X8.5  Load to the Data Model as connection only
+
+Lab 9
+  X9.1  HAVING
+  X9.2  foreign key
+  X9.3  65752  (tolerance 0)
+  X9.4  It promises 1 day and takes 2
+  X9.5  So text sorting gives date order
+
+Lab 10
+  X10.1  LEFT JOIN from markets to targets
+  X10.2  LAG
+  X10.3  0  (tolerance 0)
+  X10.4  8  (tolerance 0)
+  X10.5  products, categories and departments
+
+Lab 11
+  X11.1  Simplex LP
+  X11.2  8  (tolerance 0)
+  X11.3  1240  (tolerance 0)
+  X11.4  zero
+  X11.5  Solve its formulation in Solver and compare
+
+Lab 12
+  X12.1  2260  (tolerance 0)
+  X12.2  36  (tolerance 0)
+  X12.3  A dummy source of 20 units
+  X12.4  its unit cost must fall by $3 before it is used
+  X12.5  1
+
+Lab 13
+  X13.1  Chi-square test of independence
+  X13.2  fail to reject H0
+  X13.3  0.616  (tolerance 0.001)
+  X13.4  5  (tolerance 0)
+  X13.5  raises R² because strength levels off with age
+
+Lab 14
+  X14.1  =NPV(r,B3:B7)+B2
+  X14.2  14400  (tolerance 0)
+  X14.3  3.25  (tolerance 0)
+  X14.4  B
+  X14.5  7.5%/12
+
+Lab 15
+  X15.1  Seasonal naive
+  X15.2  10.0  (tolerance 0.05)
+  X15.3  Small Sunday values inflate percentage errors
+  X15.4  1060  (tolerance 0)
+  X15.5  consistently too high
+
+Lab 16
+  X16.1  =2+INT(A2*5)
+  X16.2  0.75  (tolerance 0.001)
+  X16.3  Nothing about its risk until you look at the distribution
+  X16.4  14.5  (tolerance 0)
+  X16.5  So results are reproducible and checkable
+
+Lab 17
+  X17.1  5  (tolerance 0)
+  X17.2  0.663  (tolerance 0.002)
+  X17.3  0 days
+  X17.4  The longest path through the network
+  X17.5  It ignores near-critical paths that may become critical
+
+Lab 18
+  X18.1  DISTINCTCOUNT(fact_sales[order_id])
+  X18.2  Time-intelligence functions need a gap-free date table
+  X18.3  10  (tolerance 0)
+  X18.4  fact table
+  X18.5  Check whether the market field covers the same scope each year
+
+Lab 19
+  X19.1  ai4i.groupby("Type").MF.mean()
+  X19.2  pd.read_csv(url, compression="zip")
+  X19.3  95  (tolerance 0)
+  X19.4  Each stamp marks the end of its interval
+  X19.5  Connects it to tools and data sources in a standard way
